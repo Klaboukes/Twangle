@@ -40,3 +40,4 @@
 #40 none     picture 8's test waits for TalkBack's reading with the word on screen, never the waiting line; the pictures it makes are the same
 #52 none     the Chords chart has no TalkBack description until its shapes are worked out; nothing drawn changes
 #39 none     the sound guide's six Settings texts translated: no store picture shows Settings (see #38)
+#34 8        TalkBack's spoken reading translated (word first): only picture 8's speech bubble shows it; nothing drawn changes
