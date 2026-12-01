@@ -2,6 +2,11 @@ package io.github.klaboukes.twangle.wear
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 
@@ -20,7 +25,7 @@ object WatchColors {
     val onAccent = Color(0xFF0E1116)
     val inTune = Color(0xFF3DDC84)
 
-    /** The amber of a note far off, which the dot and the word ease from toward [inTune] ([WatchTone]). */
+    /** The amber of a note far off, which the needle and the word ease from toward [inTune] ([WatchTone]). */
     val farOff = Color(0xFFFFB648)
 
     /** The watch's own: the metronome's speaker button while off, a step up from black (the mock-up's surface). */
@@ -45,3 +50,19 @@ fun WatchTheme(content: @Composable () -> Unit) {
         content = content,
     )
 }
+
+/**
+ * The phone's face, Nunito (`TwangleFont` in `:core:designsystem`'s `StyleTypography.kt`), for the tuner's note, word,
+ * cents and scale (Phase 95, the Classic face): the same variable file, copied into `:wear` as [WatchColors] copy
+ * the colours, with its licence in the assets (`WatchFontsTest` keeps the copy equal to the phone's). One [Font] for
+ * each weight the face asks for. Letters it lacks come from the watch's own font, as on the phone.
+ */
+@OptIn(ExperimentalTextApi::class)
+val WatchFont: FontFamily = FontFamily(
+    listOf(600, 700, 800).map { weight ->
+        Font(R.font.nunito, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+    },
+)
+
+/** The phone's cut of Noto Sans Symbols: ♭ ♮ ♯ and the notes. */
+val WatchMusicSigns: FontFamily = FontFamily(Font(R.font.music_signs))

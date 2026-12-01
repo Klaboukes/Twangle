@@ -63,7 +63,8 @@ android {
 }
 
 // WatchSpokenReadingTest compares the watch's spoken words with the phone's in :core:designsystem,
-// so a change there reruns it (the module's own texts are inputs through the root build.gradle.kts).
+// and WatchFontsTest the watch's copied fonts with the phone's, so a change there reruns them (the
+// module's own resources are inputs through the root build.gradle.kts).
 tasks.withType<Test>().configureEach {
     inputs.files(rootProject.fileTree("core/designsystem/src/main/res"))
         .withPropertyName("phoneSpeech").withPathSensitivity(PathSensitivity.RELATIVE)

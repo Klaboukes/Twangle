@@ -12,7 +12,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,13 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -50,7 +46,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
@@ -59,8 +54,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.style.TextAlign
@@ -84,8 +77,9 @@ import androidx.wear.compose.material3.Text
 import io.github.klaboukes.twangle.core.dsp.music.Notation
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import java.util.Locale
-import kotlin.math.cos
-import kotlin.math.sin
+import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.sign
 
 /**
  * The watch app: the tuner, and with [tools]' metronome on (Phase 80) the metronome a swipe left of it, two
@@ -156,10 +150,10 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
         ReportShown(viewModel::setShown)
         val state by viewModel.state.collectAsStateWithLifecycle()
         val guideOn by viewModel.guideOn.collectAsStateWithLifecycle()
-        // One soft tap on the wrist as the note comes in tune, as the arc turns green; with the vibration
+        // One soft tap on the wrist as the note comes in tune, as the face turns green; with the vibration
         // guide on, its long buzz says so instead (never both).
         WatchInTuneTapEffect(state, guideOn = guideOn)
-        // The arc runs along the edge, where the time would be, so the tuner leaves it out.
+        // The scale runs along the edge, where the time would be, so the tuner leaves it out.
         ScreenScaffold(timeText = {}) {
             WatchTuner(state, onRetry = viewModel::retry, guideOn = guideOn, onGuide = viewModel::setVibrationGuide)
         }
@@ -175,21 +169,24 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
 }
 
 /**
- * The tuner (2.0, Phase 75; the watch of docs/design/fresh-start-preview.html, *On the wrist*): the top half of the
- * phone's tuner and nothing else. The note large in the middle (the octave small beside it), a dot along an arc
- * that opens at the bottom (±50 cents over ±135° either side of 12 o'clock, a mark at the top for the note, ♭ and ♯
- * inside its ends), and under the note the phone's word, "Tighten", "Loosen" or "In tune" ([WatchWord]), with the
- * cents small under it ([WatchCents]). The dot and the word take the phone's tone ([WatchTone]): amber far off,
- * easing toward green as the note nears, green in tune; in tune the arc turns green too, easing in and out (and the
- * wrist feels a tap, [WatchInTuneTapEffect]). While nothing is heard "Play a note" stands in the word's place, in
- * the muted colour, and the note fades out. A failure shows a message instead, which TalkBack says as it comes (a
- * polite live region). Stateless but for the pacing of what TalkBack says and the word held near the note.
+ * The tuner (2.0, Phase 75; since Phase 95 the Classic face of docs/design/watch-classic-preview.html, face A): the top
+ * half of the phone's tuner and nothing else. The phone's Classic meter wrapped round the bezel ([ClassicFace]): a
+ * scale from −50 to +50 cents over ±125° either side of 12 o'clock, stretched so the cents near the note take more
+ * room, numbered every 10, ♭ and ♯ beyond its ends, the in-tune bar and the note's mark at the top, and a slim needle
+ * sweeping over it, its hub hidden behind the note. The note large in the middle (the octave small beside it) and
+ * under it the phone's word, "Tighten", "Loosen" or "In tune" ([WatchWord]), with the cents small under it
+ * ([WatchCents]), all in the phone's Nunito ([WatchFont]). The needle and the word take the phone's tone
+ * ([WatchTone]): amber far off, easing toward green as the note nears, green in tune; in tune the bar and mark turn
+ * green and the whole screen takes a soft green wash with a glow at the top, easing in and out (and the wrist feels a
+ * tap, [WatchInTuneTapEffect]). While nothing is heard "Play a note" stands in the word's place, in the muted colour,
+ * and the note and needle fade out. A failure shows a message instead, which TalkBack says as it comes (a polite live
+ * region). Stateless but for the pacing of what TalkBack says and the word held near the note.
  *
  * For TalkBack the dial is one polite live region under the rest that says the reading in words, what to do first,
  * "Tighten, A sharp 2, 12 cents flat", "In tune, E 2" or "Play a note" ([spokenWatchReading]), paced as on the phone by [speech]
  * ([WatchPacedSpeech]); the texts on screen are hidden from it.
  *
- * The tuner's one setting sits small at the bottom, in the arc's opening: the vibration guide's switch (Phase 85,
+ * The tuner's one setting sits small at the bottom, in the scale's opening: the vibration guide's switch (Phase 85,
  * [guideOn], flipped through [onGuide]), a round button with a vibrating watch in it, lit in the accent while on, as the
  * metronome's speaker. TalkBack hears it as the switch "Vibration guide", on or off.
  */
@@ -236,15 +233,17 @@ fun WatchTuner(
         animationSpec = tween(WatchDial.FADE_MILLIS),
         label = "presence",
     )
-    // Without a note the dot stays where it was while it fades, and the tone with it.
+    // Without a note the needle stays where it was while it fades, and the tone with it.
     val lastCents = remember { LastCents() }
-    val dotCents by animateFloatAsState(
+    val needleCents by animateFloatAsState(
         targetValue = lastCents.of(detected),
         animationSpec = spring(stiffness = Spring.StiffnessLow),
-        label = "dotCents",
+        label = "needleCents",
     )
-    // Read while drawing, so the dot gliding redraws without recomposing.
-    val tone = ColorProducer { WatchTone.colour(WatchTone.share(dotCents, glow)) }
+    // Read while drawing, so the needle gliding redraws without recomposing.
+    val share = { WatchTone.share(needleCents, glow) }
+    val tone = ColorProducer { WatchTone.colour(share()) }
+    val locale = LocalConfiguration.current.locales[0]
 
     BoxWithConstraints(Modifier.fillMaxSize().testTag(WatchDial.TAG), contentAlignment = Alignment.Center) {
         val dial = min(maxWidth, maxHeight)
@@ -263,11 +262,14 @@ fun WatchTuner(
                     if (speech.announced) liveRegion = LiveRegionMode.Polite
                 },
         )
-        Canvas(Modifier.fillMaxSize()) {
-            drawDial(cents = dotCents, presence = presence, glow = glow, dot = tone())
-        }
-        DialSign("♭", flat = true, dial)
-        DialSign("♯", flat = false, dial)
+        ClassicFace(
+            cents = { needleCents },
+            presence = { presence },
+            glow = { glow },
+            share = share,
+            tone = tone,
+            locale = locale,
+        )
         AnimatedContent(
             targetState = detected,
             contentKey = { it != null },
@@ -288,8 +290,9 @@ fun WatchTuner(
         BasicText(
             text = wordText,
             style = TextStyle(
+                fontFamily = WatchFont,
                 fontSize = (dial * if (quiet) WatchDial.QUIET_SIZE else WatchDial.WORD_SIZE).fixedSp(),
-                fontWeight = if (quiet) FontWeight.SemiBold else FontWeight.Bold,
+                fontWeight = if (quiet) FontWeight.Bold else FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
             ),
             color = if (quiet) ColorProducer { WatchColors.muted } else tone,
@@ -309,7 +312,12 @@ fun WatchTuner(
         if (detected != null) {
             WatchCents(
                 detected,
-                style = TextStyle(color = WatchColors.muted, fontSize = (dial * WatchDial.CENTS_SIZE).fixedSp()),
+                style = TextStyle(
+                    color = WatchColors.muted,
+                    fontFamily = WatchFont,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = (dial * WatchDial.CENTS_SIZE).fixedSp(),
+                ),
                 modifier = Modifier
                     .absoluteOffset(y = dial * WatchDial.CENTS_Y)
                     .semantics { hideFromAccessibility() },
@@ -320,7 +328,7 @@ fun WatchTuner(
 }
 
 /**
- * The vibration guide's switch, small in the arc's opening under the cents: its touch area wider and taller than the
+ * The vibration guide's switch, small in the scale's opening under the cents: its touch area wider and taller than the
  * circle drawn, reaching down to the screen's edge, clear of the cents above it.
  */
 @Composable
@@ -389,7 +397,7 @@ private fun ReportShown(setShown: (Boolean) -> Unit) {
     }
 }
 
-/** The cents of the last note heard, so the dot stays where it was while it fades. Not state: nothing redraws for it. */
+/** The cents of the last note heard, so the needle stays where it was while it fades. Not state: nothing redraws for it. */
 private class LastCents {
     private var cents = 0f
 
@@ -428,6 +436,7 @@ private fun NoteName(note: Note, dial: Dp) {
                 modifier = Modifier.alignByBaseline(),
                 color = WatchColors.ink,
                 style = TextStyle(
+                    fontFamily = WatchFont,
                     fontSize = (dial * WatchDial.NOTE_SIZE * WatchNoteName.sizeFor(name)).fixedSp(),
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = WatchDial.NOTE_TRACKING.em,
@@ -437,31 +446,10 @@ private fun NoteName(note: Note, dial: Dp) {
                 WatchNoteName.octave(note),
                 modifier = Modifier.alignByBaseline(),
                 color = WatchColors.muted,
-                style = TextStyle(fontSize = (dial * WatchDial.OCTAVE_SIZE).fixedSp(), fontWeight = FontWeight.SemiBold),
+                style = TextStyle(fontFamily = WatchFont, fontSize = (dial * WatchDial.OCTAVE_SIZE).fixedSp(), fontWeight = FontWeight.Bold),
             )
         }
     }
-}
-
-/**
- * ♭ or ♯ inside one end of the arc ([flat]: the left one), so the arc says which way is flat. It stays on its side
- * in right-to-left languages too, as the arc does.
- */
-@Composable
-private fun BoxScope.DialSign(sign: String, flat: Boolean, dial: Dp) {
-    val density = LocalDensity.current
-    val degrees = -90f + if (flat) -WatchDial.SIGN_DEGREES else WatchDial.SIGN_DEGREES
-    val radians = Math.toRadians(degrees.toDouble())
-    val reach = dial * (0.5f - WatchDial.INSET - WatchDial.SIGN_INSET)
-    Text(
-        sign,
-        modifier = Modifier
-            .align(Alignment.Center)
-            .absoluteOffset(x = reach * cos(radians).toFloat(), y = reach * sin(radians).toFloat())
-            .clearAndSetSemantics {},
-        color = WatchColors.muted.copy(alpha = WatchDial.SIGN_ALPHA),
-        style = TextStyle(fontFamily = MusicSigns, fontSize = with(density) { (dial * WatchDial.SIGN_SIZE).toSp() }),
-    )
 }
 
 /**
@@ -478,59 +466,12 @@ private fun noteNameText(name: String): AnnotatedString = buildAnnotatedString {
     }
 }
 
-/** The phone's cut of Noto Sans Symbols: ♭ ♮ ♯ and the notes. */
-private val MusicSigns = FontFamily(Font(R.font.music_signs))
-
 private val RaisedSharp = SpanStyle(
-    fontFamily = MusicSigns,
+    fontFamily = WatchMusicSigns,
     fontSize = 0.7f.em,
     baselineShift = BaselineShift(0.5f),
     letterSpacing = 0.sp,
 )
-
-/**
- * The arc (green as far as [glow] says, the note in tune), the mark at its top and the dot at [cents] in the colour
- * [dot], as far as a note is there ([presence]), with a soft light round it.
- */
-private fun DrawScope.drawDial(cents: Float, presence: Float, glow: Float, dot: Color) {
-    val d = size.minDimension
-    val stroke = d * WatchDial.STROKE
-    val radius = d * (0.5f - WatchDial.INSET)
-    val c = center
-    val arcColour = lerp(WatchColors.track, lerp(WatchColors.track, WatchColors.inTune, WatchDial.ARC_GREEN), glow)
-    drawArc(
-        color = arcColour,
-        startAngle = WatchDial.angleFor(-WatchDial.MAX_CENTS),
-        sweepAngle = 2 * WatchDial.MAX_SWEEP_DEGREES,
-        useCenter = false,
-        topLeft = Offset(c.x - radius, c.y - radius),
-        size = Size(radius * 2, radius * 2),
-        style = Stroke(stroke, cap = StrokeCap.Round),
-    )
-    // The note's place: a small mark on the arc at 12 o'clock.
-    drawCircle(WatchColors.muted, d * WatchDial.MARK, pointAt(c, radius, WatchDial.angleFor(0f)))
-
-    if (presence > 0f) {
-        val at = pointAt(c, radius, WatchDial.angleFor(cents))
-        val light = d * WatchDial.HALO
-        drawCircle(
-            brush = Brush.radialGradient(
-                0f to dot.copy(alpha = WatchDial.HALO_ALPHA * presence),
-                1f to dot.copy(alpha = 0f),
-                center = at,
-                radius = light,
-            ),
-            radius = light,
-            center = at,
-        )
-        drawCircle(dot.copy(alpha = presence), d * WatchDial.DOT, at)
-    }
-}
-
-private fun pointAt(center: Offset, radius: Float, degrees: Float): Offset {
-    val radians = Math.toRadians(degrees.toDouble())
-    return Offset(center.x + radius * cos(radians).toFloat(), center.y + radius * sin(radians).toFloat())
-}
 
 /** The dial's proportions (as fractions of the screen's smaller side; places from its middle) and timings. */
 object WatchDial {
@@ -542,47 +483,105 @@ object WatchDial {
     /** The word under the note, or "Play a note" in its place. */
     const val WORD_TAG = "watchWord"
 
-    /** The arc runs ±50 cents over ±135° either side of 12 o'clock, open at the bottom (the mock-up's). */
+    /**
+     * The scale runs ±50 cents over ±[SPAN]° either side of 12 o'clock, open at the bottom (face A of
+     * docs/design/watch-classic-preview.html), stretched as the mock-up's so the cents near the note take more room.
+     */
     const val MAX_CENTS = 50f
-    const val MAX_SWEEP_DEGREES = 135f
+    const val SPAN = 125f
 
-    /** The arc: 9 % in from the edge, its line 4 % of the screen, round at the ends. */
-    const val INSET = 0.09f
-    const val STROKE = 0.04f
+    /** How the scale is stretched: [needleDegrees] goes as (cents / 50) to this power. */
+    const val STRETCH_POWER = 0.8f
 
-    /** In tune the arc goes this far from its grey toward green: the dot is the bright one. */
-    const val ARC_GREEN = 0.45f
+    /** The rim: 93 % of the way out from the middle (a radius of 46.5 % of the screen), a thin line, the phone's arc colour. */
+    const val RIM = 0.465f
+    const val RIM_WIDTH = 0.005f
+    const val RIM_TOWARDS_MUTED = 0.3f
 
-    /** The dot (8 % across, a touch wider than the arc), its soft light (17 % across) and the note's mark. */
-    const val DOT = 0.04f
-    const val HALO = 0.085f
-    const val HALO_ALPHA = 0.35f
-    const val MARK = 0.012f
+    /**
+     * The ticks, starting just inside the rim, as the phone's Classic draws them: the tens long and in ink, the fives
+     * shorter and fainter, the fine ones every 2 cents near the note shortest and faintest.
+     */
+    const val TICK_IN = 0.003f
+    const val TEN_TICK = 0.05f
+    const val TEN_TICK_WIDTH = 0.009f
+    const val FIVE_TICK = 0.03f
+    const val FIVE_TICK_WIDTH = 0.0065f
+    const val FIVE_TICK_INK = 0.72f
+    const val FINE_TICK = 0.0175f
+    const val FINE_TICK_WIDTH = 0.0045f
+    const val FINE_TICK_INK = 0.5f
 
-    /** ♭ and ♯: 118° either side of 12 o'clock, 8.5 % of the screen inside the arc. */
-    const val SIGN_SIZE = 0.062f
-    const val SIGN_INSET = 0.085f
-    const val SIGN_DEGREES = 118f
-    const val SIGN_ALPHA = 0.75f
+    /** Fine ticks every 2 cents up to this far from the note, then every 5. */
+    const val FINE_TICKS_CENTS = 10
 
-    /** The note: 36 % of the screen (the mock-up's 92 px of 240), extra bold and set close; the octave beside it. */
-    const val NOTE_SIZE = 0.36f
+    /**
+     * The numbers 10 to 50, extra bold, centred 35.5 % out from the middle (the mock-up's 0.71 R); 5.6 % of the
+     * screen, larger than the mock-up's 4.2 %, so they read on a small watch (about 11 dp on the Galaxy Watch 5).
+     */
+    const val NUMBER_RADIUS = 0.355f
+    const val NUMBER_SIZE = 0.056f
+    const val NUMBER_INK = 0.92f
+
+    /** The in-tune bar over the rim at the top, as wide as the in-tune window: muted until in tune, then green. */
+    const val BAR_WIDTH = 0.018f
+    const val BAR_OUT = 0.004f
+    const val BAR_ALPHA = 0.55f
+
+    /** The note's mark through the bar, longer than the tens, in the bar's colour. */
+    const val MARK_OUT = 0.012f
+    const val MARK_IN = 0.065f
+    const val MARK_WIDTH = 0.012f
+
+    /** ♭ and ♯ beyond the scale's ends, 137° either side of 12 o'clock, 43 % out from the middle (the music font's ♭ is slight). */
+    const val SIGN_SIZE = 0.07f
+    const val SIGN_RADIUS = 0.43f
+    const val SIGN_DEGREES = 137f
+
+    /**
+     * The needle, as fractions of the screen's radius: from 54 % out (its hub, hidden behind the note's edge) nearly
+     * to the edge, slim and round-ended, with a faint line on from the middle; a soft light where it crosses the rim.
+     */
+    const val NEEDLE_FROM = 0.54f
+    const val NEEDLE_TO = 0.985f
+    const val NEEDLE_WIDTH = 0.014f
+    const val NEEDLE_FAINT_TO = 0.52f
+    const val NEEDLE_FAINT_WIDTH = 0.008f
+    const val NEEDLE_FAINT_ALPHA = 0.16f
+    const val NEEDLE_GLOW = 0.10f
+    const val NEEDLE_GLOW_ALPHA = 0.25f
+
+    /** The needle's hub, a ring at its inner end (its outer and hole radii). */
+    const val HUB = 0.016f
+    const val HUB_HOLE = 0.006f
+
+    /** In tune, the whole screen washed green, and a glow at the top, at the phone's in-tune glow in the dark. */
+    const val WASH_ALPHA = 0.10f
+    const val TOP_GLOW = 0.45f
+    const val TOP_GLOW_Y = 0.12f
+    const val TOP_GLOW_ALPHA = 0.32f
+
+    /**
+     * The note: 30 % of the screen in Nunito, extra bold and set close, its letters about the middle, inside the
+     * scale's numbers (the mock-up's 27 %, a little larger to read at arm's length); the octave beside it, bold.
+     */
+    const val NOTE_SIZE = 0.30f
     const val NOTE_TRACKING = -0.03f
-    const val OCTAVE_SIZE = 0.11f
-    const val NOTE_Y = -0.05f
+    const val OCTAVE_SIZE = 0.12f
+    const val NOTE_Y = 0f
 
-    /** The word (bold, 7.5 % of the screen; "Play a note" a little smaller), set smaller where it doesn't fit its width between the arc's ends. */
-    const val WORD_SIZE = 0.075f
-    const val QUIET_SIZE = 0.068f
+    /** The word (extra bold, 7.8 % of the screen; "Play a note" smaller and bold), set smaller where it doesn't fit its width inside the numbers. */
+    const val WORD_SIZE = 0.078f
+    const val QUIET_SIZE = 0.062f
     const val WORD_MIN_SIZE = 0.04f
     const val WORD_WIDTH = 0.5f
-    const val WORD_Y = 0.215f
+    const val WORD_Y = 0.20f
 
-    /** The cents under the word. */
-    const val CENTS_SIZE = 0.055f
-    const val CENTS_Y = 0.30f
+    /** The cents under the word, semi-bold. */
+    const val CENTS_SIZE = 0.052f
+    const val CENTS_Y = 0.29f
 
-    /** The vibration guide's switch (Phase 85), in the arc's opening under the cents. */
+    /** The vibration guide's switch (Phase 85), in the scale's opening under the cents. */
     const val GUIDE_TAG = "watchGuide"
 
     /** Its touch area: from 34.5 % below the middle nearly to the screen's edge, 26 % wide. */
@@ -597,12 +596,33 @@ object WatchDial {
     const val GUIDE_ON_FILL = 0.18f
     const val GUIDE_ICON = 0.025f
 
-    /** The arc's green eases in and out over this long: calm, never a flash. */
+    /** The in-tune green eases in and out over this long: calm, never a flash. */
     const val GLOW_MILLIS = 700
     const val FADE_MILLIS = 400
 
-    /** Where [cents] sits on the arc, in degrees clockwise from 3 o'clock (−90 is 12 o'clock). */
-    fun angleFor(cents: Float): Float = -90f + cents.coerceIn(-MAX_CENTS, MAX_CENTS) / MAX_CENTS * MAX_SWEEP_DEGREES
+    /**
+     * Where [cents] sits on the scale, in degrees clockwise from 12 o'clock: sign(c) · [SPAN] · (|c| / 50) ^ 0.8,
+     * the mock-up's stretch (the phone's Classic is plain; its other looks stretch the middle too), so a cent near
+     * the note turns the needle further than one near the ends, where only the direction matters. Held at the ends
+     * past ±50 cents.
+     */
+    fun needleDegrees(cents: Float): Float {
+        if (cents.isNaN()) return 0f
+        val share = (abs(cents) / MAX_CENTS).coerceAtMost(1f)
+        return sign(cents) * SPAN * share.pow(STRETCH_POWER)
+    }
+
+    /**
+     * The scale's mark at a whole [cents], or null: none at 0 (the note's mark is there) or past ±50; every 2 cents
+     * within [FINE_TICKS_CENTS] of the note, every 5 beyond, the tens numbered.
+     */
+    fun tickAt(cents: Int): WatchTick? = when {
+        cents == 0 || abs(cents) > MAX_CENTS -> null
+        cents % 10 == 0 -> WatchTick.TEN
+        cents % 5 == 0 -> WatchTick.FIVE
+        abs(cents) < FINE_TICKS_CENTS && cents % 2 == 0 -> WatchTick.FINE
+        else -> null
+    }
 }
 
 /**
@@ -632,7 +652,7 @@ object WatchNoteName {
 
     /**
      * How large [name] is drawn, as a share of the full note size: a one-letter name in full, a
-     * solfège syllable smaller, so "Sol♯4" fits inside the arc as well as "G♯4" does.
+     * solfège syllable smaller, so "Sol♯4" fits inside the numbers as well as "G♯4" does.
      */
     fun sizeFor(name: String): Float = when (name.count { it != '♯' && it != '♭' }) {
         1 -> 1f
