@@ -42,6 +42,7 @@ class WatchMetronomeViewModelTest {
     ) : WatchMetronomeStore {
         val kept = MutableStateFlow(initial)
         var tempoWrites = 0
+        var meterWrites = 0
 
         override val choices: Flow<WatchMetronomeChoices> = flow {
             released.await()
@@ -55,6 +56,11 @@ class WatchMetronomeViewModelTest {
 
         override suspend fun setClick(click: Boolean) {
             kept.value = kept.value.copy(click = click)
+        }
+
+        override suspend fun setMeter(meter: Meter) {
+            meterWrites++
+            kept.value = kept.value.copy(meter = meter)
         }
     }
 
@@ -82,6 +88,66 @@ class WatchMetronomeViewModelTest {
     }
 
     @Test
+    fun `opens in the kept meter`() = runTest(dispatcher) {
+        val vm = viewModel(FakeStore(WatchMetronomeChoices(bpm = 96, click = false, meter = Meter.SIX_EIGHT)))
+        advanceUntilIdle()
+
+        assertEquals(Meter.SIX_EIGHT, vm.state.value.meter)
+        vm.togglePlaying()
+        runCurrent()
+        assertEquals(Meter.SIX_EIGHT, player.meter)
+    }
+
+    @Test
+    fun `a tap on the lights steps through the meters and keeps each at once`() = runTest(dispatcher) {
+        val store = FakeStore()
+        val vm = viewModel(store)
+        advanceUntilIdle()
+        assertEquals(Meter.FOUR_FOUR, vm.state.value.meter)
+
+        val seen = mutableListOf<Meter>()
+        repeat(4) {
+            vm.nextMeter()
+            runCurrent()
+            seen += vm.state.value.meter
+            assertEquals("kept at once", vm.state.value.meter, store.kept.value.meter)
+        }
+        assertEquals(listOf(Meter.SIX_EIGHT, Meter.TWO_FOUR, Meter.THREE_FOUR, Meter.FOUR_FOUR), seen)
+        assertEquals(4, store.meterWrites)
+        assertEquals("stopped, the player isn't started", 0, player.startCount)
+    }
+
+    @Test
+    fun `the meter changes live while playing, the lights waiting for the next bar`() = runTest(dispatcher) {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.togglePlaying()
+        runCurrent()
+        player.beat(0)
+        player.beat(1)
+        runCurrent()
+        assertEquals(1, vm.state.value.litBeat)
+
+        vm.nextMeter() // 6/8
+        vm.nextMeter() // 2/4
+        vm.nextMeter() // 3/4
+        runCurrent()
+        assertEquals(Meter.THREE_FOUR, player.meter)
+        assertEquals("not started again", 1, player.startCount)
+        assertTrue(vm.state.value.playing)
+        assertEquals("no light until the next beat", WatchMetronomeState.NO_BEAT, vm.state.value.litBeat)
+
+        // The fake counts beats from the start; the real player starts a new bar on the next beat.
+        val lit = mutableListOf<Int>()
+        for (i in 3L until 10L) {
+            player.beat(i)
+            runCurrent()
+            lit += vm.state.value.litBeat
+        }
+        assertEquals("the lit beat wraps at the bar of three", listOf(0, 1, 2, 0, 1, 2, 0), lit)
+    }
+
+    @Test
     fun `the bezel turns the tempo 1 BPM a step, within 30 to 250`() = runTest(dispatcher) {
         val vm = viewModel()
         advanceUntilIdle()
@@ -102,7 +168,7 @@ class WatchMetronomeViewModelTest {
     }
 
     @Test
-    fun `play starts at the tempo in four four and stop stops`() = runTest(dispatcher) {
+    fun `play starts at the tempo in four four before another meter is picked, and stop stops`() = runTest(dispatcher) {
         val vm = viewModel(FakeStore(WatchMetronomeChoices(bpm = 96, click = false)))
         advanceUntilIdle()
 
@@ -307,6 +373,20 @@ class WatchMetronomeViewModelTest {
     }
 
     @Test
+    fun `a meter picked before the kept choices arrive is kept`() = runTest(dispatcher) {
+        val store = FakeStore(WatchMetronomeChoices(bpm = 96, click = false, meter = Meter.SIX_EIGHT), released = CompletableDeferred())
+        val vm = viewModel(store)
+        runCurrent()
+        vm.nextMeter() // from the default 4/4: 6/8
+        vm.nextMeter() // 2/4
+        store.released.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(Meter.TWO_FOUR, vm.state.value.meter)
+        assertEquals(96, vm.state.value.bpm)
+    }
+
+    @Test
     fun `every beat taps the wrist while playing, the downbeat longer`() = runTest(dispatcher) {
         val taps = Collections.synchronizedList(mutableListOf<Pair<Long, Long>>())
         val vm = viewModel(taps = WatchBeatTaps(leadNanos = 0L) { beat, millis -> taps += beat.index to millis })
@@ -318,5 +398,21 @@ class WatchMetronomeViewModelTest {
         while (taps.size < 5 && System.nanoTime() < giveUpAt) Thread.sleep(10)
 
         assertEquals(listOf(0L to 250L, 1L to 150L, 2L to 150L, 3L to 150L, 4L to 250L), taps.toList())
+    }
+
+    @Test
+    fun `in six eight the wrist feels the downbeat longer and the rest as plain beats, as the phone buzzes`() = runTest(dispatcher) {
+        val taps = Collections.synchronizedList(mutableListOf<Pair<Long, Long>>())
+        val vm = viewModel(
+            FakeStore(WatchMetronomeChoices(bpm = 120, click = false, meter = Meter.SIX_EIGHT)),
+            taps = WatchBeatTaps(leadNanos = 0L) { beat, millis -> taps += beat.index to millis },
+        )
+        advanceUntilIdle()
+        vm.togglePlaying()
+        for (i in 0L until 7L) player.beat(i, heardAtNanos = System.nanoTime())
+        val giveUpAt = System.nanoTime() + 2_000_000_000L
+        while (taps.size < 7 && System.nanoTime() < giveUpAt) Thread.sleep(10)
+
+        assertEquals(listOf(250L, 150L, 150L, 150L, 150L, 150L, 250L), taps.map { it.second })
     }
 }

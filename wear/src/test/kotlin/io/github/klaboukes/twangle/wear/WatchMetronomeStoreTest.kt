@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.PreferencesSerializer
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.klaboukes.twangle.core.dsp.metronome.Meter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -77,5 +79,40 @@ class WatchMetronomeStoreTest {
         assertEquals("the click isn't on the tile", 1, asked)
         store.setTempo(97)
         assertEquals(2, asked)
+        store.setMeter(Meter.THREE_FOUR)
+        assertEquals("the meter isn't on the tile", 2, asked)
+    }
+
+    @Test
+    fun `keeps the meter with the tempo, four four before anything was kept`() = runBlocking {
+        val store = DataStoreWatchMetronomeStore(data)
+        assertEquals(Meter.FOUR_FOUR, store.choices.first().meter)
+        store.setTempo(96)
+        store.setMeter(Meter.SIX_EIGHT)
+        assertEquals(WatchMetronomeChoices(bpm = 96, click = false, meter = Meter.SIX_EIGHT), store.choices.first())
+        store.setMeter(Meter.TWO_FOUR)
+        assertEquals(Meter.TWO_FOUR, store.choices.first().meter)
+        assertEquals("by name, under the phone's key", "TWO_FOUR", data.data.first()[stringPreferencesKey("metronome_meter")])
+    }
+
+    @Test
+    fun `a meter the watch doesn't offer, or no meter at all, reads as four four`() = runBlocking {
+        val store = DataStoreWatchMetronomeStore(data)
+        for (kept in listOf("FIVE_FOUR", "SEVEN_EIGHT", "TWELVE_EIGHT", "")) {
+            data.edit { it[stringPreferencesKey("metronome_meter")] = kept }
+            assertEquals(kept, Meter.FOUR_FOUR, store.choices.first().meter)
+        }
+    }
+
+    @Test
+    fun `the meters step through two four, three four, four four and six eight, then round again`() {
+        val seen = mutableListOf<Meter>()
+        var meter = Meter.FOUR_FOUR
+        repeat(5) {
+            meter = WatchMetronomeChoices.nextMeter(meter)
+            seen += meter
+        }
+        assertEquals(listOf(Meter.SIX_EIGHT, Meter.TWO_FOUR, Meter.THREE_FOUR, Meter.FOUR_FOUR, Meter.SIX_EIGHT), seen)
+        assertEquals("one the watch doesn't offer", Meter.FOUR_FOUR, WatchMetronomeChoices.nextMeter(Meter.SEVEN_EIGHT))
     }
 }

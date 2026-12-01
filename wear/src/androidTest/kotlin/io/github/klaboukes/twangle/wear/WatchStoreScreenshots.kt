@@ -133,7 +133,7 @@ class WatchStoreScreenshots {
                                 },
                                 metronomePage = {
                                     ScreenScaffold(timeText = {}) {
-                                        WatchMetronome(METRONOME, onTurn = {}, onTempo = {}, onPlay = {}, onClick = {}, pixelsPerStep = 1f)
+                                        WatchMetronome(METRONOME, onTurn = {}, onTempo = {}, onPlay = {}, onClick = {}, onMeter = {}, pixelsPerStep = 1f)
                                     }
                                 },
                             )
