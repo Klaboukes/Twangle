@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<!--
+  Watch redesign mock-up (2026-12-01, Phase 95): the watch tuner in the phone's look (Ink, Nunito, the meter looks),
+  three faces driven by one shared reading, next to the face the watch had until then; then a rough row of the three
+  features the watch gains. #t=6 in the URL holds the reading at one moment.
+  Decided (owner, 2026-12-01): face A, Classic round, and all three features (pick what you tune, the small settings
+  list, beats per bar). ROADMAP.md, Phase 95.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>Twangle watch: a new look</title>
+<style>
+  @font-face { font-family: "Nunito"; src: url("../../core/designsystem/src/main/res/font/nunito.ttf"); font-weight: 200 1000; }
+  @font-face { font-family: "Signs"; src: url("../../core/designsystem/src/main/res/font/music_signs.ttf"); }
+  :root { --bg:#0E1116; --card:#161B22; --ink:#EEF1F5; --muted:#A8B0BC; --accent:#5FC4FF; --green:#3DDC84; }
+  html, body { background: var(--bg); color: var(--ink); margin: 0; font-family: "Nunito", sans-serif; }
+  main { max-width: 1320px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 44px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 22px; font-size: 16px; max-width: 900px; line-height: 1.45; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .row.three { grid-template-columns: repeat(3, 1fr); }
+  .card { background: var(--card); border-radius: 22px; padding: 18px 16px 18px; display: flex; flex-direction: column; align-items: center; }
+  .card.today { opacity: .82; }
+  .card.pick { box-shadow: 0 0 0 2px rgba(61,220,132,.55), 0 0 28px rgba(61,220,132,.12); }
+  .watch { width: 232px; height: 232px; border-radius: 50%; padding: 12px; background: radial-gradient(circle at 35% 30%, #3a4048, #1b1f25 60%, #0b0d10); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .watch canvas { width: 232px; height: 232px; border-radius: 50%; display: block; background: #000; }
+  .card h3 { margin: 16px 0 4px; font-size: 18px; text-align: center; }
+  .tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--green); margin-top: 12px; }
+  .tag.grey { color: var(--muted); }
+  .card p { color: var(--muted); font-size: 14px; line-height: 1.4; margin: 4px 0 0; text-align: left; width: 100%; }
+  .controls { display: flex; gap: 10px; align-items: center; margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+  button { font: inherit; font-weight: 700; color: var(--ink); background: #1F2630; border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  button:hover { background: #29323e; }
+  ul.common { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 18px 0 0; padding-left: 20px; max-width: 980px; }
+  ul.common b { color: var(--ink); }
+  .note { color: var(--muted); font-size: 14px; margin-top: 26px; max-width: 980px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The watch tuner, in the phone's look</h1>
+  <p class="lead">One made-up reading plays on all four faces: a low E that starts flat and is tuned up, then an A that starts sharp. On the left is the watch as it is today. The other three each borrow one of the phone's meter looks. Pick one; the green ring marks my recommendation.</p>
+  <div class="controls"><button id="pause">Pause</button><span id="clock"></span></div>
+
+  <div class="row">
+    <div class="card today">
+      <div class="watch"><canvas data-face="today"></canvas></div>
+      <div class="tag grey">Today</div>
+      <h3>The arc and the dot</h3>
+      <p>The system font, a plain track and one dot. Correct, but it doesn't look like the phone at all.</p>
+    </div>
+    <div class="card pick">
+      <div class="watch"><canvas data-face="classic"></canvas></div>
+      <div class="tag">A · recommended</div>
+      <h3>Classic, round</h3>
+      <p>The phone's default meter wrapped round the bezel: the same numbered scale, the green in-tune bar at the top and a needle that sweeps over it. The note stays big in the middle. Anyone who knows the phone recognises it at a glance.</p>
+    </div>
+    <div class="card">
+      <div class="watch"><canvas data-face="ring"></canvas></div>
+      <div class="tag grey">B</div>
+      <h3>Note ring</h3>
+      <p>The phone's strip of neighbouring notes as a turning bezel: the ring rolls until the note you play sits under the pointer at the top. Very watch-like, but it shows small differences less clearly than A.</p>
+    </div>
+    <div class="card">
+      <div class="watch"><canvas data-face="lights"></canvas></div>
+      <div class="tag grey">C</div>
+      <h3>Light arc</h3>
+      <p>The phone's Light arc look: 17 rays of lights over the top, lit from the middle out to how far off you are. In tune, only the middle ray glows. The showiest of the three, and calm.</p>
+    </div>
+  </div>
+
+  <ul class="common">
+    <li><b>All three new faces share:</b> the phone's font (Nunito) and its ♭ and ♯ signs, the phone's colours, and a soft green wash over the whole screen when the string is in tune, eased in and out the way the phone does it.</li>
+    <li><b>Nothing else changes:</b> the wrist tap when in tune, what TalkBack says, the tile, the complication and the metronome page a swipe away all stay as they are.</li>
+  </ul>
+
+  <h2>What the watch could gain</h2>
+  <p class="lead">These are rough sketches. The phone does far more, but most of it suits a big screen, so I'd add only these three. Each would be a step of its own.</p>
+  <div class="row three">
+    <div class="card pick">
+      <div class="watch"><canvas data-face="strings"></canvas></div>
+      <div class="tag">1 · recommended</div>
+      <h3>Pick what you tune</h3>
+      <p>Today the watch only names the note it hears. With this, a chip at the bottom (“Guitar ▾”) opens a list you turn with the crown: instrument and tuning, the phone's own list. The strings then sit as beads along the bottom of the ring, the one you're playing lit and each turning green once it's in tune. This is the biggest gap: string by string is how the phone tunes.</p>
+    </div>
+    <div class="card">
+      <div class="watch"><canvas data-face="settings"></canvas></div>
+      <div class="tag grey">2</div>
+      <h3>A small settings list</h3>
+      <p>At the end of that same list: the pitch of A (440 Hz today, fixed) for players who tune to 442 or 432, and the vibration guide's switch, which moves here from the bottom of the dial to make room for the chip.</p>
+    </div>
+    <div class="card">
+      <div class="watch"><canvas data-face="meter"></canvas></div>
+      <div class="tag grey">3</div>
+      <h3>Beats per bar</h3>
+      <p>The watch metronome only counts 4/4. A tap on the beat lights would step through 2/4, 3/4, 4/4 and 6/8, as the phone offers. Tapping the tempo in stays on the phone; on a wrist it's awkward.</p>
+    </div>
+  </div>
+  <p class="note"><b style="color:var(--ink)">Staying on the phone:</b> the strum check, the chord name, the Practice tools and ear training. They need the phone's bigger microphone and screen, and they'd crowd a watch. That was decided in October (IDEAS.md, <i>More for the watch</i>), and I'd keep it.</p>
+</main>
+
+<script>
+// ---------- colours (the watch's own WatchColors, the phone's Ink dark) ----------
+const C = { ink:'#EEF1F5', muted:'#A8B0BC', track:'#262C35', rim:'#4A515C', accent:'#5FC4FF', green:'#3DDC84', amber:'#FFB648', surface:'#1B2029' };
+const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+const mix = (a,b,t) => { const x=hex(a), y=hex(b); return `rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')})`; };
+const rgba = (h,a) => `rgba(${hex(h).join(',')},${a})`;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+// ---------- the shared reading: a script of keyframes, looped ----------
+const LOOP = 13;
+const plucks = [
+  { from: 1.0, to: 6.9, name:'E', oct:2, midi:40, keys: [[0,-34],[0.5,-20],[1.6,-13],[2.3,-12],[3.4,-3],[3.9,1.6],[4.3,0.3],[5.9,0]] },
+  { from: 7.7, to: 12.3, name:'A', oct:2, midi:45, keys: [[0,26],[0.5,17],[1.4,9],[2.1,8],[2.9,1],[3.3,0],[4.6,0]] },
+];
+function reading(t) {
+  for (const p of plucks) {
+    if (t >= p.from && t < p.to) {
+      const u = t - p.from; let c = p.keys[p.keys.length-1][1];
+      for (let i = 0; i < p.keys.length-1; i++) {
+        const [t0,c0] = p.keys[i], [t1,c1] = p.keys[i+1];
+        if (u >= t0 && u < t1) { const s = (u-t0)/(t1-t0); c = c0 + (c1-c0)*(s*s*(3-2*s)); break; }
+      }
+      c += Math.sin(t*9.1)*0.5 + Math.sin(t*23.7)*0.3;
+      return { ...p, cents: c };
+    }
+  }
+  return null;
+}
+
+// ---------- shared animated state (one per page, so all faces move as one) ----------
+const S = { t: 0, cents: 0, presence: 0, glow: 0, note: null, paused: false, last: performance.now() };
+function step(now) {
+  const dt = Math.min(0.05, (now - S.last) / 1000); S.last = now;
+  if (!S.paused) S.t = (S.t + dt) % LOOP;
+  const r = reading(S.t);
+  if (r) { S.note = r; S.cents += (r.cents - S.cents) * (1 - Math.exp(-dt*7)); }
+  S.presence += ((r ? 1 : 0) - S.presence) * (1 - Math.exp(-dt*9));
+  const inTune = r && Math.abs(r.cents) <= 3;
+  S.glow += ((inTune ? 1 : 0) - S.glow) * (1 - Math.exp(-dt*3.2));
+  S.live = r;
+  document.getElementById('clock').textContent = r ? `Hearing ${r.name}${r.oct}, ${Math.round(r.cents)} cents` : 'Nothing heard';
+}
+const tone = () => S.glow > 0.5 ? mix(C.amber, C.green, 1) : mix(C.green, C.amber, clamp((Math.abs(S.cents)-3)/12, 0, 1));
+function word() {
+  if (!S.live) return { text: 'Play a note', quiet: true };
+  const c = S.live.cents;
+  if (Math.abs(c) <= 3) return { text: 'In tune' };
+  return { text: c < 0 ? 'Tighten' : 'Loosen' };
+}
+function centsText() {
+  if (!S.note) return '';
+  const c = Math.round(S.cents);
+  if (Math.abs(c) <= 1) return '0 cents';
+  return `${Math.abs(c)} cents ${c < 0 ? 'flat' : 'sharp'}`;
+}
+
+// ---------- drawing helpers. Angles in degrees, 0 at 12 o'clock, clockwise ----------
+const rad = d => (d - 90) * Math.PI / 180;
+const pt = (cx, r, d) => [cx + r * Math.cos(rad(d)), cx + r * Math.sin(rad(d))];
+function arc(g, cx, r, d0, d1, w, col, cap='round') { g.beginPath(); g.arc(cx, cx, r, rad(d0), rad(d1)); g.lineWidth = w; g.strokeStyle = col; g.lineCap = cap; g.stroke(); }
+function line(g, a, b, w, col) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.stroke(); }
+function text(g, s, x, y, size, col, weight=700, font='Nunito') { g.font = `${weight} ${size}px ${font}, sans-serif`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+
+// The wash over the whole screen when in tune (the phone's soft colour hint), and a glow at the top.
+function wash(g, W, top=true) {
+  if (S.glow < 0.01) return;
+  g.fillStyle = rgba(C.green, 0.10 * S.glow); g.fillRect(0, 0, W, W);
+  if (top) {
+    const gr = g.createRadialGradient(W/2, W*0.12, 0, W/2, W*0.12, W*0.45);
+    gr.addColorStop(0, rgba(C.green, 0.32 * S.glow)); gr.addColorStop(1, rgba(C.green, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, W, W);
+  }
+}
+// The note, the word and the cents, in Nunito, laid out as on the watch today.
+function centre(g, W, { noteY = 0.50, size = 0.30, wordY = 0.70, centsY = 0.80, font = 'Nunito', weight = 800 } = {}) {
+  const cx = W/2;
+  if (S.note) {
+    g.globalAlpha = S.presence;
+    g.font = `${weight} ${W*size}px ${font}, sans-serif`;
+    const lw = g.measureText(S.note.name).width;
+    const ow = W*size*0.36;
+    const x0 = cx - (lw + ow*0.9)/2;
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = C.ink;
+    g.fillText(S.note.name, x0, W*noteY + W*size*0.36);
+    g.font = `${weight-100} ${W*size*0.42}px ${font}, sans-serif`; g.fillStyle = C.muted;
+    g.fillText(String(S.note.oct), x0 + lw + W*0.008, W*noteY + W*size*0.42);
+    g.globalAlpha = 1;
+  }
+  const w = word();
+  if (w.quiet) text(g, w.text, cx, W*wordY, W*0.062, C.muted, 700, font);
+  else { text(g, w.text, cx, W*wordY, W*0.078, tone(), 800, font); g.globalAlpha = S.presence; text(g, centsText(), cx, W*centsY, W*0.052, C.muted, 600, font); g.globalAlpha = 1; }
+}
+function signs(g, W, r, d) {
+  text(g, '♭', ...pt(W/2, r, -d), W*0.06, C.muted, 400, 'Signs');
+  text(g, '♯', ...pt(W/2, r, d), W*0.06, C.muted, 400, 'Signs');
+}
+// The phone's stretched scale: near the middle a cent takes more room than near the ends.
+const stretch = (c, span) => Math.sign(c) * span * Math.pow(Math.min(Math.abs(c), 50) / 50, 0.8);
+
+// ---------- the faces ----------
+const faces = {
+  today(g, W) {
+    const cx = W/2, r = W*0.43;
+    arc(g, cx, r, -140, 140, W*0.04, mix(C.track, '#3a7a58', S.glow));
+    g.beginPath(); g.arc(...pt(cx, r, 0), W*0.011, 0, 7); g.fillStyle = C.muted; g.fill();
+    if (S.presence > 0.01) {
+      const d = Math.sign(S.cents) * 140 * Math.pow(Math.min(Math.abs(S.cents),50)/50, 0.6);
+      const p = pt(cx, r, d);
+      const gr = g.createRadialGradient(...p, 0, ...p, W*0.08); gr.addColorStop(0, rgba(C.amber, .3*S.presence)); gr.addColorStop(1, rgba(C.amber,0));
+      g.fillStyle = gr; g.fillRect(0,0,W,W);
+      g.globalAlpha = S.presence; g.beginPath(); g.arc(...p, W*0.04, 0, 7); g.fillStyle = tone(); g.fill(); g.globalAlpha = 1;
+    }
+    text(g, '♭', ...pt(cx, W*0.36, -128), W*0.045, C.muted, 400, 'Signs'); text(g, '♯', ...pt(cx, W*0.36, 128), W*0.045, C.muted, 400, 'Signs');
+    centre(g, W, { font: 'Roboto, Arial', weight: 700, noteY: 0.47, size: 0.30, wordY: 0.715, centsY: 0.80 });
+    g.beginPath(); g.arc(cx, W*0.89, W*0.045, 0, 7); g.fillStyle = C.surface; g.fill();
+    g.fillStyle = C.muted; g.fillRect(cx - W*0.009, W*0.875, W*0.018, W*0.03);
+  },
+
+  classic(g, W) {
+    const cx = W/2, R = W/2, span = 125, rim = R*0.93;
+    wash(g, W);
+    // The rim and the ticks, as on the phone: fine every 2 cents up to 10, then every 5, numbers every 10.
+    arc(g, cx, rim, -span, span, W*0.004, C.rim, 'butt');
+    const band = stretch(5, span);
+    arc(g, cx, rim + W*0.004, -band, band, W*0.018, mix('#2B6447', C.green, S.glow), 'round');
+    for (let c = -50; c <= 50; c++) {
+      const fine = Math.abs(c) <= 10 && c % 2 === 0, five = c % 5 === 0, ten = c % 10 === 0;
+      if (!fine && !five) continue;
+      const d = stretch(c, span), len = ten ? R*0.10 : five ? R*0.06 : R*0.035;
+      const near = Math.abs(stretch(S.cents, span) - d) < 6 ? S.presence : 0;
+      line(g, pt(cx, rim - W*0.006, d), pt(cx, rim - W*0.006 - len, d), ten ? W*0.009 : W*0.004, mix(ten ? '#C9D0DA' : '#7C8592', C.ink, near*0.6));
+      if (ten && c !== 0) text(g, String(Math.abs(c)), ...pt(cx, R*0.71, d), W*0.042, C.muted, 800);
+    }
+    signs(g, W, R*0.86, 137);
+    // The needle: a slim hand that sweeps over the scale; its hub hides behind the note.
+    if (S.presence > 0.01) {
+      const d = stretch(S.cents, span);
+      g.globalAlpha = S.presence * 0.16; line(g, [cx, cx], pt(cx, R*0.52, d), W*0.008, tone());
+      g.globalAlpha = S.presence;
+      const gl = g.createRadialGradient(...pt(cx, rim, d), 0, ...pt(cx, rim, d), W*0.10);
+      gl.addColorStop(0, rgba(S.glow > .5 ? C.green : C.amber, 0.25)); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.fillRect(0,0,W,W);
+      const a = pt(cx, R*0.54, d), b = pt(cx, R*0.985, d);
+      line(g, a, b, W*0.014, tone());
+      g.beginPath(); g.arc(...a, W*0.016, 0, 7); g.fillStyle = tone(); g.fill();
+      g.beginPath(); g.arc(...a, W*0.006, 0, 7); g.fillStyle = '#000'; g.fill();
+      g.globalAlpha = 1;
+    }
+    centre(g, W, { noteY: 0.49, size: 0.27, wordY: 0.70, centsY: 0.79 });
+  },
+
+  ring(g, W) {
+    const cx = W/2, R = W/2, per = 52; // degrees a semitone takes on the ring
+    wash(g, W);
+    const names = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+    const pitch = (S.note ? S.note.midi : 40) + S.cents / 100;
+    // Ticks every 10 cents, a longer one at each note; the ring fades toward the bottom.
+    for (let k = -32; k <= 32; k++) {
+      const m = Math.round(pitch * 10) / 10 + k / 10;
+      const cents10 = Math.round(m * 10);
+      const d = (m - pitch) * per; if (Math.abs(d) > 150) continue;
+      const fade = clamp(1 - (Math.abs(d) - 90) / 60, 0, 1);
+      const isNote = cents10 % 10 === 0, half = cents10 % 5 === 0;
+      const len = isNote ? R*0.10 : half ? R*0.06 : R*0.035;
+      line(g, pt(cx, R*0.95, d), pt(cx, R*0.95 - len, d), isNote ? W*0.008 : W*0.004, rgba(isNote ? '#C9D0DA' : '#7C8592', fade));
+    }
+    for (let n = Math.floor(pitch) - 3; n <= Math.ceil(pitch) + 3; n++) {
+      const d = (n - pitch) * per; if (Math.abs(d) > 150) continue;
+      const fade = clamp(1 - (Math.abs(d) - 70) / 70, 0, 1);
+      const here = S.note && n === S.note.midi;
+      const col = here ? mix(C.ink, C.green, S.glow) : C.muted;
+      g.globalAlpha = fade * (here ? 1 : 0.85);
+      text(g, names[((n % 12) + 12) % 12], ...pt(cx, R*0.70, d), W*(here ? 0.066 : 0.055), col, here ? 900 : 700);
+      g.globalAlpha = 1;
+    }
+    // The fixed pointer at 12 o'clock, with the in-tune zone either side of it.
+    arc(g, cx, R*0.975, -0.06*per, 0.06*per, W*0.02, mix('#2B6447', C.green, S.glow));
+    g.beginPath(); const tip = pt(cx, R*0.80, 0);
+    g.moveTo(tip[0], tip[1]); g.lineTo(tip[0] - W*0.03, tip[1] - W*0.05); g.lineTo(tip[0] + W*0.03, tip[1] - W*0.05); g.closePath();
+    g.fillStyle = S.presence > 0.1 ? tone() : C.rim; g.fill();
+    signs(g, W, R*0.86, 137);
+    centre(g, W, { noteY: 0.50, size: 0.27, wordY: 0.71, centsY: 0.80 });
+  },
+
+  lights(g, W) {
+    const cx = W/2, R = W/2, span = 112, rays = 17, mid = 8;
+    wash(g, W);
+    const at = S.presence > 0.05 ? stretch(S.cents, span) / (span / mid) : null; // ray position, -8..8
+    for (let i = 0; i < rays; i++) {
+      const k = i - mid, d = k * span / mid;
+      let lit = 0;
+      if (at !== null) {
+        if (S.glow > 0.5) lit = k === 0 ? 1 : Math.abs(k) === 1 ? 0.25 : 0;
+        else if (Math.sign(k) === Math.sign(at) || k === 0) {
+          const dist = Math.abs(at) - Math.abs(k);
+          lit = dist >= -0.5 ? clamp(1 - Math.max(0, dist) * 0.16, 0.18, 1) : 0;
+          if (Math.abs(Math.abs(at) - Math.abs(k)) < 0.5) lit = 1;
+        }
+        lit *= S.presence;
+      }
+      const col = k === 0 ? mix(C.green, C.green, 0) : tone();
+      for (let j = 0; j < 5; j++) {
+        const r = R*(0.63 + j*0.068), p = pt(cx, r, d), size = W*(0.011 + j*0.0028);
+        if (lit > 0.02) {
+          const gl = g.createRadialGradient(...p, 0, ...p, size*3.2); gl.addColorStop(0, rgba(S.glow>.5||k===0 ? C.green : (Math.abs(S.cents)>12?C.amber:C.green), 0.35*lit)); gl.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gl; g.fillRect(p[0]-size*4, p[1]-size*4, size*8, size*8);
+        }
+        g.beginPath(); g.arc(...p, size, 0, 7);
+        g.fillStyle = lit > 0.02 ? mix(C.track, k === 0 ? C.green : tone(), lit) : (k === 0 ? '#22382C' : C.track);
+        g.fill();
+      }
+    }
+    signs(g, W, R*0.86, 132);
+    centre(g, W, { noteY: 0.51, size: 0.27, wordY: 0.715, centsY: 0.805 });
+  },
+
+  // ----- rough sketches of the features (static apart from the shared reading) -----
+  strings(g, W) {
+    faces.classic(g, W);
+    const cx = W/2, R = W/2;
+    // Six beads along the bottom of the ring: low E done (green), A playing (lit), the rest waiting.
+    const labels = ['E','A','D','G','B','E'];
+    const playingA = S.note && S.note.name === 'A';
+    labels.forEach((s, i) => {
+      const d = 152 + i * (56/5); const p = pt(cx, R*0.92, 360 - d);
+      const done = i === 0 || (i === 1 && playingA && S.glow > .5);
+      const now = (i === 1 && playingA) || (i === 0 && !playingA && S.note);
+      g.beginPath(); g.arc(...p, W*0.026, 0, 7); g.fillStyle = done ? C.green : now ? C.surface : '#11151B'; g.fill();
+      if (now && !done) { g.lineWidth = W*0.006; g.strokeStyle = C.ink; g.stroke(); }
+      text(g, s, p[0], p[1] + W*0.001, W*0.03, done ? '#06130B' : C.ink, 900);
+    });
+    // The chip that opens the list.
+    g.beginPath(); g.roundRect(cx - W*0.13, W*0.835, W*0.26, W*0.06, W*0.03); g.fillStyle = C.surface; g.fill();
+    text(g, 'Guitar ▾', cx, W*0.866, W*0.036, C.ink, 800);
+  },
+
+  settings(g, W) {
+    const cx = W/2;
+    text(g, 'What are you tuning?', cx, W*0.13, W*0.042, C.muted, 800);
+    const rows = [['Guitar · Standard', true], ['Guitar · Drop D'], ['Bass · Standard'], ['Ukulele'], ['A = 440 Hz', false, true], ['Vibration guide', false, true, true]];
+    rows.forEach(([s, on, setting, sw], i) => {
+      const y = W*(0.22 + i*0.115), w = W*(i === 0 || i === 5 ? 0.62 : 0.72);
+      g.beginPath(); g.roundRect(cx - w/2, y, w, W*0.095, W*0.047); g.fillStyle = on ? C.accent : C.surface; g.fill();
+      text(g, s, sw ? cx - W*0.05 : cx, y + W*0.048, W*0.04, on ? '#0E1116' : setting ? C.ink : C.ink, 800);
+      if (sw) { g.beginPath(); g.roundRect(cx + W*0.17, y + W*0.03, W*0.08, W*0.038, W*0.019); g.fillStyle = C.accent; g.fill(); g.beginPath(); g.arc(cx + W*0.23, y + W*0.049, W*0.014, 0, 7); g.fillStyle = '#0E1116'; g.fill(); }
+    });
+    // The crown's scroll hint at the right edge.
+    arc(g, cx, W*0.47, 60, 80, W*0.012, C.muted);
+  },
+
+  meter(g, W) {
+    const cx = W/2, R = W/2;
+    const beat = Math.floor(S.t * 2) % 3;
+    // Three beat lights round the top, as the watch draws four today.
+    for (let i = 0; i < 3; i++) {
+      const d0 = -150 + i * 100 + 8, d1 = d0 + 84;
+      arc(g, cx, R*0.86, d0, d1, W*0.035, i === beat ? (i === 0 ? C.accent : '#3B7FA8') : C.track);
+    }
+    text(g, '96', cx, W*0.46, W*0.22, C.ink, 900);
+    text(g, 'BPM', cx, W*0.585, W*0.05, C.muted, 700);
+    g.beginPath(); g.roundRect(cx - W*0.11, W*0.65, W*0.22, W*0.075, W*0.037); g.fillStyle = C.surface; g.fill();
+    text(g, '3/4', cx, W*0.689, W*0.045, C.accent, 900);
+    g.beginPath(); g.arc(cx, W*0.83, W*0.07, 0, 7); g.fillStyle = C.accent; g.fill();
+    g.fillStyle = '#0E1116'; g.fillRect(cx - W*0.022, W*0.808, W*0.044, W*0.044);
+  },
+};
+
+// ---------- the loop ----------
+const canvases = [...document.querySelectorAll('canvas[data-face]')];
+function size() { const dpr = window.devicePixelRatio || 1; canvases.forEach(c => { c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr; }); }
+size(); addEventListener('resize', size);
+function frame(now) {
+  step(now);
+  for (const c of canvases) { const g = c.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); faces[c.dataset.face](g, c.width); }
+  requestAnimationFrame(frame);
+}
+// #t=5 holds the reading at that moment (for checking a still picture).
+const held = /t=([\d.]+)/.exec(location.hash);
+if (held) { S.t = +held[1]; S.paused = true; const r = reading(S.t); if (r) { S.note = r; S.cents = r.cents; S.presence = 1; S.glow = Math.abs(r.cents) <= 3 ? 1 : 0; } }
+document.fonts.ready.then(() => requestAnimationFrame(frame));
+document.getElementById('pause').onclick = e => { S.paused = !S.paused; e.target.textContent = S.paused ? 'Play' : 'Pause'; };
+</script>
+</body>
+</html>
