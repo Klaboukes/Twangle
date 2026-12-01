@@ -6,8 +6,11 @@ import io.github.klaboukes.twangle.core.audio.AudioRecorderException
 import io.github.klaboukes.twangle.core.audio.FakeAudioRecorder
 import io.github.klaboukes.twangle.core.audio.FakeScreenReaderSpeech
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
+import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.PitchClass
+import io.github.klaboukes.twangle.core.dsp.music.Tuning
+import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.dsp.testsignals.TestSignals
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -25,12 +28,13 @@ import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.log2
+import kotlin.math.pow
 
 class WatchPitchPipelineTest {
 
     /** Every state the pipeline sends while the fake recorder plays [signal] once. */
-    private suspend fun TestScope.statesFor(signal: FloatArray, config: AudioConfig = AudioConfig()): List<WatchTunerState> =
-        WatchPitchPipeline(FakeAudioRecorder(signal, config), dspDispatcher = StandardTestDispatcher(testScheduler))
+    private suspend fun TestScope.statesFor(signal: FloatArray, config: AudioConfig = AudioConfig(), tuning: Tuning? = null): List<WatchTunerState> =
+        WatchPitchPipeline(FakeAudioRecorder(signal, config), dspDispatcher = StandardTestDispatcher(testScheduler), tuning = { tuning })
             .states().toList()
 
     private fun List<WatchTunerState>.lastDetected(): WatchTunerState.Detected {
@@ -133,20 +137,85 @@ class WatchPitchPipelineTest {
     fun `the high E plucked over a ringing low E, a little louder, is followed as on the phone in guitar mode`() = runTest {
         // A second of the low E, then the high E joins it 8.5 dB louder for half a second (the frames
         // rise about 9 dB, short of a lone pluck's 10): with the standard tuning's strings the watch
-        // shows the high E; without them it holds the low E for a second as a likely slip, longer than
-        // the high E rings here.
+        // shows the high E (without them the smoother would hold the low E for a second as a likely slip,
+        // longer than the high E rings here: PitchSmootherTest). Any note knows them, and so does the
+        // guitar's standard tuning picked, which shows it as the high E string.
         val low = TestSignals.sine(82.41f, length = 72_000, amplitude = 0.05f)
         val high = TestSignals.sine(329.63f, length = 24_000, amplitude = 0.05f * 2.66f)
         val signal = FloatArray(low.size) { low[it] + if (it >= 48_000) high[it - 48_000] else 0f } + FloatArray(48_000 / 2)
         val highE = Note.of(PitchClass.E, 4)
         val lowE = Note.of(PitchClass.E, 2)
 
-        val guitar = statesFor(signal).filterIsInstance<WatchTunerState.Detected>()
-        assertTrue("the low E first: $guitar", guitar.first().note == lowE)
-        assertTrue("never showed the high E: $guitar", guitar.any { it.note == highE })
-        val anyNote = WatchPitchPipeline(FakeAudioRecorder(signal), dspDispatcher = StandardTestDispatcher(testScheduler), tuning = null)
-            .states().toList().filterIsInstance<WatchTunerState.Detected>()
-        assertTrue("without strings it showed the high E: $anyNote", anyNote.none { it.note == highE })
+        val anyNote = statesFor(signal).filterIsInstance<WatchTunerState.Detected>()
+        assertTrue("the low E first: $anyNote", anyNote.first().note == lowE)
+        assertTrue("never showed the high E: $anyNote", anyNote.any { it.note == highE })
+        val guitar = statesFor(signal, tuning = Tunings.STANDARD).filterIsInstance<WatchTunerState.Detected>()
+        assertEquals("the low E string first: $guitar", 0, guitar.first().string)
+        assertTrue("never showed the high E string: $guitar", guitar.any { it.note == highE && it.string == 5 })
+    }
+
+    // Phase 95: a tuning picked, its strings picked by themselves as on the phone.
+
+    @Test
+    fun `with a tuning picked a flat A string reads as the A string, its cents against it`() = runTest {
+        // The A string 18 cents flat (A2 is 110 Hz).
+        val reading = statesFor(TestSignals.sawtooth(110f * 2f.pow(-18f / 1200f), length = 48_000), tuning = Tunings.STANDARD).lastDetected()
+
+        assertEquals(Note.of(PitchClass.A, 2), reading.note)
+        assertEquals(1, reading.string)
+        assertTrue("read ${reading.cents}", abs(reading.cents + 18) <= 1)
+    }
+
+    @Test
+    fun `a string tuned far off reads against its string, beyond 50 cents`() = runTest {
+        // Drop D's low string still at E (two semitones sharp of D2): the nearest string is D2, +200 cents.
+        val reading = statesFor(TestSignals.sawtooth(82.41f, length = 48_000), tuning = Tunings.DROP_D).lastDetected()
+
+        assertEquals(0, reading.string)
+        assertEquals(Note.of(PitchClass.D, 2), reading.note)
+        assertTrue("read ${reading.cents}", abs(reading.cents - 200) <= 1)
+    }
+
+    @Test
+    fun `the octave above a string reads as that string`() = runTest {
+        // The G string, then heard an octave high (G4, 392 Hz, as a phone's mic can hear it): still the G string, in
+        // tune, as on the phone, never the high E three semitones under it.
+        val signal = TestSignals.sine(196f, length = 48_000) + TestSignals.sine(392f, length = 48_000)
+        val readings = statesFor(signal, tuning = Tunings.STANDARD).filterIsInstance<WatchTunerState.Detected>()
+
+        assertTrue("$readings", readings.all { it.string == 3 && it.note == Note.of(PitchClass.G, 3) })
+        assertEquals(0, readings.last().cents)
+        assertTrue(readings.last().inTune)
+    }
+
+    @Test
+    fun `a bass listens low enough for its B string on a 16 kHz watch`() = runTest {
+        // The 5-string bass's B0 (30.9 Hz), below the standard range's 62 Hz: the low range reaches it.
+        val rate = 16_000
+        val bass = Instruments.BASS_5.defaultTuning
+        val states = statesFor(TestSignals.sawtooth(30.87f, length = rate * 2, sampleRate = rate), AudioConfig.forSampleRate(rate), tuning = bass)
+        val reading = states.lastDetected()
+
+        assertEquals(0, reading.string)
+        assertTrue("read ${reading.cents}", abs(reading.cents) <= 1)
+    }
+
+    @Test
+    fun `a new pick lets go of the reading at once and reads the next string against the new tuning`() = runTest {
+        // Two seconds of A2; the guitar is picked after about 1.4 s (the tuning is read once a frame, ≈ 21 ms).
+        var frames = 0
+        val pipeline = WatchPitchPipeline(
+            FakeAudioRecorder(TestSignals.sine(110f, length = 96_000)),
+            dspDispatcher = StandardTestDispatcher(testScheduler),
+            tuning = { if (frames++ < 66) null else Tunings.STANDARD },
+        )
+        val states = pipeline.states().toList()
+        val beforePick = states.filterIsInstance<WatchTunerState.Detected>().first()
+        val afterPick = states.dropWhile { it !is WatchTunerState.Detected || it.string == null }
+
+        assertEquals("a note first: $states", null, beforePick.string)
+        assertEquals("the reading went at once: $states", WatchTunerState.Listening, states[states.indexOf(afterPick.first()) - 1])
+        assertEquals(1, afterPick.lastDetected().string)
     }
 
     @Test

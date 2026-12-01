@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -272,3 +273,52 @@ internal fun mix(a: Color, b: Color, t: Float): Color = Color(
 
 /** A mark on the watch's scale: the tens (numbered), the fives, and the fine ones every 2 cents near the note. */
 enum class WatchTick { TEN, FIVE, FINE }
+
+/**
+ * The strings of the tuning picked (Phase 95, `faces.strings` of the mock-up), as beads along the bottom of the ring in
+ * the scale's opening, the thickest string on the left as the player holds the instrument: each its letter ([labels],
+ * in the tuning's spelling) on a dark bead, the one [playing] lit (a lighter bead ringed in ink), each in [tuned] green.
+ * Drawn only: TalkBack hears the strings from the screen's own node. The letters are measured once per size and labels;
+ * a change of the string played or the tuned ones redraws only this layer.
+ */
+@Composable
+internal fun BoxScope.StringBeads(labels: List<AnnotatedString>, playing: Int?, tuned: Set<Int>) {
+    val measurer = rememberTextMeasurer()
+    Spacer(
+        Modifier.matchParentSize().drawWithCache {
+            val d = size.minDimension
+            val n = labels.size
+            val step = WatchDial.beadStep(n)
+            val radius = WatchDial.beadSize(n) * d
+            val ring = Stroke(d * WatchDial.BEAD_RING)
+            val places = Array(n) { pointAt(size.center, d * WatchDial.BEAD_RADIUS, WatchDial.beadDegrees(it, n, step)) }
+            val style = TextStyle(fontFamily = WatchFont, fontWeight = FontWeight.ExtraBold, fontSize = (d * WatchDial.BEAD_TEXT).toSp())
+            // A long name (Sol♯ in solfège) is set smaller to fit its bead.
+            val texts = Array(n) { i ->
+                val full = measurer.measure(labels[i], style)
+                val room = radius * 2f * WatchDial.BEAD_TEXT_ROOM
+                if (full.size.width <= room) full else measurer.measure(labels[i], style.copy(fontSize = style.fontSize * (room / full.size.width)))
+            }
+            onDrawBehind {
+                for (i in 0 until n) {
+                    val done = i in tuned
+                    val now = i == playing
+                    val fill = when {
+                        done -> WatchColors.inTune
+                        now -> WatchColors.surface
+                        else -> WatchColors.beadWaiting
+                    }
+                    drawCircle(fill, radius, places[i])
+                    if (now) drawCircle(WatchColors.ink, radius, places[i], style = ring)
+                    val text = texts[i]
+                    val ink = when {
+                        done -> WatchColors.onInTune
+                        now -> WatchColors.ink
+                        else -> WatchColors.muted
+                    }
+                    drawText(text, color = ink, topLeft = Offset(places[i].x - text.size.width / 2f, places[i].y - text.size.height / 2f))
+                }
+            }
+        },
+    )
+}

@@ -13,9 +13,11 @@ import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.dsp.pitch.AnalysisSettings
 import io.github.klaboukes.twangle.core.dsp.pitch.PitchChain
+import io.github.klaboukes.twangle.core.dsp.pitch.PitchRange
 import io.github.klaboukes.twangle.core.dsp.pitch.SignalGate
 import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneDetector
 import io.github.klaboukes.twangle.core.dsp.smoothing.PitchSmoother
+import io.github.klaboukes.twangle.core.dsp.smoothing.StringTracker
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -31,11 +33,18 @@ import kotlin.math.roundToInt
  * [PitchSmoother] → note and cents (docs/architecture/signal-pipeline.md), and
  * the phone's [InTuneDetector] (within 5 cents for 300 ms, released past 7) for the in-tune ring.
  *
- * The watch names any note, but is worn by a player with a guitar, so its smoother knows the strings of [tuning]
- * (standard tuning; the watch has no tuning to pick) as the phone's does in guitar mode: the next string plucked over
- * the last one still ringing, two octaves or a twelfth away (low E → high E, low E → B, A → high E), is followed as soon
- * as its frames rise 7 dB, rather than held for a second as a likely slip (`PitchSmoother.strings`,
- * docs/architecture/signal-pipeline.md, *Smoothing*).
+ * With Any note ([tuning] null) the watch names any note, but is worn by a player with a guitar, so its smoother knows
+ * the strings of standard tuning as the phone's does in guitar mode: the next string plucked over the last one still
+ * ringing, two octaves or a twelfth away (low E → high E, low E → B, A → high E), is followed as soon as its frames rise
+ * 7 dB, rather than held for a second as a likely slip (`PitchSmoother.strings`, docs/architecture/signal-pipeline.md,
+ * *Smoothing*).
+ *
+ * With a tuning picked (Phase 95, [tuning], read every frame so a new pick takes effect on the next) the watch tunes as
+ * the phone does in guitar mode: the smoother knows that tuning's strings, the string played is picked by itself
+ * ([StringTracker], the phone's), and the note shown is that string's, its cents measured against it, unwrapped, an
+ * octave-off reading folded onto it. A tuning whose lowest string needs it (a bass, a cello, a 7-string) listens in the
+ * low range ([PitchRange.forLowestNote]: the longer window, twice the CPU), as on the phone. A new pick starts afresh:
+ * the reading shown goes at once.
  *
  * Frame sizes follow the recorder's sample rate ([AnalysisSettings.forSampleRate]), so a watch
  * that records at 16 kHz gets the same ≈ 85 ms window and ≈ 21 ms hop as a phone at 48 kHz, also
@@ -76,13 +85,14 @@ class WatchPitchPipeline(
     private val screenReaderSpeech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
     private val guideVibrator: WatchGuideVibrator = WatchGuideVibrator.NONE,
     private val guideOn: () -> Boolean = { false },
-    private val tuning: Tuning? = Tunings.STANDARD,
+    private val tuning: () -> Tuning? = { null },
 ) {
 
     /** [WatchTunerState.Listening] first, then each change of the reading. Failures end the flow. */
     fun states(): Flow<WatchTunerState> = flow {
         var analysis = Analysis(supportedRate())
-        val smoother = PitchSmoother().also { it.strings = tuning }
+        val smoother = PitchSmoother()
+        val strings = StringTracker()
         val mapper = NoteMapper(a4Hz)
         val inTune = InTuneDetector()
         val guide = VibrationGuide(GuideTiming.WATCH)
@@ -91,6 +101,11 @@ class WatchPitchPipeline(
         var shownMidi = NO_NOTE
         var shownCents = 0
         var shownInTune = false
+        var shownString = NO_STRING
+        var picked = tuning()
+        var range = rangeFor(picked, mapper)
+        smoother.strings = picked ?: Tunings.STANDARD
+        analysis.listenIn(range)
         // Frames still to pass by: the motor (the in-tune tap or the guide's pulse) may be heard.
         var tapFrames = 0
         // Frames still to pass by: a screen reader's voice plays, or its echo may still be in the room.
@@ -128,7 +143,7 @@ class WatchPitchPipeline(
                         first = false
                         // The microphone may have opened at another rate than expected (AudioRecorder.config).
                         val rate = supportedRate()
-                        if (rate != analysis.rate) analysis = Analysis(rate)
+                        if (rate != analysis.rate) analysis = Analysis(rate).also { it.listenIn(range) }
                     }
                     val chain = analysis.chain
                     val frameSeconds = analysis.frameSeconds
@@ -137,6 +152,17 @@ class WatchPitchPipeline(
                     while (pos < chunk.size) {
                         pos += chain.push(chunk, pos, chunk.size - pos)
                         if (!chain.isFrameReady) continue
+                        val now = tuning()
+                        if (now !== picked) {
+                            // Another tuning (or Any note) picked: start afresh, letting go of the reading shown at once.
+                            picked = now
+                            smoother.strings = now ?: Tunings.STANDARD
+                            smoother.reset()
+                            strings.reset()
+                            range = rangeFor(now, mapper)
+                            analysis.listenIn(range)
+                            lostFrames = holdFrames
+                        }
                         val guided = guideOn()
                         if (speaking.value) spokenFrames = analysis.speechTailFrames + 1
                         if (spokenFrames > 0) {
@@ -170,20 +196,39 @@ class WatchPitchPipeline(
                             continue
                         }
                         lostFrames = 0
-                        val midi = if (smoother.hasReading) smoother.note.midi else NO_NOTE
-                        val cents = if (smoother.hasReading) smoother.cents.roundToInt() else 0
-                        // A new note (or none) has to earn "in tune" again, as on the phone; the same note
+                        // The target: the nearest note, or with a tuning picked the string being played, as on the phone.
+                        val strung = picked
+                        var midi = NO_NOTE
+                        var exactCents = 0f
+                        var string = NO_STRING
+                        if (!smoother.hasReading) {
+                            strings.reset()
+                        } else if (strung == null) {
+                            midi = smoother.note.midi
+                            exactCents = smoother.cents
+                        } else {
+                            string = strings.track(smoother.midi, strung)
+                            midi = strung.strings[string].midi
+                            exactCents = strung.centsFromString(StringTracker.onString(smoother.midi, midi), string)
+                        }
+                        val cents = exactCents.roundToInt()
+                        // A new note or string (or none) has to earn "in tune" again, as on the phone; the same note
                         // back after a dropout keeps it.
-                        if (midi != shownMidi) inTune.reset()
-                        val isInTune = midi != NO_NOTE && inTune.update(smoother.cents, frameSeconds)
-                        if (midi != shownMidi || cents != shownCents || isInTune != shownInTune) {
+                        if (midi != shownMidi || string != shownString) inTune.reset()
+                        val isInTune = midi != NO_NOTE && inTune.update(exactCents, frameSeconds)
+                        if (midi != shownMidi || string != shownString || cents != shownCents || isInTune != shownInTune) {
                             // The screen taps as the note comes in tune, unless the guide's buzz says so instead.
                             if (isInTune && !shownInTune && !guided) tapFrames = analysis.tapFrames
                             shownMidi = midi
+                            shownString = string
                             shownCents = cents
                             shownInTune = isInTune
                             emit(
-                                if (midi == NO_NOTE) WatchTunerState.Listening else WatchTunerState.Detected(Note(midi), cents, isInTune),
+                                if (midi == NO_NOTE) {
+                                    WatchTunerState.Listening
+                                } else {
+                                    WatchTunerState.Detected(Note(midi), cents, isInTune, string.takeIf { it != NO_STRING })
+                                },
                             )
                         }
                         guideFrame(guided)
@@ -207,38 +252,52 @@ class WatchPitchPipeline(
     private class Analysis(val rate: Int) {
         private val settings = AnalysisSettings.forSampleRate(rate)
 
-        // The phone's frame chain, in the standard range only (no hum canceller: its 62 Hz floor keeps hum out).
+        // The phone's frame chain: the standard range (no hum canceller: its 62 Hz floor keeps hum out), or the low
+        // range for a tuning that needs it ([listenIn]; its longer window and hum canceller made the first time).
         val chain = PitchChain(rate)
         val frameSeconds = settings.hopSeconds
         val holdFrames = ceil(HOLD_SECONDS / frameSeconds).toInt()
 
-        private val windowSeconds = settings.windowSize.toFloat() / rate
+        private val standard = MotorFrames(settings.windowSize.toFloat() / rate, frameSeconds)
+        private val low = MotorFrames(AnalysisSettings.forSampleRate(rate, PitchRange.LOW).windowSize.toFloat() / rate, frameSeconds)
+        private var motor = standard
 
-        // Every frame whose window may hold some of the tap's buzz.
-        val tapFrames = ceil((TAP_SECONDS + windowSeconds) / frameSeconds).toInt()
+        /** Listens in [range] from the next frame on: the chain's window, and how long the motor may be heard in it. */
+        fun listenIn(range: PitchRange) {
+            if (chain.range != range) chain.range = range
+            motor = if (range == PitchRange.LOW) low else standard
+        }
 
-        // The same for each of the guide's pulses: its length on the motor plus the tap's margins.
-        private val tightenFrames = motorFrames(GuideTiming.WATCH.tapSeconds)
-        private val loosenFrames = motorFrames(GuideTiming.WATCH.pairLengthSeconds)
-        private val buzzFrames = motorFrames(GuideTiming.WATCH.buzzSeconds)
+        /** Every frame whose window may hold some of the tap's buzz. */
+        val tapFrames: Int get() = motor.tap
 
         /** How many frames from now may hear [pulse] on the motor. */
         fun guideFrames(pulse: GuidePulse): Int = when (pulse) {
             GuidePulse.NONE -> 0
-            GuidePulse.TIGHTEN -> tightenFrames
-            GuidePulse.LOOSEN -> loosenFrames
-            GuidePulse.IN_TUNE -> buzzFrames
+            GuidePulse.TIGHTEN -> motor.tighten
+            GuidePulse.LOOSEN -> motor.loosen
+            GuidePulse.IN_TUNE -> motor.buzz
         }
-
-        private fun motorFrames(drivenSeconds: Float): Int =
-            ceil((MOTOR_MARGIN_SECONDS + drivenSeconds + windowSeconds) / frameSeconds).toInt()
 
         // A screen reader's voice's tail (its echo, one window).
         val speechTailFrames = ScreenReaderSpeech.tailFrames(frameSeconds)
     }
 
+    /** How many frames of [frameSeconds] may hear the motor, with a window of [windowSeconds]: the tap, and each of the guide's pulses (its length on the motor plus the tap's margins). */
+    private class MotorFrames(windowSeconds: Float, frameSeconds: Float) {
+        val tap = ceil((TAP_SECONDS + windowSeconds) / frameSeconds).toInt()
+        val tighten = ceil((MOTOR_MARGIN_SECONDS + GuideTiming.WATCH.tapSeconds + windowSeconds) / frameSeconds).toInt()
+        val loosen = ceil((MOTOR_MARGIN_SECONDS + GuideTiming.WATCH.pairLengthSeconds + windowSeconds) / frameSeconds).toInt()
+        val buzz = ceil((MOTOR_MARGIN_SECONDS + GuideTiming.WATCH.buzzSeconds + windowSeconds) / frameSeconds).toInt()
+    }
+
     private companion object {
         const val NO_NOTE = Int.MIN_VALUE
+        const val NO_STRING = -1
+
+        /** How low [tuning] needs the watch to listen: the low range when its lowest string is below the standard range's reach, as on the phone (`TunerOptions.pitchRange`). */
+        fun rangeFor(tuning: Tuning?, mapper: NoteMapper): PitchRange =
+            if (tuning == null) PitchRange.STANDARD else PitchRange.forLowestNote(mapper.frequencyOf(tuning.lowestNote))
 
         /**
          * How long a lost note stays on screen, on top of the smoother's own hold: as long as the

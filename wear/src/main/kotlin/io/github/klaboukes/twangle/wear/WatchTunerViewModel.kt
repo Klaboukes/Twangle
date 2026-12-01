@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.klaboukes.twangle.core.audio.AudioRecorder
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
+import io.github.klaboukes.twangle.core.dsp.music.Instruments
+import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,7 +15,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -29,6 +34,10 @@ import kotlinx.coroutines.launch
  * The vibration guide (Phase 85) is [guideOn]: the player's choice kept in [store], else on while a screen reader is.
  * While it is on, [guideVibrator] taps the wrist as the pipeline says, and only while the tuner is on screen ([setShown])
  * and listening; the screen's in-tune tap gives way to its long buzz.
+ *
+ * What the player tunes (Phase 95) is [tuning]: the preset picked from `:core:dsp`'s `Instruments` ([pickTuning]),
+ * kept in [store], or null for Any note; the pipeline reads it every frame. [tunedStrings] are the strings of it that
+ * have been in tune since the tuner was last opened ([shown]) or the tuning picked, so their beads stay green.
  */
 class WatchTunerViewModel(
     recorder: AudioRecorder,
@@ -43,6 +52,16 @@ class WatchTunerViewModel(
     val guideOn: StateFlow<Boolean> = combine(store.vibrationGuide, screenReaderSpeech.screenReaderOn) { choice, reader -> watchVibrationGuideOn(choice, reader) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** The tuning picked, null for Any note (the default, and for an id no preset has any more). */
+    val tuning: StateFlow<Tuning?> = store.tuning.map { id -> id?.let(Instruments::tuningById) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val tuned = MutableStateFlow(WatchTunedStrings())
+
+    /** The strings of [tuning] (by index) that have been in tune since the tuner was opened or the tuning picked. */
+    val tunedStrings: StateFlow<Set<Int>> = combine(tuned, tuning) { kept, now -> kept.of(now) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
     /** Whether the tuner's page is shown ([setShown]): the guide plays only then. */
     @Volatile
     private var shown = true
@@ -53,6 +72,7 @@ class WatchTunerViewModel(
         screenReaderSpeech = screenReaderSpeech,
         guideVibrator = guideVibrator,
         guideOn = { guideOn.value && shown },
+        tuning = { tuning.value },
     )
     private val attempt = MutableStateFlow(0)
     private val screenOn = MutableStateFlow(true)
@@ -67,6 +87,7 @@ class WatchTunerViewModel(
                 flowOf(WatchTunerState.Listening)
             }
         }
+        .onEach { reading -> tuned.update { it.after(reading, tuning.value) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), WatchTunerState.Listening)
 
     /** Whether the watch's screen is on and interactive (not off, not ambient). */
@@ -87,6 +108,13 @@ class WatchTunerViewModel(
      */
     fun shown() {
         if (state.value is WatchTunerState.Failed) retry()
+        // A new visit tunes afresh: every bead waits again.
+        tuned.value = WatchTunedStrings()
+    }
+
+    /** The player picks [tuning] to tune, or Any note (null); kept on the watch. */
+    fun pickTuning(tuning: Tuning?) {
+        viewModelScope.launch { store.setTuning(tuning?.id) }
     }
 
     /**

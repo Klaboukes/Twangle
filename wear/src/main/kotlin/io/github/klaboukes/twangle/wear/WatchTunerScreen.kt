@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
@@ -28,24 +26,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorProducer
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
@@ -76,6 +71,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import io.github.klaboukes.twangle.core.dsp.music.Notation
 import io.github.klaboukes.twangle.core.dsp.music.Note
+import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.pow
@@ -150,12 +146,22 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
         ReportShown(viewModel::setShown)
         val state by viewModel.state.collectAsStateWithLifecycle()
         val guideOn by viewModel.guideOn.collectAsStateWithLifecycle()
+        val tuning by viewModel.tuning.collectAsStateWithLifecycle()
+        val tuned by viewModel.tunedStrings.collectAsStateWithLifecycle()
         // One soft tap on the wrist as the note comes in tune, as the face turns green; with the vibration
         // guide on, its long buzz says so instead (never both).
         WatchInTuneTapEffect(state, guideOn = guideOn)
         // The scale runs along the edge, where the time would be, so the tuner leaves it out.
         ScreenScaffold(timeText = {}) {
-            WatchTuner(state, onRetry = viewModel::retry, guideOn = guideOn, onGuide = viewModel::setVibrationGuide)
+            WatchTuner(
+                state,
+                onRetry = viewModel::retry,
+                guideOn = guideOn,
+                onGuide = viewModel::setVibrationGuide,
+                tuning = tuning,
+                tunedStrings = tuned,
+                onPickTuning = viewModel::pickTuning,
+            )
         }
     } else {
         ScreenScaffold {
@@ -186,9 +192,13 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
  * "Tighten, A sharp 2, 12 cents flat", "In tune, E 2" or "Play a note" ([spokenWatchReading]), paced as on the phone by [speech]
  * ([WatchPacedSpeech]); the texts on screen are hidden from it.
  *
- * The tuner's one setting sits small at the bottom, in the scale's opening: the vibration guide's switch (Phase 85,
- * [guideOn], flipped through [onGuide]), a round button with a vibrating watch in it, lit in the accent while on, as the
- * metronome's speaker. TalkBack hears it as the switch "Vibration guide", on or off.
+ * What the watch tunes (Phase 95) sits small at the bottom, in the scale's opening: a chip, "Guitar ▾" or "Any note ▾"
+ * ([TuningChip]), that opens the list of the phone's instruments and tunings ([TuningList]), [onPickTuning] taking the
+ * pick. With a [tuning] picked its strings sit as beads along the bottom of the ring ([StringBeads]), the one being
+ * played lit and each of [tunedStrings] green; the note, word and cents then belong to that string, written in the
+ * tuning's spelling (E♭ in Half step down), and "Play a string" stands in for "Play a note", as on the phone. TalkBack
+ * hears the chip as a button ("Guitar, Drop D") and the beads as one line, "Strings: E 2 tuned, A 2, …". The list ends
+ * with the vibration guide's switch (Phase 85, [guideOn], flipped through [onGuide]), moved there from the dial.
  */
 @Composable
 fun WatchTuner(
@@ -197,6 +207,9 @@ fun WatchTuner(
     speech: WatchPacedSpeech = rememberWatchPacedSpeech(),
     guideOn: Boolean = false,
     onGuide: (Boolean) -> Unit = {},
+    tuning: Tuning? = null,
+    tunedStrings: Set<Int> = emptySet(),
+    onPickTuning: (Tuning?) -> Unit = {},
 ) {
     if (state is WatchTunerState.Failed) {
         Message(
@@ -217,9 +230,12 @@ fun WatchTuner(
     val held = remember { HeldWatchWord() }
     // Once per reading: the word near the note keeps the direction it had.
     val word = remember(detected) { held.next(detected) }
-    val playNote = stringResource(R.string.wear_play_note)
+    // With a tuning picked the reading is of a string, as on the phone: "Play a string" while none is heard.
+    val playNote = stringResource(if (tuning != null) R.string.wear_play_string else R.string.wear_play_note)
+    // A string is written as its tuning writes it (E♭ in Half step down); any other note in sharps.
+    val spelling = tuning.takeIf { detected?.string != null }
     val spoken = watchPacedSpeech(
-        text = if (detected != null) spokenWatchReading(detected, word) else playNote,
+        text = if (detected != null) spokenWatchReading(detected, word, spelling) else playNote,
         key = detected?.let { watchReadingKey(it, word) },
         speech = speech,
     )
@@ -277,7 +293,7 @@ fun WatchTuner(
             modifier = Modifier.absoluteOffset(y = dial * WatchDial.NOTE_Y),
             label = "note",
         ) { shown ->
-            if (shown != null) NoteName(shown.note, dial) else Box(Modifier)
+            if (shown != null) NoteName(shown.note, dial, tuning.takeIf { shown.string != null }) else Box(Modifier)
         }
         val wordText = when {
             detected == null -> playNote
@@ -323,57 +339,48 @@ fun WatchTuner(
                     .semantics { hideFromAccessibility() },
             )
         }
-        GuideSwitch(guideOn, onGuide, dial)
+        if (tuning != null) {
+            val notation = Notation.forLanguage(locale.language)
+            val labels = remember(tuning, notation) { WatchTunings.stringNames(tuning, notation).map(::noteNameText) }
+            StringBeads(labels, playing = detected?.string, tuned = tunedStrings)
+            StringsForTalkBack(tuning, notation, tunedStrings, dial)
+        }
+        var listOpen by rememberSaveable { mutableStateOf(false) }
+        TuningChip(tuning, dial, onOpen = { listOpen = true })
+        TuningList(
+            open = listOpen,
+            tuning = tuning,
+            guideOn = guideOn,
+            onPick = { picked ->
+                onPickTuning(picked)
+                listOpen = false
+            },
+            onGuide = onGuide,
+            onClose = { listOpen = false },
+        )
     }
 }
 
 /**
- * The vibration guide's switch, small in the scale's opening under the cents: its touch area wider and taller than the
- * circle drawn, reaching down to the screen's edge, clear of the cents above it.
+ * The beads' words for TalkBack, which can't see the drawing: one line over the bottom of the ring, "Strings: E 2
+ * tuned, A 2, D 3, G 3, B 3, E 4", each string as the phone says it, the ones in [tuned] marked.
  */
 @Composable
-private fun GuideSwitch(on: Boolean, onGuide: (Boolean) -> Unit, dial: Dp) {
-    val label = stringResource(R.string.wear_vibration_guide)
+private fun StringsForTalkBack(tuning: Tuning, notation: Notation, tuned: Set<Int>, dial: Dp) {
+    val names = rememberWatchNoteNameSpeech()
+    val tunedPattern = stringResource(R.string.wear_spoken_string_tuned)
+    val line = tuning.strings.withIndex().joinToString(", ") { (i, note) ->
+        val said = "${names.name(notation.nameIn(tuning, note.pitchClass))} ${note.octave}"
+        if (i in tuned) tunedPattern.format(said) else said
+    }
+    val spoken = stringResource(R.string.wear_spoken_strings, line)
     Box(
         Modifier
-            .absoluteOffset(y = dial * WatchDial.GUIDE_Y)
-            .size(width = dial * WatchDial.GUIDE_TOUCH_WIDTH, height = dial * WatchDial.GUIDE_TOUCH_HEIGHT)
-            .testTag(WatchDial.GUIDE_TAG)
-            .toggleable(value = on, role = Role.Switch, onValueChange = onGuide)
-            .semantics { contentDescription = label },
-    ) {
-        Canvas(Modifier.fillMaxSize()) { drawGuideSwitch(on, dial.toPx()) }
-    }
-}
-
-/**
- * The guide switch's circle and sign, centred in this box at the top of its touch area, sized to the [dial]: a small
- * watch (a rounded body with a strap stub above and below), with two short lines either side while on, as it buzzes;
- * off, the watch alone in the muted colour on a plain circle (the metronome speaker's way).
- */
-private fun DrawScope.drawGuideSwitch(on: Boolean, dial: Float) {
-    val r = dial * WatchDial.GUIDE_RADIUS
-    val c = Offset(center.x, r + dial * WatchDial.GUIDE_TOP)
-    if (on) {
-        drawCircle(WatchColors.accent.copy(alpha = WatchDial.GUIDE_ON_FILL), r, c)
-        drawCircle(WatchColors.accent, r, c, style = Stroke(dial * WatchDial.GUIDE_RING))
-    } else {
-        drawCircle(WatchColors.surface, r, c)
-    }
-    val colour = if (on) WatchColors.accent else WatchColors.muted
-    val u = dial * WatchDial.GUIDE_ICON
-    // The strap, then the body over it.
-    drawRoundRect(colour, topLeft = Offset(c.x - u * 0.3f, c.y - u), size = Size(u * 0.6f, u * 2f), cornerRadius = CornerRadius(u * 0.15f))
-    drawRoundRect(colour, topLeft = Offset(c.x - u * 0.5f, c.y - u * 0.6f), size = Size(u, u * 1.2f), cornerRadius = CornerRadius(u * 0.3f))
-    if (on) {
-        val line = u * 0.16f
-        for (side in floatArrayOf(-1f, 1f)) {
-            for (step in floatArrayOf(0.8f, 1.15f)) {
-                val x = c.x + side * u * step
-                drawLine(colour, Offset(x, c.y - u * 0.35f), Offset(x, c.y + u * 0.35f), line, StrokeCap.Round)
-            }
-        }
-    }
+            .absoluteOffset(y = dial * WatchDial.BEADS_Y)
+            .size(width = dial * WatchDial.BEADS_WIDTH, height = dial * WatchDial.BEADS_HEIGHT)
+            .testTag(WatchDial.BEADS_TAG)
+            .clearAndSetSemantics { contentDescription = spoken },
+    )
 }
 
 /** Tells [setShown] whether the tuner's page shows: true once started, false when stopped or gone from the composition. */
@@ -418,15 +425,18 @@ internal fun inTuneWord(): String {
 /** [text] with its first letter as a capital in [locale] ("akortlu" → "Akortlu"); scripts without capitals stay as they are. */
 internal fun capitalised(text: String, locale: Locale): String = text.replaceFirstChar { it.titlecase(locale) }
 
-/** The note (letter large, octave small beside it), sized to the [dial]. Hidden from TalkBack, which hears the spoken layer. */
+/**
+ * The note (letter large, octave small beside it), sized to the [dial]; a string of [tuning] in its spelling. Hidden
+ * from TalkBack, which hears the spoken layer.
+ */
 @Composable
-private fun NoteName(note: Note, dial: Dp) {
+private fun NoteName(note: Note, dial: Dp, tuning: Tuning?) {
     val density = LocalDensity.current
     fun Dp.fixedSp() = with(density) { toSp() }
     val locale = LocalConfiguration.current.locales[0]
     // Written as players of the watch's language usually write notes (Do Re Mi in French, H in
     // German); the watch has no notation setting.
-    val name = WatchNoteName.letter(note, Notation.forLanguage(locale.language))
+    val name = WatchNoteName.letter(note, Notation.forLanguage(locale.language), tuning)
     // A note name reads "A4" in every language, so the octave stays right of the letter in
     // right-to-left languages too.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -453,15 +463,16 @@ private fun NoteName(note: Note, dial: Dp) {
 }
 
 /**
- * A note name with its ♯ set as on the phone (`musicText` in `:core:designsystem`): from the same
- * cut of Noto Sans Symbols, smaller than the letter and raised, so "C♯" reads as one name.
+ * A note name with its ♯ or ♭ set as on the phone (`musicText` in `:core:designsystem`): from the same
+ * cut of Noto Sans Symbols, smaller than the letter and raised, so "C♯" reads as one name; the ♭, a shorter
+ * glyph, a little larger and lifted less, as the phone sets it.
  */
-private fun noteNameText(name: String): AnnotatedString = buildAnnotatedString {
+internal fun noteNameText(name: String): AnnotatedString = buildAnnotatedString {
     for (c in name) {
-        if (c == '♯') {
-            withStyle(RaisedSharp) { append(c) }
-        } else {
-            append(c)
+        when (c) {
+            '♯' -> withStyle(RaisedSharp) { append(c) }
+            '♭' -> withStyle(RaisedFlat) { append(c) }
+            else -> append(c)
         }
     }
 }
@@ -470,6 +481,14 @@ private val RaisedSharp = SpanStyle(
     fontFamily = WatchMusicSigns,
     fontSize = 0.7f.em,
     baselineShift = BaselineShift(0.5f),
+    letterSpacing = 0.sp,
+)
+
+/** The phone's ♭ is 1.28 times its ♯ (`RAISED_FLAT_SIZE` against `RAISED_SIGN_SIZE`) and lifted about half as much. */
+private val RaisedFlat = SpanStyle(
+    fontFamily = WatchMusicSigns,
+    fontSize = 0.9f.em,
+    baselineShift = BaselineShift(0.27f),
     letterSpacing = 0.sp,
 )
 
@@ -581,21 +600,6 @@ object WatchDial {
     const val CENTS_SIZE = 0.052f
     const val CENTS_Y = 0.29f
 
-    /** The vibration guide's switch (Phase 85), in the scale's opening under the cents. */
-    const val GUIDE_TAG = "watchGuide"
-
-    /** Its touch area: from 34.5 % below the middle nearly to the screen's edge, 26 % wide. */
-    const val GUIDE_Y = 0.42f
-    const val GUIDE_TOUCH_WIDTH = 0.26f
-    const val GUIDE_TOUCH_HEIGHT = 0.15f
-
-    /** The circle drawn at the top of it (smaller than the metronome's speaker), its ring while on, and the sign's size. */
-    const val GUIDE_RADIUS = 0.045f
-    const val GUIDE_TOP = 0f
-    const val GUIDE_RING = 0.008f
-    const val GUIDE_ON_FILL = 0.18f
-    const val GUIDE_ICON = 0.025f
-
     /** The in-tune green eases in and out over this long: calm, never a flash. */
     const val GLOW_MILLIS = 700
     const val FADE_MILLIS = 400
@@ -623,6 +627,92 @@ object WatchDial {
         abs(cents) < FINE_TICKS_CENTS && cents % 2 == 0 -> WatchTick.FINE
         else -> null
     }
+
+    /**
+     * How far apart [count] strings' beads sit along the bottom of the ring, in degrees: [BEAD_STEP], closer for many
+     * strings so the outermost stay within [BEAD_OUTER] of 6 o'clock (an 8-string's four a side), clear of ♭ and ♯ at
+     * ±[SIGN_DEGREES] and of the chip's corners.
+     */
+    fun beadStep(count: Int): Float {
+        val side = (count + 1) / 2
+        return if (side <= 1) 0f else minOf(BEAD_STEP, (BEAD_OUTER - BEAD_GAP / 2f) / (side - 1))
+    }
+
+    /** A bead's radius for [count] strings: [BEAD_SIZE], smaller when they sit closer, so a gap stays between them. */
+    fun beadSize(count: Int): Float {
+        val step = beadStep(count)
+        if (step == 0f) return BEAD_SIZE
+        val apart = 2f * BEAD_RADIUS * kotlin.math.sin(Math.toRadians(step / 2.0)).toFloat()
+        return minOf(BEAD_SIZE, apart * BEAD_FILL / 2f)
+    }
+
+    /**
+     * Where string [index] of [count] sits, in degrees clockwise from 12 o'clock: [step] apart either side of 6
+     * o'clock, with a gap of [BEAD_GAP] there for the page dots, the first half (the thickest strings, string 6 of a
+     * guitar first) on the left, as the player looks down at the instrument, in every language; with an odd count the
+     * left side has the one more.
+     */
+    fun beadDegrees(index: Int, count: Int, step: Float = beadStep(count)): Float {
+        val left = (count + 1) / 2
+        return if (index < left) {
+            180f + BEAD_GAP / 2f + (left - 1 - index) * step
+        } else {
+            180f - BEAD_GAP / 2f - (index - left) * step
+        }
+    }
+
+    /** The chip that opens the list (Phase 95). */
+    const val CHIP_TAG = "watchTuningChip"
+
+    /**
+     * The chip's touch area, its middle [CHIP_TOUCH_Y] below the screen's middle: from 30.5 % below the middle nearly
+     * to the edge, 40 % wide, larger than the chip drawn. The chip drawn sits [CHIP_TOP] down it: from 33.6 % to 40 %
+     * below the middle, between the cents (which end about 32.5 % down) and the beads, at most [CHIP_MAX_WIDTH] wide
+     * (its corners clear of the outer beads), its name extra bold, 5 % of the screen (about 10 dp on the Galaxy Watch
+     * 5), set smaller down to [CHIP_MIN_TEXT] when it is long ("Half step down", "12-string guitar").
+     */
+    const val CHIP_TOUCH_Y = 0.40f
+    const val CHIP_TOUCH_WIDTH = 0.40f
+    const val CHIP_TOUCH_HEIGHT = 0.19f
+    const val CHIP_TOP = 0.031f
+    const val CHIP_HEIGHT = 0.064f
+    const val CHIP_MAX_WIDTH = 0.38f
+    const val CHIP_PADDING = 0.025f
+    const val CHIP_GAP = 0.006f
+    const val CHIP_TEXT = 0.05f
+    const val CHIP_MIN_TEXT = 0.032f
+    const val CHIP_ARROW = 0.028f
+
+    /** The list the chip opens, each row's tag ([LIST_ROW_TAG] + the tuning's id, or [ANY_NOTE_ID]). */
+    const val LIST_TAG = "watchTuningList"
+    const val LIST_ROW_TAG = "watchTuning:"
+    const val ANY_NOTE_ID = "any_note"
+
+    /** The vibration guide's switch (Phase 85), at the end of the list since Phase 95. */
+    const val GUIDE_TAG = "watchGuide"
+
+    /**
+     * The strings' beads (Phase 95): their middles 46.2 % out from the screen's middle, along the bottom of the ring in
+     * the scale's opening (±55° round 6 o'clock), [BEAD_STEP]° apart either side of a [BEAD_GAP]° gap at 6 o'clock,
+     * where the page dots are, the outermost at most [BEAD_OUTER]° from it; each [BEAD_SIZE] in radius (at most
+     * [BEAD_FILL] of the room between two), its letter [BEAD_TEXT] of the screen, smaller if it needs more than
+     * [BEAD_TEXT_ROOM] of the bead's width; the one played ringed [BEAD_RING] wide.
+     */
+    const val BEAD_RADIUS = 0.462f
+    const val BEAD_STEP = 9.5f
+    const val BEAD_GAP = 17f
+    const val BEAD_OUTER = 33f
+    const val BEAD_SIZE = 0.026f
+    const val BEAD_FILL = 0.8f
+    const val BEAD_TEXT = 0.032f
+    const val BEAD_TEXT_ROOM = 0.84f
+    const val BEAD_RING = 0.006f
+
+    /** The node TalkBack reads the beads from: over the bottom of the ring, under the chip. */
+    const val BEADS_TAG = "watchStrings"
+    const val BEADS_Y = 0.455f
+    const val BEADS_WIDTH = 0.5f
+    const val BEADS_HEIGHT = 0.09f
 }
 
 /**
@@ -648,7 +738,9 @@ private fun Message(text: String, action: String? = null, onAction: () -> Unit =
 
 /** How the watch writes a note: its name in a notation (A♯, La♯, H), the octave apart. */
 object WatchNoteName {
-    fun letter(note: Note, notation: Notation = Notation.DEFAULT): String = notation.nameOf(note.pitchClass)
+    /** [note]'s name in [notation]; a string of [tuning] in the tuning's own spelling (E♭ in Half step down), as on the phone. */
+    fun letter(note: Note, notation: Notation = Notation.DEFAULT, tuning: Tuning? = null): String =
+        if (tuning != null) notation.nameIn(tuning, note.pitchClass) else notation.nameOf(note.pitchClass)
 
     /**
      * How large [name] is drawn, as a share of the full note size: a one-letter name in full, a
