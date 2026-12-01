@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Pictures of the watch tuner (2.0's note, dot along the arc and word), for the PR and the owner (the emulator's
+ * Pictures of the watch tuner (the Classic face of Phase 95: the note, the needle over the scale, the word), for the PR and the owner (the emulator's
  * mic hears nothing). Only with `-e watchScreenshots true`; saved to the app's files folder on the watch:
  * `/sdcard/Android/data/io.github.klaboukes.twangle/files/`.
  */
@@ -44,6 +44,9 @@ class WatchTunerScreenshots {
     fun farOff() = capture("watch-far-off", WatchTunerState.Detected(Note.of(PitchClass.D_SHARP, 3), -28))
 
     @Test
+    fun flat() = capture("watch-flat", WatchTunerState.Detected(Note.of(PitchClass.E, 2), -12))
+
+    @Test
     fun close() = capture("watch-close", WatchTunerState.Detected(Note.of(PitchClass.E, 2), 8))
 
     @Test
@@ -55,7 +58,7 @@ class WatchTunerScreenshots {
                 Box(Modifier.fillMaxSize().background(Color.Black)) { WatchTuner(state, onRetry = {}) }
             }
         }
-        compose.mainClock.advanceTimeBy(2_000) // the arc's green and the dot settle
+        compose.mainClock.advanceTimeBy(2_000) // the green and the needle settle
         compose.waitForIdle()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val dir = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)

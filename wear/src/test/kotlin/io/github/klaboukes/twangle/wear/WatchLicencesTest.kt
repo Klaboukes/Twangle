@@ -6,7 +6,7 @@ import java.io.File
 
 /**
  * The watch app has no About page, so its licence texts ship as assets: Apache 2.0 for AndroidX,
- * Compose and Kotlin, and the OFL for the music signs font.
+ * Compose and Kotlin, and the OFL for the music signs font and Nunito.
  */
 class WatchLicencesTest {
 
@@ -23,5 +23,11 @@ class WatchLicencesTest {
     fun theMusicSignsFontLicenceShipsWithTheWatchApp() {
         val text = File(licences, "OFL-notosanssymbols.txt").readText()
         assertTrue(text.contains("licensed under the SIL Open Font License, Version 1.1"))
+    }
+
+    @Test
+    fun theNunitoFontLicenceShipsWithTheWatchApp() {
+        val text = File(licences, "OFL-nunito.txt").readText()
+        assertTrue(text.contains("The Nunito Project Authors") && text.contains("SIL Open Font License, Version 1.1"))
     }
 }

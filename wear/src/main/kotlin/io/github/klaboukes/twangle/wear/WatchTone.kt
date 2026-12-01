@@ -7,7 +7,7 @@ import kotlin.math.abs
 
 /**
  * The reading's tone, the phone's (`readingToneShare` in `:core:designsystem`'s `lens/LensTone.kt`, with the
- * phone's default in-tune window), copied as [WatchColors] are: the dot and the word go from the amber of a note
+ * phone's default in-tune window), copied as [WatchColors] are: the needle and the word go from the amber of a note
  * far off ([WatchColors.farOff]) toward green as the note nears the in-tune window, up to [NEAR_SHARE] of the way,
  * and the rest of the way while the watch says in tune ([tuned], eased 0..1), letting go as the reading leaves.
  * `WatchToneTest` keeps it equal to the phone's.

@@ -39,7 +39,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.hypot
 
-/** The watch tuner's screen on a watch or the Wear OS emulator (English): the note, the dot along the arc, the word (2.0, Phase 75). */
+/** The watch tuner's screen on a watch or the Wear OS emulator (English): the note, the Classic face's needle (Phase 95), the word (2.0, Phase 75). */
 @RunWith(AndroidJUnit4::class)
 class WatchTunerTest {
 
@@ -237,8 +237,8 @@ class WatchTunerTest {
     }
 
     /**
-     * On round screens from small to large the widest note fits inside the arc, and the word and the longest cents
-     * fit on the screen between the arc's ends, clear of the arc and its dot.
+     * On round screens from small to large the widest note fits inside the scale's numbers, and the word and the
+     * longest cents fit on the screen inside the numbers or in the scale's opening at the bottom, clear of them.
      */
     @Test
     fun theReadingFitsOnSmallAndLargeRoundScreens() {
@@ -250,10 +250,10 @@ class WatchTunerTest {
             compose.waitForIdle()
             val shown = compose.onNodeWithTag(WatchDial.TAG).fetchSemanticsNode().boundsInRoot
             for (text in listOf("C♯", "3")) {
-                assertInsideArc(compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot, shown, text)
+                assertInsideNumbers(compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot, shown, text)
             }
             for (bounds in listOf(word.fetchSemanticsNode().boundsInRoot, compose.onNodeWithText("48 cents flat", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot)) {
-                assertBetweenTheArcsEnds(bounds, shown)
+                assertClearOfTheScale(bounds, shown)
             }
         }
     }
@@ -285,7 +285,7 @@ class WatchTunerTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Stemmen op gevoel")))
     }
 
-    /** The switch sits in the arc's opening, under the longest cents and clear of them, on small and large screens. */
+    /** The switch sits in the scale's opening, under the longest cents and clear of them, on small and large screens. */
     @Test
     fun theGuideSwitchSitsUnderTheCentsInTheArcsOpening() {
         show(WatchTunerState.Detected(Note.of(PitchClass.C_SHARP, 3), -48))
@@ -300,7 +300,7 @@ class WatchTunerTest {
             for (corner in listOf(switch.topLeft, switch.topRight)) {
                 val dx = corner.x - c.x
                 val dy = corner.y - c.y
-                assertTrue("at ${shown.dp()}: corner $corner is outside the arc's opening", dy > 0 && kotlin.math.abs(dx) < dy)
+                assertTrue("at ${shown.dp()}: corner $corner is outside the scale's opening", dy > 0 && kotlin.math.abs(dx) < dy)
             }
             assertTrue("at ${shown.dp()}: the switch reaches below the screen", switch.bottom <= shown.bottom + 0.5f)
         }
@@ -328,35 +328,38 @@ class WatchTunerTest {
     /** The dial's size as shown, in dp, for the messages. */
     private fun Rect.dp(): Dp = with(compose.density) { minDimension.toDp() }
 
-    /** Every corner of [bounds] lies inside the arc's line on the [dial] as shown, with room for the dot. */
-    private fun assertInsideArc(bounds: Rect, dial: Rect, what: String) {
-        val px = dial.minDimension
+    /** How far from the middle the scale's numbers begin on a [dial] this many px across. */
+    private fun numbersInside(dial: Float): Float = dial * (WatchDial.NUMBER_RADIUS - WatchDial.NUMBER_SIZE / 2f)
+
+    /** Every corner of [bounds] lies inside the scale's numbers on the [dial] as shown. */
+    private fun assertInsideNumbers(bounds: Rect, dial: Rect, what: String) {
         val c = dial.center
         val size = dial.dp()
-        val inner = px * (0.5f - WatchDial.INSET - WatchDial.DOT)
+        val inner = numbersInside(dial.minDimension)
         for (corner in listOf(bounds.topLeft, bounds.topRight, bounds.bottomLeft, bounds.bottomRight)) {
             val distance = hypot(corner.x - c.x, corner.y - c.y)
-            assertTrue("$what at $size: corner $corner is ${distance}px from the centre, the arc inside is ${inner}px", distance <= inner)
+            assertTrue("$what at $size: corner $corner is ${distance}px from the centre, the numbers begin at ${inner}px", distance <= inner)
         }
     }
 
     /**
-     * [bounds] lies on the round screen (a small margin in from its edge) and, where it is beside the arc, inside it:
-     * its corners are either in the arc's open bottom quarter or inside the arc with room for the dot.
+     * [bounds] lies on the round screen (a small margin in from its edge) and, where it is beside the scale, inside its
+     * numbers: its corners are either in the scale's open bottom (50° either side of straight down, clear of the 50s
+     * at the scale's ends) or inside the numbers.
      */
-    private fun assertBetweenTheArcsEnds(bounds: Rect, dial: Rect) {
+    private fun assertClearOfTheScale(bounds: Rect, dial: Rect) {
         val px = dial.minDimension
         val c = dial.center
         val size = dial.dp()
-        val inner = px * (0.5f - WatchDial.INSET - WatchDial.DOT)
+        val inner = numbersInside(px)
+        val opening = kotlin.math.tan(Math.toRadians(50.0)).toFloat()
         for (corner in listOf(bounds.topLeft, bounds.topRight, bounds.bottomLeft, bounds.bottomRight)) {
             val dx = corner.x - c.x
             val dy = corner.y - c.y
             val distance = hypot(dx, dy)
             assertTrue("at $size: corner $corner is off the screen", distance <= px * 0.47f)
-            // Within the opening (below the arc's ends, 45° either side of straight down) or inside the arc.
-            val inOpening = dy > 0 && kotlin.math.abs(dx) < dy
-            assertTrue("at $size: corner $corner runs into the arc", inOpening || distance <= inner)
+            val inOpening = dy > 0 && kotlin.math.abs(dx) < dy * opening
+            assertTrue("at $size: corner $corner runs into the scale", inOpening || distance <= inner)
         }
     }
 }
