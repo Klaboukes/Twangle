@@ -41,3 +41,4 @@
 #52 none     the Chords chart has no TalkBack description until its shapes are worked out; nothing drawn changes
 #39 none     the sound guide's six Settings texts translated: no store picture shows Settings (see #38)
 #34 8        TalkBack's spoken reading translated (word first): only picture 8's speech bubble shows it; nothing drawn changes
+#61 none     the phone's string pick moved into :core:dsp with the same behaviour (TunerInterpreter); the rest is the watch app, in no phone or tablet picture
