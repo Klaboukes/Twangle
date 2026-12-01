@@ -4,12 +4,15 @@ import io.github.klaboukes.twangle.core.audio.AudioRecorderException
 import io.github.klaboukes.twangle.core.audio.FakeAudioRecorder
 import io.github.klaboukes.twangle.core.audio.FakeScreenReaderSpeech
 import io.github.klaboukes.twangle.core.dsp.guide.GuidePulse
+import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Notation
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.PitchClass
+import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.dsp.testsignals.TestSignals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -299,5 +302,71 @@ class WatchTunerViewModelTest {
         // In the digits of the app's language, like its texts; the octave stays 0–9.
         val arabic = Locale.forLanguageTag("ar-u-nu-arab")
         assertEquals("١٢", digits(12, arabic))
+        // A string in its tuning's spelling (Phase 95): Half step down writes flats.
+        assertEquals("E♭", WatchNoteName.letter(Note.of(PitchClass.D_SHARP, 2), Notation.DEFAULT, Tunings.HALF_STEP_DOWN))
+        assertEquals("Mi♭", WatchNoteName.letter(Note.of(PitchClass.D_SHARP, 2), Notation.forLanguage("it"), Tunings.HALF_STEP_DOWN))
+    }
+
+    // Phase 95: what the watch tunes.
+
+    @Test
+    fun `Any note by default, and a pick is kept on the watch`() = runTest(dispatcher) {
+        val store = WatchTunerStore.inMemory()
+        val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = store)
+        advanceTimeBy(100)
+        assertEquals(null, vm.tuning.value)
+
+        vm.pickTuning(Tunings.DROP_D)
+        advanceTimeBy(100)
+        assertEquals(Tunings.DROP_D, vm.tuning.value)
+        assertEquals("drop_d", store.tuning.first())
+
+        vm.pickTuning(null)
+        advanceTimeBy(100)
+        assertEquals(null, vm.tuning.value)
+        assertEquals(null, store.tuning.first())
+    }
+
+    @Test
+    fun `a kept tuning no preset has any more reads as Any note`() = runTest(dispatcher) {
+        val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = WatchTunerStore.inMemory(tuningId = "gone"))
+        advanceTimeBy(100)
+        assertEquals(null, vm.tuning.value)
+    }
+
+    @Test
+    fun `the high E string in tune turns its bead green, until another tuning or the next visit`() = runTest(dispatcher) {
+        val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = WatchTunerStore.inMemory(tuningId = Tunings.STANDARD.id))
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(1_000)
+
+        val reading = vm.state.value as WatchTunerState.Detected
+        assertEquals(5, reading.string)
+        assertTrue(reading.inTune)
+        assertEquals(setOf(5), vm.tunedStrings.value)
+
+        vm.pickTuning(Tunings.DROP_D)
+        advanceTimeBy(30)
+        assertEquals("another tuning starts afresh", emptySet<Int>(), vm.tunedStrings.value)
+        advanceTimeBy(1_000)
+        assertEquals("its own high E string, in tune again", setOf(5), vm.tunedStrings.value)
+
+        vm.shown()
+        advanceTimeBy(1)
+        assertEquals("a new visit starts afresh", emptySet<Int>(), vm.tunedStrings.value)
+    }
+
+    @Test
+    fun `a reading of another tuning's string never counts`() {
+        val tuned = WatchTunedStrings(Tunings.STANDARD, setOf(0))
+        val inTuneOnFive = WatchTunerState.Detected(Note.of(PitchClass.E, 4), 0, inTune = true, string = 5)
+
+        assertEquals(setOf(0, 5), tuned.after(inTuneOnFive, Tunings.STANDARD).strings)
+        assertEquals(setOf(0), tuned.after(inTuneOnFive.copy(inTune = false), Tunings.STANDARD).strings)
+        // A ukulele has four strings: a stale string 5 is no bead of it.
+        val ukulele = Instruments.UKULELE.defaultTuning
+        assertEquals(emptySet<Int>(), tuned.after(inTuneOnFive, ukulele).strings)
+        assertEquals(emptySet<Int>(), tuned.of(ukulele))
+        assertEquals(emptySet<Int>(), tuned.after(inTuneOnFive, null).strings)
     }
 }

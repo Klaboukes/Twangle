@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.klaboukes.twangle.core.dsp.music.Notation
+import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.dsp.speech.NoteNameSpeech
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingKey
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingThrottle
@@ -83,15 +84,16 @@ internal fun watchReadingKey(reading: WatchTunerState.Detected, word: WatchWord?
  * The reading as TalkBack says it, in words as on the phone, what to do first (Phase 94): "Tighten, A sharp 2, 12 cents
  * flat", "In tune, E 2", and "E 2, 0 cents" while right on the note but not yet counted in tune (no word yet). The [word]
  * shown under the note leads when it says which way to turn the peg, so TalkBack says what the screen shows. The note
- * is named as on screen (the watch's language's notation) and said as the phone says it ([NoteNameSpeech]: "ais 2" in
- * Dutch).
+ * is named as on screen (the watch's language's notation; a string of [tuning] in its spelling, "E flat 2" in Half
+ * step down) and said as the phone says it ([NoteNameSpeech]: "ais 2" in Dutch). With a tuning picked the reading is
+ * the string's, which the phone says the same way in guitar mode.
  */
 @Composable
-internal fun spokenWatchReading(reading: WatchTunerState.Detected, word: WatchWord?): String {
+internal fun spokenWatchReading(reading: WatchTunerState.Detected, word: WatchWord?, tuning: Tuning? = null): String {
     val resources = LocalResources.current
     val locale = LocalConfiguration.current.locales[0]
     val names = rememberWatchNoteNameSpeech()
-    val note = names.name(WatchNoteName.letter(reading.note, Notation.forLanguage(locale.language)))
+    val note = names.name(WatchNoteName.letter(reading.note, Notation.forLanguage(locale.language), tuning))
     val octave = reading.note.octave
     val amount = abs(reading.cents)
     val side = SpokenSide.of(reading.cents, reading.inTune)
@@ -115,12 +117,13 @@ internal fun spokenWatchReading(reading: WatchTunerState.Detected, word: WatchWo
 
 /**
  * The [NoteNameSpeech] for the watch's language, from its `wear_spoken_*` resources (a copy of the
- * phone's `speech.xml`). The watch only writes sharps, so a flat keeps its sign.
+ * phone's `speech.xml`, and the phone's words for ♯ and ♭): flats since Phase 95, for a tuning's strings.
  */
 @Composable
-private fun rememberWatchNoteNameSpeech(): NoteNameSpeech {
+internal fun rememberWatchNoteNameSpeech(): NoteNameSpeech {
     val sharp = stringResource(R.string.wear_spoken_sharp)
+    val flat = stringResource(R.string.wear_spoken_flat)
     val letters = stringResource(R.string.wear_spoken_letter_names)
     val solfege = stringResource(R.string.wear_spoken_solfege)
-    return remember(sharp, letters, solfege) { noteNameSpeech(sharp, "%1\$s♭", letters, solfege) }
+    return remember(sharp, flat, letters, solfege) { noteNameSpeech(sharp, flat, letters, solfege) }
 }

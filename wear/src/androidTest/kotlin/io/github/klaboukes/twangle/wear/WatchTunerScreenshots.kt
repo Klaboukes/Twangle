@@ -12,8 +12,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.PitchClass
+import io.github.klaboukes.twangle.core.dsp.music.Tuning
+import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -52,10 +55,22 @@ class WatchTunerScreenshots {
     @Test
     fun inTune() = capture("watch-in-tune", WatchTunerState.Detected(Note.of(PitchClass.A, 2), 1, inTune = true))
 
-    private fun capture(name: String, state: WatchTunerState) {
+    /** Phase 95: the guitar picked, its A string 18 cents flat, the low E already in tune. */
+    @Test
+    fun stringFlat() = capture("watch-string-flat", WatchTunerState.Detected(Note.of(PitchClass.A, 2), -18, string = 1), Tunings.STANDARD, setOf(0))
+
+    /** Phase 95: Half step down picked, nothing heard yet. */
+    @Test
+    fun stringsListening() = capture("watch-strings-listening", WatchTunerState.Listening, Tunings.HALF_STEP_DOWN)
+
+    /** Phase 95: the most strings and a long name, the 8-string guitar, its low F♯ string in tune. */
+    @Test
+    fun eightStrings() = capture("watch-eight-strings", WatchTunerState.Detected(Note.of(PitchClass.F_SHARP, 1), 2, inTune = true, string = 0), Instruments.GUITAR_8.defaultTuning, setOf(0, 1))
+
+    private fun capture(name: String, state: WatchTunerState, tuning: Tuning? = null, tuned: Set<Int> = emptySet()) {
         compose.setContent {
             WatchTheme {
-                Box(Modifier.fillMaxSize().background(Color.Black)) { WatchTuner(state, onRetry = {}) }
+                Box(Modifier.fillMaxSize().background(Color.Black)) { WatchTuner(state, onRetry = {}, tuning = tuning, tunedStrings = tuned) }
             }
         }
         compose.mainClock.advanceTimeBy(2_000) // the green and the needle settle

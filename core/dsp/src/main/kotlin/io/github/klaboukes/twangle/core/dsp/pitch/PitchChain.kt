@@ -16,7 +16,7 @@ import io.github.klaboukes.twangle.core.dsp.level.NoiseFloorTracker
  * the low range waits until one long window has arrived ([analyse] passes the frames before by). In
  * the low range a pitch at mains frequency is no note ([MainsHumCanceller.isMainsPitch]): hum the
  * canceller hasn't learned yet. The low range's frame buffer, detector and hum canceller are made the
- * first time it is asked for (the watch never asks).
+ * first time it is asked for (the watch only for a tuning with low strings, a bass or a cello).
  *
  * Typical loop for one chunk:
  * ```

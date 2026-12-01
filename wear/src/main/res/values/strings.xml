@@ -31,8 +31,73 @@
     <string name="wear_word_loosen">Loosen</string>
     <!-- Watch, TalkBack: a note name with a sharp read aloud, e.g. "A sharp". %1$s is the letter or syllable ("A", "La"). In languages whose letter names are said in one word (Dutch ais, German Ais) only used for Do Re Mi. -->
     <string name="wear_spoken_sharp">%1$s sharp</string>
-    <!-- Watch tuner, TalkBack: the name of the small round switch at the bottom of the tuner (a vibrating-watch sign). On, the watch taps the wrist while a note rings so the player can tune without looking: one tap means tighten the string, two taps loosen it, a long buzz means in tune. On by itself while TalkBack is on. The phone's Settings switch of the same name. -->
+    <!-- Watch tuner: the switch at the end of the "What are you tuning?" list (since Phase 95; before, a small round button on the tuner). On, the watch taps the wrist while a note rings so the player can tune without looking: one tap means tighten the string, two taps loosen it, a long buzz means in tune. On by itself while TalkBack is on. The phone's Settings switch of the same name. -->
     <string name="wear_vibration_guide">Vibration guide</string>
+    <!-- Watch tuner: shown while no string is heard, with an instrument's tuning picked. The phone's "Play a string" (tuner_hint_play_string). -->
+    <string name="wear_play_string">Play a string</string>
+    <!-- Watch tuner: the small chip at the bottom of the tuner, and the first row of the list it opens, when the tuner names whichever note it hears instead of an instrument's strings. The phone's "Any note" (tuner_any_note): use its translation. -->
+    <string name="wear_any_note">Any note</string>
+    <!-- Watch: the title at the top of the list the chip at the bottom of the tuner opens: the instruments, their tunings and Any note. The phone's "What are you tuning?" (tuner_picker_title): use its translation. -->
+    <string name="wear_tuning_title">What are you tuning?</string>
+    <!-- Watch, a row of the "What are you tuning?" list, under the instrument's name: the tuning's name, then its open strings, e.g. "Drop D · D A D G B E". Keep the dot unless your language separates them otherwise (the phone's tuner_tuning_name). -->
+    <string name="wear_tuning_strings">%1$s · %2$s</string>
+    <!-- Watch, TalkBack: the chip at the bottom of the tuner, and a row of its list: %1$s the instrument ("Guitar"), %2$s its tuning ("Drop D"). The phone's tuner_spoken_picker. -->
+    <string name="wear_spoken_tuning">%1$s, %2$s</string>
+    <!-- Watch, TalkBack: the strings drawn as small beads along the bottom of the tuner, with a tuning picked. %1$s is the list of strings, each said as "E 2", those already in tune as "E 2 tuned", e.g. "Strings: E 2 tuned, A 2, D 3". -->
+    <string name="wear_spoken_strings">Strings: %1$s</string>
+    <!-- Watch, TalkBack: a string that has been in tune since the tuner opened (its bead turned green), in the list of strings. %1$s is the string as said, e.g. "E 2". The phone's "Tuned" (tuner_string_tuned). -->
+    <string name="wear_spoken_string_tuned">%1$s tuned</string>
+    <!-- Watch, TalkBack: a note name with a flat read aloud, e.g. "E flat" (a string of Half step down). %1$s is the letter or syllable ("E", "Mi"). In languages whose letter names are said in one word (Dutch es, German Es) only used for Do Re Mi. The phone's spoken_flat. -->
+    <string name="wear_spoken_flat">%1$s flat</string>
+    <!-- Instruments in the watch's "What are you tuning?" list and on its chip: the phone's names (instrument_* in the phone's tuner): use their translations. The six-string guitar. -->
+    <string name="wear_instrument_guitar">Guitar</string>
+    <!-- Watch instrument name: the 12-string guitar (the phone's instrument_guitar_12). -->
+    <string name="wear_instrument_guitar_12">12-string guitar</string>
+    <!-- Watch instrument name: the 7-string guitar (the phone's instrument_guitar_7). -->
+    <string name="wear_instrument_guitar_7">7-string guitar</string>
+    <!-- Watch instrument name: the 8-string guitar (the phone's instrument_guitar_8). -->
+    <string name="wear_instrument_guitar_8">8-string guitar</string>
+    <!-- Watch instrument name: the (4-string) bass guitar (the phone's instrument_bass_4). -->
+    <string name="wear_instrument_bass_4">Bass</string>
+    <!-- Watch instrument name: the 5-string bass guitar (the phone's instrument_bass_5). -->
+    <string name="wear_instrument_bass_5">5-string bass</string>
+    <!-- Watch instrument name: the ukulele (the phone's instrument_ukulele). -->
+    <string name="wear_instrument_ukulele">Ukulele</string>
+    <!-- Watch instrument name: the violin (the phone's instrument_violin). -->
+    <string name="wear_instrument_violin">Violin</string>
+    <!-- Watch instrument name: the viola (the phone's instrument_viola). -->
+    <string name="wear_instrument_viola">Viola</string>
+    <!-- Watch instrument name: the cello (the phone's instrument_cello). -->
+    <string name="wear_instrument_cello">Cello</string>
+    <!-- Watch instrument name: the mandolin (the phone's instrument_mandolin). -->
+    <string name="wear_instrument_mandolin">Mandolin</string>
+    <!-- Watch instrument name: the 5-string banjo (the phone's instrument_banjo_5). -->
+    <string name="wear_instrument_banjo_5">5-string banjo</string>
+    <!-- Tuning names in the watch's list and on its chip: the phone's (tuning_* in the phone's tuner): use their translations. Every instrument's standard tuning. -->
+    <string name="wear_tuning_standard">Standard</string>
+    <!-- Watch tuning name: standard with the lowest string lowered a whole step to D. Players' usual name, often kept in English (the phone's tuning_drop_d). -->
+    <string name="wear_tuning_drop_d">Drop D</string>
+    <!-- Watch tuning name: every string a semitone (half step) lower than standard (the phone's tuning_half_step_down). -->
+    <string name="wear_tuning_half_step_down">Half step down</string>
+    <!-- Watch tuning name: every string a whole step lower than standard (the phone's tuning_full_step_down). -->
+    <string name="wear_tuning_full_step_down">Full step down</string>
+    <string name="wear_tuning_dadgad" translatable="false">DADGAD</string>
+    <!-- Watch tuning name: the open strings sound a G major chord (guitar and banjo; the phone's tuning_open_g). -->
+    <string name="wear_tuning_open_g">Open G</string>
+    <!-- Watch tuning name: the open strings sound a D major chord (the phone's tuning_open_d). -->
+    <string name="wear_tuning_open_d">Open D</string>
+    <!-- Watch tuning name: the open strings sound an E major chord (the phone's tuning_open_e). -->
+    <string name="wear_tuning_open_e">Open E</string>
+    <!-- Watch tuning name: the open strings sound a C major chord (the phone's tuning_open_c). -->
+    <string name="wear_tuning_open_c">Open C</string>
+    <!-- Watch tuning name: the ukulele with its G string an octave lower than standard (the phone's tuning_low_g). -->
+    <string name="wear_tuning_low_g">Low G</string>
+    <!-- Watch tuning name: the baritone ukulele, tuned D G B E (the phone's tuning_baritone). -->
+    <string name="wear_tuning_baritone">Baritone</string>
+    <!-- Watch tuning name: the 5-string banjo's Double C (the phone's tuning_double_c). -->
+    <string name="wear_tuning_double_c">Double C</string>
+    <!-- Watch tuning name: the 5-string banjo's Double D (the phone's tuning_double_d). -->
+    <string name="wear_tuning_double_d">Double D</string>
     <!-- Microphone permission on the watch. -->
     <string name="wear_mic_needed">Twangle listens to your instrument with the watch\'s microphone.</string>
     <!-- Watch: button under the microphone message that asks for the microphone permission. Short (small round screen). -->
