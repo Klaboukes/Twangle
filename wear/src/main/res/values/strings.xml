@@ -149,4 +149,14 @@
     <string name="wear_metronome_stop">Stop</string>
     <!-- Watch metronome, TalkBack: the name of the small speaker button, a switch: on, the watch's speaker clicks on every beat; off, the beat is only a tap on the wrist. -->
     <string name="wear_metronome_click">Click sound</string>
+    <!-- Watch metronome, TalkBack: the name of the ring of beat lights round the edge, a button: a tap steps through 2/4, 3/4, 4/4 and 6/8. As the phone's meter picker ("Beats in a bar"). -->
+    <string name="wear_metronome_beats_per_bar">Beats per bar</string>
+    <!-- Watch metronome, TalkBack: said after "Beats per bar" for the time signature 2/4 (shown as "2/4"; TalkBack would read that as a date or a fraction). As the phone's metronome says it. -->
+    <string name="wear_metronome_meter_2_4_spoken">Two-four time</string>
+    <!-- Watch metronome, TalkBack: the time signature 3/4 in words, as for 2/4. -->
+    <string name="wear_metronome_meter_3_4_spoken">Three-four time</string>
+    <!-- Watch metronome, TalkBack: the time signature 4/4 in words, as for 2/4. -->
+    <string name="wear_metronome_meter_4_4_spoken">Four-four time</string>
+    <!-- Watch metronome, TalkBack: the time signature 6/8 in words, as for 2/4. -->
+    <string name="wear_metronome_meter_6_8_spoken">Six-eight time</string>
 </resources>

@@ -77,4 +77,9 @@
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Klikgeluid</string>
+    <string name="wear_metronome_beats_per_bar">Tellen per maat</string>
+    <string name="wear_metronome_meter_2_4_spoken">Tweekwartsmaat</string>
+    <string name="wear_metronome_meter_3_4_spoken">Driekwartsmaat</string>
+    <string name="wear_metronome_meter_4_4_spoken">Vierkwartsmaat</string>
+    <string name="wear_metronome_meter_6_8_spoken">Zesachtstemaat</string>
 </resources>
