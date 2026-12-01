@@ -33,6 +33,16 @@
     <string name="wear_spoken_sharp">%1$s sharp</string>
     <!-- Watch tuner: the switch at the end of the "What are you tuning?" list (since Phase 95; before, a small round button on the tuner). On, the watch taps the wrist while a note rings so the player can tune without looking: one tap means tighten the string, two taps loosen it, a long buzz means in tune. On by itself while TalkBack is on. The phone's Settings switch of the same name. -->
     <string name="wear_vibration_guide">Vibration guide</string>
+    <!-- Watch: the quiet header over the last rows of the "What are you tuning?" list, the pitch of A and the vibration guide. One short word, as the phone's Settings title. -->
+    <string name="wear_settings_header">Settings</string>
+    <!-- Watch: the row at the end of the "What are you tuning?" list that opens the picker for the pitch the note A is tuned to, and the title over that picker. The phone's "Reference pitch (A4)" (settings_a4_title) without "(A4)"; keep it short. -->
+    <string name="wear_a4_title">Reference pitch</string>
+    <!-- Watch: the pitch of A, small under "Reference pitch" in the list and large in its picker. %1$s is the note A in the watch's note names ("A", "La"), %2$d the frequency in hertz, e.g. "A = 440 Hz". Keep the no-break space before Hz. -->
+    <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
+    <!-- Watch, TalkBack: the − button under the pitch of A in its picker: one hertz lower. The phone's settings_a4_lower. -->
+    <string name="wear_a4_lower">Lower by 1\u00A0Hz</string>
+    <!-- Watch, TalkBack: the + button above the pitch of A in its picker: one hertz higher. The phone's settings_a4_raise. -->
+    <string name="wear_a4_raise">Raise by 1\u00A0Hz</string>
     <!-- Watch tuner: shown while no string is heard, with an instrument's tuning picked. The phone's "Play a string" (tuner_hint_play_string). -->
     <string name="wear_play_string">Play a string</string>
     <!-- Watch tuner: the small chip at the bottom of the tuner, and the first row of the list it opens, when the tuner names whichever note it hears instead of an instrument's strings. The phone's "Any note" (tuner_any_note): use its translation. -->

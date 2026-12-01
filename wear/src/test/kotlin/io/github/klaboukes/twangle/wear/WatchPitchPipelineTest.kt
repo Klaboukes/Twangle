@@ -218,6 +218,54 @@ class WatchPitchPipelineTest {
         assertEquals(1, afterPick.lastDetected().string)
     }
 
+    // Phase 95: the pitch of A, the phone's reference pitch.
+
+    @Test
+    fun `with A at 442 Hz a 442 Hz tone reads A4 right on, and 440 Hz reads 8 cents flat`() = runTest {
+        fun TestScope.at442(hz: Float) = WatchPitchPipeline(
+            FakeAudioRecorder(TestSignals.sine(hz, length = 48_000)),
+            a4Hz = { 442f },
+            dspDispatcher = StandardTestDispatcher(testScheduler),
+        )
+        val onPitch = at442(442f).states().toList().lastDetected()
+        assertEquals(WatchTunerState.Detected(Note.of(PitchClass.A, 4), 0, inTune = true), onPitch)
+
+        val flat = at442(440f).states().toList().lastDetected()
+        assertEquals(Note.of(PitchClass.A, 4), flat.note)
+        // 1200 · log2(440 / 442) = −7.85 cents.
+        assertTrue("read ${flat.cents}", abs(flat.cents + 8) <= 1)
+    }
+
+    @Test
+    fun `strings are measured against the pitch of A too`() = runTest {
+        // The A string at 432 Hz's A (108 Hz), with the guitar picked and A at 432.
+        val reading = WatchPitchPipeline(
+            FakeAudioRecorder(TestSignals.sawtooth(108f, length = 48_000)),
+            a4Hz = { 432f },
+            dspDispatcher = StandardTestDispatcher(testScheduler),
+            tuning = { Tunings.STANDARD },
+        ).states().toList().lastDetected()
+        assertEquals(1, reading.string)
+        assertTrue("read ${reading.cents}", abs(reading.cents) <= 1)
+    }
+
+    @Test
+    fun `a new pitch of A lets go of the reading at once and reads against the new one`() = runTest {
+        // Two seconds of 442 Hz; A goes from 440 to 442 after about 1.4 s (read once a frame, ≈ 21 ms).
+        var frames = 0
+        val states = WatchPitchPipeline(
+            FakeAudioRecorder(TestSignals.sine(442f, length = 96_000)),
+            a4Hz = { if (frames++ < 66) 440f else 442f },
+            dspDispatcher = StandardTestDispatcher(testScheduler),
+        ).states().toList()
+        // The reading let go of: the last Listening, after the first readings against 440.
+        val letGo = states.indexOfLast { it is WatchTunerState.Listening }
+        val before = states.subList(0, letGo).filterIsInstance<WatchTunerState.Detected>()
+        assertTrue("read against 440 first, 8 cents sharp: $states", before.isNotEmpty() && abs(before.last().cents - 8) <= 1)
+        assertTrue("then read again after letting go: $states", states.drop(letGo).any { it is WatchTunerState.Detected })
+        assertEquals(WatchTunerState.Detected(Note.of(PitchClass.A, 4), 0, inTune = true), states.lastDetected())
+    }
+
     @Test
     fun `a new note has to earn in tune again`() = runTest {
         val a4 = TestSignals.sine(440f, length = 48_000)

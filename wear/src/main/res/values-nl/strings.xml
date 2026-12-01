@@ -20,6 +20,11 @@
     <string name="wear_word_loosen">Losser</string>
     <string name="wear_spoken_sharp">%1$s kruis</string>
     <string name="wear_vibration_guide">Stemmen op gevoel</string>
+    <string name="wear_settings_header">Instellingen</string>
+    <string name="wear_a4_title">Stemtoon</string>
+    <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
+    <string name="wear_a4_lower">1\u00A0Hz lager</string>
+    <string name="wear_a4_raise">1\u00A0Hz hoger</string>
     <string name="wear_play_string">Speel een snaar</string>
     <string name="wear_any_note">Elke noot</string>
     <string name="wear_tuning_title">Wat ga je stemmen?</string>

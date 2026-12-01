@@ -27,6 +27,19 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
+ * Where the pipeline reads the pitch of A from, once a frame: whole Hz in [NoteMapper]'s range ([watchA4]). A plain
+ * float (no lambda's boxed `Float`), so the frame loop allocates nothing.
+ */
+fun interface WatchA4Source {
+    fun hz(): Float
+
+    companion object {
+        /** 440 Hz, always. */
+        val DEFAULT = WatchA4Source { NoteMapper.DEFAULT_A4_HZ }
+    }
+}
+
+/**
  * The watch's chromatic tuner chain, the phone's pitch engine from `:core:dsp` without the phone's
  * extras (reception, tips, strum check): microphone → [PitchChain] (the phone's own frame chain:
  * `FrameAssembler` → [SignalGate] → `SustainCheck` → YIN → noise floor, standard range) →
@@ -45,6 +58,10 @@ import kotlin.math.roundToInt
  * octave-off reading folded onto it. A tuning whose lowest string needs it (a bass, a cello, a 7-string) listens in the
  * low range ([PitchRange.forLowestNote]: the longer window, twice the CPU), as on the phone. A new pick starts afresh:
  * the reading shown goes at once.
+ *
+ * Notes and strings are measured against the pitch of A ([a4Hz], Phase 95: the phone's reference pitch, 415–466 Hz),
+ * read every frame as the tuning is: a new pitch starts afresh in the same way, with the low range chosen again for it
+ * (a bass's low B at 415 Hz may need it where at 440 it doesn't).
  *
  * Frame sizes follow the recorder's sample rate ([AnalysisSettings.forSampleRate]), so a watch
  * that records at 16 kHz gets the same ≈ 85 ms window and ≈ 21 ms hop as a phone at 48 kHz, also
@@ -80,7 +97,7 @@ import kotlin.math.roundToInt
  */
 class WatchPitchPipeline(
     private val recorder: AudioRecorder,
-    private val a4Hz: Float = NoteMapper.DEFAULT_A4_HZ,
+    private val a4Hz: WatchA4Source = WatchA4Source.DEFAULT,
     private val dspDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val screenReaderSpeech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
     private val guideVibrator: WatchGuideVibrator = WatchGuideVibrator.NONE,
@@ -93,7 +110,7 @@ class WatchPitchPipeline(
         var analysis = Analysis(supportedRate())
         val smoother = PitchSmoother()
         val strings = StringTracker()
-        val mapper = NoteMapper(a4Hz)
+        var mapper = NoteMapper(a4Hz.hz())
         val inTune = InTuneDetector()
         val guide = VibrationGuide(GuideTiming.WATCH)
         var guiding = false
@@ -153,9 +170,12 @@ class WatchPitchPipeline(
                         pos += chain.push(chunk, pos, chunk.size - pos)
                         if (!chain.isFrameReady) continue
                         val now = tuning()
-                        if (now !== picked) {
-                            // Another tuning (or Any note) picked: start afresh, letting go of the reading shown at once.
+                        val a4 = a4Hz.hz()
+                        if (now !== picked || a4 != mapper.a4Hz) {
+                            // Another tuning (or Any note) or pitch of A picked: start afresh, letting go of the reading
+                            // shown at once. (A new mapper only then, never per frame.)
                             picked = now
+                            if (a4 != mapper.a4Hz) mapper = NoteMapper(a4)
                             smoother.strings = now ?: Tunings.STANDARD
                             smoother.reset()
                             strings.reset()

@@ -102,6 +102,24 @@ class WatchTuningTest {
         }
     }
 
+    /**
+     * The pitch of A's row and picker (Phase 95) in English and Dutch, checked here since the list is a window of its
+     * own that the UI tests' language can't reach: the phone's title without "(A4)", and "A = 440 Hz".
+     */
+    @Test
+    fun `the pitch of A is named as on the phone, in English and Dutch`() {
+        val phone = values(File("../feature/settings/src/main/res"), Regex("settings_a4_title"), prefix = "settings_")
+        val watch = values(File("src/main/res"), Regex("wear_(a4_.*|settings_header)"), prefix = "wear_")
+        for (folder in listOf("values", "values-nl")) {
+            assertEquals(folder, phone.getValue(folder).getValue("a4_title").removeSuffix(" (A4)"), watch.getValue(folder)["a4_title"])
+            assertEquals(folder, "A = 440\\u00A0Hz", watch.getValue(folder).getValue("a4_value").format("A", 440))
+        }
+        assertEquals("Instellingen", watch.getValue("values-nl")["settings_header"])
+        assertEquals("Stemtoon", watch.getValue("values-nl")["a4_title"])
+        assertEquals("1\\u00A0Hz lager", watch.getValue("values-nl")["a4_lower"])
+        assertEquals("1\\u00A0Hz hoger", watch.getValue("values-nl")["a4_raise"])
+    }
+
     /** Folder → (name without [prefix] → text) of the strings whose name matches [names], in every values folder under [res]. */
     private fun values(res: File, names: Regex, prefix: String): Map<String, Map<String, String>> =
         res.listFiles { dir -> dir.name.startsWith("values") }.orEmpty().map { File(it, "strings.xml") }.filter { it.exists() }.associate { file ->

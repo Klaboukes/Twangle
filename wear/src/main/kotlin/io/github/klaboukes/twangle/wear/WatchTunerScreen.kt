@@ -70,6 +70,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import io.github.klaboukes.twangle.core.dsp.music.Notation
+import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import java.util.Locale
@@ -148,6 +149,7 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
         val guideOn by viewModel.guideOn.collectAsStateWithLifecycle()
         val tuning by viewModel.tuning.collectAsStateWithLifecycle()
         val tuned by viewModel.tunedStrings.collectAsStateWithLifecycle()
+        val a4Hz by viewModel.a4Hz.collectAsStateWithLifecycle()
         // One soft tap on the wrist as the note comes in tune, as the face turns green; with the vibration
         // guide on, its long buzz says so instead (never both).
         WatchInTuneTapEffect(state, guideOn = guideOn)
@@ -161,6 +163,8 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
                 tuning = tuning,
                 tunedStrings = tuned,
                 onPickTuning = viewModel::pickTuning,
+                a4Hz = a4Hz,
+                onStepA4 = viewModel::stepA4,
             )
         }
     } else {
@@ -198,7 +202,8 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
  * played lit and each of [tunedStrings] green; the note, word and cents then belong to that string, written in the
  * tuning's spelling (E♭ in Half step down), and "Play a string" stands in for "Play a note", as on the phone. TalkBack
  * hears the chip as a button ("Guitar, Drop D") and the beads as one line, "Strings: E 2 tuned, A 2, …". The list ends
- * with the vibration guide's switch (Phase 85, [guideOn], flipped through [onGuide]), moved there from the dial.
+ * with a small settings part: the pitch of A ([a4Hz], stepped through [onStepA4]) and the vibration guide's switch
+ * (Phase 85, [guideOn], flipped through [onGuide]), moved there from the dial.
  */
 @Composable
 fun WatchTuner(
@@ -210,6 +215,8 @@ fun WatchTuner(
     tuning: Tuning? = null,
     tunedStrings: Set<Int> = emptySet(),
     onPickTuning: (Tuning?) -> Unit = {},
+    a4Hz: Float = NoteMapper.DEFAULT_A4_HZ,
+    onStepA4: (Int) -> Unit = {},
 ) {
     if (state is WatchTunerState.Failed) {
         Message(
@@ -357,6 +364,8 @@ fun WatchTuner(
             },
             onGuide = onGuide,
             onClose = { listOpen = false },
+            a4Hz = a4Hz,
+            onStepA4 = onStepA4,
         )
     }
 }
@@ -691,18 +700,24 @@ object WatchDial {
     /** The vibration guide's switch (Phase 85), at the end of the list since Phase 95. */
     const val GUIDE_TAG = "watchGuide"
 
+    /** The pitch of A's row at the end of the list (Phase 95), its picker, and the picker's value. */
+    const val A4_TAG = "watchA4"
+    const val A4_PICKER_TAG = "watchA4Picker"
+    const val A4_VALUE_TAG = "watchA4Value"
+
     /**
-     * The strings' beads (Phase 95): their middles 46.2 % out from the screen's middle, along the bottom of the ring in
-     * the scale's opening (±55° round 6 o'clock), [BEAD_STEP]° apart either side of a [BEAD_GAP]° gap at 6 o'clock,
-     * where the page dots are, the outermost at most [BEAD_OUTER]° from it; each [BEAD_SIZE] in radius (at most
-     * [BEAD_FILL] of the room between two), its letter [BEAD_TEXT] of the screen, smaller if it needs more than
-     * [BEAD_TEXT_ROOM] of the bead's width; the one played ringed [BEAD_RING] wide.
+     * The strings' beads (Phase 95): their middles 46 % out from the screen's middle, along the bottom of the ring in the
+     * scale's opening (±55° round 6 o'clock), [BEAD_STEP]° apart either side of a [BEAD_GAP]° gap at 6 o'clock, where
+     * the page dots are, the outermost at most [BEAD_OUTER]° from it; each [BEAD_SIZE] in radius (at most [BEAD_FILL] of
+     * the room between two), its letter [BEAD_TEXT] of the screen, smaller if it needs more than [BEAD_TEXT_ROOM] of the
+     * bead's width; the one played ringed [BEAD_RING] wide. At first 46.2 % out and 2.6 % in radius, which left a bead
+     * under 2 dp from the round edge of a small watch; further in, the 7-string's beads would meet the chip's corners.
      */
-    const val BEAD_RADIUS = 0.462f
+    const val BEAD_RADIUS = 0.46f
     const val BEAD_STEP = 9.5f
     const val BEAD_GAP = 17f
     const val BEAD_OUTER = 33f
-    const val BEAD_SIZE = 0.026f
+    const val BEAD_SIZE = 0.024f
     const val BEAD_FILL = 0.8f
     const val BEAD_TEXT = 0.032f
     const val BEAD_TEXT_ROOM = 0.84f

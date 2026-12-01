@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.wear
 
+import android.view.ViewConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -28,14 +29,19 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewConfigurationCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.PitchClass
@@ -64,6 +70,8 @@ class WatchTunerTest {
     private var tuning by mutableStateOf<Tuning?>(null)
     private var tuned by mutableStateOf(emptySet<Int>())
     private val picks = mutableListOf<Tuning?>()
+    private var a4 by mutableStateOf(440f)
+    private val a4Steps = mutableListOf<Int>()
 
     /** The tuner's pacing of what TalkBack hears, kept here so a wait on the test's clock can read it. */
     private val speech = WatchPacedSpeech()
@@ -83,6 +91,11 @@ class WatchTunerTest {
                             tuning = tuning,
                             tunedStrings = tuned,
                             onPickTuning = { picks += it },
+                            a4Hz = a4,
+                            onStepA4 = { steps ->
+                                a4Steps += steps
+                                a4 = watchA4(a4 + steps)
+                            },
                         )
                     }
                 }
@@ -386,6 +399,69 @@ class WatchTunerTest {
         assertEquals(listOf(true, false), guideFlips)
         // The dial itself has no switch any more: the chip and the beads have its place.
         compose.onNodeWithTag(WatchDial.TAG).assert(hasAnyDescendant(hasTestTag(WatchDial.GUIDE_TAG)).not())
+    }
+
+    /**
+     * The list ends with a small settings part (Phase 95): a quiet "Settings" header, the pitch of A as a button showing
+     * its value, then the vibration guide's switch.
+     */
+    @Test
+    fun theListEndsWithSettingsThePitchOfAAndTheGuide() {
+        show(WatchTunerState.Listening)
+        openListAt(WatchDial.GUIDE_TAG)
+        val row = compose.onNodeWithTag(WatchDial.A4_TAG)
+        row.assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assert(hasText("Reference pitch"))
+            .assert(hasText("A = 440\u00A0Hz"))
+        val header = compose.onNodeWithText("Settings").fetchSemanticsNode().boundsInRoot
+        val a4Row = row.fetchSemanticsNode().boundsInRoot
+        val guide = compose.onNodeWithTag(WatchDial.GUIDE_TAG).fetchSemanticsNode().boundsInRoot
+        assertTrue("header $header, then A $a4Row, then the guide $guide", header.bottom <= a4Row.top + 0.5f && a4Row.bottom <= guide.top + 0.5f)
+
+        // The row follows the value kept.
+        a4 = 442f
+        compose.waitForIdle()
+        row.assert(hasText("A = 442\u00A0Hz"))
+    }
+
+    /** The pitch of A's picker: one adjustable value for TalkBack, + and − a hertz each, and the crown 1 Hz a click. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun thePitchOfAStepsWithItsButtonsTheCrownAndTalkBack() {
+        show(WatchTunerState.Listening)
+        openListAt(WatchDial.A4_TAG).performClick()
+        compose.waitForIdle()
+        val value = compose.onNodeWithTag(WatchDial.A4_VALUE_TAG)
+        value.assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Reference pitch")))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "A = 440\u00A0Hz"))
+
+        compose.onNodeWithContentDescription("Raise by 1\u00A0Hz", useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        value.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "A = 441\u00A0Hz"))
+        compose.onNodeWithContentDescription("Lower by 1\u00A0Hz", useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(1, -1), a4Steps)
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val click = ViewConfigurationCompat.getScaledVerticalScrollFactor(ViewConfiguration.get(context), context)
+        compose.onNodeWithTag(WatchDial.A4_PICKER_TAG).performRotaryScrollInput {
+            rotateToScrollVertically(click)
+            rotateToScrollVertically(click)
+            rotateToScrollVertically(-click)
+        }
+        compose.waitForIdle()
+        assertEquals(listOf(1, -1, 1, 1, -1), a4Steps)
+        assertEquals(441f, a4)
+
+        value.performSemanticsAction(SemanticsActions.SetProgress) { it(432f) }
+        compose.waitForIdle()
+        assertEquals(432f, a4)
+        // Held in the phone's range.
+        value.performSemanticsAction(SemanticsActions.SetProgress) { it(500f) }
+        compose.waitForIdle()
+        assertEquals(466f, a4)
     }
 
     /**

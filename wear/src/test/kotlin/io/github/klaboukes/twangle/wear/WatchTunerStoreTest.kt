@@ -55,4 +55,28 @@ class WatchTunerStoreTest {
         assertNull(store.tuning.first())
         assertEquals(true, store.vibrationGuide.first())
     }
+
+    @Test
+    fun `the pitch of A is 440 until changed, then kept in whole Hz in the phone's range`() = runBlocking {
+        val store = DataStoreWatchTunerStore(data)
+        assertEquals(440f, store.a4Hz.first())
+        store.setA4Hz(442f)
+        store.setTuning("drop_d")
+        assertEquals(442f, store.a4Hz.first())
+        assertEquals("drop_d", store.tuning.first())
+        store.setA4Hz(431.6f)
+        assertEquals(432f, store.a4Hz.first())
+        store.setA4Hz(500f)
+        assertEquals(466f, store.a4Hz.first())
+        store.setA4Hz(100f)
+        assertEquals(415f, store.a4Hz.first())
+    }
+
+    @Test
+    fun `the pitch of A follows the phone's rounding and range`() {
+        assertEquals(440f, watchA4(Float.NaN))
+        assertEquals(441f, watchA4(440.5f))
+        assertEquals(415f, watchA4(0f))
+        assertEquals(466f, watchA4(Float.POSITIVE_INFINITY))
+    }
 }
