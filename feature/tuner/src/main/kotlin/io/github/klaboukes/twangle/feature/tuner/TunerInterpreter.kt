@@ -3,18 +3,18 @@ package io.github.klaboukes.twangle.feature.tuner
 import io.github.klaboukes.twangle.core.dsp.level.ReceptionTracker
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
-import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.dsp.pitch.SignalGate
 import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneDetector
 import io.github.klaboukes.twangle.core.dsp.smoothing.PitchSmoother
+import io.github.klaboukes.twangle.core.dsp.smoothing.StringTracker
 import io.github.klaboukes.twangle.core.settings.InTunePrecision
 import io.github.klaboukes.twangle.core.settings.TunerMode
-import kotlin.math.abs
 
 /**
  * Turns raw [PitchReading]s (one per hop) into [TunerUiState]s: smooths the pitch with
  * [PitchSmoother], then picks the target, either the nearest note ([TunerMode.CHROMATIC]) or the
- * closest string of the tuning ([TunerMode.AUTO]), or the string the user locked.
+ * closest string of the tuning ([TunerMode.AUTO], picked by a [StringTracker], which the watch shares), or the string
+ * the user locked.
  *
  * It also picks the hint line's tuning cue ([TuningCue]: "in tune" from an [InTuneDetector] with the
  * window of [TunerOptions.inTunePrecision], otherwise "Tune up" / "Tune down") and passes it through
@@ -49,8 +49,7 @@ class TunerInterpreter(
 
     /** How well the current note is heard: volume, noise and clarity, smoothed. */
     val reception = ReceptionTracker(frameSeconds)
-    private var stringIndex = NO_STRING
-    private var stringTuning: Tuning? = null
+    private val strings = StringTracker()
     private var targetMidi = NO_TARGET
 
     fun interpret(reading: PitchReading, options: TunerOptions): TunerUiState {
@@ -77,7 +76,7 @@ class TunerInterpreter(
         }
         val tip = tipLine.update(tipCue.update(reading, smoother.hasReading, frameSeconds), frameSeconds)
         if (!smoother.hasReading) {
-            stringIndex = NO_STRING
+            strings.reset()
             targetMidi = NO_TARGET
             restartHint()
             reception.reset()
@@ -92,12 +91,13 @@ class TunerInterpreter(
                 val locked = lockedString(options)
                 val string = if (locked != null) {
                     // Tracking starts afresh once the lock is released.
-                    stringIndex = NO_STRING
+                    strings.reset()
                     locked
                 } else {
-                    trackString(midi, tuning)
+                    strings.track(midi, tuning)
                 }
-                val onString = octaveOnString(midi, tuning.strings[string].midi)
+                // A string read an octave off, or a 12-string's octave string, reads on its string.
+                val onString = StringTracker.onString(midi, tuning.strings[string].midi)
                 detected(options, tuning.strings[string], noteMapper.frequencyOf(onString), tuning.centsFromString(onString, string), string, tip)
             }
         }
@@ -116,50 +116,6 @@ class TunerInterpreter(
     /** The locked string in guitar mode, if it exists in the tuning; null means automatic. */
     private fun lockedString(options: TunerOptions): Int? =
         options.lockedString?.takeIf { options.mode == TunerMode.AUTO && it in 0 until options.tuning.stringCount }
-
-    /**
-     * The nearest string, but sticky: the current string is kept until another one is closer by
-     * more than [STRING_HYSTERESIS_SEMITONES], so a note half-way between two strings doesn't
-     * make the target flicker. Same idea and margin as the note hysteresis in [PitchSmoother].
-     * A course's octave string ([Tuning.octaveCourses], a 12-string's) is that string from the
-     * first pluck: distances are to the nearer of its two strings ([Tuning.distanceToString]).
-     */
-    private fun trackString(midi: Float, tuning: Tuning): Int {
-        val nearest = tuning.nearestStringIndex(midi)
-        if (tuning == stringTuning && stringIndex != NO_STRING && nearest != stringIndex) {
-            val stringMidi = tuning.strings[stringIndex].midi
-            val awayFromStrings = tuning.distanceToString(midi, nearest) > OCTAVE_MATCH_SEMITONES
-            // The current string read an octave off: keep it (see octaveOnString).
-            if (awayFromStrings && octaveOnString(midi, stringMidi) != midi) return stringIndex
-        }
-        if (tuning != stringTuning || stringIndex == NO_STRING) {
-            stringTuning = tuning
-            stringIndex = nearest
-        } else if (nearest != stringIndex) {
-            val currentDistance = tuning.distanceToString(midi, stringIndex)
-            val nearestDistance = tuning.distanceToString(midi, nearest)
-            if (currentDistance - nearestDistance > STRING_HYSTERESIS_SEMITONES) stringIndex = nearest
-        }
-        return stringIndex
-    }
-
-    /**
-     * [midi] moved by an octave onto the string at [stringMidi] when it is within
-     * [OCTAVE_MATCH_SEMITONES] of the octave above or below it, otherwise [midi] itself. A string
-     * whose fundamental the phone barely hears (the G string, through its mic) can read an octave
-     * high, and a 12th-fret harmonic is an octave high by design. Its cents are the same either way;
-     * without this the reading, nearest to no string, jumped to another string far off (G4 to high
-     * E, +300 cents). [trackString] keeps the string, so only one octave away, and only while no
-     * other string is near the reading (in open D, D3 after D2 is the D3 string). A 12-string's
-     * octave string is moved onto its course the same way, so it reads with the course's name.
-     */
-    private fun octaveOnString(midi: Float, stringMidi: Int): Float {
-        for (octave in OCTAVE_MOVES) {
-            val moved = midi - octave
-            if (abs(moved - stringMidi) <= OCTAVE_MATCH_SEMITONES) return moved
-        }
-        return midi
-    }
 
     private fun detected(
         options: TunerOptions,
@@ -204,15 +160,7 @@ class TunerInterpreter(
         hintLine.reset()
     }
 
-    companion object {
-        /** 15 cents, matching [PitchSmoother.DEFAULT_HYSTERESIS_CENTS]. */
-        const val STRING_HYSTERESIS_SEMITONES = 0.15f
-
-        /** How near an octave of a string a reading must be to count as that string: 50 cents. */
-        const val OCTAVE_MATCH_SEMITONES = 0.5f
-
-        private val OCTAVE_MOVES = floatArrayOf(12f, -12f)
-        private const val NO_STRING = -1
-        private const val NO_TARGET = Int.MIN_VALUE
+    private companion object {
+        const val NO_TARGET = Int.MIN_VALUE
     }
 }
