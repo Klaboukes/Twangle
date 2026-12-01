@@ -3,12 +3,15 @@ package io.github.klaboukes.twangle.wear
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.wear.compose.foundation.CurvedTextStyle
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Typography
 
 /**
  * The watch's colours: the phone's one look, Ink, dark (`StylePalettes.kt` in `:core:designsystem`;
@@ -44,7 +47,10 @@ object WatchColors {
     val onInTune = Color(0xFF06130B)
 }
 
-/** Wear Material 3 in [WatchColors]: buttons in the accent, text in ink and muted, on black. */
+/**
+ * Wear Material 3 in [WatchColors]: buttons in the accent, text in ink and muted, on black; every text in the phone's
+ * Nunito ([WatchFont], Phase 95), so the tuning list, its settings and the metronome match the face and the phone.
+ */
 @Composable
 fun WatchTheme(content: @Composable () -> Unit) {
     MaterialTheme(
@@ -62,22 +68,57 @@ fun WatchTheme(content: @Composable () -> Unit) {
             onSurface = WatchColors.ink,
             onSurfaceVariant = WatchColors.muted,
         ),
+        typography = WatchTypography,
         content = content,
     )
 }
 
 /**
  * The phone's face, Nunito (`TwangleFont` in `:core:designsystem`'s `StyleTypography.kt`), for the tuner's note, word,
- * cents and scale (Phase 95, the Classic face): the same variable file, copied into `:wear` as [WatchColors] copy
- * the colours, with its licence in the assets (`WatchFontsTest` keeps the copy equal to the phone's). One [Font] for
- * each weight the face asks for. Letters it lacks come from the watch's own font, as on the phone.
+ * cents and scale (Phase 95, the Classic face), and since the settings list every other text ([WatchTheme]'s
+ * typography): the same variable file, copied into `:wear` as [WatchColors] copy the colours, with its licence in the
+ * assets (`WatchFontsTest` keeps the copy equal to the phone's). One [Font] for each weight the face and Wear's type
+ * scale ask for. Letters it lacks come from the watch's own font, as on the phone.
  */
 @OptIn(ExperimentalTextApi::class)
 val WatchFont: FontFamily = FontFamily(
-    listOf(600, 700, 800).map { weight ->
+    listOf(400, 500, 600, 700, 800).map { weight ->
         Font(R.font.nunito, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
     },
 )
 
 /** The phone's cut of Noto Sans Symbols: ♭ ♮ ♯ and the notes. */
 val WatchMusicSigns: FontFamily = FontFamily(Font(R.font.music_signs))
+
+/**
+ * Wear Material 3's type scale, every style in [WatchFont]. Each of Wear's styles names the system font itself, which
+ * `Typography(defaultFontFamily)` leaves alone, so each is set here. Kept after [WatchFont]: a file's top-level values
+ * are made in order.
+ */
+internal val WatchTypography: Typography = Typography().run {
+    fun TextStyle.nunito() = copy(fontFamily = WatchFont)
+    fun CurvedTextStyle.nunito() = copy(fontFamily = WatchFont)
+    copy(
+        arcLarge = arcLarge.nunito(),
+        arcMedium = arcMedium.nunito(),
+        arcSmall = arcSmall.nunito(),
+        displayLarge = displayLarge.nunito(),
+        displayMedium = displayMedium.nunito(),
+        displaySmall = displaySmall.nunito(),
+        titleLarge = titleLarge.nunito(),
+        titleMedium = titleMedium.nunito(),
+        titleSmall = titleSmall.nunito(),
+        labelLarge = labelLarge.nunito(),
+        labelMedium = labelMedium.nunito(),
+        labelSmall = labelSmall.nunito(),
+        bodyLarge = bodyLarge.nunito(),
+        bodyMedium = bodyMedium.nunito(),
+        bodySmall = bodySmall.nunito(),
+        bodyExtraSmall = bodyExtraSmall.nunito(),
+        numeralExtraLarge = numeralExtraLarge.nunito(),
+        numeralLarge = numeralLarge.nunito(),
+        numeralMedium = numeralMedium.nunito(),
+        numeralSmall = numeralSmall.nunito(),
+        numeralExtraSmall = numeralExtraSmall.nunito(),
+    )
+}

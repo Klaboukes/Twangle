@@ -9,7 +9,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasTestTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
@@ -66,6 +70,45 @@ class WatchTunerScreenshots {
     /** Phase 95: the most strings and a long name, the 8-string guitar, its low F♯ string in tune. */
     @Test
     fun eightStrings() = capture("watch-eight-strings", WatchTunerState.Detected(Note.of(PitchClass.F_SHARP, 1), 2, inTune = true, string = 0), Instruments.GUITAR_8.defaultTuning, setOf(0, 1))
+
+    /** Phase 95: the end of the tuning list, the settings part with the pitch of A and the vibration guide. */
+    @Test
+    fun listEnd() {
+        show(WatchTunerState.Listening, Tunings.STANDARD)
+        compose.onNodeWithTag(WatchDial.CHIP_TAG).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.GUIDE_TAG))
+        screen("watch-list-end")
+    }
+
+    /** Phase 95: the pitch of A's picker, at 442 Hz. */
+    @Test
+    fun a4Picker() {
+        show(WatchTunerState.Listening, a4Hz = 442f)
+        compose.onNodeWithTag(WatchDial.CHIP_TAG).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.A4_TAG))
+        compose.onNodeWithTag(WatchDial.A4_TAG).performClick()
+        screen("watch-a4-picker")
+    }
+
+    private fun show(state: WatchTunerState, tuning: Tuning? = null, a4Hz: Float = 440f) {
+        compose.setContent {
+            WatchTheme {
+                Box(Modifier.fillMaxSize().background(Color.Black)) { WatchTuner(state, onRetry = {}, tuning = tuning, a4Hz = a4Hz) }
+            }
+        }
+    }
+
+    /** The whole screen, dialogs and all (a list is a window of its own, which [capture]'s picture of the tuner leaves out). */
+    private fun screen(name: String) {
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.waitForIdle()
+        Thread.sleep(1_000) // the dialog's own animation runs on the real clock
+        val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        val dir = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)
+        File(dir, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     private fun capture(name: String, state: WatchTunerState, tuning: Tuning? = null, tuned: Set<Int> = emptySet()) {
         compose.setContent {

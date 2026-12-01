@@ -328,6 +328,38 @@ class WatchTunerViewModelTest {
     }
 
     @Test
+    fun `the pitch of A is 440 by default, steps 1 Hz within the phone's range, and is kept on the watch`() = runTest(dispatcher) {
+        val store = WatchTunerStore.inMemory()
+        val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = store)
+        advanceTimeBy(100)
+        assertEquals(440f, vm.a4Hz.value)
+
+        vm.stepA4(2)
+        advanceTimeBy(100)
+        assertEquals(442f, vm.a4Hz.value)
+        assertEquals(442f, store.a4Hz.first())
+
+        vm.stepA4(-100)
+        advanceTimeBy(100)
+        assertEquals(415f, vm.a4Hz.value)
+        assertEquals(415f, store.a4Hz.first())
+    }
+
+    @Test
+    fun `a kept pitch of A comes back, and the tuner reads against it`() = runTest(dispatcher) {
+        // E4 at A = 442 is 2 cents higher than at 440 (329.63 · 442/440 = 331.13 Hz).
+        val recorder = FakeAudioRecorder(TestSignals.sawtooth(331.13f, length = 48_000), loop = true)
+        val vm = WatchTunerViewModel(recorder, StandardTestDispatcher(testScheduler), store = WatchTunerStore.inMemory(a4Hz = 442f))
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(1_000)
+
+        assertEquals(442f, vm.a4Hz.value)
+        val state = vm.state.value as WatchTunerState.Detected
+        assertEquals(Note.of(PitchClass.E, 4), state.note)
+        assertEquals(0, state.cents)
+    }
+
+    @Test
     fun `a kept tuning no preset has any more reads as Any note`() = runTest(dispatcher) {
         val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = WatchTunerStore.inMemory(tuningId = "gone"))
         advanceTimeBy(100)

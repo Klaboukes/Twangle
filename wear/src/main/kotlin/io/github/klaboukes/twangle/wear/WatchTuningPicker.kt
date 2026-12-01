@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,21 +17,37 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,16 +57,25 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Dialog
+import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListSubHeader
+import androidx.wear.compose.material3.LocalContentColor
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.RadioButton
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Stepper
+import androidx.wear.compose.material3.StepperDefaults
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import io.github.klaboukes.twangle.core.dsp.music.Notation
+import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
+import io.github.klaboukes.twangle.core.dsp.music.PitchClass
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
+import kotlin.math.roundToInt
 
 /**
  * The chip at the bottom of the tuner (Phase 95): what the watch tunes, "Guitar ▾" ([WatchTunings.chipNameRes]) or
@@ -135,8 +161,9 @@ private fun spokenTuningName(tuning: Tuning?): String {
  * The list the chip opens (Phase 95), a screen of its own over the tuner that a swipe to the right closes: "What are you
  * tuning?", then Any note and the phone's instruments and their tunings ([WatchTunings.choices]), each a radio button
  * with its instrument's name and, under it, the tuning's name and open strings ("Drop D · D A D G B E"), turned with
- * the crown or bezel. A pick ([onPick]) closes it. At its end the vibration guide's switch ([guideOn], [onGuide]),
- * moved here from the dial to make room for the chip and the beads.
+ * the crown or bezel. A pick ([onPick]) closes it. At its end a small settings part under a quiet header, as the phone's
+ * settings groups: the pitch of A ([a4Hz], "A = 440 Hz", a tap opening its picker, [A4Picker], [onStepA4]) and the
+ * vibration guide's switch ([guideOn], [onGuide]), moved here from the dial to make room for the chip and the beads.
  */
 @Composable
 internal fun TuningList(
@@ -146,7 +173,10 @@ internal fun TuningList(
     onPick: (Tuning?) -> Unit,
     onGuide: (Boolean) -> Unit,
     onClose: () -> Unit,
+    a4Hz: Float = NoteMapper.DEFAULT_A4_HZ,
+    onStepA4: (Int) -> Unit = {},
 ) {
+    var a4Open by rememberSaveable { mutableStateOf(false) }
     Dialog(visible = open, onDismissRequest = onClose) {
         WatchTheme {
             // Opened at the row picked, so the crown starts from there. Items: the title, then the choices.
@@ -197,6 +227,26 @@ internal fun TuningList(
                         )
                     }
                     item {
+                        // The settings part: a quiet header, as the phone's settings groups have.
+                        ListSubHeader(
+                            Modifier.fillMaxWidth().transformedHeight(this, spec),
+                            transformation = SurfaceTransformation(spec),
+                            label = { Text(stringResource(R.string.wear_settings_header)) },
+                        )
+                    }
+                    item {
+                        FilledTonalButton(
+                            onClick = { a4Open = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, spec)
+                                .testTag(WatchDial.A4_TAG),
+                            transformation = SurfaceTransformation(spec),
+                            secondaryLabel = { Text(a4Text(a4Hz, notation), maxLines = 1) },
+                            label = { Text(stringResource(R.string.wear_a4_title), maxLines = 2) },
+                        )
+                    }
+                    item {
                         SwitchButton(
                             checked = guideOn,
                             onCheckedChange = onGuide,
@@ -213,5 +263,96 @@ internal fun TuningList(
                 }
             }
         }
+        A4Picker(open = a4Open, a4Hz = a4Hz, onStep = onStepA4, onClose = { a4Open = false })
+    }
+}
+
+/** "A = 440 Hz", A named in the watch's [notation] ("La = 440 Hz" in Do Re Mi). */
+@Composable
+private fun a4Text(a4Hz: Float, notation: Notation): String =
+    stringResource(R.string.wear_a4_value, notation.nameOf(PitchClass.A), a4Hz.roundToInt())
+
+/**
+ * The pitch of A's picker (Phase 95), over the list: its title small, "A = 440 Hz" large in the middle, + above and -
+ * below (Wear's [Stepper]), turned 1 Hz a click with the crown or bezel ([RotarySteps]), over the phone's range, 415 to
+ * 466 Hz; each step is kept at once ([onStep]) and heard on the next frame. A swipe to the right goes back to the list.
+ * TalkBack hears it as one adjustable value ("Reference pitch, A = 440 Hz"), the buttons as "Lower by 1 Hz" and "Raise
+ * by 1 Hz".
+ */
+@Composable
+private fun A4Picker(open: Boolean, a4Hz: Float, onStep: (Int) -> Unit, onClose: () -> Unit) {
+    Dialog(visible = open, onDismissRequest = onClose) {
+        WatchTheme {
+            val hz = a4Hz.roundToInt()
+            val step by rememberUpdatedState(onStep)
+            val pixelsPerStep = rememberRotaryStepPixels()
+            val steps = remember(pixelsPerStep) { RotarySteps(pixelsPerStep) }
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { focus.requestFocus() }
+            val notation = Notation.forLanguage(LocalConfiguration.current.locales[0].language)
+            val title = stringResource(R.string.wear_a4_title)
+            val value = a4Text(a4Hz, notation)
+            Stepper(
+                value = hz,
+                onValueChange = { step(it - hz) },
+                valueProgression = NoteMapper.MIN_A4_HZ.toInt()..NoteMapper.MAX_A4_HZ.toInt(),
+                decreaseIcon = { StepSign(plus = false, label = stringResource(R.string.wear_a4_lower)) },
+                increaseIcon = { StepSign(plus = true, label = stringResource(R.string.wear_a4_raise)) },
+                modifier = Modifier
+                    .testTag(WatchDial.A4_PICKER_TAG)
+                    .onRotaryScrollEvent { event ->
+                        val n = steps.of(event.verticalScrollPixels)
+                        if (n != 0) step(n)
+                        true
+                    }
+                    .focusRequester(focus)
+                    .focusTarget(),
+            ) {
+                Column(
+                    Modifier
+                        .testTag(WatchDial.A4_VALUE_TAG)
+                        // One adjustable value for TalkBack, 1 Hz a step, as the metronome's tempo.
+                        .clearAndSetSemantics {
+                            contentDescription = title
+                            stateDescription = value
+                            progressBarRangeInfo = ProgressBarRangeInfo(
+                                hz.toFloat(),
+                                NoteMapper.MIN_A4_HZ..NoteMapper.MAX_A4_HZ,
+                                steps = (NoteMapper.MAX_A4_HZ - NoteMapper.MIN_A4_HZ).toInt() - 1,
+                            )
+                            setProgress { target ->
+                                step(target.roundToInt() - hz)
+                                true
+                            }
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(title, style = MaterialTheme.typography.labelMedium, color = WatchColors.muted, textAlign = TextAlign.Center, maxLines = 2)
+                    // Set smaller where it would not fit ("La = 442 Hz" on a small watch at its largest text).
+                    val style = MaterialTheme.typography.numeralSmall
+                    BasicText(
+                        value,
+                        style = style.copy(textAlign = TextAlign.Center),
+                        color = ColorProducer { WatchColors.ink },
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.6f, maxFontSize = style.fontSize, stepSize = 1.sp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The stepper's + or -, drawn (Nunito's would sit off-centre), in the button's colour, named [label] for TalkBack. */
+@Composable
+private fun StepSign(plus: Boolean, label: String) {
+    val colour = LocalContentColor.current
+    Canvas(Modifier.size(StepperDefaults.IconSize).semantics { contentDescription = label }) {
+        val w = size.minDimension
+        val stroke = w * 0.12f
+        val reach = w * 0.32f
+        drawLine(colour, Offset(center.x - reach, center.y), Offset(center.x + reach, center.y), stroke, StrokeCap.Round)
+        if (plus) drawLine(colour, Offset(center.x, center.y - reach), Offset(center.x, center.y + reach), stroke, StrokeCap.Round)
     }
 }

@@ -195,6 +195,7 @@ fun WatchMetronome(
             text = state.bpm.toString(),
             style = TextStyle(
                 color = WatchColors.ink,
+                fontFamily = WatchFont,
                 fontSize = (dial * WatchMetronomeDial.TEMPO_SIZE).fixedSp(),
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
@@ -224,6 +225,7 @@ fun WatchMetronome(
             text = stringResource(R.string.wear_metronome_bpm),
             style = TextStyle(
                 color = WatchColors.muted,
+                fontFamily = WatchFont,
                 fontSize = (dial * WatchMetronomeDial.BPM_SIZE).fixedSp(),
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
@@ -268,7 +270,7 @@ internal class RotarySteps(private val pixelsPerStep: Float) {
 
 /** The pixels of one bezel click or crown notch on this watch: Android's scroll factor for one unit of the rotary axis. */
 @Composable
-private fun rememberRotaryStepPixels(): Float {
+internal fun rememberRotaryStepPixels(): Float {
     val context = LocalContext.current
     return remember(context) {
         ViewConfigurationCompat.getScaledVerticalScrollFactor(ViewConfiguration.get(context), context)

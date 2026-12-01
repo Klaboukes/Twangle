@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.klaboukes.twangle.core.audio.AudioRecorder
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
+import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -12,7 +13,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -38,6 +41,9 @@ import kotlinx.coroutines.launch
  * What the player tunes (Phase 95) is [tuning]: the preset picked from `:core:dsp`'s `Instruments` ([pickTuning]),
  * kept in [store], or null for Any note; the pipeline reads it every frame. [tunedStrings] are the strings of it that
  * have been in tune since the tuner was last opened ([shown]) or the tuning picked, so their beads stay green.
+ *
+ * The pitch of A (Phase 95, the phone's reference pitch) is [a4Hz]: 440 Hz until the player steps it ([stepA4], 1 Hz a
+ * step, 415–466 Hz), kept in [store]; the pipeline reads it every frame, so a step is heard on the next.
  */
 class WatchTunerViewModel(
     recorder: AudioRecorder,
@@ -62,6 +68,22 @@ class WatchTunerViewModel(
     val tunedStrings: StateFlow<Set<Int>> = combine(tuned, tuning) { kept, now -> kept.of(now) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
+    private val a4 = MutableStateFlow(NoteMapper.DEFAULT_A4_HZ)
+
+    /** Whether the player has stepped the pitch of A yet this run: the kept one, read once, then gives way. */
+    @Volatile
+    private var a4Touched = false
+
+    /** The pitch of A in whole Hz: the kept one, then each step at once (not waiting for the file). */
+    val a4Hz: StateFlow<Float> = a4.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val kept = store.a4Hz.first()
+            if (!a4Touched) a4.value = kept
+        }
+    }
+
     /** Whether the tuner's page is shown ([setShown]): the guide plays only then. */
     @Volatile
     private var shown = true
@@ -73,6 +95,7 @@ class WatchTunerViewModel(
         guideVibrator = guideVibrator,
         guideOn = { guideOn.value && shown },
         tuning = { tuning.value },
+        a4Hz = { a4.value },
     )
     private val attempt = MutableStateFlow(0)
     private val screenOn = MutableStateFlow(true)
@@ -115,6 +138,16 @@ class WatchTunerViewModel(
     /** The player picks [tuning] to tune, or Any note (null); kept on the watch. */
     fun pickTuning(tuning: Tuning?) {
         viewModelScope.launch { store.setTuning(tuning?.id) }
+    }
+
+    /** The pitch of A [steps] whole Hz higher (lower if negative), held in the phone's range; kept on the watch. */
+    fun stepA4(steps: Int) {
+        if (steps == 0) return
+        a4Touched = true
+        val next = watchA4(a4.value + steps)
+        if (next == a4.value) return
+        a4.value = next
+        viewModelScope.launch { store.setA4Hz(next) }
     }
 
     /**
