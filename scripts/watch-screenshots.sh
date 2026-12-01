@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Makes the watch app's Play Store screenshots on the Galaxy Watch 5 (or the Wear OS emulator) (docs/store-listing.md,
 # *Watch screenshots*): the WatchStoreScreenshots test draws, for each language, the app's own pages as the watch
-# shows them, nothing heard or played for real: 1 the A in tune with the arc's green glow, 2 the low E 12 cents
-# flat, 3 the metronome at 120 BPM with its first beat lit. Square, 960 x 960 px, the watch's round screen only,
-# no frame, black round the circle.
+# shows them, nothing heard or played for real: 1 the A in tune on the Classic face, its green wash, 2 the guitar's
+# low E 12 cents flat with the strings' beads, 3 the metronome at 120 BPM in 3/4 with its first beat lit. Square,
+# 960 x 960 px, the watch's round screen only, no frame, black round the circle.
 #
-#   scripts/watch-screenshots.sh                 every store language (~3 minutes, one test run)
+#   scripts/watch-screenshots.sh                 every store language (~5 minutes, one test run)
 #   scripts/watch-screenshots.sh en-US nl-NL     only these Play locales (the others kept)
 #   scripts/watch-screenshots.sh --home          only print where the pictures go
 #

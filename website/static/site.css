@@ -144,6 +144,7 @@ p { margin: 0 0 14px; }
 
 /* A screenshot as a phone: round corners, a soft shadow, no frame */
 .shot { display: block; margin: 0 auto; width: 100%; max-width: 280px; height: auto; aspect-ratio: 540 / 1157; border-radius: 30px; background: var(--surface); box-shadow: var(--lift); color: var(--muted); font-size: 14px; }
+.shot.watch { max-width: 240px; aspect-ratio: 1; border-radius: 50%; background: #000; } /* the watch's round screen, its black corners cut off */
 
 /* The tools in their groups, each group with its harmonic */
 .group { font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin: 34px 0 12px; }
