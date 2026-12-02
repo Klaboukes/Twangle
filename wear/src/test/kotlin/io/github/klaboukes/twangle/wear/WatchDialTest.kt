@@ -17,16 +17,19 @@ class WatchDialTest {
     fun `sharp turns it clockwise, flat anticlockwise, 50 cents at the scale's ends`() {
         assertEquals(125f, WatchDial.needleDegrees(50f), 0.001f)
         assertEquals(-125f, WatchDial.needleDegrees(-50f), 0.001f)
-        // The mock-up's stretch: 125 · 0.2^0.8.
-        assertEquals(34.49f, WatchDial.needleDegrees(10f), 0.01f)
+        // Evenly, as the phone's Classic: 2.5° a cent.
+        assertEquals(25f, WatchDial.needleDegrees(10f), 0.001f)
         assertEquals(-WatchDial.needleDegrees(7f), WatchDial.needleDegrees(-7f), 0.001f)
     }
 
     @Test
-    fun `a cent near the note turns the needle further than one near the ends`() {
-        val nearNote = WatchDial.needleDegrees(2f) - WatchDial.needleDegrees(0f)
-        val nearEnd = WatchDial.needleDegrees(50f) - WatchDial.needleDegrees(48f)
-        assertTrue("near the note $nearNote°, near the end $nearEnd°", nearNote > 2 * nearEnd)
+    fun `a cent turns the needle as far near the note as near the ends, so a small wobble stays small`() {
+        val nearNote = WatchDial.needleDegrees(1f) - WatchDial.needleDegrees(0f)
+        val nearEnd = WatchDial.needleDegrees(50f) - WatchDial.needleDegrees(49f)
+        assertEquals(2.5f, nearNote, 0.001f)
+        assertEquals(nearNote, nearEnd, 0.001f)
+        // A wobble of 2 cents either side of the note, as a ringing string's, turns it at most 10° in all.
+        assertTrue(WatchDial.needleDegrees(2f) - WatchDial.needleDegrees(-2f) <= 10f + 0.001f)
         // And it always turns the same way as the cents grow.
         for (cents in -50 until 50) {
             assertTrue(WatchDial.needleDegrees(cents + 1f) > WatchDial.needleDegrees(cents.toFloat()))

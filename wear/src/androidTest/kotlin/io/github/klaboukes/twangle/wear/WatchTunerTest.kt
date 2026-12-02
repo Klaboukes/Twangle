@@ -518,6 +518,31 @@ class WatchTunerTest {
         for (place in places) assertEquals(places.first(), place)
     }
 
+    /**
+     * Another note stands in its own place from the first frame: centred and whole, not sliding in from the side and cut
+     * off by a box still growing to its width (until 2026-12-02 the note's box sized itself with a spring and clipped).
+     */
+    @Test
+    fun aNewNoteIsCentredAndWholeAtOnce() {
+        show(WatchTunerState.Detected(Note.of(PitchClass.A, 2), -12))
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        try {
+            state = WatchTunerState.Detected(Note.of(PitchClass.G, 3), 20)
+            val letter = compose.onNodeWithText("G", useUnmergedTree = true)
+            // Every frame of the first 0.4 s, when a spring would be under way.
+            val frames = List(24) {
+                compose.mainClock.advanceTimeByFrame()
+                letter.fetchSemanticsNode().boundsInRoot
+            }
+            compose.mainClock.advanceTimeBy(2_000)
+            val settled = letter.fetchSemanticsNode().boundsInRoot
+            frames.forEachIndexed { i, bounds -> assertEquals("the letter ${i + 1} frames after the change, against where it settles", settled, bounds) }
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
     /** Steps the test's clock until the pacing has given TalkBack [text], at most [millis] of it. */
     private fun awaitSpoken(millis: Long, text: String) {
         compose.mainClock.advanceTimeUntil(millis) { speech.spoken == text }
