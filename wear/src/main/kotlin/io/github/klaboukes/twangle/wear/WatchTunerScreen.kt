@@ -75,8 +75,6 @@ import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.pow
-import kotlin.math.sign
 
 /**
  * The watch app: the tuner, and with [tools]' metronome on (Phase 80) the metronome a swipe left of it, two
@@ -296,7 +294,10 @@ fun WatchTuner(
         AnimatedContent(
             targetState = detected,
             contentKey = { it != null },
-            transitionSpec = { fadeIn(tween(WatchDial.FADE_MILLIS)) togetherWith fadeOut(tween(WatchDial.FADE_MILLIS)) },
+            // No size animation: with one, another note's box grew to its width with a spring, clipping the letters and
+            // sliding them sideways (the owner's check, 2026-12-02). Centred, so the note's fade in and out stays put.
+            transitionSpec = { fadeIn(tween(WatchDial.FADE_MILLIS)) togetherWith fadeOut(tween(WatchDial.FADE_MILLIS)) using null },
+            contentAlignment = Alignment.Center,
             modifier = Modifier.absoluteOffset(y = dial * WatchDial.NOTE_Y),
             label = "note",
         ) { shown ->
@@ -513,13 +514,10 @@ object WatchDial {
 
     /**
      * The scale runs ±50 cents over ±[SPAN]° either side of 12 o'clock, open at the bottom (face A of
-     * docs/design/watch-classic-preview.html), stretched as the mock-up's so the cents near the note take more room.
+     * docs/design/watch-classic-preview.html), evenly: 2.5° a cent, as the phone's Classic.
      */
     const val MAX_CENTS = 50f
     const val SPAN = 125f
-
-    /** How the scale is stretched: [needleDegrees] goes as (cents / 50) to this power. */
-    const val STRETCH_POWER = 0.8f
 
     /** The rim: 93 % of the way out from the middle (a radius of 46.5 % of the screen), a thin line, the phone's arc colour. */
     const val RIM = 0.465f
@@ -614,15 +612,14 @@ object WatchDial {
     const val FADE_MILLIS = 400
 
     /**
-     * Where [cents] sits on the scale, in degrees clockwise from 12 o'clock: sign(c) · [SPAN] · (|c| / 50) ^ 0.8,
-     * the mock-up's stretch (the phone's Classic is plain; its other looks stretch the middle too), so a cent near
-     * the note turns the needle further than one near the ends, where only the direction matters. Held at the ends
-     * past ±50 cents.
+     * Where [cents] sits on the scale, in degrees clockwise from 12 o'clock: [SPAN] · c / 50, even as the phone's
+     * Classic, held at the ends past ±50 cents. Until 2026-12-02 the mock-up's stretch, (|c| / 50)^0.8, turned the
+     * needle 5 to 10° for a cent near the note, so a string's usual wobble of a cent or two showed large; evenly a cent
+     * is 2.5°, a little less than the dot's 2.7° before Phase 95.
      */
     fun needleDegrees(cents: Float): Float {
         if (cents.isNaN()) return 0f
-        val share = (abs(cents) / MAX_CENTS).coerceAtMost(1f)
-        return sign(cents) * SPAN * share.pow(STRETCH_POWER)
+        return cents.coerceIn(-MAX_CENTS, MAX_CENTS) / MAX_CENTS * SPAN
     }
 
     /**

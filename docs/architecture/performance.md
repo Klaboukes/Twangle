@@ -66,6 +66,8 @@ A C++ (NDK) YIN was planned (Phase 21) only if the Kotlin one proved too slow, f
 
 The ×2 upsampling makes 16 kHz a little dearer than 48 kHz. Allowing for a slower watch core (up to ≈ 1.5×) the watch tuner takes about 15–20 % of one of its cores, with a reading ready in a few ms of each 21 ms hop and nothing else heavy running (the screen is the watch's real battery cost). On the phone the tuner runs on a big core at under 4 %.
 
+**On the real watch** (the Galaxy Watch 5, 48 kHz, 2026-12-02, timed around the chain's `analyse()` in a release-type build): 0.29 ms a frame (median), 1.6 ms at the 95th percentile, 4.2 ms at most, so well under the estimate above. The **debug build** took about 70 ms (66–136 ms), more than three hops: its code runs far slower on the watch. The tuner then falls behind and reads audio with gaps, so the owner plays only on a release-type build ([devices.md](../devices.md), *Watch*).
+
 **Decision: no native detector.** Nothing comes near the budget: the dearest case, the low-note strum check pinned to a little core, still finishes in a third of its 0.1 s, and the phone's scheduler gives it a big core. A C++ YIN would at best halve these numbers while adding the NDK to the build, JNI, and a second detector to keep within ±1 cent. Look again only if a real watch drops readings or warms up, or a new feature runs YIN many times per frame; `scripts/dsp-phone-benchmark.sh` repeats these numbers in about a minute.
 
 ## Strums heard beside the tuner
