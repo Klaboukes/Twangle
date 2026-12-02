@@ -346,8 +346,12 @@ class WatchTunerTest {
     @Test
     fun theListOffersAnyNoteAndThePhonesTuningsAndAPickClosesIt() {
         show(WatchTunerState.Listening)
-        val dropD = openListAt(WatchDial.LIST_ROW_TAG + Tunings.DROP_D.id)
+        // The title first: on a small watch (the Galaxy Watch 5) it leaves the list once Drop D is scrolled to.
+        chip.performClick()
+        compose.waitForIdle()
         compose.onNodeWithText("What are you tuning?").assertExists()
+        compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.LIST_ROW_TAG + Tunings.DROP_D.id))
+        val dropD = compose.onNodeWithTag(WatchDial.LIST_ROW_TAG + Tunings.DROP_D.id)
         dropD.assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Guitar, Drop D, D, A, D, G, B, E")))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
