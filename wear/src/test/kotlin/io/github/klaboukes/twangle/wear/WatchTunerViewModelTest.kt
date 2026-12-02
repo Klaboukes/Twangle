@@ -310,10 +310,11 @@ class WatchTunerViewModelTest {
     // Phase 95: what the watch tunes.
 
     @Test
-    fun `Any note by default, and a pick is kept on the watch`() = runTest(dispatcher) {
+    fun `the kept tuning is read first, and a pick is kept on the watch`() = runTest(dispatcher) {
         val store = WatchTunerStore.inMemory()
         val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = store)
         advanceTimeBy(100)
+        assertTrue("the screen waits for this", vm.tuningKnown.value)
         assertEquals(null, vm.tuning.value)
 
         vm.pickTuning(Tunings.DROP_D)

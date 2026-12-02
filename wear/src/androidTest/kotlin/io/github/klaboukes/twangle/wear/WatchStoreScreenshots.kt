@@ -53,9 +53,9 @@ import java.io.File
  * `-e watchStoreScreenshots` (`en-US,nl-NL,…`), the app's own pages as the watch shows them, in that language
  * (the words, and the note names its players write), with nothing heard or played for real:
  *  1. the tuner (Any note) with the A held in tune on the Classic face (Phase 95): the needle upright on the green
- *     in-tune bar, the screen's soft green wash, "In tune" and "0 cents";
- *  2. the tuner with Guitar · Standard picked and its low E 12 cents flat: the needle left of the top, "Tighten" and
- *     "12 cents flat", the strings' beads along the bottom of the ring, the low E lit and the A already green;
+ *     in-tune bar, the screen's soft green wash, "In tune", and "Any note" in the bar under it;
+ *  2. the tuner with Guitar · Standard picked and its low E 12 cents flat: the needle left of the top, "Tighten",
+ *     and the strings in the bar under it, the low E lit and the A already green;
  *  3. the metronome page at 120 BPM in 3/4, playing, its first beat lit.
  *
  * Each is the watch's round screen only, no frame: the square the app draws in, black round the circle, as the
@@ -170,7 +170,7 @@ class WatchStoreScreenshots {
     ) {
         IN_TUNE(1, WatchPage.TUNER, WatchTunerState.Detected(Note.of(PitchClass.A, 2), 0, inTune = true)),
 
-        /** The guitar's low E (string 0) being played, its A (string 1) already in tune: the beads show both. */
+        /** The guitar's low E (string 0) being played, its A (string 1) already in tune: the bar shows both. */
         FLAT(2, WatchPage.TUNER, WatchTunerState.Detected(Note.of(PitchClass.E, 2), -12, string = 0), Tunings.STANDARD, setOf(1)),
         METRONOME(3, WatchPage.METRONOME, null),
     }

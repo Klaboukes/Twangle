@@ -1,19 +1,14 @@
 package io.github.klaboukes.twangle.wear
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
@@ -26,10 +21,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -48,10 +46,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
@@ -78,71 +78,109 @@ import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import kotlin.math.roundToInt
 
 /**
- * The chip at the bottom of the tuner (Phase 95): what the watch tunes, "Guitar ▾" ([WatchTunings.chipNameRes]) or
- * "Any note ▾", small in the Classic scale's opening between the cents and the strings' beads. A tap ([onOpen]) opens
- * the list. Its touch area is larger than the chip drawn, reaching down to the screen's edge. TalkBack hears it as a
- * button named as the phone's picker chip: "Guitar, Drop D", or "Any note".
+ * The bar under the word (2026-12-02; Phase 95's small chip and the beads at the edge until then): what the watch tunes,
+ * and the way to change it. With a [tuning] picked it holds the strings' letters ([labels], in the tuning's spelling),
+ * the thickest string on the left as the player holds the instrument, in every language: the one [playing] in ink on a
+ * lit patch, each in [tuned] green, the rest muted. With Any note it says so. A ▾ at its right end, and a tap anywhere
+ * on it ([onOpen]) opens the list; its touch area is larger than the bar drawn, reaching down nearly to the screen's
+ * edge. The bar has the same place and size whatever it holds.
+ *
+ * Drawn: the letters are measured once per size and labels, and a new string played or tuned redraws only this bar.
+ * TalkBack hears it as a button named as the phone's picker chip, "Guitar, Drop D" or "Any note", with the strings as
+ * its state ([spokenStrings], "Strings: E 2 tuned, A 2, …").
  */
 @Composable
-internal fun TuningChip(tuning: Tuning?, dial: Dp, onOpen: () -> Unit) {
-    val density = LocalDensity.current
-    fun Dp.fixedSp() = with(density) { toSp() }
+internal fun TuningBar(
+    tuning: Tuning?,
+    labels: List<AnnotatedString>,
+    playing: Int?,
+    tuned: Set<Int>,
+    spokenStrings: String?,
+    dial: Dp,
+    onOpen: () -> Unit,
+) {
     val anyNote = stringResource(R.string.wear_any_note)
-    val shown = WatchTunings.chipNameRes(tuning)?.let { stringResource(it) } ?: anyNote
     val spoken = spokenTuningName(tuning)
+    val measurer = rememberTextMeasurer()
     Box(
         Modifier
-            .absoluteOffset(y = dial * WatchDial.CHIP_TOUCH_Y)
-            .size(width = dial * WatchDial.CHIP_TOUCH_WIDTH, height = dial * WatchDial.CHIP_TOUCH_HEIGHT)
-            .testTag(WatchDial.CHIP_TAG)
+            .absoluteOffset(y = dial * WatchDial.PICKER_TOUCH_Y)
+            .size(width = dial * WatchDial.PICKER_TOUCH_WIDTH, height = dial * WatchDial.PICKER_TOUCH_HEIGHT)
+            .testTag(WatchDial.PICKER_TAG)
             .clickable(onClick = onOpen)
             .clearAndSetSemantics {
                 contentDescription = spoken
+                if (spokenStrings != null) stateDescription = spokenStrings
                 role = Role.Button
                 onClick { onOpen(); true }
             },
         contentAlignment = Alignment.TopCenter,
     ) {
-        Row(
+        Spacer(
             Modifier
-                .padding(top = dial * WatchDial.CHIP_TOP)
-                .height(dial * WatchDial.CHIP_HEIGHT)
-                .widthIn(max = dial * WatchDial.CHIP_MAX_WIDTH)
-                .background(WatchColors.surface, RoundedCornerShape(50))
-                .padding(horizontal = dial * WatchDial.CHIP_PADDING),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dial * WatchDial.CHIP_GAP),
-        ) {
-            BasicText(
-                text = shown,
-                style = TextStyle(
-                    fontFamily = WatchFont,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                ),
-                color = ColorProducer { WatchColors.ink },
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = (dial * WatchDial.CHIP_MIN_TEXT).fixedSp(),
-                    maxFontSize = (dial * WatchDial.CHIP_TEXT).fixedSp(),
-                    stepSize = 0.5.sp,
-                ),
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            // ▾ drawn, since Nunito has no such sign.
-            Canvas(Modifier.size(dial * WatchDial.CHIP_ARROW)) {
-                val w = size.width
-                val path = Path().apply {
-                    moveTo(0f, w * 0.3f)
-                    lineTo(w, w * 0.3f)
-                    lineTo(w / 2f, w * 0.85f)
-                    close()
-                }
-                drawPath(path, WatchColors.muted)
-            }
-        }
+                .padding(top = dial * (WatchDial.PICKER_Y - WatchDial.PICKER_HEIGHT / 2f - (WatchDial.PICKER_TOUCH_Y - WatchDial.PICKER_TOUCH_HEIGHT / 2f)))
+                .size(width = dial * WatchDial.PICKER_WIDTH, height = dial * WatchDial.PICKER_HEIGHT)
+                .drawWithCache {
+                    // The screen's smaller side, which the bar's parts are fractions of.
+                    val d = size.width / WatchDial.PICKER_WIDTH
+                    val round = CornerRadius(size.height / 2f)
+                    val middle = size.height / 2f
+                    // ▾ drawn, since Nunito has no such sign.
+                    val arrowHalf = d * WatchDial.PICKER_ARROW / 2f
+                    val arrowX = size.width - d * WatchDial.PICKER_ARROW_IN
+                    val arrow = Path().apply {
+                        moveTo(arrowX - arrowHalf, middle - arrowHalf * 0.5f)
+                        lineTo(arrowX + arrowHalf, middle - arrowHalf * 0.5f)
+                        lineTo(arrowX, middle + arrowHalf * 0.6f)
+                        close()
+                    }
+                    val from = d * WatchDial.PICKER_PADDING
+                    val room = d * WatchDial.PICKER_LETTERS
+                    val style = TextStyle(fontFamily = WatchFont, fontWeight = FontWeight.ExtraBold, fontSize = (d * WatchDial.PICKER_TEXT).toSp())
+                    // Any note: its words in the letters' place, set smaller where a language's are long.
+                    val words = if (labels.isEmpty()) listOf(AnnotatedString(anyNote)) else labels
+                    val n = words.size
+                    val slot = if (labels.isEmpty()) room else d * WatchDial.pickerSlot(n)
+                    val first = from + (room - slot * n) / 2f
+                    // All set smaller together, so a row never mixes sizes.
+                    val full = words.map { measurer.measure(it, style, maxLines = 1, softWrap = false) }
+                    val widest = full.maxOf { it.size.width }
+                    val fits = slot * WatchDial.PICKER_FILL
+                    val texts = if (widest <= fits) full else {
+                        val smaller = style.copy(fontSize = style.fontSize * (fits / widest))
+                        words.map { measurer.measure(it, smaller, maxLines = 1, softWrap = false) }
+                    }
+                    val litHeight = size.height * WatchDial.PICKER_LIT
+                    val litWidth = maxOf(litHeight, slot * WatchDial.PICKER_FILL).coerceAtMost(slot)
+                    val litRound = CornerRadius(minOf(litHeight, litWidth) / 2f)
+                    val litGreen = WatchColors.inTune.copy(alpha = WatchDial.PICKER_LIT_GREEN)
+                    onDrawBehind {
+                        drawRoundRect(WatchColors.surface, cornerRadius = round)
+                        drawPath(arrow, WatchColors.muted)
+                        for (i in 0 until n) {
+                            val x = first + slot * (i + 0.5f)
+                            val strings = labels.isNotEmpty()
+                            val done = strings && i in tuned
+                            val now = strings && i == playing
+                            if (now) {
+                                drawRoundRect(
+                                    if (done) litGreen else WatchColors.stringLit,
+                                    topLeft = Offset(x - litWidth / 2f, middle - litHeight / 2f),
+                                    size = Size(litWidth, litHeight),
+                                    cornerRadius = litRound,
+                                )
+                            }
+                            val ink = when {
+                                done -> WatchColors.inTune
+                                now || !strings -> WatchColors.ink
+                                else -> WatchColors.muted
+                            }
+                            val text = texts[i]
+                            drawText(text, color = ink, topLeft = Offset(x - text.size.width / 2f, middle - text.size.height / 2f))
+                        }
+                    }
+                },
+        )
     }
 }
 
@@ -158,12 +196,12 @@ private fun spokenTuningName(tuning: Tuning?): String {
 }
 
 /**
- * The list the chip opens (Phase 95), a screen of its own over the tuner that a swipe to the right closes: "What are you
+ * The list the bar opens (Phase 95), a screen of its own over the tuner that a swipe to the right closes: "What are you
  * tuning?", then Any note and the phone's instruments and their tunings ([WatchTunings.choices]), each a radio button
  * with its instrument's name and, under it, the tuning's name and open strings ("Drop D · D A D G B E"), turned with
  * the crown or bezel. A pick ([onPick]) closes it. At its end a small settings part under a quiet header, as the phone's
  * settings groups: the pitch of A ([a4Hz], "A = 440 Hz", a tap opening its picker, [A4Picker], [onStepA4]) and the
- * vibration guide's switch ([guideOn], [onGuide]), moved here from the dial to make room for the chip and the beads.
+ * vibration guide's switch ([guideOn], [onGuide]), moved here from the dial in Phase 95.
  */
 @Composable
 internal fun TuningList(

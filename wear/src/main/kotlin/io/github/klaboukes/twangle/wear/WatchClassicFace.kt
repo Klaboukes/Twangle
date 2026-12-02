@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -141,8 +140,9 @@ internal fun BoxScope.ClassicFace(
 
 /**
  * The scale for a screen of [size]: the rim (±[WatchDial.SPAN] round 12 o'clock), the ticks [WatchDial.tickAt] puts
- * on it in the phone's Classic inks (the tens in ink, the fives and the fine ones fainter), the numbers 10 to 50
- * without a sign in [locale]'s digits, and ♭ and ♯ beyond its ends. Made once per size.
+ * on it in the phone's Classic inks (the tens in ink, the fives and the fine ones fainter), the numbers 10 to 40
+ * without a sign in [locale]'s digits, and ♭ and ♯ at its ends in the 50s' places ([WatchDial.numbered]). Made once
+ * per size.
  */
 private class ClassicScaleArt(size: Size, measurer: TextMeasurer, density: Density, locale: Locale) {
     private val d = size.minDimension
@@ -166,7 +166,7 @@ private class ClassicScaleArt(size: Size, measurer: TextMeasurer, density: Densi
             fontSize = with(density) { (d * WatchDial.NUMBER_SIZE).toSp() },
             fontFeatureSettings = "lnum",
         )
-        val measured = (1..5).map { measurer.measure(digits(it * 10, locale), numberStyle) }
+        val measured = (1..4).map { measurer.measure(digits(it * 10, locale), numberStyle) }
         val base = rim - d * WatchDial.TICK_IN
         var t = 0
         var n = 0
@@ -187,7 +187,7 @@ private class ClassicScaleArt(size: Size, measurer: TextMeasurer, density: Densi
             ticks[t * 5 + 4] = d * width
             colours[t] = WatchColors.ink.copy(alpha = ink)
             t++
-            if (tick == WatchTick.TEN) {
+            if (WatchDial.numbered(whole)) {
                 val text = measured[abs(whole) / 10 - 1]
                 val at = pointAt(centre, d * WatchDial.NUMBER_RADIUS, degrees)
                 numbers[n] = text
@@ -196,9 +196,11 @@ private class ClassicScaleArt(size: Size, measurer: TextMeasurer, density: Densi
             }
         }
         val signStyle = TextStyle(fontFamily = WatchMusicSigns, fontSize = with(density) { (d * WatchDial.SIGN_SIZE).toSp() })
-        // ♭ beyond the flat end and ♯ beyond the sharp one, on their sides in right-to-left languages too.
-        signs = listOf("♭" to -WatchDial.SIGN_DEGREES, "♯" to WatchDial.SIGN_DEGREES).map { (sign, degrees) ->
-            val text = measurer.measure(sign, signStyle)
+        // ♭ at the flat end and ♯ at the sharp one, on their sides in right-to-left languages too.
+        val end = WatchDial.needleDegrees(WatchDial.MAX_CENTS)
+        signs = listOf("♭" to -end, "♯" to end).map { (sign, degrees) ->
+            // The font's ♭ is a slighter glyph than its ♯: drawn larger, so the two ends weigh the same.
+            val text = measurer.measure(sign, if (sign == "♭") signStyle.copy(fontSize = signStyle.fontSize * WatchDial.SIGN_FLAT_SCALE) else signStyle)
             val at = pointAt(centre, d * WatchDial.SIGN_RADIUS, degrees)
             text to Offset(at.x - text.size.width / 2f, at.y - text.size.height / 2f)
         }
@@ -233,8 +235,8 @@ private class ClassicScaleArt(size: Size, measurer: TextMeasurer, density: Densi
         /** Every 2 cents from 2 to 8 each way, then every 5 to 50: 28 ticks, none at 0 (the note's mark is there). */
         const val TICK_COUNT = 28
 
-        /** 50, 40, … 10 and 10, 20, … 50. */
-        const val NUMBER_COUNT = 10
+        /** 40, 30, 20, 10 and 10, 20, 30, 40. */
+        const val NUMBER_COUNT = 8
     }
 }
 
@@ -273,52 +275,3 @@ internal fun mix(a: Color, b: Color, t: Float): Color = Color(
 
 /** A mark on the watch's scale: the tens (numbered), the fives, and the fine ones every 2 cents near the note. */
 enum class WatchTick { TEN, FIVE, FINE }
-
-/**
- * The strings of the tuning picked (Phase 95, `faces.strings` of the mock-up), as beads along the bottom of the ring in
- * the scale's opening, the thickest string on the left as the player holds the instrument: each its letter ([labels],
- * in the tuning's spelling) on a dark bead, the one [playing] lit (a lighter bead ringed in ink), each in [tuned] green.
- * Drawn only: TalkBack hears the strings from the screen's own node. The letters are measured once per size and labels;
- * a change of the string played or the tuned ones redraws only this layer.
- */
-@Composable
-internal fun BoxScope.StringBeads(labels: List<AnnotatedString>, playing: Int?, tuned: Set<Int>) {
-    val measurer = rememberTextMeasurer()
-    Spacer(
-        Modifier.matchParentSize().drawWithCache {
-            val d = size.minDimension
-            val n = labels.size
-            val step = WatchDial.beadStep(n)
-            val radius = WatchDial.beadSize(n) * d
-            val ring = Stroke(d * WatchDial.BEAD_RING)
-            val places = Array(n) { pointAt(size.center, d * WatchDial.BEAD_RADIUS, WatchDial.beadDegrees(it, n, step)) }
-            val style = TextStyle(fontFamily = WatchFont, fontWeight = FontWeight.ExtraBold, fontSize = (d * WatchDial.BEAD_TEXT).toSp())
-            // A long name (Sol♯ in solfège) is set smaller to fit its bead.
-            val texts = Array(n) { i ->
-                val full = measurer.measure(labels[i], style)
-                val room = radius * 2f * WatchDial.BEAD_TEXT_ROOM
-                if (full.size.width <= room) full else measurer.measure(labels[i], style.copy(fontSize = style.fontSize * (room / full.size.width)))
-            }
-            onDrawBehind {
-                for (i in 0 until n) {
-                    val done = i in tuned
-                    val now = i == playing
-                    val fill = when {
-                        done -> WatchColors.inTune
-                        now -> WatchColors.surface
-                        else -> WatchColors.beadWaiting
-                    }
-                    drawCircle(fill, radius, places[i])
-                    if (now) drawCircle(WatchColors.ink, radius, places[i], style = ring)
-                    val text = texts[i]
-                    val ink = when {
-                        done -> WatchColors.onInTune
-                        now -> WatchColors.ink
-                        else -> WatchColors.muted
-                    }
-                    drawText(text, color = ink, topLeft = Offset(places[i].x - text.size.width / 2f, places[i].y - text.size.height / 2f))
-                }
-            }
-        },
-    )
-}

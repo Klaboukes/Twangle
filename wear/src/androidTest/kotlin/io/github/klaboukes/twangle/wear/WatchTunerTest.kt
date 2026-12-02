@@ -140,28 +140,27 @@ class WatchTunerTest {
         compose.onNodeWithText("E", useUnmergedTree = true).assertDoesNotExist()
     }
 
+    /** The note and the word; no cents line since 2026-12-02 (the needle on the numbered scale says how far). */
     @Test
-    fun aFlatStringShowsTheNoteTightenAndTheCentsUnderIt() {
+    fun aFlatStringShowsTheNoteAndTightenAndNoCentsLine() {
         show(WatchTunerState.Detected(Note.of(PitchClass.A_SHARP, 2), -12))
         compose.onNodeWithText("A♯", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("2", useUnmergedTree = true).assertIsDisplayed()
         word.assertTextEquals("Tighten")
-        compose.onNodeWithText("12 cents flat", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("12 cents flat", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
     fun aSharpStringSaysLoosen() {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), 9))
         word.assertTextEquals("Loosen")
-        compose.onNodeWithText("9 cents sharp", useUnmergedTree = true).assertIsDisplayed()
     }
 
-    /** In tune the word says so, and the cents under it only how far, as on the phone. */
+    /** In tune the word says so. */
     @Test
-    fun inTuneSaysInTuneWithTheAmountUnderIt() {
+    fun inTuneSaysInTune() {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), 1, inTune = true))
         word.assertTextEquals("In tune")
-        compose.onNodeWithText("1 cent", useUnmergedTree = true).assertIsDisplayed()
         assertSpoken("In tune, E 2")
     }
 
@@ -173,7 +172,6 @@ class WatchTunerTest {
         state = WatchTunerState.Detected(Note.of(PitchClass.E, 2), 2)
         compose.waitForIdle()
         word.assertTextEquals("Tighten")
-        compose.onNodeWithText("2 cents sharp", useUnmergedTree = true).assertIsDisplayed()
         state = WatchTunerState.Detected(Note.of(PitchClass.E, 2), 8)
         compose.waitForIdle()
         word.assertTextEquals("Loosen")
@@ -200,7 +198,6 @@ class WatchTunerTest {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), 0))
         assertSpoken("E 2, 0 cents")
         word.assertTextEquals("")
-        compose.onNodeWithText("0 cents", useUnmergedTree = true).assertIsDisplayed()
     }
 
     /** Turning the peg past the note is said after 400 ms, like a new note, not 2 s later as the cents alone. */
@@ -272,8 +269,8 @@ class WatchTunerTest {
     }
 
     /**
-     * On round screens from small to large the widest note fits inside the scale's numbers, and the word and the
-     * longest cents fit on the screen inside the numbers or in the scale's opening at the bottom, clear of them.
+     * On round screens from small to large the widest note fits inside the scale's numbers, and the word fits on the
+     * screen inside the numbers or in the scale's opening at the bottom, clear of them.
      */
     @Test
     fun theReadingFitsOnSmallAndLargeRoundScreens() {
@@ -287,67 +284,75 @@ class WatchTunerTest {
             for (text in listOf("C♯", "3")) {
                 assertInsideNumbers(compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot, shown, text)
             }
-            for (bounds in listOf(word.fetchSemanticsNode().boundsInRoot, compose.onNodeWithText("48 cents flat", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot)) {
-                assertClearOfTheScale(bounds, shown)
-            }
+            assertClearOfTheScale(word.fetchSemanticsNode().boundsInRoot, shown)
         }
     }
 
-    // Phase 95: what the watch tunes, the chip, its list and the strings' beads.
+    // Phase 95: what the watch tunes; since 2026-12-02 one bar that holds the strings and opens the list.
 
-    private val chip get() = compose.onNodeWithTag(WatchDial.CHIP_TAG)
+    private val bar get() = compose.onNodeWithTag(WatchDial.PICKER_TAG)
 
-    /** Opens the list from the chip and brings [tag]'s row into view. */
+    /** Opens the list from the bar and brings [tag]'s row into view. */
     private fun openListAt(tag: String) = compose.run {
-        chip.performClick()
+        bar.performClick()
         waitForIdle()
         onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(tag))
         onNodeWithTag(tag)
     }
 
-    /** The chip TalkBack hears as a button: "Any note", or the instrument and tuning as the phone's chip says them. */
+    /** The bar TalkBack hears as a button: "Any note", or the instrument and tuning as the phone's chip says them. */
     @Test
-    fun theChipSaysWhatIsTunedAsAButton() {
+    fun theBarSaysWhatIsTunedAsAButton() {
         show(WatchTunerState.Listening)
-        chip.assertIsDisplayed()
+        bar.assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Any note")))
-        compose.onNodeWithText("Any note", useUnmergedTree = true).assertIsDisplayed()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
         word.assertTextEquals("Play a note")
 
         tuning = Tunings.DROP_D
         compose.waitForIdle()
-        chip.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Guitar, Drop D")))
-        compose.onNodeWithText("Drop D", useUnmergedTree = true).assertIsDisplayed()
+        bar.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Guitar, Drop D")))
         // With a tuning picked the watch asks for a string, as the phone does.
         word.assertTextEquals("Play a string")
     }
 
-    /** The chip sits in the scale's opening, under the longest cents and clear of them, on small and large screens. */
+    /**
+     * The bar sits in the scale's opening, under the word and clear of it, above the page dots' place, and its touch
+     * area stays on the screen, on small and large screens and with the most strings.
+     */
     @Test
-    fun theChipSitsUnderTheCentsInTheScalesOpening() {
-        tuning = Instruments.GUITAR_12.defaultTuning
+    fun theBarSitsUnderTheWordInTheScalesOpening() {
+        tuning = Instruments.GUITAR_8.defaultTuning
         show(WatchTunerState.Detected(Note.of(PitchClass.C_SHARP, 3), -48, string = 2))
         for (size in listOf(170.dp, 192.dp, 210.dp, 225.dp)) {
             dial = size
             compose.waitForIdle()
             val shown = compose.onNodeWithTag(WatchDial.TAG).fetchSemanticsNode().boundsInRoot
-            val cents = compose.onNodeWithText("48 cents flat", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-            // The chip drawn: its longest name, "12-string guitar", set smaller to fit.
-            val name = compose.onNodeWithText("12-string guitar", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-            assertTrue("at ${shown.dp()}: the chip's name $name runs into the cents $cents", name.top >= cents.bottom - 0.5f)
-            assertClearOfTheScale(name, shown)
-            val touch = chip.fetchSemanticsNode().boundsInRoot
-            assertTrue("at ${shown.dp()}: the chip reaches below the screen", touch.bottom <= shown.bottom + 0.5f)
+            val px = shown.minDimension
+            val wordBounds = word.fetchSemanticsNode().boundsInRoot
+            val touch = bar.fetchSemanticsNode().boundsInRoot
+            // The bar drawn, from the sizes it is laid out with.
+            val drawn = Rect(
+                left = shown.center.x - px * WatchDial.PICKER_WIDTH / 2f,
+                top = shown.center.y + px * (WatchDial.PICKER_Y - WatchDial.PICKER_HEIGHT / 2f),
+                right = shown.center.x + px * WatchDial.PICKER_WIDTH / 2f,
+                bottom = shown.center.y + px * (WatchDial.PICKER_Y + WatchDial.PICKER_HEIGHT / 2f),
+            )
+            assertTrue("at ${shown.dp()}: the bar $drawn runs into the word $wordBounds", drawn.top >= wordBounds.bottom - 0.5f)
+            assertTrue("at ${shown.dp()}: the touch area $touch doesn't hold the bar $drawn", touch.top <= drawn.top + 1f && touch.bottom >= drawn.bottom - 1f)
+            assertTrue("at ${shown.dp()}: the bar reaches below the screen", touch.bottom <= shown.bottom + 0.5f)
+            val dotsTop = shown.center.y + px * (WatchPageDots.Y - WatchPageDots.RADIUS)
+            assertTrue("at ${shown.dp()}: the bar runs into the page dots", drawn.bottom < dotsTop)
         }
     }
 
-    /** The chip opens the list; a pick goes to the view model and closes it. */
+    /** The bar opens the list; a pick goes to the view model and closes it. */
     @Test
     fun theListOffersAnyNoteAndThePhonesTuningsAndAPickClosesIt() {
         show(WatchTunerState.Listening)
         // The title first: on a small watch (the Galaxy Watch 5) it leaves the list once Drop D is scrolled to.
-        chip.performClick()
+        bar.performClick()
         compose.waitForIdle()
         compose.onNodeWithText("What are you tuning?").assertExists()
         compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.LIST_ROW_TAG + Tunings.DROP_D.id))
@@ -374,7 +379,7 @@ class WatchTunerTest {
     @Test
     fun theListTurnsWithTheCrown() {
         show(WatchTunerState.Listening)
-        chip.performClick()
+        bar.performClick()
         compose.waitForIdle()
         val title = compose.onNodeWithText("What are you tuning?")
         title.assertIsDisplayed()
@@ -401,7 +406,7 @@ class WatchTunerTest {
         switch.assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
         switch.performClick()
         assertEquals(listOf(true, false), guideFlips)
-        // The dial itself has no switch any more: the chip and the beads have its place.
+        // The dial itself has no switch any more.
         compose.onNodeWithTag(WatchDial.TAG).assert(hasAnyDescendant(hasTestTag(WatchDial.GUIDE_TAG)).not())
     }
 
@@ -469,16 +474,16 @@ class WatchTunerTest {
     }
 
     /**
-     * The chip in Dutch. (The list is a window of its own, which takes the watch's language rather than the test's
+     * The bar in Dutch. (The list is a window of its own, which takes the watch's language rather than the test's
      * override, so its Dutch is checked by `WatchTuningTest` against the phone's words.)
      */
     @Test
-    fun theChipIsNamedInDutch() {
+    fun theBarIsNamedInDutch() {
         show(WatchTunerState.Listening, language = "nl")
-        chip.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Elke noot")))
+        bar.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Elke noot")))
         tuning = Tunings.HALF_STEP_DOWN
         compose.waitForIdle()
-        chip.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Gitaar, Halve toon lager")))
+        bar.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Gitaar, Halve toon lager")))
         word.assertTextEquals("Speel een snaar")
     }
 
@@ -492,30 +497,17 @@ class WatchTunerTest {
         assertSpoken("Tighten, A flat 2, 18 cents flat")
     }
 
-    /** The beads are drawn only; TalkBack hears the strings as one line, the tuned ones marked. */
+    /** The strings' letters are drawn only; TalkBack hears them as the bar's state, one line, the tuned ones marked. */
     @Test
     fun talkBackHearsTheStringsAndWhichAreTuned() {
         tuning = Tunings.STANDARD
         tuned = setOf(0)
         show(WatchTunerState.Detected(Note.of(PitchClass.A, 2), -18, string = 1))
-        compose.onNodeWithTag(WatchDial.BEADS_TAG)
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Strings: E 2 tuned, A 2, D 3, G 3, B 3, E 4")))
+        bar.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Guitar, Standard")))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Strings: E 2 tuned, A 2, D 3, G 3, B 3, E 4"))
         tuning = null
         compose.waitForIdle()
-        compose.onNodeWithTag(WatchDial.BEADS_TAG).assertDoesNotExist()
-    }
-
-    /** The cents line keeps its place while the number changes, so it doesn't shift sideways. */
-    @Test
-    fun theCentsLineKeepsItsPlaceAsTheNumberChanges() {
-        show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), -48))
-        val readings = listOf(-48 to "48 cents flat", -12 to "12 cents flat", -7 to "7 cents flat", -1 to "1 cent flat")
-        val places = readings.map { (cents, text) ->
-            state = WatchTunerState.Detected(Note.of(PitchClass.E, 2), cents)
-            compose.waitForIdle()
-            compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        }
-        for (place in places) assertEquals(places.first(), place)
+        bar.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
     /**
@@ -568,7 +560,7 @@ class WatchTunerTest {
 
     /**
      * [bounds] lies on the round screen (a small margin in from its edge) and, where it is beside the scale, inside its
-     * numbers: its corners are either in the scale's open bottom (50° either side of straight down, clear of the 50s
+     * numbers: its corners are either in the scale's open bottom (50° either side of straight down, clear of ♭ and ♯
      * at the scale's ends) or inside the numbers.
      */
     private fun assertClearOfTheScale(bounds: Rect, dial: Rect) {

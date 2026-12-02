@@ -9,9 +9,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
-import kotlin.math.abs
+import kotlin.math.hypot
 
-/** What the watch tunes (Phase 95): its list, its names and where the strings' beads sit. */
+/** What the watch tunes (Phase 95): its list, its names and the bar the strings stand in. */
 class WatchTuningTest {
 
     @Test
@@ -31,63 +31,45 @@ class WatchTuningTest {
     }
 
     @Test
-    fun `the chip names the instrument for its standard tuning, else the tuning`() {
-        assertNull(WatchTunings.chipNameRes(null))
-        assertEquals(R.string.wear_instrument_guitar, WatchTunings.chipNameRes(Tunings.STANDARD))
-        assertEquals(R.string.wear_tuning_drop_d, WatchTunings.chipNameRes(Tunings.DROP_D))
-        assertEquals(R.string.wear_instrument_bass_5, WatchTunings.chipNameRes(Instruments.BASS_5.defaultTuning))
-        assertEquals(R.string.wear_tuning_low_g, WatchTunings.chipNameRes(Instruments.UKULELE.tuningById("ukulele_low_g")))
-    }
-
-    @Test
     fun `strings are named in their tuning's spelling`() {
         assertEquals(listOf("E♭", "A♭", "D♭", "G♭", "B♭", "E♭"), WatchTunings.stringNames(Tunings.HALF_STEP_DOWN, Notation.DEFAULT))
         assertEquals(listOf("D", "A", "D", "F♯", "A", "D"), WatchTunings.stringNames(Tunings.OPEN_D, Notation.DEFAULT))
     }
 
     /**
-     * The beads sit in the scale's opening (±55° round 6 o'clock), in string order from the left, every instrument's
-     * all of them clear of ♭ and ♯ (at ±137° from 12 o'clock, 43° from 6), of the page dots at 6 o'clock, of the chip
-     * drawn above them at its widest, and apart from each other.
+     * The bar that holds the strings sits under the word and above the page dots, its round ends on the round screen
+     * with room to spare, and its touch area ends on the screen.
      */
     @Test
-    fun `every instrument's beads fit the bottom of the ring, apart and clear of the signs, dots and chip`() {
-        val opening = 180f - WatchDial.SPAN
-        val signs = 180f - WatchDial.SIGN_DEGREES
-        // The chip drawn at its widest: a rounded box from its top to its bottom, half as round as it is tall.
-        val chipTop = WatchDial.CHIP_TOUCH_Y - WatchDial.CHIP_TOUCH_HEIGHT / 2f + WatchDial.CHIP_TOP
-        val chipBottom = chipTop + WatchDial.CHIP_HEIGHT
-        val corner = WatchDial.CHIP_HEIGHT / 2f
-        val cornerX = WatchDial.CHIP_MAX_WIDTH / 2f - corner
-        val cornerY = chipBottom - corner
+    fun `the tuning bar fits between the word and the page dots, on the round screen`() {
+        val top = WatchDial.PICKER_Y - WatchDial.PICKER_HEIGHT / 2f
+        val bottom = WatchDial.PICKER_Y + WatchDial.PICKER_HEIGHT / 2f
+        // The word's line is about 1.4 times its size tall, about its own middle.
+        assertTrue("under the word", top > WatchDial.WORD_Y + WatchDial.WORD_SIZE * 0.7f)
+        assertTrue("above the page dots", bottom + 0.03f < WatchPageDots.Y - WatchPageDots.RADIUS)
+        // A round end is half a circle about a point half the bar's height in from its end.
+        val end = WatchDial.PICKER_HEIGHT / 2f
+        val furthest = hypot(WatchDial.PICKER_WIDTH / 2f - end, WatchDial.PICKER_Y) + end
+        assertTrue("its round ends are $furthest from the middle", furthest < 0.47f)
+        val touchTop = WatchDial.PICKER_TOUCH_Y - WatchDial.PICKER_TOUCH_HEIGHT / 2f
+        val touchBottom = WatchDial.PICKER_TOUCH_Y + WatchDial.PICKER_TOUCH_HEIGHT / 2f
+        assertTrue("the touch area holds the bar", touchTop <= top && touchBottom >= bottom && WatchDial.PICKER_TOUCH_WIDTH >= WatchDial.PICKER_WIDTH)
+        assertTrue("the touch area ends on the screen", touchBottom <= 0.5f)
+        // Wide enough to hit: Wear asks for 48 dp, and the smallest round watch is about 170 dp across.
+        assertTrue(WatchDial.PICKER_TOUCH_WIDTH * 170f >= 48f)
+    }
+
+    /** Every instrument's strings have room in the bar: a slot each, side by side inside it, wide enough for a letter well above the beads' 3.2 %. */
+    @Test
+    fun `every instrument's strings fit the bar, each letter with room`() {
         for (count in Instruments.all.map { it.stringCount }.toSet()) {
-            val step = WatchDial.beadStep(count)
-            val size = WatchDial.beadSize(count)
-            // A bead's half-width in degrees at its radius.
-            val half = Math.toDegrees((size / WatchDial.BEAD_RADIUS).toDouble()).toFloat()
-            val angles = (0 until count).map { WatchDial.beadDegrees(it, count) }
-            assertEquals("$count strings: in order from the left", angles.sortedDescending(), angles)
-            for ((i, degrees) in angles.withIndex()) {
-                val off = abs(degrees - 180f)
-                assertTrue("$count strings, $i: inside the opening", off + half < opening)
-                assertTrue("$count strings, $i: clear of the signs", off + half + SIGN_HALF_DEGREES < signs)
-                val radians = Math.toRadians(degrees.toDouble())
-                val x = abs(WatchDial.BEAD_RADIUS * kotlin.math.sin(radians)).toFloat()
-                val y = (-WatchDial.BEAD_RADIUS * kotlin.math.cos(radians)).toFloat()
-                assertTrue("$count strings, $i: clear of the page dots", x - size > WatchPageDots.GAP + WatchPageDots.RADIUS + 0.005f)
-                val clearOfChip = when {
-                    y - size > chipBottom -> true
-                    x - size > WatchDial.CHIP_MAX_WIDTH / 2f -> true
-                    x <= cornerX -> y - size > chipBottom
-                    else -> kotlin.math.hypot(x - cornerX, y - cornerY) > corner + size + 0.003f
-                }
-                assertTrue("$count strings, $i at ($x, $y): clear of the chip", clearOfChip)
-            }
-            for (i in 1 until count) {
-                val apart = 2f * WatchDial.BEAD_RADIUS * kotlin.math.sin(Math.toRadians(abs(angles[i] - angles[i - 1]) / 2.0)).toFloat()
-                assertTrue("$count strings: a gap between beads ${i - 1} and $i ($apart for $size)", apart - 2f * size >= 0.012f)
-            }
+            val slot = WatchDial.pickerSlot(count)
+            assertTrue("$count strings fit", slot * count <= WatchDial.PICKER_LETTERS + 0.0001f)
+            assertTrue("$count strings: a slot of $slot", slot >= 0.05f)
+            assertTrue(slot <= WatchDial.PICKER_SLOT_MAX)
         }
+        assertEquals("six strings share the room evenly", WatchDial.PICKER_LETTERS / 6f, WatchDial.pickerSlot(6), 0.0001f)
+        assertEquals("four sit together", WatchDial.PICKER_SLOT_MAX, WatchDial.pickerSlot(4), 0.0001f)
     }
 
     /** The watch's instrument and tuning names are the phone's own, in every language the watch has them in. */
@@ -128,9 +110,4 @@ class WatchTuningTest {
                 .filter { names.matches(it.attributes.getNamedItem("name").nodeValue) }
                 .associate { it.attributes.getNamedItem("name").nodeValue.removePrefix(prefix) to it.textContent }
         }.filterValues { it.isNotEmpty() }
-
-    private companion object {
-        /** About half the ♭'s width in degrees at its place (7 % of the screen at 43 % out). */
-        const val SIGN_HALF_DEGREES = 4f
-    }
 }

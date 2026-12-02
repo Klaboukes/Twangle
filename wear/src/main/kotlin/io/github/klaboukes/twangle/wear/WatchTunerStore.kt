@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
+import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
@@ -21,9 +22,10 @@ import kotlin.math.roundToInt
 /**
  * What the watch's tuner keeps between visits: whether the vibration guide is on (Phase 85), null until the player flips
  * its switch (the guide then follows the screen reader, [watchVibrationGuideOn]), and what they tune (Phase 95): the id
- * of the preset tuning picked from `:core:dsp`'s `Instruments`, null for Any note, and the pitch of A (Phase 95, the
- * phone's reference pitch: whole Hz from 415 to 466, 440 until the player changes it). Behind an interface so the view
- * model's tests keep it in memory ([inMemory]).
+ * of the preset tuning picked from `:core:dsp`'s `Instruments`, null for Any note, the guitar's standard tuning until
+ * the player picks ([DEFAULT_TUNING_ID]; owner, 2026-12-02: most players tune a guitar, Any note was the start until
+ * then), and the pitch of A (Phase 95, the phone's reference pitch: whole Hz from 415 to 466, 440 until the player
+ * changes it). Behind an interface so the view model's tests keep it in memory ([inMemory]).
  */
 interface WatchTunerStore {
     /** The player's choice for the vibration guide, null before they made one, then again on every change. */
@@ -31,7 +33,7 @@ interface WatchTunerStore {
 
     suspend fun setVibrationGuide(on: Boolean)
 
-    /** The id of the tuning picked (`Instruments.tuningById`), null for Any note, then again on every change. */
+    /** The id of the tuning picked (`Instruments.tuningById`), null for Any note, [DEFAULT_TUNING_ID] before any pick, then again on every change. */
     val tuning: Flow<String?>
 
     /** Keeps [id] as the tuning picked, or Any note for null. */
@@ -44,10 +46,13 @@ interface WatchTunerStore {
     suspend fun setA4Hz(hz: Float)
 
     companion object {
+        /** What the watch tunes before the player picks: the guitar's standard tuning. */
+        val DEFAULT_TUNING_ID: String = Tunings.STANDARD.id
+
         /** The watch's own file (`files/datastore/watch_tuner.preferences_pb`), which Android's backup leaves out. */
         fun of(context: Context): WatchTunerStore = DataStoreWatchTunerStore(context.applicationContext.watchTunerData)
 
-        /** Kept in memory only, starting with [choice] for the guide, [tuningId] and [a4Hz]: tests and previews. */
+        /** Kept in memory only, starting with [choice] for the guide, [tuningId] (Any note unless given) and [a4Hz]: tests and previews. */
         fun inMemory(choice: Boolean? = null, tuningId: String? = null, a4Hz: Float = NoteMapper.DEFAULT_A4_HZ): WatchTunerStore = object : WatchTunerStore {
             private val kept = MutableStateFlow(choice)
             private val keptTuning = MutableStateFlow(tuningId)
@@ -78,7 +83,14 @@ class DataStoreWatchTunerStore(private val data: DataStore<Preferences>) : Watch
 
     override val vibrationGuide: Flow<Boolean?> = preferences.map { it[VIBRATION_GUIDE] }
 
-    override val tuning: Flow<String?> = preferences.map { it[TUNING] }.distinctUntilChanged()
+    /** Nothing kept is the guitar; Any note is kept as [ANY_NOTE], since a missing key can't say which. */
+    override val tuning: Flow<String?> = preferences.map { kept ->
+        when (val id = kept[TUNING]) {
+            null -> WatchTunerStore.DEFAULT_TUNING_ID
+            ANY_NOTE -> null
+            else -> id
+        }
+    }.distinctUntilChanged()
 
     /** A value from outside the range (a file written by hand) reads as the nearest the phone allows. */
     override val a4Hz: Flow<Float> = preferences.map { watchA4(it[A4_HZ] ?: NoteMapper.DEFAULT_A4_HZ) }.distinctUntilChanged()
@@ -94,7 +106,7 @@ class DataStoreWatchTunerStore(private val data: DataStore<Preferences>) : Watch
     /** A failed write is let go as the guide's is. */
     override suspend fun setTuning(id: String?) {
         try {
-            data.edit { if (id == null) it.remove(TUNING) else it[TUNING] = id }
+            data.edit { it[TUNING] = id ?: ANY_NOTE }
         } catch (_: IOException) {
         }
     }
@@ -114,8 +126,11 @@ class DataStoreWatchTunerStore(private val data: DataStore<Preferences>) : Watch
         /** The phone's key for the same setting (`AppSettings.vibrationGuide`). */
         val VIBRATION_GUIDE = booleanPreferencesKey("vibration_guide")
 
-        /** The tuning picked, by its preset id ("drop_d"); none for Any note. */
+        /** The tuning picked, by its preset id ("drop_d"), or [ANY_NOTE]; none before the player picks. */
         val TUNING = stringPreferencesKey("tuning")
+
+        /** Kept for Any note; no preset has this id. */
+        const val ANY_NOTE = "any_note"
     }
 }
 

@@ -25,17 +25,6 @@ object WatchTunings {
     /** The instrument whose preset [tuning] is; null for Any note. */
     fun instrumentOf(tuning: Tuning?): Instrument? = tuning?.let { Instruments.ofTuning(it.id) }
 
-    /**
-     * What the chip says for [tuning], short enough for the bottom of a watch: the instrument's name for its standard
-     * tuning ("Guitar", "Bass"), else the tuning's own name ("Drop D", "Low G"); the beads under it show the strings.
-     * Null for Any note.
-     */
-    @StringRes
-    fun chipNameRes(tuning: Tuning?): Int? {
-        val instrument = instrumentOf(tuning) ?: return null
-        return if (tuning == instrument.defaultTuning) instrumentNameRes(instrument.id) else tuningNameRes(tuning!!.id)
-    }
-
     /** The string of the instrument [id]'s name, as the phone's `instrumentNameRes`. */
     @StringRes
     fun instrumentNameRes(id: String): Int = when (id) {
@@ -81,7 +70,7 @@ object WatchTunings {
 }
 
 /**
- * The strings of [tuning] (by index) that have been in tune since the tuner opened: their beads stay green. Kept with
+ * The strings of [tuning] (by index) that have been in tune since the tuner opened: their letters stay green. Kept with
  * the tuning they belong to, so a reading of another tuning's string never counts, and a new pick starts afresh.
  */
 data class WatchTunedStrings(val tuning: Tuning? = null, val strings: Set<Int> = emptySet()) {
