@@ -55,9 +55,12 @@ class WatchDialTest {
     }
 
     @Test
-    fun `the flat and sharp signs sit beyond the scale's ends, in its opening at the bottom`() {
-        assertTrue(WatchDial.SIGN_DEGREES > WatchDial.SPAN)
-        assertTrue(WatchDial.SIGN_DEGREES < 180f)
+    fun `the tens are numbered up to 40, and the flat and sharp signs stand in the 50s' places`() {
+        for (cents in listOf(10, 20, 30, 40, -10, -40)) assertTrue("$cents", WatchDial.numbered(cents))
+        for (cents in listOf(0, 5, 15, 50, -50, 60)) assertTrue("$cents", !WatchDial.numbered(cents))
+        // The signs sit about where the numbers do, a little further out, inside the ticks.
+        assertTrue(WatchDial.SIGN_RADIUS >= WatchDial.NUMBER_RADIUS)
+        assertTrue(WatchDial.SIGN_RADIUS + WatchDial.SIGN_SIZE / 2f < WatchDial.RIM - WatchDial.TEN_TICK)
     }
 
     @Test

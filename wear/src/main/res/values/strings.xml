@@ -53,9 +53,9 @@
     <string name="wear_tuning_strings">%1$s · %2$s</string>
     <!-- Watch, TalkBack: the chip at the bottom of the tuner, and a row of its list: %1$s the instrument ("Guitar"), %2$s its tuning ("Drop D"). The phone's tuner_spoken_picker. -->
     <string name="wear_spoken_tuning">%1$s, %2$s</string>
-    <!-- Watch, TalkBack: the strings drawn as small beads along the bottom of the tuner, with a tuning picked. %1$s is the list of strings, each said as "E 2", those already in tune as "E 2 tuned", e.g. "Strings: E 2 tuned, A 2, D 3". -->
+    <!-- Watch, TalkBack: the strings whose letters stand in the bar at the bottom of the tuner, with a tuning picked; said as that bar's state. %1$s is the list of strings, each said as "E 2", those already in tune as "E 2 tuned", e.g. "Strings: E 2 tuned, A 2, D 3". -->
     <string name="wear_spoken_strings">Strings: %1$s</string>
-    <!-- Watch, TalkBack: a string that has been in tune since the tuner opened (its bead turned green), in the list of strings. %1$s is the string as said, e.g. "E 2". The phone's "Tuned" (tuner_string_tuned). -->
+    <!-- Watch, TalkBack: a string that has been in tune since the tuner opened (its letter turned green), in the list of strings. %1$s is the string as said, e.g. "E 2". The phone's "Tuned" (tuner_string_tuned). -->
     <string name="wear_spoken_string_tuned">%1$s tuned</string>
     <!-- Watch, TalkBack: a note name with a flat read aloud, e.g. "E flat" (a string of Half step down). %1$s is the letter or syllable ("E", "Mi"). In languages whose letter names are said in one word (Dutch es, German Es) only used for Do Re Mi. The phone's spoken_flat. -->
     <string name="wear_spoken_flat">%1$s flat</string>

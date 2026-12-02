@@ -17,7 +17,7 @@ JAVA="$JAVA_HOME/bin/java"
 SHRINK="$ROOT/website/tools/ShrinkImage.java"
 STATIC="$ROOT/website/static"
 # Where scripts/watch-screenshots.sh puts the watch's pictures, and the one the watch page shows (the guitar's low E
-# flat with the strings' beads).
+# flat with the strings in their bar).
 WATCH_HOME="$ROOT/$("$ROOT/scripts/watch-screenshots.sh" --home)"
 WATCH_SHOT=2
 

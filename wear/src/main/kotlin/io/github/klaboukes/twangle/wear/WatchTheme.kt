@@ -40,11 +40,8 @@ object WatchColors {
     /** The watch's own: the row picked in the tuning list, the accent faint on black (as the guide's button was while on). */
     val picked = Color(0xFF173A4E)
 
-    /** The watch's own: a string's bead while it waits its turn, a shade off black (the mock-up's). */
-    val beadWaiting = Color(0xFF151A21)
-
-    /** The watch's own: a string's letter on its green bead once it has been in tune, nearly black (the mock-up's). */
-    val onInTune = Color(0xFF06130B)
+    /** The watch's own: the patch under the string being played in the tuning bar, a step up from [surface]. */
+    val stringLit = Color(0xFF2C3440)
 }
 
 /**

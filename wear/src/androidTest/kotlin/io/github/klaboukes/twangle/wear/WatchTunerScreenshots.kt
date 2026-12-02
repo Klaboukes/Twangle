@@ -67,7 +67,7 @@ class WatchTunerScreenshots {
     @Test
     fun stringsListening() = capture("watch-strings-listening", WatchTunerState.Listening, Tunings.HALF_STEP_DOWN)
 
-    /** Phase 95: the most strings and a long name, the 8-string guitar, its low F♯ string in tune. */
+    /** Phase 95: the most strings, the 8-string guitar, its low F♯ string in tune. */
     @Test
     fun eightStrings() = capture("watch-eight-strings", WatchTunerState.Detected(Note.of(PitchClass.F_SHARP, 1), 2, inTune = true, string = 0), Instruments.GUITAR_8.defaultTuning, setOf(0, 1))
 
@@ -75,7 +75,7 @@ class WatchTunerScreenshots {
     @Test
     fun listEnd() {
         show(WatchTunerState.Listening, Tunings.STANDARD)
-        compose.onNodeWithTag(WatchDial.CHIP_TAG).performClick()
+        compose.onNodeWithTag(WatchDial.PICKER_TAG).performClick()
         compose.waitForIdle()
         compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.GUIDE_TAG))
         screen("watch-list-end")
@@ -85,7 +85,7 @@ class WatchTunerScreenshots {
     @Test
     fun a4Picker() {
         show(WatchTunerState.Listening, a4Hz = 442f)
-        compose.onNodeWithTag(WatchDial.CHIP_TAG).performClick()
+        compose.onNodeWithTag(WatchDial.PICKER_TAG).performClick()
         compose.waitForIdle()
         compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.A4_TAG))
         compose.onNodeWithTag(WatchDial.A4_TAG).performClick()

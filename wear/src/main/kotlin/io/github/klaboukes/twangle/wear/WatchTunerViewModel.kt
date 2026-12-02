@@ -39,8 +39,9 @@ import kotlinx.coroutines.launch
  * and listening; the screen's in-tune tap gives way to its long buzz.
  *
  * What the player tunes (Phase 95) is [tuning]: the preset picked from `:core:dsp`'s `Instruments` ([pickTuning]),
- * kept in [store], or null for Any note; the pipeline reads it every frame. [tunedStrings] are the strings of it that
- * have been in tune since the tuner was last opened ([shown]) or the tuning picked, so their beads stay green.
+ * kept in [store] (the guitar's standard tuning until a pick), or null for Any note; the pipeline reads it every
+ * frame. [tunedStrings] are the strings of it that have been in tune since the tuner was last opened ([shown]) or the
+ * tuning picked, so their letters stay green.
  *
  * The pitch of A (Phase 95, the phone's reference pitch) is [a4Hz]: 440 Hz until the player steps it ([stepA4], 1 Hz a
  * step, 415–466 Hz), kept in [store]; the pipeline reads it every frame, so a step is heard on the next.
@@ -58,9 +59,16 @@ class WatchTunerViewModel(
     val guideOn: StateFlow<Boolean> = combine(store.vibrationGuide, screenReaderSpeech.screenReaderOn) { choice, reader -> watchVibrationGuideOn(choice, reader) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** The tuning picked, null for Any note (the default, and for an id no preset has any more). */
+    /** The tuning picked, null for Any note (also for an id no preset has any more, and until the kept one is read). */
     val tuning: StateFlow<Tuning?> = store.tuning.map { id -> id?.let(Instruments::tuningById) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /**
+     * Whether the kept tuning has been read: until then the screen waits (a few frames under the opening screen), so a
+     * watch that tunes a guitar never opens on Any note first.
+     */
+    val tuningKnown: StateFlow<Boolean> = store.tuning.map { true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val tuned = MutableStateFlow(WatchTunedStrings())
 
@@ -131,7 +139,7 @@ class WatchTunerViewModel(
      */
     fun shown() {
         if (state.value is WatchTunerState.Failed) retry()
-        // A new visit tunes afresh: every bead waits again.
+        // A new visit tunes afresh: every string waits again.
         tuned.value = WatchTunedStrings()
     }
 

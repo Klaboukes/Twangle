@@ -38,10 +38,22 @@ class WatchTunerStoreTest {
     fun tearDown() = scope.cancel()
 
     @Test
-    fun `nothing kept is Any note and no guide choice`() = runBlocking {
+    fun `nothing kept is the guitar's standard tuning and no guide choice`() = runBlocking {
         val store = DataStoreWatchTunerStore(data)
-        assertNull(store.tuning.first())
+        assertEquals("standard", store.tuning.first())
+        assertEquals(WatchTunerStore.DEFAULT_TUNING_ID, store.tuning.first())
         assertNull(store.vibrationGuide.first())
+    }
+
+    /** Any note is a pick like any other: kept, so it never falls back to the guitar. */
+    @Test
+    fun `Any note picked is kept as Any note`() = runBlocking {
+        val store = DataStoreWatchTunerStore(data)
+        store.setTuning(null)
+        assertNull(store.tuning.first())
+        assertNull(DataStoreWatchTunerStore(data).tuning.first())
+        store.setTuning(WatchTunerStore.DEFAULT_TUNING_ID)
+        assertEquals("standard", store.tuning.first())
     }
 
     @Test
