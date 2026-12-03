@@ -387,7 +387,33 @@ class WatchMetronomeViewModelTest {
     }
 
     @Test
-    fun `every beat taps the wrist while playing, the downbeat longer`() = runTest(dispatcher) {
+    fun `played before the kept choices arrive, the player moves to the kept meter and tempo the page shows`() = runTest(dispatcher) {
+        val store = FakeStore(WatchMetronomeChoices(bpm = 96, click = false, meter = Meter.THREE_FOUR), released = CompletableDeferred())
+        val vm = viewModel(store)
+        runCurrent()
+        vm.togglePlaying()
+        runCurrent()
+        assertEquals(Meter.FOUR_FOUR, player.meter)
+        player.beat(0)
+        player.beat(1)
+        runCurrent()
+        assertEquals(1, vm.state.value.litBeat)
+
+        store.released.complete(Unit)
+        runCurrent() // not until idle: that would run to the 30 minutes' stop
+
+        assertEquals(Meter.THREE_FOUR, vm.state.value.meter)
+        assertEquals("the player plays the meter shown", Meter.THREE_FOUR, player.meter)
+        assertEquals(96, vm.state.value.bpm)
+        assertEquals("the player plays the tempo shown", 96, player.bpm)
+        assertEquals("not started again", 1, player.startCount)
+        assertTrue(vm.state.value.playing)
+        assertEquals("no light until the next bar", WatchMetronomeState.NO_BEAT, vm.state.value.litBeat)
+        assertEquals("nothing to write: it came from the file", 0, store.tempoWrites + store.meterWrites)
+    }
+
+    @Test
+    fun `every beat taps the wrist while playing, the downbeat longer`()= runTest(dispatcher) {
         val taps = Collections.synchronizedList(mutableListOf<Pair<Long, Long>>())
         val vm = viewModel(taps = WatchBeatTaps(leadNanos = 0L) { beat, millis -> taps += beat.index to millis })
         advanceUntilIdle()
