@@ -1,0 +1,168 @@
+<!doctype html>
+<!--
+  Rough mock-up, 2026-12-03, after the ruler lost its zoom and cent marks (#73): four ideas to make the ruler
+  more useful and nicer to look at, each on its own and all together. Ink dark only, the ruler strip alone at
+  its upright size (100 dp high, notes 72 dp apart), no lens under it.
+  1. The string's target: in guitar mode a dot on the line under the note the string should reach, in the
+     pointer's tone; an arrow at the ruler's end while that note is off the ruler.
+  2. Piano rhythm: the natural notes' names and marks stronger, the sharps and flats smaller and lighter.
+  3. The octave: a small octave number beside the big note (A₂), fading with the name.
+  4. One mark: the heard note's mark takes the pointer's tone and reaches down to it as the note settles, so
+     "on the note" reads as one pin.
+  Decisions: (none yet)
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>Ruler ideas</title>
+<style>
+  /* The app's own faces: next to the page when served, else from the repository. */
+  @font-face { font-family: "Nunito"; font-weight: 200 1000;
+    src: url(nunito.ttf), url(../../core/designsystem/src/main/res/font/nunito.ttf); }
+  @font-face { font-family: "MusicSigns";
+    src: url(music_signs.ttf), url(../../core/designsystem/src/main/res/font/music_signs.ttf); }
+  :root { --page: #F2F3F5; --text: #1B1F24; --muted: #5A6370; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--page); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 16px; color: var(--muted); max-width: 75ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  figure { margin: 0; width: 360px; }
+  canvas { display: block; border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+  figcaption { margin-top: 8px; font-size: 14px; }
+  figcaption b { display: block; font-size: 15px; }
+  .controls { margin: 8px 0 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; padding: 6px 14px; border-radius: 16px; border: 1px solid #B8BEC7; background: #fff; cursor: pointer; }
+  button.on { background: #1E7FE0; color: #fff; border-color: #1E7FE0; }
+  #readout { color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>Ruler ideas</h1>
+<p class="lead">The ruler as it is today (no zoom since this morning), then four ideas, each on its own, and all four
+together. Pick a situation: tuning the low E when it sounds as high as G, holding close to the note, or a singer
+in Any note.</p>
+<div class="controls">
+  <button id="far" class="on">Low E string, far off</button>
+  <button id="near">Low E, 8 cents flat</button>
+  <button id="any">Any note, a singer</button>
+  <span id="readout"></span>
+</div>
+<div class="row">
+  <figure><canvas id="today"></canvas>
+    <figcaption><b>Today</b>Plain marks, the pointer amber to green.</figcaption></figure>
+  <figure><canvas id="target"></canvas>
+    <figcaption><b>1 · The string's target</b>A dot under the note the string should reach (guitar mode only), an arrow at the end while it is off the ruler.</figcaption></figure>
+  <figure><canvas id="piano"></canvas>
+    <figcaption><b>2 · Piano rhythm</b>Natural notes stronger, sharps and flats smaller and lighter.</figcaption></figure>
+  <figure><canvas id="octave"></canvas>
+    <figcaption><b>3 · The octave</b>A small octave number by the big note.</figcaption></figure>
+  <figure><canvas id="pin"></canvas>
+    <figcaption><b>4 · One mark</b>The note's mark takes the pointer's colour and joins it as the note settles.</figcaption></figure>
+  <figure><canvas id="all"></canvas>
+    <figcaption><b>All four</b>1, 2, 3 and 4 together.</figcaption></figure>
+</div>
+
+<script>
+// Ink dark (StylePalettes.kt) and the large ruler's sizes (Ruler.kt), in dp drawn as CSS pixels.
+const C = { bg: "#0E1116", ink: "#EEF1F5", muted: "#A8B0BC", track: "#262C35", green: "#3DDC84", amber: "#FFB648" };
+const W = 360, H = 100, STEP = 72, BIG = 56, SMALL = 22, BIG_BASE = 66, SMALL_BASE = 63, BASE = 87, TICK = 7, FADE = 32;
+const NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const FONT = '"Nunito", "MusicSigns", system-ui, sans-serif';
+const IDEAS = { today: {}, target: { target: 1 }, piano: { piano: 1 }, octave: { octave: 1 }, pin: { pin: 1 },
+                all: { target: 1, piano: 1, octave: 1, pin: 1 } };
+
+const canvases = {};
+for (const id in IDEAS) {
+  const c = document.getElementById(id), r = devicePixelRatio || 1;
+  c.width = W * r; c.height = H * r; c.style.width = W + "px"; c.style.height = H + "px";
+  const g = c.getContext("2d"); g.scale(r, r); canvases[id] = g;
+}
+
+// The situations: a pitch path in MIDI numbers over time, and the string's target (null in Any note).
+let mode = "far", t0 = performance.now();
+const SITUATIONS = {
+  // The low E sounding as G, tuned down past a few notes, settling on E, held, then let go up again.
+  far: { target: 40, pitch: s => { const p = s % 12; return p < 1.5 ? 43.1 : p < 8 ? 40 + 3.1 * Math.max(0, 1 - (p - 1.5) / 5.5) ** 1.6 - 0.02 * Math.sin(p * 3) : p < 10.5 ? 40 + 0.01 * Math.sin(p * 5) : 40 + 3.1 * ((p - 10.5) / 1.5) ** 2; } },
+  near: { target: 40, pitch: s => 39.92 + 0.01 * Math.sin(s * 4) },
+  // A singer round A3 with vibrato, stepping to B3 and C4 and back.
+  any: { target: null, pitch: s => { const p = s % 9; const n = p < 3 ? 57 : p < 5 ? 59 : p < 7 ? 60 : 57; return n + 0.12 * Math.sin(s * 2 * Math.PI * 5.5) + 0.05 * Math.sin(s * 1.3); } },
+};
+for (const id of ["far", "near", "any"]) document.getElementById(id).onclick = () => {
+  mode = id; t0 = performance.now(); place = null;
+  document.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.id === id));
+};
+
+const mix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16));
+  const A = p(a), B = p(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+const smooth = (e0, e1, x) => { const u = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return u * u * (3 - 2 * u); };
+// The reading's tone: amber far off, easing toward green from 30 cents, green within the in-tune window (5 cents).
+const toneOf = cents => Math.abs(cents) <= 5 ? C.green : mix(C.amber, C.green, 0.6 * (1 - smooth(5, 30, Math.abs(cents))));
+
+let place = null;
+function frame(now) {
+  const s = (now - t0) / 1000, sit = SITUATIONS[mode], raw = sit.pitch(s);
+  place = place == null ? raw : place + (raw - place) * 0.16; // the ruler's spring, roughly
+  const heard = Math.round(place);
+  const cents = sit.target != null ? (place - sit.target) * 100 : (place - heard) * 100;
+  document.getElementById("readout").textContent = NAMES[((heard % 12) + 12) % 12] + (Math.floor(heard / 12) - 1) +
+    (sit.target != null ? " · " + (cents >= 0 ? "+" : "") + cents.toFixed(0) + " cents from E2" : " · " + (cents >= 0 ? "+" : "") + cents.toFixed(0) + " cents");
+  for (const id in IDEAS) draw(canvases[id], IDEAS[id], place, cents, sit.target);
+  requestAnimationFrame(frame);
+}
+
+function draw(g, o, pos, cents, target) {
+  const px = W / 2, tone = toneOf(cents);
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = C.track; g.lineWidth = 1.5; g.lineCap = "round";
+  g.beginPath(); g.moveTo(8, BASE); g.lineTo(W - 8, BASE); g.stroke();
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
+  const heard = Math.round(pos);
+  for (let m = Math.floor(pos - 4); m <= Math.ceil(pos + 4); m++) {
+    const x = px + (m - pos) * STEP, edge = Math.min(1, Math.max(0, Math.min(x, W - x) / FADE));
+    if (edge <= 0) continue;
+    const pc = ((m % 12) + 12) % 12, sharp = NAMES[pc].length > 1;
+    const near = 1 - smooth(0.25, 0.9, Math.abs(m - pos)); // rulerEmphasis
+    // 2: naturals stronger, sharps smaller and lighter (the heard note is always full).
+    const weak = o.piano && sharp ? 1 - near : 0;
+    let tick = o.piano ? (sharp ? 5 : 10) : TICK;
+    // 4: the heard note's mark takes the tone and reaches down to the pointer as the note settles.
+    const settle = o.pin && m === heard ? smooth(0.12, 0.02, Math.abs(m - pos)) : 0;
+    g.strokeStyle = mix(C.muted, tone, settle); g.globalAlpha = edge * (0.6 + 0.4 * settle) * (1 - 0.45 * weak);
+    g.lineWidth = 1.5 + settle;
+    g.beginPath(); g.moveTo(x, BASE - tick - 4 * settle); g.lineTo(x, BASE + 2 * settle); g.stroke();
+    const size = (SMALL + (BIG - SMALL) * near) * (1 - 0.18 * weak);
+    const base = SMALL_BASE + (BIG_BASE - SMALL_BASE) * near;
+    g.font = (near > 0.5 ? 800 : 500) + " " + size + "px " + FONT;
+    g.fillStyle = mix(C.muted, C.ink, near); g.globalAlpha = edge * (0.9 + 0.1 * near) * (1 - 0.4 * weak);
+    g.fillText(NAMES[pc], x, base);
+    // 3: the octave, small and muted, at the big name's lower right.
+    if (o.octave && near > 0.05) {
+      const w = g.measureText(NAMES[pc]).width;
+      g.font = "700 " + (17 * near) + "px " + FONT; g.fillStyle = C.muted; g.globalAlpha = edge * near;
+      g.textAlign = "left"; g.fillText(String(Math.floor(m / 12) - 1), x + w / 2 + 2, base + 2); g.textAlign = "center";
+    }
+  }
+  g.globalAlpha = 1;
+  // 1: the string's target, a dot on the line under its note, or an arrow at the end while it is off the ruler.
+  if (o.target && target != null) {
+    const x = px + (target - pos) * STEP;
+    g.fillStyle = tone;
+    if (x > 14 && x < W - 14) {
+      g.beginPath(); g.arc(x, BASE, 4, 0, 2 * Math.PI); g.fill();
+    } else {
+      const left = x <= 14, ex = left ? 10 : W - 10, d = left ? -1 : 1;
+      g.beginPath(); g.moveTo(ex + d * 6, BASE); g.lineTo(ex - d * 3, BASE - 6); g.lineTo(ex - d * 3, BASE + 6); g.closePath(); g.fill();
+    }
+  }
+  // The pointer under the line, in the reading's tone.
+  g.fillStyle = tone;
+  g.beginPath(); g.moveTo(px - 6, BASE + 11); g.lineTo(px + 6, BASE + 11); g.lineTo(px, BASE + 2); g.closePath(); g.fill();
+}
+document.fonts.ready.then(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>
