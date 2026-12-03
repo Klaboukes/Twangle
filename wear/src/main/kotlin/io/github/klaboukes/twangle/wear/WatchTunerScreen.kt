@@ -143,8 +143,7 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
         ReportShown(viewModel::setShown)
         val state by viewModel.state.collectAsStateWithLifecycle()
         val guideOn by viewModel.guideOn.collectAsStateWithLifecycle()
-        val tuning by viewModel.tuning.collectAsStateWithLifecycle()
-        val tuningKnown by viewModel.tuningKnown.collectAsStateWithLifecycle()
+        val picked by viewModel.pickedTuning.collectAsStateWithLifecycle()
         val tuned by viewModel.tunedStrings.collectAsStateWithLifecycle()
         val a4Hz by viewModel.a4Hz.collectAsStateWithLifecycle()
         // One soft tap on the wrist as the note comes in tune, as the face turns green; with the vibration
@@ -153,12 +152,13 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
         // The scale runs along the edge, where the time would be, so the tuner leaves it out.
         ScreenScaffold(timeText = {}) {
             // Black for the few frames until the kept tuning is read, so the bar never shows Any note first.
-            if (tuningKnown) WatchTuner(
+            val known = picked
+            if (known != null) WatchTuner(
                 state,
                 onRetry = viewModel::retry,
                 guideOn = guideOn,
                 onGuide = viewModel::setVibrationGuide,
-                tuning = tuning,
+                tuning = known.tuning,
                 tunedStrings = tuned,
                 onPickTuning = viewModel::pickTuning,
                 a4Hz = a4Hz,

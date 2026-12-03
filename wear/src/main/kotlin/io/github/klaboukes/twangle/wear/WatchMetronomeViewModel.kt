@@ -46,7 +46,8 @@ data class WatchMetronomeState(
  * the downbeat longer. It never touches the microphone.
  *
  * The tempo, the meter and the click choice are kept in [store]: read once when this is made (a turn or tap
- * before they arrive keeps what the player chose), the click and the meter saved at once, the tempo
+ * before they arrive keeps what the player chose; one started by ▶ before then moves to the kept tempo and meter, as
+ * the page does), the click and the meter saved at once, the tempo
  * [SAVE_DELAY_MILLIS] after the bezel stops (one write per turn, not per step) and at once when the page is
  * left ([leave]).
  *
@@ -91,9 +92,18 @@ class WatchMetronomeViewModel(
         viewModelScope.launch {
             val kept = store.choices.first()
             savedTempo = kept.bpm
-            if (!tempoTouched) tempo.value = kept.bpm
+            // ▶ tapped before they arrived: the kept tempo and meter go to the player as well, as a turn or a tap
+            // on the lights would, so what plays is what the page shows.
+            if (!tempoTouched && kept.bpm != tempo.value) {
+                tempo.value = kept.bpm
+                if (player.isPlaying.value) player.setTempo(kept.bpm)
+            }
             if (!clickTouched) setClickNow(kept.click)
-            if (!meterTouched) meter.value = kept.meter
+            if (!meterTouched && kept.meter != meter.value) {
+                meter.value = kept.meter
+                lit.value = WatchMetronomeState.NO_BEAT
+                if (player.isPlaying.value) player.setMeter(kept.meter)
+            }
         }
         viewModelScope.launch { player.beats.collect { lit.value = it.beatInBar } }
         viewModelScope.launch {

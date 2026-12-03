@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -38,9 +37,9 @@ import kotlinx.coroutines.launch
  * While it is on, [guideVibrator] taps the wrist as the pipeline says, and only while the tuner is on screen ([setShown])
  * and listening; the screen's in-tune tap gives way to its long buzz.
  *
- * What the player tunes (Phase 95) is [tuning]: the preset picked from `:core:dsp`'s `Instruments` ([pickTuning]),
+ * What the player tunes (Phase 95) is [pickedTuning]: the preset picked from `:core:dsp`'s `Instruments` ([pickTuning]),
  * kept in [store] (the guitar's standard tuning until a pick), or null for Any note; the pipeline reads it every
- * frame. [tunedStrings] are the strings of it that have been in tune since the tuner was last opened ([shown]) or the
+ * frame ([tuning]). [tunedStrings] are the strings of it that have been in tune since the tuner was last opened ([shown]) or the
  * tuning picked, so their letters stay green.
  *
  * The pitch of A (Phase 95, the phone's reference pitch) is [a4Hz]: 440 Hz until the player steps it ([stepA4], 1 Hz a
@@ -59,21 +58,23 @@ class WatchTunerViewModel(
     val guideOn: StateFlow<Boolean> = combine(store.vibrationGuide, screenReaderSpeech.screenReaderOn) { choice, reader -> watchVibrationGuideOn(choice, reader) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** The tuning picked, null for Any note (also for an id no preset has any more, and until the kept one is read). */
-    val tuning: StateFlow<Tuning?> = store.tuning.map { id -> id?.let(Instruments::tuningById) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val picked = MutableStateFlow<PickedTuning?>(null)
 
     /**
-     * Whether the kept tuning has been read: until then the screen waits (a few frames under the opening screen), so a
-     * watch that tunes a guitar never opens on Any note first.
+     * What the player tunes, null until the kept tuning is read: until then the screen waits (a few frames under the
+     * opening screen), so a watch that tunes a guitar never opens on Any note first. Whether it is known and what it is
+     * come in one value, so the screen can't be let through a frame before the tuning (Phase 96). The kept one is read
+     * once, then each pick ([pickTuning]) holds at once, written or not.
      */
-    val tuningKnown: StateFlow<Boolean> = store.tuning.map { true }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val pickedTuning: StateFlow<PickedTuning?> = picked.asStateFlow()
+
+    /** The tuning picked, null for Any note (also for an id no preset has any more, and until the kept one is read). */
+    val tuning: Tuning? get() = picked.value?.tuning
 
     private val tuned = MutableStateFlow(WatchTunedStrings())
 
     /** The strings of [tuning] (by index) that have been in tune since the tuner was opened or the tuning picked. */
-    val tunedStrings: StateFlow<Set<Int>> = combine(tuned, tuning) { kept, now -> kept.of(now) }
+    val tunedStrings: StateFlow<Set<Int>> = combine(tuned, picked) { kept, now -> kept.of(now?.tuning) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     private val a4 = MutableStateFlow(NoteMapper.DEFAULT_A4_HZ)
@@ -90,6 +91,11 @@ class WatchTunerViewModel(
             val kept = store.a4Hz.first()
             if (!a4Touched) a4.value = kept
         }
+        viewModelScope.launch {
+            val kept = store.tuning.first()?.let(Instruments::tuningById)
+            // A pick before the kept tuning arrived is the player's: it stays.
+            picked.compareAndSet(null, PickedTuning(kept))
+        }
     }
 
     /** Whether the tuner's page is shown ([setShown]): the guide plays only then. */
@@ -102,7 +108,7 @@ class WatchTunerViewModel(
         screenReaderSpeech = screenReaderSpeech,
         guideVibrator = guideVibrator,
         guideOn = { guideOn.value && shown },
-        tuning = { tuning.value },
+        tuning = { tuning },
         a4Hz = { a4.value },
     )
     private val attempt = MutableStateFlow(0)
@@ -118,7 +124,7 @@ class WatchTunerViewModel(
                 flowOf(WatchTunerState.Listening)
             }
         }
-        .onEach { reading -> tuned.update { it.after(reading, tuning.value) } }
+        .onEach { reading -> tuned.update { it.after(reading, tuning) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), WatchTunerState.Listening)
 
     /** Whether the watch's screen is on and interactive (not off, not ambient). */
@@ -143,8 +149,12 @@ class WatchTunerViewModel(
         tuned.value = WatchTunedStrings()
     }
 
-    /** The player picks [tuning] to tune, or Any note (null); kept on the watch. */
+    /**
+     * The player picks [tuning] to tune, or Any note (null): held at once, as a step of the pitch of A is, then kept on
+     * the watch. A write that fails (the watch's storage full) loses it only for the next visit, never for this one.
+     */
     fun pickTuning(tuning: Tuning?) {
+        picked.value = PickedTuning(tuning)
         viewModelScope.launch { store.setTuning(tuning?.id) }
     }
 
@@ -180,3 +190,6 @@ class WatchTunerViewModel(
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }
+
+/** The tuning the watch tunes once it is known ([WatchTunerViewModel.pickedTuning]): a preset, or null for Any note. */
+data class PickedTuning(val tuning: Tuning?)
