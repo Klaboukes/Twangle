@@ -577,14 +577,16 @@ class ScalesScreenTest {
             assertTrue("$case a big neck $drawn", maxOf(drawn.width, drawn.height) >= 300.dp)
             val tuning = node(PracticeTestTags.TUNING).getBoundsInRoot()
             val name = picker().getBoundsInRoot()
-            if (size != PHONE_LANDSCAPE) assertTrue("$case the name over the neck", name.bottom <= area.top + 1.dp)
+            assertTrue("$case the name over the neck", name.bottom <= area.top + 1.dp)
             assertTheDroneButtonBesideTheName(case)
             val middle = (window.left + window.right) / 2
             if (size == PHONE_LANDSCAPE) {
-                // Both halves used (Phase 63): the top row, then the name with the drone button, in the start half; the neck alone in the end half.
+                // A phone on its side (2026-12-03; the neck had the end half alone since Phase 63, its notes small): the top
+                // row in the start half, the name beside it in the end half, the neck across the width under them.
+                val tool = node(PracticeTestTags.BACK).getBoundsInRoot()
                 assertTrue("$case the tuning line in the start half", tuning.right <= middle)
-                assertTrue("$case the name in the start half, under the top row", name.right <= middle && name.top >= tuning.bottom)
-                assertTrue("$case the neck in the end half", area.left >= middle)
+                assertTrue("$case the name in the end half, beside the back arrow", name.left >= middle && name.top < tool.bottom)
+                assertTrue("$case the neck across the middle $drawn", drawn.left < middle && drawn.right > middle && drawn.width > (window.right - window.left) / 2)
             } else if (size == TABLET_LANDSCAPE) {
                 // A tablet on its side (Phase 52): the tuning line and the name share the top row, the neck runs the whole width under it.
                 val tool = node(PracticeTestTags.BACK).getBoundsInRoot()

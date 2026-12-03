@@ -279,7 +279,8 @@ class StrumCheckStylesTest {
     @Test
     fun theStrumButtonStandsAboveTheLastPeg() {
         show()
-        // On its side with the panel the two panes stand the pegs as upright; without it the wide layout, the button beside them.
+        // On a phone on its side the button stays after the last peg, the panel open or not (the panel takes the meter's
+        // place there since 2026-12-03; before, its two panes stood the pegs as upright, the button over the last).
         for ((size, scale, withPanel) in listOf(
             Triple(PHONE_UPRIGHT, 1f, true),
             Triple(XIAOMI_UPRIGHT, OWNER_FONT_SCALE, true),
@@ -296,7 +297,7 @@ class StrumCheckStylesTest {
             val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
             if (button.right > window.right + SLACK || button.left < window.left - SLACK) fail("$case: the button $button is outside the window $window")
             if (withPanel && button.overlaps(panel.getBoundsInRoot())) fail("$case: the button $button overlaps the panel")
-            if (size.width < size.height || withPanel) {
+            if (size.width < size.height) {
                 if (button.bottom > last.top + SLACK) fail("$case: the button $button reaches into the last peg $last")
                 val buttonCentre = (button.left + button.right).value / 2f
                 val pegCentre = (last.left + last.right).value / 2f

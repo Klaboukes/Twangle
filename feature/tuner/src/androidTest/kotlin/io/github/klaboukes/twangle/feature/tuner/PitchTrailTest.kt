@@ -1,12 +1,14 @@
 package io.github.klaboukes.twangle.feature.tuner
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
@@ -81,7 +83,9 @@ class PitchTrailTest {
                     farOff = MaterialTheme.styleTokens.farOff
                     green = MaterialTheme.styleTokens.inTune
                     StyleBackdrop(Modifier.fillMaxSize())
-                    PitchTrailContent(shownState.value, shownHistory.value, shownPrecision.value)
+                    Box(Modifier.fillMaxSize().testTag(WINDOW)) {
+                        PitchTrailContent(shownState.value, shownHistory.value, shownPrecision.value)
+                    }
                 }
             }
         }
@@ -109,6 +113,30 @@ class PitchTrailTest {
         val word = compose.onNodeWithTag(TunerTestTags.WORD).getBoundsInRoot()
         assertTrue("taller than wide upright: $box", box.height > box.width)
         assertTrue("the word under it", word.top >= box.bottom)
+    }
+
+    /**
+     * On its side the ruler over the trail and the word beside them, all inside the window, the ruler about 7 notes
+     * wide as upright (2026-12-03: across the window the trail was a strip that spilled over the title, and the ruler
+     * showed 13 notes).
+     */
+    @Test
+    fun onItsSideTheTrailIsUnderTheRulerAndBesideTheWord() {
+        shownState.value = LensLooksTest.detected(-12f)
+        shownHistory.value = LensLooksTestHistory.of { -12f }
+        shownSize.value = PHONE_ON_ITS_SIDE
+        show()
+        val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
+        val box = trail.assertIsDisplayed().getBoundsInRoot()
+        val ruler = compose.onNodeWithTag(TunerTestTags.RULER).getBoundsInRoot()
+        val word = compose.onNodeWithTag(TunerTestTags.WORD).getBoundsInRoot()
+        for ((name, rect) in listOf("trail" to box, "ruler" to ruler, "word" to word)) {
+            assertTrue("$name $rect inside the window $window", rect.left >= window.left && rect.top >= window.top && rect.right <= window.right && rect.bottom <= window.bottom)
+        }
+        assertTrue("the trail $box under the ruler $ruler", box.top >= ruler.bottom)
+        assertTrue("the word $word beside the trail $box", word.left >= box.right)
+        assertTrue("the ruler $ruler as wide as upright", ruler.width <= 406.5.dp)
+        assertTrue("the trail $box at least half the window's height", box.height >= window.height / 2)
     }
 
     @Test
@@ -256,6 +284,7 @@ class PitchTrailTest {
 
         val PHONE_UPRIGHT = DpSize(360.dp, 640.dp)
         val PHONE_ON_ITS_SIDE = DpSize(760.dp, 360.dp)
+        private const val WINDOW = "trail_window"
     }
 }
 

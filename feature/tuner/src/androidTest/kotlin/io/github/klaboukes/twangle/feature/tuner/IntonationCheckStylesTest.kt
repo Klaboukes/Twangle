@@ -184,6 +184,35 @@ class IntonationCheckStylesTest {
         }
     }
 
+    /**
+     * On a phone on its side outside focus mode the panel and its line take the meter's place beside the controls, and
+     * the chip and the pegs stay where the plain tuner has them, every step in view (2026-12-03: they moved down and
+     * into one row as the panel opened).
+     */
+    @Test
+    fun onAPhoneOnItsSideThePanelTakesTheMetersPlaceAndNothingElseMoves() {
+        shownCompact.value = false
+        shownSize.value = XIAOMI_ON_ITS_SIDE
+        shownState.value = LensLooksTest.listening
+        show()
+        compose.waitForIdle()
+        compose.onNodeWithTag(TunerTestTags.SIDE_BY_SIDE).assertIsDisplayed()
+        val plain = strings.map { compose.onNodeWithText(it).getBoundsInRoot() }
+        val chip = compose.onNodeWithTag(TunerTestTags.PICKER_CHIP).getBoundsInRoot()
+        for ((name, state) in steps()) {
+            shownState.value = state
+            compose.waitForIdle()
+            val case = "$name on its side:"
+            compose.onNodeWithTag(TunerTestTags.SIDE_BY_SIDE).assertIsDisplayed()
+            val bounds = assertAllInView(case, parts())
+            assertEquals("$case the chip", chip, compose.onNodeWithTag(TunerTestTags.PICKER_CHIP).getBoundsInRoot())
+            assertEquals("$case the pegs", plain, bounds.drop(2))
+            assertTrue("$case the line ${bounds[1]} under the panel ${bounds[0]}", bounds[1].top >= bounds[0].bottom - SLACK)
+            assertCloseInThePanelsCorner(case)
+        }
+        shownCompact.value = true
+    }
+
     /** At 2× text in Dutch, upright and on its side: the panel, the line, the verdict's buttons and the strings wholly shown. */
     @Test
     fun atTwiceTheTextSizeInDutchEveryPartIsWhollyShown() {
@@ -597,6 +626,7 @@ class IntonationCheckStylesTest {
         private val PHONE_UPRIGHT = DpSize(360.dp, 570.dp)
         private val PHONE_LANDSCAPE = DpSize(700.dp, 330.dp)
         private val XIAOMI_UPRIGHT = DpSize(393.dp, 713.dp)
+        private val XIAOMI_ON_ITS_SIDE = DpSize(713.dp, 393.dp)
         private const val OWNER_FONT_SCALE = 1.25f
 
         /** A tablet (the Lenovo Tab M11) upright and on its side, and its own text size. */
