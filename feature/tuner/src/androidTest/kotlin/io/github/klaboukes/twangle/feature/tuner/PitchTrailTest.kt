@@ -52,7 +52,7 @@ import kotlin.math.sin
 
 /**
  * The pitch trail as a Practice tool (2.0, Phase 78; until then the tuner's meter look, whose checks these were), light
- * and dark, on a phone upright and on its side: the trail fills the height between the ruler and the word, a flat
+ * and dark, on a phone upright and on its side (and a tablet on its side, upright's arrangement): the trail fills the height between the ruler and the word, a flat
  * reading's dot is left of the middle and a sharp one's right on the stretched scale, the in-tune band is the tuner's
  * window (Relaxed and Precise), nothing is red, and the trail's motion joins the word's spoken reading.
  */
@@ -137,6 +137,39 @@ class PitchTrailTest {
         assertTrue("the word $word beside the trail $box", word.left >= box.right)
         assertTrue("the ruler $ruler as wide as upright", ruler.width <= 406.5.dp)
         assertTrue("the trail $box at least half the window's height", box.height >= window.height / 2)
+    }
+
+    /**
+     * A tablet on its side has the height for the upright arrangement (the tuner's rule, under 500 dp high is short):
+     * the trail and the ruler wider than the phone's ruler but at most 560 dp, in the middle, with most of the height
+     * and the word under them (Phase 96: on its side the trail was a strip of about 406 x 203 dp at the top, and
+     * before #79 the trail and the ruler ran across the whole window, the 560 dp cap having no effect). Upright too.
+     */
+    @Test
+    fun onATabletTheTrailKeepsItsHeightAndItsWidth() {
+        shownState.value = LensLooksTest.detected(-12f)
+        shownHistory.value = LensLooksTestHistory.of { -12f }
+        show()
+        for (size in listOf(TABLET_ON_ITS_SIDE, TABLET_UPRIGHT)) {
+            shownSize.value = size
+            compose.waitForIdle()
+            val case = "${size.width} x ${size.height}:"
+            val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
+            val box = trail.assertIsDisplayed().getBoundsInRoot()
+            val ruler = compose.onNodeWithTag(TunerTestTags.RULER).getBoundsInRoot()
+            val word = compose.onNodeWithTag(TunerTestTags.WORD).getBoundsInRoot()
+            for ((name, rect) in listOf("trail" to box, "ruler" to ruler, "word" to word)) {
+                assertTrue("$case $name $rect inside the window $window", rect.left >= window.left && rect.top >= window.top && rect.right <= window.right && rect.bottom <= window.bottom)
+            }
+            assertTrue("$case the trail $box under the ruler $ruler", box.top >= ruler.bottom)
+            assertTrue("$case the word $word under the trail $box", word.top >= box.bottom)
+            for ((name, rect) in listOf("trail" to box, "ruler" to ruler)) {
+                assertTrue("$case the $name $rect wider than the phone's side", rect.width > 406.5.dp)
+                assertTrue("$case the $name $rect at most 560 dp wide", rect.width <= 560.5.dp)
+                assertEquals("$case the $name $rect in the middle", (window.left + window.right).value / 2f, (rect.left + rect.right).value / 2f, 1f)
+            }
+            assertTrue("$case the trail $box at least half the window's height", box.height >= window.height / 2)
+        }
     }
 
     @Test
@@ -284,6 +317,12 @@ class PitchTrailTest {
 
         val PHONE_UPRIGHT = DpSize(360.dp, 640.dp)
         val PHONE_ON_ITS_SIDE = DpSize(760.dp, 360.dp)
+
+        /** The Lenovo Tab M11 on its side under the Practice tools' top row, about. */
+        val TABLET_ON_ITS_SIDE = DpSize(1280.dp, 680.dp)
+
+        /** The Lenovo upright under the top row, about. */
+        val TABLET_UPRIGHT = DpSize(800.dp, 1160.dp)
         private const val WINDOW = "trail_window"
     }
 }

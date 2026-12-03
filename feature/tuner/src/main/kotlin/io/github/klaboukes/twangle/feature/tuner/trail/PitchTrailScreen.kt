@@ -46,6 +46,7 @@ import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.core.settings.InTunePrecision
 import io.github.klaboukes.twangle.core.settings.LensLook
 import io.github.klaboukes.twangle.core.settings.SettingsRepository
+import io.github.klaboukes.twangle.feature.tuner.CHIP_LINE_MIN_HEIGHT
 import io.github.klaboukes.twangle.feature.tuner.LastHeardNote
 import io.github.klaboukes.twangle.feature.tuner.ListenLog
 import io.github.klaboukes.twangle.feature.tuner.R
@@ -123,8 +124,9 @@ fun PitchTrailScreen(
 
 /**
  * The trail under the top row (stateless, for the screen, previews and UI tests): the ruler, the trail in the meter's
- * box made tall ([TRAIL_TALLEST], the height left), the word under it; on its side the ruler over the trail and the word
- * beside them, as the tuner there. A [TunerUiState.Error] shows the tuner's message
+ * box made tall ([TRAIL_TALLEST], the height left), the word under it; on its side in a short window (a phone, under
+ * [CHIP_LINE_MIN_HEIGHT]) the ruler over the trail and the word beside them, as the tuner there, while a tablet on its
+ * side keeps the upright arrangement, at most [TRAIL_MAX_WIDTH] wide. A [TunerUiState.Error] shows the tuner's message
  * with Try again ([onRetry]).
  */
 @Composable
@@ -194,7 +196,9 @@ fun PitchTrailContent(
         )
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        if (maxWidth > maxHeight) {
+        // Only a short window on its side, by the tuner's own rule (chipInRow: under 500 dp high): a tablet on its side
+        // has the height for the upright arrangement, and beside the word the trail was a strip at its top (Phase 96).
+        if (maxWidth > maxHeight && maxHeight < CHIP_LINE_MIN_HEIGHT) {
             // On its side (a phone held sideways), as the tuner there: the ruler over the trail at the start, the ruler as
             // wide as upright (across the window it showed 13 notes), and the word beside them. Under the ruler across
             // the window the trail was a strip, and spilled over the title (2026-12-03).
@@ -208,8 +212,10 @@ fun PitchTrailContent(
                 Box(Modifier.width(SIDE_WORD_WIDTH).fillMaxHeight(), contentAlignment = Alignment.Center) { word() }
             }
         } else {
+            // The width capped before the fill: after it the cap had no effect, and on a tablet the trail and the ruler
+            // ran across the whole window (Phase 96).
             Column(
-                Modifier.fillMaxSize().widthIn(max = TRAIL_MAX_WIDTH).padding(horizontal = 8.dp, vertical = 12.dp),
+                Modifier.widthIn(max = TRAIL_MAX_WIDTH).fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ruler(Modifier)
