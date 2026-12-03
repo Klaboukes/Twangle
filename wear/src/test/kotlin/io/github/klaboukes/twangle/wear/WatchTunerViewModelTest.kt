@@ -10,10 +10,17 @@ import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.PitchClass
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.dsp.testsignals.TestSignals
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -30,6 +37,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -314,18 +322,81 @@ class WatchTunerViewModelTest {
         val store = WatchTunerStore.inMemory()
         val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = store)
         advanceTimeBy(100)
-        assertTrue("the screen waits for this", vm.tuningKnown.value)
-        assertEquals(null, vm.tuning.value)
+        assertEquals("the screen waits for this", PickedTuning(null), vm.pickedTuning.value)
+        assertEquals(null, vm.tuning)
 
         vm.pickTuning(Tunings.DROP_D)
         advanceTimeBy(100)
-        assertEquals(Tunings.DROP_D, vm.tuning.value)
+        assertEquals(Tunings.DROP_D, vm.tuning)
         assertEquals("drop_d", store.tuning.first())
 
         vm.pickTuning(null)
         advanceTimeBy(100)
-        assertEquals(null, vm.tuning.value)
+        assertEquals(null, vm.tuning)
         assertEquals(null, store.tuning.first())
+    }
+
+    /** [kept] held back until [released] completes, as a slow file would. */
+    private class SlowTuningStore(
+        private val kept: WatchTunerStore,
+        val released: CompletableDeferred<Unit> = CompletableDeferred(),
+    ) : WatchTunerStore by kept {
+        override val tuning: Flow<String?> = flow {
+            released.await()
+            emitAll(kept.tuning)
+        }
+    }
+
+    // Phase 96: whether the tuning is known and what it is came from two reads, so the screen could show Any note a frame.
+    @Test
+    fun `the tuning is known only together with what it is`() = runTest(dispatcher) {
+        val store = SlowTuningStore(WatchTunerStore.inMemory(tuningId = Tunings.STANDARD.id))
+        val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = store)
+        val seen = mutableListOf<PickedTuning?>()
+        backgroundScope.launch { vm.pickedTuning.collect { seen += it } }
+        advanceTimeBy(100)
+        assertEquals("not known yet: the screen waits", null, vm.pickedTuning.value)
+
+        store.released.complete(Unit)
+        advanceTimeBy(100)
+        assertEquals(PickedTuning(Tunings.STANDARD), vm.pickedTuning.value)
+        assertEquals("never Any note on the way", listOf(null, PickedTuning(Tunings.STANDARD)), seen)
+    }
+
+    @Test
+    fun `a tuning picked before the kept one arrives stays`() = runTest(dispatcher) {
+        val store = SlowTuningStore(WatchTunerStore.inMemory(tuningId = Tunings.STANDARD.id))
+        val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = store)
+        advanceTimeBy(100)
+        vm.pickTuning(Tunings.DROP_D)
+        store.released.complete(Unit)
+        advanceTimeBy(100)
+        assertEquals(Tunings.DROP_D, vm.tuning)
+    }
+
+    /** A DataStore on a full disk: it reads as nothing kept, and every write fails. */
+    private class FullDiskData : DataStore<Preferences> {
+        override val data: Flow<Preferences> = flowOf(emptyPreferences())
+        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+            throw IOException("No space left on device")
+    }
+
+    @Test
+    fun `a tuning picked while the watch's storage is full still takes effect`() = runTest(dispatcher) {
+        val recorder = e4Recorder()
+        val vm = WatchTunerViewModel(recorder, StandardTestDispatcher(testScheduler), store = DataStoreWatchTunerStore(FullDiskData()))
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(100)
+        assertEquals(PickedTuning(Tunings.STANDARD), vm.pickedTuning.value)
+
+        vm.pickTuning(Tunings.DROP_D)
+        assertEquals("held at once, before any write", PickedTuning(Tunings.DROP_D), vm.pickedTuning.value)
+        advanceTimeBy(1_000)
+        assertEquals("the failed write doesn't take it back", Tunings.DROP_D, vm.tuning)
+        // The tuner tunes it: E4 is Drop D's high E string too.
+        val reading = vm.state.value as WatchTunerState.Detected
+        assertEquals(5, reading.string)
+        assertEquals(setOf(5), vm.tunedStrings.value)
     }
 
     @Test
@@ -364,7 +435,8 @@ class WatchTunerViewModelTest {
     fun `a kept tuning no preset has any more reads as Any note`() = runTest(dispatcher) {
         val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = WatchTunerStore.inMemory(tuningId = "gone"))
         advanceTimeBy(100)
-        assertEquals(null, vm.tuning.value)
+        assertEquals(null, vm.tuning)
+        assertEquals("known, as Any note", PickedTuning(null), vm.pickedTuning.value)
     }
 
     @Test
