@@ -59,8 +59,8 @@ enum class PanelEdge { START, END }
  * [anchor] is what opened it, in the root's coordinates (`boundsInRoot()`, [panelAnchor]): the panel opens under it when
  * it is in the top half of the layer, over it otherwise, its [edge] in line with the anchor's (the metronome's under its
  * ⋯ with their ends in line; Practice's under the name row from its start, as wide as it). Where the room there is
- * short (on its side, very large text) it slides along to stay [PANEL_MARGIN] inside the layer, over its anchor if it
- * must; where the layer is too short it scrolls. While [anchor] is null (not placed yet) it doesn't show.
+ * short (on its side, very large text) it slides along to stay [PANEL_MARGIN] inside the layer, beside its anchor where
+ * it would slide over it and the layer has the room (2026-12-03), else over it; where the layer is too short it scrolls. While [anchor] is null (not placed yet) it doesn't show.
  *
  * Back or a tap beside it calls [onDismiss], and the tap does nothing else. TalkBack hears the panel by its [title];
  * [tag] is its test tag.
@@ -123,12 +123,19 @@ fun FloatingPanel(
                 val right = (edge == PanelEdge.END) != (layoutDirection == LayoutDirection.Rtl)
                 val x = if (right) at.right.roundToInt() - panel.width else at.left.roundToInt()
                 val y = if (below) at.bottom.roundToInt() + gap else at.top.roundToInt() - gap - panel.height
+                var panelX = x.coerceIn(margin, (layerWidth - margin - panel.width).coerceAtLeast(margin))
+                val panelY = y.coerceIn(margin, (layerHeight - margin - panel.height).coerceAtLeast(margin))
+                // Slid over its anchor (too tall for the room under and over it: a phone on its side), it stands beside
+                // the anchor where the layer has room, so the button that opened it still shows (it covered the
+                // metronome's ⋯, 2026-12-03).
+                val covers = panelY < at.bottom && panelY + panel.height > at.top && panelX < at.right && panelX + panel.width > at.left
+                if (covers) {
+                    val beside = if (right) at.left.roundToInt() - gap - panel.width else at.right.roundToInt() + gap
+                    if (beside >= margin && beside + panel.width <= layerWidth - margin) panelX = beside
+                }
                 layout(layerWidth, layerHeight) {
                     scrim.place(0, 0)
-                    panel.place(
-                        x.coerceIn(margin, (layerWidth - margin - panel.width).coerceAtLeast(margin)),
-                        y.coerceIn(margin, (layerHeight - margin - panel.height).coerceAtLeast(margin)),
-                    )
+                    panel.place(panelX, panelY)
                 }
             }
         }

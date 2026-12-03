@@ -38,6 +38,7 @@ import io.github.klaboukes.twangle.core.testing.checkedLanguages
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
 import io.github.klaboukes.twangle.core.testing.timeLimitSeconds
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -297,7 +298,9 @@ class MetronomeStylesTest {
             // doesn't, slid up to stay inside it, or at its top and scrolling).
             val slidUp = panel.bottom >= window.bottom - 16.dp
             if (panel.top > window.top + 8.dp + SLACK && !slidUp) assertTrue("$name panel $panel under the options button $options", panel.top >= options.bottom - SLACK)
-            if (options.right - panel.width >= window.left + 8.dp) assertEquals("$name panel's end in line with the button's", options.right.value, panel.right.value, 1f)
+            // Too tall for the room under or over it (on its side at 2x), it stands beside the button instead, the button shown.
+            val beside = panel.right <= options.left + SLACK
+            if (!beside && options.right - panel.width >= window.left + 8.dp) assertEquals("$name panel's end in line with the button's", options.right.value, panel.right.value, 1f)
             for (option in ClickSound.entries) assertWhollyShown(compose.onNodeWithTag(MetronomeTestTags.sound(option)), "$name $option")
             for (option in Subdivision.entries) assertWhollyShown(compose.onNodeWithTag(MetronomeTestTags.subdivision(option)), "$name $option")
             assertWhollyShown(compose.onNodeWithTag(MetronomeTestTags.TRAINER_OPTION), "$name trainer")
@@ -334,6 +337,28 @@ class MetronomeStylesTest {
             back()
             compose.onNodeWithTag(MetronomeTestTags.TRAINER_PANEL).assertDoesNotExist()
         }
+        resetCase()
+    }
+
+    /**
+     * Opened from the options panel on its side, the trainer's settings stand beside the ⋯ that opened it, wholly inside
+     * the window (2026-12-03: too tall for the room under or over it, the panel slid over the button).
+     */
+    @Test
+    fun onItsSideTheTrainersSettingsLeaveTheOptionsButtonShown() {
+        show()
+        showCase(PHONE_LANDSCAPE, 1f, null, false)
+        compose.onNodeWithTag(MetronomeTestTags.OPTIONS).performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(MetronomeTestTags.TRAINER_OPTION).performClick()
+        compose.waitForIdle()
+        val options = compose.onNodeWithTag(MetronomeTestTags.OPTIONS).getBoundsInRoot()
+        val panel = compose.onNodeWithTag(MetronomeTestTags.TRAINER_PANEL).assertIsDisplayed().getBoundsInRoot()
+        assertInside("on its side:", panel, bars().safeArea(PHONE_LANDSCAPE))
+        val covers = panel.left < options.right - SLACK && panel.right > options.left + SLACK &&
+            panel.top < options.bottom - SLACK && panel.bottom > options.top + SLACK
+        assertFalse("the panel $panel clear of the options button $options", covers)
+        back()
         resetCase()
     }
 

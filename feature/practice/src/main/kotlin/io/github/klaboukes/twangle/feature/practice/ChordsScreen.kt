@@ -107,8 +107,8 @@ import kotlinx.coroutines.withContext
  * docs/design/1.x/chords-pickers-labels-preview.html), then the chart or the neck in all the height left
  * (scrolling only where even the smallest wouldn't fit, at large text sizes) and, for chords, the
  * pager. On its side (≥ 600 dp wide and wider than tall) the top row is at the top of the start
- * half and the name button in the middle of the rest of it, and the panel opens over that half; the chart or
- * the neck takes the end half. On a large
+ * half and the name button in the middle of the rest of it, and the panel opens over that half; the chart takes the
+ * end half, and Scales' neck the whole width under one row holding the top row and the name (2026-12-03). On a large
  * window ([practiceLayoutFor], a tablet) the chart or the neck takes the whole width: upright under the
  * phone's column of rows, on its side under one row holding the top row and the name button, whose
  * panels then drop under it as upright.
@@ -344,6 +344,26 @@ fun ChordsScreen(
                         Box(Modifier.weight(1f)) { topRow() }
                         Spacer(Modifier.width(16.dp))
                         Box(Modifier.weight(1f)) { name() }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                },
+                fill = fill,
+                bottom = bottom(1f),
+            )
+        } else if (layout == PracticeLayout.HALVES && scales) {
+            // A phone on its side, Scales: the neck is long and low, so it runs the whole width under one row holding the
+            // top row and the name, as on a tablet (in the end half its notes were about 20 dp, 2026-12-03). The panels
+            // still open from the top of the start half, over the top row and the name, with all the height for their choices.
+            FillColumn(
+                viewport = height,
+                minFill = NECK_MIN_HEIGHT,
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_MARGIN),
+                top = {
+                    Spacer(Modifier.height(TOP_BAR_TOP))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f).panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }) { topRow() }
+                        Spacer(Modifier.width(16.dp))
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { name() }
                     }
                     Spacer(Modifier.height(8.dp))
                 },

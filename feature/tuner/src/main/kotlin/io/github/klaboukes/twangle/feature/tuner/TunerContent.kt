@@ -331,8 +331,11 @@ fun TunerContent(
                     header = { headerWith(true, true) },
                     ruler = ruler,
                     gauge = gauge,
-                    word = { word(true, false) },
+                    // The 12th-fret check's own lines and buttons go under its panel, as in 1.1: beside it they pushed
+                    // the pegs off the screen.
+                    word = { if (state !is TunerUiState.IntonationCheck) word(true, false) },
                     pegs = { guitarSlotWith(false, true) },
+                    underGauge = if (state is TunerUiState.IntonationCheck) ({ status(true) }) else null,
                 )
             } else {
                 WideLayout(
@@ -347,13 +350,18 @@ fun TunerContent(
                 )
             }
         }
-        // The 12th-fret check's and the strum check's panels are laid out as in 1.1 on its side.
+        // The 12th-fret check's and the strum check's panels are laid out as in 1.1 on its side, but on a phone on its
+        // side, where they take the meter's place beside the controls, so the chip, the button and the pegs stay put
+        // (they moved down and into one row as a panel opened, 2026-12-03).
         val toolPanel = state is TunerUiState.IntonationCheck || strumPanel != null
         val controls = @Composable {
-            when (tunerLayoutFor(maxWidth.value, maxHeight.value, focusMode = false, toolPanel = toolPanel)) {
-                TunerLayout.WIDE -> wide(false)
-                TunerLayout.TWO_PANE -> twoPane()
-                else -> singleColumn()
+            when {
+                chipInRow -> wide(false)
+                else -> when (tunerLayoutFor(maxWidth.value, maxHeight.value, focusMode = false, toolPanel = toolPanel)) {
+                    TunerLayout.WIDE -> wide(false)
+                    TunerLayout.TWO_PANE -> twoPane()
+                    else -> singleColumn()
+                }
             }
         }
         val layout = tunerLayoutFor(maxWidth.value, maxHeight.value, focusMode, toolPanel)

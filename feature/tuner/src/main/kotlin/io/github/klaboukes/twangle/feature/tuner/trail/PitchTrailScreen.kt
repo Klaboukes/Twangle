@@ -4,13 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -50,6 +53,7 @@ import io.github.klaboukes.twangle.feature.tuner.ReportShown
 import io.github.klaboukes.twangle.feature.tuner.TunerErrorMessage
 import io.github.klaboukes.twangle.feature.tuner.TunerTestTags
 import io.github.klaboukes.twangle.feature.tuner.TunerUiState
+import io.github.klaboukes.twangle.feature.tuner.WIDE_RULER_MAX
 import io.github.klaboukes.twangle.feature.tuner.asShown
 import io.github.klaboukes.twangle.feature.tuner.components.Lens
 import io.github.klaboukes.twangle.feature.tuner.components.LiveFloat
@@ -119,7 +123,8 @@ fun PitchTrailScreen(
 
 /**
  * The trail under the top row (stateless, for the screen, previews and UI tests): the ruler, the trail in the meter's
- * box made tall ([TRAIL_TALLEST], the height left), the word under it. A [TunerUiState.Error] shows the tuner's message
+ * box made tall ([TRAIL_TALLEST], the height left), the word under it; on its side the ruler over the trail and the word
+ * beside them, as the tuner there. A [TunerUiState.Error] shows the tuner's message
  * with Try again ([onRetry]).
  */
 @Composable
@@ -147,48 +152,73 @@ fun PitchTrailContent(
     val glow = rememberInTuneGlow(inTune, target = detected?.targetMidi)
     val lastHeard = remember { LastHeardNote() }
     val shown = state.asShown()
-    Column(
-        Modifier.fillMaxSize().widthIn(max = TRAIL_MAX_WIDTH).padding(horizontal = 8.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    val ruler = @Composable { modifier: Modifier ->
         rulerFor(shown, lastHeard)?.let { ruler ->
             Ruler(
                 pitch = pitch,
                 names = ruler.names,
                 rest = ruler.rest,
                 heard = ruler.heard,
+                modifier = modifier,
                 cents = cents,
                 inTune = inTune,
                 precision = precision,
                 animationsOff = animationsOff,
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            Lens(
-                // The look is the trail's own art; the box's look only picks the marker's spring.
-                look = LensLook.LIGHT_ARC,
-                cents = cents,
-                inTune = inTune,
-                glow = glow,
-                precision = precision,
-                animationsOff = animationsOff,
-                tone = tone,
-                tallest = TRAIL_TALLEST,
-                modifier = Modifier.testTag(PitchTrailTestTags.TRAIL),
-                art = { reading -> TrailLook(remember(reading, history) { HistoryReading(reading, history) }) },
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        val motion = trailMotionWords(history)
+    }
+    val trail = @Composable { wide: Boolean ->
+        Lens(
+            // The look is the trail's own art; the box's look only picks the marker's spring.
+            look = LensLook.LIGHT_ARC,
+            cents = cents,
+            inTune = inTune,
+            glow = glow,
+            precision = precision,
+            animationsOff = animationsOff,
+            tone = tone,
+            tallest = TRAIL_TALLEST,
+            wide = wide,
+            modifier = Modifier.testTag(PitchTrailTestTags.TRAIL),
+            art = { reading -> TrailLook(remember(reading, history) { HistoryReading(reading, history) }) },
+        )
+    }
+    val word = @Composable {
         TuneWordLine(
             readout = (shown as? TunerUiState.Detected)?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint) },
             hint = (shown as? TunerUiState.Detected)?.hint,
             chromatic = true,
             quiet = stringResource(R.string.tuner_hint_play_note),
-            motion = motion,
+            motion = trailMotionWords(history),
             tone = tone,
         )
+    }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        if (maxWidth > maxHeight) {
+            // On its side (a phone held sideways), as the tuner there: the ruler over the trail at the start, the ruler as
+            // wide as upright (across the window it showed 13 notes), and the word beside them. Under the ruler across
+            // the window the trail was a strip, and spilled over the title (2026-12-03).
+            Row(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ruler(Modifier.widthIn(max = WIDE_RULER_MAX))
+                    Spacer(Modifier.height(12.dp))
+                    Box(Modifier.weight(1f).widthIn(max = WIDE_RULER_MAX).fillMaxWidth(), contentAlignment = Alignment.TopCenter) { trail(true) }
+                }
+                Spacer(Modifier.width(16.dp))
+                Box(Modifier.width(SIDE_WORD_WIDTH).fillMaxHeight(), contentAlignment = Alignment.Center) { word() }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxSize().widthIn(max = TRAIL_MAX_WIDTH).padding(horizontal = 8.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ruler(Modifier)
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) { trail(false) }
+                Spacer(Modifier.height(16.dp))
+                word()
+            }
+        }
     }
 }
 
@@ -204,6 +234,9 @@ object PitchTrailTestTags {
 
 /** The trail's box may be this many times as high as wide: it takes the height the ruler and the word leave. */
 private const val TRAIL_TALLEST = 3f
+
+/** On its side the word's room beside the trail, as the tuner's controls there. */
+private val SIDE_WORD_WIDTH = 264.dp
 
 /** On a tablet the trail stops growing this wide, so its lines don't spread thin. */
 private val TRAIL_MAX_WIDTH = 560.dp

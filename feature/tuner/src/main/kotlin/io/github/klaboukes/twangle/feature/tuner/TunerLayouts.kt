@@ -440,8 +440,9 @@ internal fun WideLayout(
  * far too small in the [WideLayout] there): the meter's side, the [ruler] over the [gauge] (the lens, as big as the
  * height lets it be, about twice the wide layout's on the Xiaomi), and the controls' side, [SIDE_CONTROLS_WIDTH] wide at
  * the end: the [header] (the picker chip, focus mode's button at the end, in the same corner as everywhere), the [word]
- * and the [pegs] in a grid ([GridPegs]), spread over the height. An [error] shows its message in the meter's place.
- * With a large font the controls' side scrolls.
+ * and the [pegs] in a grid ([GridPegs]), spread over the height. A tool's panel takes the meter's place, so nothing on
+ * the controls' side moves; the 12th-fret check's lines and buttons ([underGauge]) stand under its panel. An [error]
+ * shows its message in the meter's place. With a large font the controls' side scrolls.
  */
 @Composable
 internal fun SideBySideLayout(
@@ -452,6 +453,7 @@ internal fun SideBySideLayout(
     gauge: @Composable () -> Unit,
     word: @Composable () -> Unit,
     pegs: @Composable () -> Unit,
+    underGauge: (@Composable () -> Unit)? = null,
 ) {
     Row(Modifier.fillMaxSize().testTag(TunerTestTags.SIDE_BY_SIDE)) {
         Column(
@@ -470,6 +472,10 @@ internal fun SideBySideLayout(
                     Spacer(Modifier.height(RULER_METER_GAP))
                 }
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { gauge() }
+                if (underGauge != null) {
+                    Spacer(Modifier.height(COMPACT_NOTE_SPACING))
+                    underGauge()
+                }
             }
         }
         BoxWithConstraints(Modifier.width(SIDE_CONTROLS_WIDTH).fillMaxHeight()) {
