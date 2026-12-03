@@ -42,6 +42,15 @@ tune**. The taps make no sound, so the tuner isn't disturbed; best felt with
 the phone on your lap or in a pocket. The watch does the same on the wrist, with stronger, slower
 taps. Explained on the website: https://klaboukes.github.io/help.html#without-looking
 
+**The sound guide** (2.3.0; Settings → *While tuning* → *Sound guide*, off until turned on; the
+phone only): the same rule and pace as the vibration guide, in sound: two short notes step up while
+the string is too high and down while it is too low, quicker as it gets close, and a soft bell rings
+when it is in tune; *In-tune bell* under the switch sets how long (short, 1 s, 2 s). While a sound
+plays the tuner doesn't listen, so it never tunes to its own sounds. Through the speaker or earbuds,
+with the vibration guide or on its own. The sounds were picked for a blind guitarist's review and
+can still change: https://klaboukes.github.io/sound-guide.html lets people hear the others and say
+which they'd rather have.
+
 **The high-contrast look** (Settings → *Look* → *High contrast*; on by itself when the phone's contrast
 is set high, Android 14 and newer, or its high-contrast text is on): pure black and white with thicker lines, every text and
 every line that means something at least 7:1, white on black or black on white with the phone's light
@@ -100,6 +109,39 @@ goes into [IDEAS.md](../../IDEAS.md).
   phone on the lap or in a pocket, and would the sounds come from the phone's speaker or earbuds.
 - **A second remark** (2026-11-23): with TalkBack, a swipe left from the Settings button lands on
   something announced as "Unlabeled", heading or control unknown. Phase 94's first item.
+- **Tell them** (Phase 94, drafted 2026-12-03, once 2.3.0 was on Play for everyone): a note to the
+  reviewer, where the site lets you answer a review (a comment under it), else through its contact
+  page, and to the editors if they'd update the directory entry (it names 2.2.0). It says what their
+  review changed and asks for their pick of sounds; their answer goes to Claude, who swaps the pair or
+  the bell if they pick others (one function each in `GuideSounds`). Plain text, links at the end.
+  **Say it your way:**
+  > Hello, and thank you for your review of Twangle. It shaped the next version: Twangle 2.3.0, on
+  > Google Play now, has three things you asked for.
+  >
+  > First, a sound guide: Settings, While tuning, Sound guide (off until you turn it on). While the
+  > tuner hears a string, two short notes step up while the string is too high and down while it is
+  > too low, quicker as it gets close, and a soft bell rings when it is in tune. Under the switch,
+  > In-tune bell sets how long the bell rings: short, 1 second or 2 seconds. While a sound plays the
+  > tuner doesn't listen, so it never tunes to its own sounds. It works through the phone's speaker
+  > and with earbuds, with the vibration guide or on its own.
+  >
+  > Second, TalkBack now says what to do first, and a little sooner: "Tighten, E 2, 12 cents flat",
+  > or "In tune, E 2".
+  >
+  > Third, the "Unlabeled" stop before the Settings button is gone, and so are three more like it
+  > that turned up while looking for it.
+  >
+  > The sounds are a first choice, and I'd like yours. The page below plays the other pairs and
+  > in-tune sounds I tried; a few words back are enough, for example "B and the bell, short".
+  >
+  > The guitar on a USB-C cable is on my list too, but I have no cable to test with yet, so that will
+  > take longer.
+  >
+  > In case it is useful: Twangle is also on Wear OS watches. The watch tunes on its own, without the
+  > phone, speaks with TalkBack and taps the vibration guide on your wrist.
+  >
+  > The sounds to choose from: https://klaboukes.github.io/sound-guide.html
+  > Tuning without looking, in the help: https://klaboukes.github.io/help.html#without-looking
 
 ## Blind Android Users: week 4
 - **What it is:** a long-running podcast for blind and low-vision Android users, with a mailing list
