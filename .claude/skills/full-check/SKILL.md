@@ -46,7 +46,8 @@ S=<a phone's or the tablet's serial>          # each device in turn; never expor
   comes or goes during the run changes
   nothing (on 2026-11-05 the watch came on over Wi-Fi a minute in and every phone install stopped on
   "more than one device"). With the watch connected, the watch app's tests run on it first
-  (`scripts/ui-tests.sh :wear --thorough`, a few minutes, its screen kept on and its time-out put back).
+  (`scripts/ui-tests.sh :wear --thorough`, a few minutes, its screen kept on and its time-out put back),
+  then its release-type build goes back on for the owner (`scripts/install-watch-release.sh`; the debug build is far too slow there).
   No watch: the stage is skipped, which is no failure, but the run then says "watch not tested"
   (exit 3) and the release refuses it until `scripts/full-check.sh --watch` passes; a watch that drops off mid-stage is the same.
   The summary names the devices (with more than one, how many jobs each did) and what the watch did.

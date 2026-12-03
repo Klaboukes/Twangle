@@ -76,7 +76,9 @@
 # device that drops off mid-job puts that job back for the others and says so. The watch's tests run on
 # the watch (the Galaxy Watch 5 over Wi-Fi, docs/devices.md) beside them. No watch connected: its stage
 # is skipped, and the summary says so. A watch that drops off during its stage (its Wi-Fi went) says
-# nothing about the app either: no failure, but "watch not tested" (exit 3).
+# nothing about the app either: no failure, but "watch not tested" (exit 3). After its tests the watch gets
+# the release-type build back (scripts/install-watch-release.sh): the owner plays on it, and the debug
+# build the tests leave is far too slow there.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -674,6 +676,12 @@ if [ ${#build_args[@]} -gt 0 ]; then
     build_done "${PIPESTATUS[0]}"
     [ $build_failed = 1 ] && logs+=("$OUT/build.txt")
 fi
+# The watch app's release-type build, put on the watch after its tests (below): not a test, so a failed
+# build only says so and leaves the debug build there.
+watch_release_built=0
+if [ -n "$WATCH" ] && [ $watch = 1 ] && [ $build_failed = 0 ]; then
+    scripts/install-watch-release.sh --build-only 2>&1 | tee -a "$OUT/build.txt" && watch_release_built=1
+fi
 
 # The watch app's tests, on the watch, beside the phones'.
 watch_result="" watch_pid="" watch_code=""
@@ -701,6 +709,16 @@ if [ $watch = 1 ]; then
             else
                 echo "The watch dropped off during its run: its results say nothing" | tee -a "$OUT/watch.txt" | prefix watch
                 echo "2 not tested: the $watch_name dropped off during its run, so its results say nothing (log: ${OUT#"$ROOT"/}/watch.txt)" > "$QUEUE/watch.result"
+            fi
+            # The owner plays on the watch: the debug build the tests left runs far too slowly there
+            # (docs/devices.md, *Galaxy Watch 5*), so the release-type build goes back on. Not when another
+            # run has the watch, nor when it dropped off; it changes nothing in the result.
+            if [ "$code" != 5 ] && ready_devices | grep -qxF -- "$WATCH"; then
+                if [ $watch_release_built = 1 ]; then
+                    ANDROID_SERIAL="$WATCH" scripts/install-watch-release.sh --built 2>&1 | tee -a "$OUT/watch.txt" | prefix watch
+                else
+                    echo "The debug build is left on the watch (its release-type build didn't build): scripts/install-watch-release.sh" | tee -a "$OUT/watch.txt" | prefix watch
+                fi
             fi
         ) &
         watch_pid=$!
