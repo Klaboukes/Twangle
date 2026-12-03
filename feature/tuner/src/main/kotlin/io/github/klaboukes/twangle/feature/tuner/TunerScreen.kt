@@ -194,8 +194,9 @@ fun TunerScreen(
     var fullScreen by remember { mutableStateOf(false) }
     val currentOnFullScreenChange by rememberUpdatedState(onFullScreenChange)
     val reportFullScreen = remember { { on: Boolean -> fullScreen = on; currentOnFullScreenChange(on) } }
-    // safeDrawing's room (with the bars' room kept while they are hidden), which also keeps clear of the camera
-    // cutout at the side when the phone is turned. See-through, so the style's background (drawn behind every screen) shows.
+    // safeDrawing's room (with the bars' room kept while they are hidden, and in split screen the bars as they are,
+    // since Android may keep them there), which also keeps clear of the camera cutout at the side when the phone is
+    // turned. See-through, so the style's background (drawn behind every screen) shows.
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color.Transparent,

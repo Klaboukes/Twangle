@@ -58,6 +58,7 @@ import io.github.klaboukes.twangle.core.designsystem.StyleBackdrop
 import io.github.klaboukes.twangle.core.designsystem.phoneHighContrastFlow
 import io.github.klaboukes.twangle.core.designsystem.phoneWantsHighContrast
 import io.github.klaboukes.twangle.core.designsystem.useDarkTheme
+import io.github.klaboukes.twangle.core.designsystem.windowSharesScreen
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.chord.ChordInstruments
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
@@ -254,7 +255,12 @@ class MainActivity : AppCompatActivity() {
                     // Focus mode's tuner without its controls: the meter takes the whole screen, so the rail
                     // and the system bars go (a swipe from the edge shows the system bars for a moment).
                     var tunerFullScreen by remember { mutableStateOf(false) }
-                    val fullScreen = tunerFullScreen && screen == Screen.TUNER
+                    // Not in a window that shares the screen (split screen, a free-form window): Android may keep the
+                    // bars there, and where it hides them a window about as high as wide turns taller than wide
+                    // without them and the bar, so the tuner went to its column, which ends full screen, and back,
+                    // again and again (seen upright in split screen on the Xiaomi, 2026-12-04). There the meter shows
+                    // alone beside the bar and the system bars instead.
+                    val fullScreen = tunerFullScreen && screen == Screen.TUNER && !windowSharesScreen()
                     DisposableEffect(fullScreen) {
                         val bars = WindowCompat.getInsetsController(window, window.decorView)
                         if (fullScreen) {
