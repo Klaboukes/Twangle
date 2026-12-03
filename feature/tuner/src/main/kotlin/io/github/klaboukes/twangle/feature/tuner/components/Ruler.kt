@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -79,6 +80,10 @@ import kotlinx.coroutines.launch
  *
  * The scale slides at the same rate everywhere, with no cent marks of its own: the meter under it shows how far off
  * (the needle's zoom, cent marks and green band went on 2026-12-03, the owner finding two meters one too many).
+ * Sharps and flats are drawn smaller and lighter with shorter marks, so the natural notes stand out as on a piano
+ * ([rulerIsAccidental]); with a [target] (guitar mode: the string's note, null in Any note) a dot in the pointer's
+ * tone sits on the line under it, or an arrow at the end it lies beyond while it is off the ruler (the owner's picks 1
+ * and 2 of docs/design/ruler-ideas-preview.html, 2026-12-03). The dot goes as the pointer reaches it, and fades out with the names when the note goes.
  * Upright it is [large] (taller, its names bigger and further apart, in the room the word and the pegs left); on its
  * side and in focus mode it keeps 2.0's first size, so the lens keeps its height there.
  *
@@ -98,9 +103,19 @@ fun Ruler(
     animationsOff: Boolean = false,
     edgeClear: Dp = 0.dp,
     large: Boolean = false,
+    target: Int? = null,
 ) {
     val sizes = if (large) LARGE else PLAIN
     val currentPitch by rememberUpdatedState(pitch)
+    val currentTarget by rememberUpdatedState(target)
+    // The last target, so its dot fades out with the names when the string dies away instead of vanishing.
+    val heldTarget = remember { HeldTarget() }
+    if (target != null) SideEffect { heldTarget.midi = target }
+    val targetShown = animateFloatAsState(
+        targetValue = if (target != null) 1f else 0f,
+        animationSpec = if (animationsOff) snap() else tween(PRESENCE_MS),
+        label = "rulerTarget",
+    )
     val currentCents by rememberUpdatedState(cents)
     val currentRest by rememberUpdatedState(rest)
     val instant by rememberUpdatedState(animationsOff)
@@ -143,6 +158,7 @@ fun Ruler(
     val lines = tokens.lineScale
     val tickAlpha = tokens.fade(TICK_ALPHA)
     val smallAlpha = tokens.fade(SMALL_ALPHA)
+    val accidentalAlpha = tokens.fade(ACCIDENTAL_ALPHA)
     // Nor at the ends: each name and mark there shows whole or not at all (rulerEdgeFade).
     val hardEdges = tokens.highContrast
 
@@ -177,7 +193,8 @@ fun Ruler(
                     val step = sizes.step.toPx()
                     val pointerX = size.width / 2f
                     val baseY = sizes.base.toPx()
-                    val tickTop = baseY - TICK_LENGTH.toPx()
+                    val naturalTickTop = baseY - NATURAL_TICK.toPx()
+                    val accidentalTickTop = baseY - ACCIDENTAL_TICK.toPx()
                     val line = LINE_WIDTH.toPx() * lines
                     val inset = LINE_INSET.toPx()
                     val fade = EDGE_FADE.toPx()
@@ -194,6 +211,26 @@ fun Ruler(
                         lineTo(pointerX, baseY + POINTER_TIP.toPx())
                         close()
                     }
+                    // The string's target: a dot on the line, or an arrow at the end it lies beyond.
+                    val dotRadius = TARGET_DOT_RADIUS.toPx() * lines.coerceAtMost(HIGH_CONTRAST_POINTER)
+                    val dotHidden = TARGET_DOT_HIDDEN.toPx()
+                    val dotWhole = TARGET_DOT_WHOLE.toPx()
+                    val arrowRoom = clear + TARGET_ARROW_ROOM.toPx()
+                    val arrowTip = clear + TARGET_ARROW_TIP.toPx()
+                    val arrowBack = arrowTip + TARGET_ARROW_LENGTH.toPx() * lines.coerceAtMost(HIGH_CONTRAST_POINTER)
+                    val arrowHalf = TARGET_ARROW_HALF.toPx() * lines.coerceAtMost(HIGH_CONTRAST_POINTER)
+                    val arrowLeft = Path().apply {
+                        moveTo(arrowTip, baseY)
+                        lineTo(arrowBack, baseY - arrowHalf)
+                        lineTo(arrowBack, baseY + arrowHalf)
+                        close()
+                    }
+                    val arrowRight = Path().apply {
+                        moveTo(size.width - arrowTip, baseY)
+                        lineTo(size.width - arrowBack, baseY - arrowHalf)
+                        lineTo(size.width - arrowBack, baseY + arrowHalf)
+                        close()
+                    }
                     onDrawBehind {
                         val position = place.value
                         val shown = presence.value
@@ -204,20 +241,41 @@ fun Ruler(
                             val x = rulerNoteX(midi, position, pointerX, step)
                             val edge = rulerEdgeFade(x, size.width, fade, clear, hardEdges)
                             if (edge <= 0f) continue
-                            drawLine(muted.copy(alpha = tickAlpha * edge), Offset(x, tickTop), Offset(x, baseY), line)
                             val emphasis = rulerEmphasis(midi, position)
+                            // Sharps and flats a little smaller and lighter, their marks shorter, as a piano's black
+                            // keys; the heard note, sharp or not, is drawn whole.
+                            val accidental = rulerIsAccidental(midi)
+                            val lesser = if (accidental) 1f - emphasis else 0f
+                            val lighter = 1f - (1f - accidentalAlpha) * lesser
+                            val tickTop = if (accidental) accidentalTickTop else naturalTickTop
+                            drawLine(muted.copy(alpha = tickAlpha * edge * lighter), Offset(x, tickTop), Offset(x, baseY), line)
                             val index = midi.mod(names.size)
-                            val textPx = smallPx + (bigPx - smallPx) * emphasis
+                            val textPx = (smallPx + (bigPx - smallPx) * emphasis) * (1f - (1f - ACCIDENTAL_SIZE) * lesser)
                             val baseline = smallBaseline + (bigBaseline - smallBaseline) * emphasis
                             val color = mix(muted, ink, emphasis * shown)
-                            val alpha = edge * (smallAlpha + (1f - smallAlpha) * emphasis)
+                            val alpha = edge * (smallAlpha + (1f - smallAlpha) * emphasis) * lighter
                             // The bold big name fades in over the plain small one as the note nears the pointer.
                             if (emphasis > 0f) drawName(big[index], x, baseline, textPx / bigPx, color, alpha * emphasis)
                             if (emphasis < 1f) drawName(small[index], x, baseline, textPx / smallPx, color, alpha * (1f - emphasis))
                         }
                         val cents = currentCents()
                         val tone = mix(farOff, green, readingToneShare(cents, window, exit, tuned.value))
-                        drawPath(pointer, mix(muted, tone, shown))
+                        val pointerColor = mix(muted, tone, shown)
+                        val goal = currentTarget ?: heldTarget.midi
+                        val goalShown = targetShown.value
+                        if (goal != null && goalShown > 0f) {
+                            val goalColor = pointerColor.copy(alpha = pointerColor.alpha * goalShown)
+                            val x = rulerNoteX(goal, position, pointerX, step)
+                            when (rulerTargetSide(x, size.width, arrowRoom)) {
+                                TARGET_LEFT -> drawPath(arrowLeft, goalColor)
+                                TARGET_RIGHT -> drawPath(arrowRight, goalColor)
+                                else -> {
+                                    val reached = rulerTargetDotShown(x - pointerX, dotHidden, dotWhole)
+                                    if (reached > 0f) drawCircle(goalColor.copy(alpha = goalColor.alpha * reached), dotRadius, Offset(x, baseY))
+                                }
+                            }
+                        }
+                        drawPath(pointer, pointerColor)
                     }
                 },
         )
@@ -245,6 +303,11 @@ private fun mix(a: Color, b: Color, t: Float): Color = Color(
     blue = a.blue + (b.blue - a.blue) * t,
     alpha = a.alpha + (b.alpha - a.alpha) * t,
 )
+
+/** The last target the ruler was given, read only while drawing (not state: [Ruler]'s `target` redraws it). */
+private class HeldTarget {
+    var midi: Int? = null
+}
 
 /** The note the ruler shows by its pointer, in its own names (the heard note, or where it rests while quiet). */
 val RulerNote = SemanticsPropertyKey<String>("RulerNote")
@@ -282,7 +345,30 @@ fun rulerHeight(large: Boolean): Dp = if (large) LARGE.height else PLAIN.height
 /** The plain ruler's height, on its side and in focus mode. */
 val RULER_HEIGHT = PLAIN.height
 
-private val TICK_LENGTH = 7.dp
+/** A natural note's mark and a sharp or flat's, shorter, as on a piano ([rulerIsAccidental]). */
+private val NATURAL_TICK = 10.dp
+private val ACCIDENTAL_TICK = 5.dp
+
+/** A sharp or flat's name, away from the pointer, drawn this much of a natural's size and at this much of its colour. */
+private const val ACCIDENTAL_SIZE = 0.82f
+private const val ACCIDENTAL_ALPHA = 0.55f
+
+/**
+ * The string's target ([Ruler]'s `target`): a dot this big on the line; within [TARGET_ARROW_ROOM] of an end (past
+ * the edge clearance) an arrow instead, its tip [TARGET_ARROW_TIP] in, pointing out.
+ */
+private val TARGET_DOT_RADIUS = 4.dp
+
+/**
+ * The dot goes as the pointer reaches it ([rulerTargetDotShown]): gone within [TARGET_DOT_HIDDEN] of the pointer
+ * (about 4 cents on the large ruler, 5 on the plain), whole from [TARGET_DOT_WHOLE] (about 12 and 16 cents).
+ */
+private val TARGET_DOT_HIDDEN = 3.dp
+private val TARGET_DOT_WHOLE = 9.dp
+private val TARGET_ARROW_ROOM = 16.dp
+private val TARGET_ARROW_TIP = 6.dp
+private val TARGET_ARROW_LENGTH = 9.dp
+private val TARGET_ARROW_HALF = 6.dp
 private val LINE_WIDTH = 1.5.dp
 private val LINE_INSET = 8.dp
 private val POINTER_HALF_WIDTH = 6.dp
