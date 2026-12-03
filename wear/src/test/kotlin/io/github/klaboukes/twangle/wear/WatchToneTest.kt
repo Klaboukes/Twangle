@@ -1,5 +1,9 @@
 package io.github.klaboukes.twangle.wear
 
+import io.github.klaboukes.twangle.core.designsystem.lens.GLOW_EDGE_DEPTH
+import io.github.klaboukes.twangle.core.designsystem.lens.TONE_EDGE_DEPTH
+import io.github.klaboukes.twangle.core.designsystem.lens.ZONE_EDGE_DEPTH
+import io.github.klaboukes.twangle.core.designsystem.lens.inTuneDepth
 import io.github.klaboukes.twangle.core.designsystem.lens.meterInTuneExit
 import io.github.klaboukes.twangle.core.designsystem.lens.readingToneShare
 import io.github.klaboukes.twangle.core.designsystem.meter.meterInTuneWindow
@@ -21,6 +25,20 @@ class WatchToneTest {
             }
         }
         assertEquals(readingToneShare(Float.NaN, window, exit, 0.5f), WatchTone.share(Float.NaN, 0.5f), 1e-6f)
+    }
+
+    @Test
+    fun `the green deepens toward 0 as on the phone`() {
+        val window = meterInTuneWindow(InTunePrecision.RELAXED)
+        assertEquals(TONE_EDGE_DEPTH, WatchTone.TONE_EDGE_DEPTH, 0f)
+        assertEquals(ZONE_EDGE_DEPTH, WatchTone.BAR_EDGE_DEPTH, 0f)
+        assertEquals(GLOW_EDGE_DEPTH, WatchTone.GLOW_EDGE_DEPTH, 0f)
+        for (tenths in -100..100 step 3) {
+            val cents = tenths / 10f
+            for (edge in listOf(GLOW_EDGE_DEPTH, ZONE_EDGE_DEPTH)) {
+                assertEquals("$cents cents", inTuneDepth(cents, window, edge), WatchTone.depth(cents, edge), 1e-6f)
+            }
+        }
     }
 
     @Test

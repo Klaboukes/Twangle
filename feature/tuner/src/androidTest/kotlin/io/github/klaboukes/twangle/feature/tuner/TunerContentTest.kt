@@ -84,6 +84,7 @@ import io.github.klaboukes.twangle.feature.tuner.components.instrumentNameRes
 import io.github.klaboukes.twangle.feature.tuner.components.tuningNameRes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -1467,9 +1468,13 @@ class TunerContentTest {
             assertEquals(1f, tone!!.tintAmount, 0.01f)
             assertEquals("far off the tint is amber", tokens.farOff, tone.tintColour)
         }
-        shownState.value = detected(-3f, inTune = true)
+        shownState.value = detected(-0.5f, inTune = true)
         compose.waitForIdle()
-        compose.runOnIdle { assertEquals("in tune it is green", tokens.inTune, tone!!.tintColour) }
+        compose.runOnIdle { assertEquals("in tune and dead on it is green", tokens.inTune, tone!!.tintColour) }
+        // In tune but further from 0 the green is not yet full (owner, 2026-12-03): it deepens as the needle closes in.
+        shownState.value = detected(-4f, inTune = true)
+        compose.waitForIdle()
+        compose.runOnIdle { assertNotEquals("in tune at 4 cents, part way green", tokens.inTune, tone!!.tintColour) }
         shownState.value = listening
         compose.waitForIdle()
         compose.runOnIdle { assertEquals("quiet, no tint", 0f, tone!!.tintAmount, 0f) }
