@@ -2,12 +2,8 @@ package io.github.klaboukes.twangle.app.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -66,6 +62,7 @@ import io.github.klaboukes.twangle.core.designsystem.NAV_MARK_WIDTH
 import io.github.klaboukes.twangle.core.designsystem.NavMark
 import io.github.klaboukes.twangle.core.designsystem.PressIndication
 import io.github.klaboukes.twangle.core.designsystem.over
+import io.github.klaboukes.twangle.core.designsystem.steadySafeDrawing
 import kotlin.math.min
 
 /**
@@ -107,21 +104,15 @@ fun AppNavigationFrame(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val rail = useRail(maxWidth.value, maxHeight.value)
         val withGear = onOpenSettings != null
+        // They only fade: the screen beside them takes or gives up their room at once ([shown] below), so it is laid out
+        // once, not again on every frame of a rail growing or shrinking (focus mode's turn jumped in steps, 2026-12-03).
         val navigation = @Composable {
             if (rail) {
-                AnimatedVisibility(
-                    visible = shown,
-                    enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
-                    exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start),
-                ) {
+                AnimatedVisibility(visible = shown, enter = fadeIn(), exit = fadeOut()) {
                     AppNavigationRail(tab, onSelect, destinations = destinations, onReselect = onReselect, gear = if (withGear) gear else null)
                 }
             } else {
-                AnimatedVisibility(
-                    visible = shown,
-                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-                    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
-                ) {
+                AnimatedVisibility(visible = shown, enter = fadeIn(), exit = fadeOut()) {
                     AppNavigationBar(tab, onSelect, destinations = destinations, onReselect = onReselect)
                 }
             }
@@ -140,8 +131,9 @@ fun AppNavigationFrame(
             val width = constraints.maxWidth
             val height = constraints.maxHeight
             val navPlaceables = navs.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-            val navWidth = navPlaceables.maxOfOrNull { it.width } ?: 0
-            val navHeight = navPlaceables.maxOfOrNull { it.height } ?: 0
+            // While it fades out it takes no room: the screen has it already.
+            val navWidth = if (shown) navPlaceables.maxOfOrNull { it.width } ?: 0 else 0
+            val navHeight = if (shown) navPlaceables.maxOfOrNull { it.height } ?: 0 else 0
             val bodyConstraints = if (rail) {
                 Constraints.fixed((width - navWidth).coerceAtLeast(0), height)
             } else {
@@ -248,7 +240,8 @@ fun AppNavigationRail(
                     size = androidx.compose.ui.geometry.Size(total, size.height),
                 )
             }
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
+            // The bars' room even while focus mode's controls bring them back, so the gear doesn't slide down after them.
+            .windowInsetsPadding(steadySafeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
             .width(RAIL_WIDTH),
         contentAlignment = Alignment.Center,
     ) {

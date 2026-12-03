@@ -9,7 +9,7 @@ import io.github.klaboukes.twangle.feature.tuner.components.FocusModeButton
  * The tuner's header slot (Phase 91, from [TunerContent]): the top row with the app's [settingsButton] (the
  * gear) at its start, [title] ("Tune") in its middle and focus mode's button at its end, and the picker chip
  * on its own line under it (2.0, Phase 70; Phase 77), in the row's middle instead with [chipInRow] (a phone
- * on its side, [ChipRow]). The chip names [tuning] (none over an error, where the sheet can't open: [tuning]
+ * on its side, [ChipRow]; with [beside], over the pegs beside the meter, [SideBySideLayout]). The chip names [tuning] (none over an error, where the sheet can't open: [tuning]
  * null) and calls [onPickerOpenChange] with true. Focus mode's button is there only with [onFocusModeChange].
  */
 @Composable
@@ -24,6 +24,7 @@ internal fun TunerHeader(
     contentState: TunerContentState,
     settingsButton: (@Composable () -> Unit)?,
     title: String?,
+    beside: Boolean = false,
 ) {
     val chip = @Composable {
         if (tuning != null) {
@@ -40,6 +41,7 @@ internal fun TunerHeader(
         title = title,
         chipInRow = chipInRow,
         hasChip = tuning != null,
+        beside = beside,
     )
 }
 

@@ -29,6 +29,9 @@ internal class TunerContentState(
 
     /** The note the ruler last showed as heard, where it rests once the string dies away. */
     val lastHeard = LastHeardNote()
+
+    /** The note focus mode's meter last showed with a reading, where it rests once the string dies away. */
+    val lastTarget = LastHeardNote()
 }
 
 /** [TunerContentState], made once for as long as [TunerContent] is shown. */

@@ -374,6 +374,9 @@ class StringRowStylesTest {
     /** The gap after [tuning]'s first (short) button is [SHORT_STRING_GAP] wider than the even gaps between the rest. */
     private fun assertShortStringGap(case: String, tuning: Tuning) {
         val chips = labels(tuning, Notation.SHARPS).map { compose.onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
+        // The grid beside the meter on a phone on its side (2026-12-03) stands the pegs in rows like a headstock's, with
+        // no gap of its own for the short string.
+        if (chips.any { it.top >= chips.first().bottom }) return
         // In the forced window's own dp: a window wider than the phone (on its side, the phone held upright) gets a smaller density.
         val windowPx = compose.onNodeWithTag(WINDOW).fetchSemanticsNode().boundsInRoot.width
         val dpPerPx = shownLayout.value.size.width.value / windowPx
@@ -441,7 +444,8 @@ class StringRowStylesTest {
             val (a, first) = chips[i]
             val (b, second) = chips[i + 1]
             if (first.overlaps(second)) fail("$case: $a $first overlaps $b $second")
-            if (second.left < first.left) fail("$case: $b is left of $a")
+            // On its side the pegs stand in a grid beside the meter (2026-12-03): the next may start the row under.
+            if (second.left < first.left && second.top < first.bottom - SLACK) fail("$case: $b is left of $a, not on a row under it")
         }
     }
 

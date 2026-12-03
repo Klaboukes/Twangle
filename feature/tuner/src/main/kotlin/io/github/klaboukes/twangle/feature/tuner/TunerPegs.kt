@@ -40,6 +40,7 @@ internal fun GuitarSlotFor(
     strings: StringActions,
     strumButton: (@Composable () -> Unit)? = null,
     wide: Boolean = false,
+    grid: Boolean = false,
 ) {
     // The strum check's button with the plain tuner's pegs only (the 12th-fret check's pegs pick its string).
     val plain = state is TunerUiState.Detected || state is TunerUiState.Listening
@@ -83,12 +84,18 @@ internal fun GuitarSlotFor(
                 strumMarks = controls.strumMarks,
                 strumButton = button,
                 beside = wide,
+                grid = grid,
             )
         }
     } else {
         null
     }
-    PegsSlot(shown = mode == TunerMode.AUTO, pegs = guitar, minHeight = if (wide) WIDE_PEGS_HEIGHT + MARKS_ROOM else GUITAR_SLOT_HEIGHT)
+    val least = when {
+        grid -> 0.dp
+        wide -> WIDE_PEGS_HEIGHT + MARKS_ROOM
+        else -> GUITAR_SLOT_HEIGHT
+    }
+    PegsSlot(shown = mode == TunerMode.AUTO, pegs = guitar, minHeight = least)
 }
 
 /** What [GuitarControls] shows for the current [TunerUiState]. */
@@ -142,7 +149,8 @@ internal fun instrumentOf(state: TunerUiState): Instrument {
  * nothing moves when either comes or goes. The row's height is kept without the button too (the 12-string, the
  * 12th-fret check, a build without the check). [beside] (the wide layout, Phase 73, where height is scarce) puts the
  * button beside the strings instead, after the last, in a slot kept whether it shows or not and as wide a one before
- * the first, so the strings stay centred and never move. The instrument button and
+ * the first, so the strings stay centred and never move. [grid] (a phone on its side, beside the meter, 2026-12-03)
+ * stands the pegs in a grid ([pegColumnsFor]) with the button after its last row ([GridPegs]). The instrument button and
  * the tuning's name that started this row until Phase 70 went (the picker chip at the top says and opens the same), and the 12th-fret check's
  * button, at this row's start, when the check moved to the picker sheet (Phase 71, 2026-11-03).
  */
@@ -161,6 +169,7 @@ internal fun GuitarControls(
     strumMarks: List<StrumString>? = null,
     strumButton: (@Composable () -> Unit)? = null,
     beside: Boolean = false,
+    grid: Boolean = false,
 ) {
     val buttonSlot = @Composable { if (strumButton != null) strumButton() }
     val strings = @Composable {
@@ -178,7 +187,12 @@ internal fun GuitarControls(
             tuned = tuned,
             tone = tone,
             strumMarks = strumMarks,
+            columns = if (grid) pegColumnsFor(tuning.strings.size) else null,
         )
+    }
+    if (grid) {
+        GridPegs(strings, buttonSlot)
+        return
     }
     if (beside) {
         WidePegs(tuning.strings.size, strings, buttonSlot, shortGap = shortStringGapFor(Dp.Infinity, tuning, small = false))

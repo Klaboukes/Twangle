@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,7 +39,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -46,14 +46,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
-import androidx.compose.ui.unit.min
 import androidx.compose.ui.zIndex
 import io.github.klaboukes.twangle.core.designsystem.FitColumn
 import io.github.klaboukes.twangle.core.designsystem.PickerLine
 import io.github.klaboukes.twangle.core.designsystem.TopBar
 import io.github.klaboukes.twangle.core.designsystem.TopBarTitle
-import io.github.klaboukes.twangle.core.designsystem.musicText
-import io.github.klaboukes.twangle.core.settings.TunerMode
 import io.github.klaboukes.twangle.feature.tuner.components.FocusAction
 import io.github.klaboukes.twangle.feature.tuner.components.FocusModeButton
 import io.github.klaboukes.twangle.feature.tuner.components.shortStringGapFor
@@ -313,7 +310,8 @@ internal fun CompactLayout(
  * With [chipInRow] (a window on its side shorter than [CHIP_LINE_MIN_HEIGHT], a phone on its side) the chip takes the
  * row's middle instead, in the name's place: there the rail beside the tuner names the tab, as on the metronome on its
  * side, and the chip's own line would take its height from the lens, which is all a phone on its side has to give. It
- * stays as near the rule as the height allows: top centre, right where its line would start.
+ * stays as near the rule as the height allows: top centre, right where its line would start. With [beside] (the phone on
+ * its side since 2026-12-03, [SideBySideLayout]) the chip stands over the pegs beside the meter, the button at its end.
  */
 @Composable
 internal fun ChipRow(
@@ -323,9 +321,17 @@ internal fun ChipRow(
     title: String? = null,
     chipInRow: Boolean = false,
     hasChip: Boolean = true,
+    beside: Boolean = false,
 ) {
     val start = gear
-    if (chipInRow) {
+    if (beside) {
+        // Over the pegs beside the meter ([SideBySideLayout]): the chip in the room the button leaves, centred over
+        // the pegs, the button at the end, where it is in focus mode and upright.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (hasChip) chip() }
+            if (button != null) button()
+        }
+    } else if (chipInRow) {
         TopBar(middle = chip, start = start, end = button)
     } else {
         Column(Modifier.fillMaxWidth()) {
@@ -344,11 +350,11 @@ internal fun ChipRow(
 /**
  * The wide layout (2.0, Phase 73; the tuner mock-up's "On its side", docs/design/v2-tuner-screens-preview.html): any
  * window wider than tall. The [header] (the picker chip, with focus mode's button at its end: top right, as upright)
- * at the top, the [ruler] across the full width under it, showing more of the scale than upright, the [gauge] (the
- * lens) wide under that, as wide as the window less [WIDE_SIDE] each side and as high as the rest leave (the [Lens]
- * wide: at most half its width, about 3.4 : 1 on a phone on its side), and one line under it: the [word] at its start
- * and the [pegs] in its middle, with the tools' buttons beside them. Focus mode gives no header and no pegs, the
- * [string] small at the line's end instead, and its ruler keeps clear of the exit button in the top end corner. An
+ * at the top, the [ruler] centred under it, at most [WIDE_RULER_MAX] wide, the [gauge] (the lens) wide under that, as
+ * wide as the window less [WIDE_SIDE] each side and as high as the rest leave (the [Lens] wide: at most half its
+ * width), and one line under it: the [word] at its start and the [pegs] in its middle, with the tools' buttons beside
+ * them. Focus mode gives no header and no pegs, and no ruler since 2026-12-03 (the owner's pick F2: the meter draws the
+ * note inside it, the strobe's [FocusNote] stands in the ruler's place, so the meter takes nearly the height). An
  * [error] shows its message and Try again in the lens's place. With a large font on a short screen the lens gives
  * way down to [WIDE_LENS_LEAST] and then the whole scrolls; the lens's glow reaches past its box, under its neighbours.
  * [height] is the window's.
@@ -363,7 +369,6 @@ internal fun WideLayout(
     gauge: @Composable () -> Unit,
     word: @Composable () -> Unit,
     pegs: (@Composable () -> Unit)? = null,
-    string: (@Composable () -> Unit)? = null,
 ) {
     val top = @Composable {
         Column(Modifier.fillMaxWidth()) {
@@ -373,7 +378,10 @@ internal fun WideLayout(
                 Spacer(Modifier.height(EDGE_INSET))
             }
             if (ruler != null && error == null) {
-                ruler()
+                // Centred and at most [WIDE_RULER_MAX] wide: across the whole window it showed 13 notes (2026-12-03).
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = WIDE_RULER_MAX)) { ruler() }
+                }
                 Spacer(Modifier.height(RULER_METER_GAP))
             }
         }
@@ -394,7 +402,7 @@ internal fun WideLayout(
     val bottom = @Composable {
         if (error == null) {
             Box(Modifier.padding(start = WIDE_SIDE, end = WIDE_SIDE, top = WIDE_WORD_GAP, bottom = EDGE_INSET)) {
-                WideBottomLine(word, pegs, string)
+                WideBottomLine(word, pegs)
             }
         }
     }
@@ -428,27 +436,83 @@ internal fun WideLayout(
 }
 
 /**
+ * A phone on its side (2026-12-03, the owner's pick B of docs/design/side-layout-preview.html, after the meter came out
+ * far too small in the [WideLayout] there): the meter's side, the [ruler] over the [gauge] (the lens, as big as the
+ * height lets it be, about twice the wide layout's on the Xiaomi), and the controls' side, [SIDE_CONTROLS_WIDTH] wide at
+ * the end: the [header] (the picker chip, focus mode's button at the end, in the same corner as everywhere), the [word]
+ * and the [pegs] in a grid ([GridPegs]), spread over the height. An [error] shows its message in the meter's place.
+ * With a large font the controls' side scrolls.
+ */
+@Composable
+internal fun SideBySideLayout(
+    error: TunerError?,
+    onRetry: () -> Unit,
+    header: @Composable () -> Unit,
+    ruler: (@Composable () -> Unit)?,
+    gauge: @Composable () -> Unit,
+    word: @Composable () -> Unit,
+    pegs: @Composable () -> Unit,
+) {
+    Row(Modifier.fillMaxSize().testTag(TunerTestTags.SIDE_BY_SIDE)) {
+        Column(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .padding(start = WIDE_EDGE, top = EDGE_INSET, bottom = EDGE_INSET),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = if (error != null) Arrangement.spacedBy(SECTION_SPACING, Alignment.CenterVertically) else Arrangement.Top,
+        ) {
+            if (error != null) {
+                TunerErrorMessage(error, onRetry)
+            } else {
+                if (ruler != null) {
+                    Box(Modifier.widthIn(max = WIDE_RULER_MAX)) { ruler() }
+                    Spacer(Modifier.height(RULER_METER_GAP))
+                }
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { gauge() }
+            }
+        }
+        BoxWithConstraints(Modifier.width(SIDE_CONTROLS_WIDTH).fillMaxHeight()) {
+            val paneHeight = maxHeight
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = paneHeight)
+                    .padding(top = EDGE_INSET, end = WIDE_EDGE - GEAR_OUTLINE_INSET, bottom = EDGE_INSET),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                header()
+                if (error == null) {
+                    Box(Modifier.padding(vertical = COMPACT_NOTE_SPACING)) { word() }
+                    pegs()
+                }
+            }
+        }
+    }
+}
+
+/** The controls' side of [SideBySideLayout]: the pegs' grid with the strum check's slot (3 × 56 + 56 dp) and a margin. */
+internal val SIDE_CONTROLS_WIDTH = 264.dp
+
+/**
  * The wide layout's line under the lens: the [word] at its start, and the [pegs] in its middle (at its end where the
- * middle leaves the word too little room: a narrow phone beside the rail and its navigation buttons) or the [string]
- * at its end. The word keeps to the room beside them (set smaller where it doesn't fit, [TuneWordLine]); where even
+ * middle leaves the word too little room). The word keeps to the room beside them (set smaller where it doesn't fit, [TuneWordLine]); where even
  * that is less than [WIDE_WORD_LEAST] (a large font on a phone on its side) the word stands over them instead. Where
  * the pegs go depends on the window alone, never on what the word says, so nothing moves while tuning.
  */
 @Composable
-private fun WideBottomLine(word: @Composable () -> Unit, pegs: (@Composable () -> Unit)?, string: (@Composable () -> Unit)?) {
+private fun WideBottomLine(word: @Composable () -> Unit, pegs: (@Composable () -> Unit)?) {
     val pegsSlot = @Composable { if (pegs != null) pegs() }
-    val stringSlot = @Composable { if (string != null) string() }
-    Layout(contents = listOf(word, pegsSlot, stringSlot)) { (wordMeasurables, pegsMeasurables, stringMeasurables), constraints ->
+    Layout(contents = listOf(word, pegsSlot)) { (wordMeasurables, pegsMeasurables), constraints ->
         val width = constraints.maxWidth
         val gap = SECTION_SPACING.roundToPx()
         val least = WIDE_WORD_LEAST.roundToPx()
         val pegsPlaceable = pegsMeasurables.firstOrNull()?.measure(Constraints(maxWidth = width))
-        val stringPlaceable = stringMeasurables.firstOrNull()?.measure(Constraints(maxWidth = width / 3))
-        // What stands beside the word, and where it starts: the pegs in the middle where the word keeps its room,
-        // else at the end, as the string is.
-        val other = pegsPlaceable ?: stringPlaceable
+        // Where the pegs start: in the middle where the word keeps its room, else at the end.
+        val other = pegsPlaceable
         val otherWidth = other?.width ?: 0
-        val centred = pegsPlaceable != null && (width - otherWidth) / 2 - gap >= least
+        val centred = (width - otherWidth) / 2 - gap >= least
         val otherX = if (centred) (width - otherWidth) / 2 else width - otherWidth
         val beside = if (other == null) width else otherX - gap
         val fits = beside >= least
@@ -464,35 +528,10 @@ private fun WideBottomLine(word: @Composable () -> Unit, pegs: (@Composable () -
             val rowGap = if (below > 0) COMPACT_NOTE_SPACING.roundToPx() else 0
             layout(width, wordPlaceable.height + rowGap + below) {
                 wordPlaceable.placeRelative(0, 0)
-                other?.placeRelative(if (pegsPlaceable != null) (width - otherWidth) / 2 else otherX, wordPlaceable.height + rowGap)
+                other?.placeRelative((width - otherWidth) / 2, wordPlaceable.height + rowGap)
             }
         }
     }
-}
-
-/**
- * The string in focus mode's wide layout (Phase 73), small at the end of the word's line, as its peg names it ("A2"):
- * the string heard in guitar mode, or the locked one while waiting for it. Nothing in Any note, nor without a string.
- * TalkBack skips it: the word says the note, and the hint the locked string.
- */
-@Composable
-internal fun FocusString(state: TunerUiState) {
-    val shown = when (state) {
-        is TunerUiState.Detected -> state.targetString?.takeIf { state.mode == TunerMode.AUTO }?.let { Triple(state.tuning, state.notation, it) }
-        is TunerUiState.Listening -> state.lockedString?.takeIf { state.mode == TunerMode.AUTO }?.let { Triple(state.tuning, state.notation, it) }
-        else -> null
-    } ?: return
-    val (tuning, notation, index) = shown
-    val note = tuning.strings.getOrNull(index) ?: return
-    Text(
-        text = musicText(notation.nameIn(tuning, note)),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        modifier = Modifier
-            .testTag(TunerTestTags.FOCUS_STRING)
-            .semantics { hideFromAccessibility() },
-    )
 }
 
 /**
@@ -527,6 +566,32 @@ internal fun WidePegs(count: Int, strings: @Composable () -> Unit, button: @Comp
     }
 }
 
+/**
+ * The pegs in a grid ([strings], [pegColumnsFor] across) with the strum check's [button] after the grid's last row, in a
+ * slot of at least [WIDE_TOOL_SLOT] kept whether it shows or not, so the pegs never move when it comes or goes (the
+ * phone on its side, [SideBySideLayout]).
+ */
+@Composable
+internal fun GridPegs(strings: @Composable () -> Unit, button: @Composable () -> Unit) {
+    Layout(contents = listOf(strings, button)) { (stringMeasurables, buttonMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val buttonPlaceable = buttonMeasurables.firstOrNull()?.measure(loose)
+        val gap = TOOL_STRINGS_GAP.roundToPx()
+        val slot = maxOf(WIDE_TOOL_SLOT.roundToPx(), buttonPlaceable?.width ?: 0)
+        val stringsPlaceable = stringMeasurables.single().measure(loose)
+        val width = (stringsPlaceable.width + gap + slot).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = maxOf(stringsPlaceable.height, buttonPlaceable?.height ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            stringsPlaceable.placeRelative(0, 0)
+            // Level with the last row of pegs.
+            buttonPlaceable?.placeRelative(stringsPlaceable.width + gap, stringsPlaceable.height - (WIDE_PEGS_HEIGHT.roundToPx() + buttonPlaceable.height) / 2)
+        }
+    }
+}
+
+/** How many pegs across the grid on its side: half the strings, at most 4 (a six-string's 3 + 3, an eight's 4 + 4, a 12-string's three rows). */
+internal fun pegColumnsFor(count: Int): Int = ((count + 1) / 2).coerceIn(1, 4)
+
 /** The strum check's button beside the wide layout's pegs: its 48 dp touch area, kept whether it shows or not (and as much before the first peg). */
 private val WIDE_TOOL_SLOT = 48.dp
 
@@ -536,11 +601,8 @@ private val WIDE_EDGE = 16.dp
 /** The wide layout's meter and the line under it keep this far from the window's sides (*The meter*, Size wide). */
 private val WIDE_SIDE = 24.dp
 
-/**
- * Focus mode's ruler draws no name this near either end: the exit button's outline (44 dp, 16 dp in) and half a small
- * name, so the nearest name starts clear of it (checked on the Xiaomi: at 64 dp a faint name still touched it).
- */
-internal val WIDE_RULER_CLEAR = 76.dp
+/** The wide layout's ruler is at most this wide: about 7 notes (58 dp apart), as upright on a phone. */
+internal val WIDE_RULER_MAX = 406.dp
 
 /** The wide lens gives way in height down to this (a large font on a phone on its side), then the layout scrolls. */
 private val WIDE_LENS_LEAST = 72.dp

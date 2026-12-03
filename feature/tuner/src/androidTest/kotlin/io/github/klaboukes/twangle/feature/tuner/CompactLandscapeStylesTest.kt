@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
@@ -36,6 +38,7 @@ import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.SystemBars
 import io.github.klaboukes.twangle.core.testing.assertWhollyShown
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
+import io.github.klaboukes.twangle.feature.tuner.components.LensNoteShown
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,11 +50,11 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 /**
- * Focus mode on its side (2.0, Phase 73: the wide layout with nothing but the ruler, the lens and the word) in Ink. On
- * a phone and a tablet on their side, full screen (no rail, no status bar, Phase 40), the ruler names the note across
- * the full width, the exit button over its end in the top end corner, and the lens wide under it (the window less
- * 24 dp each side, as high as the ruler and the word leave, at most half as high as wide) with the word at the start
- * of the line under it and the string small at its end; with 2× font the word and a tip are wholly shown; a tap
+ * Focus mode on its side (2.0, Phase 73: the wide layout with nothing but the lens and the word; no ruler since
+ * 2026-12-03, the note inside the meter) in Ink. On a phone and a tablet on their side, full screen (no rail, no status
+ * bar, Phase 40), the exit button in the top end corner, and the lens wide (the window less 24 dp each side, as high as
+ * the word leaves, at most half as high as wide) naming the note inside it, with the word at the start of the line
+ * under it; with 2× font the word and a tip are wholly shown; a tap
  * (light) or TalkBack (dark) brings back the controls. The lens, at its biggest here, is clearly drawn inside its box,
  * light and dark, and skipped by TalkBack, also at 2× font. [TunerContentTest] and [WideLayoutTest] cover the layout itself.
  */
@@ -111,12 +114,11 @@ class CompactLandscapeStylesTest {
     private val ruler get() = compose.onNodeWithTag(TunerTestTags.RULER)
     private val gauge get() = compose.onNodeWithTag(TunerTestTags.GAUGE)
     private val cents get() = compose.onNodeWithText(context.resources.getQuantityString(R.plurals.tuner_cents_flat, 12, 12))
-    private val focusString get() = compose.onNodeWithTag(TunerTestTags.FOCUS_STRING, useUnmergedTree = true)
     private val pickerChip get() = compose.onNodeWithTag(TunerTestTags.PICKER_CHIP)
 
     /**
-     * Guitar mode, then chromatic mode: the ruler across the top, the lens wide under it, the word under the lens,
-     * the string small at the end of its line in guitar mode, and nothing else shows (no pegs or chip).
+     * Guitar mode, then chromatic mode: the lens wide with the note inside it, the word under the lens, and nothing
+     * else shows (no ruler, pegs or chip).
      */
     @Test
     fun onItsSideTheMeterFillsTheScreen() {
@@ -126,12 +128,12 @@ class CompactLandscapeStylesTest {
             shownMode.value = TunerMode.AUTO
             compose.waitForIdle()
             assertMeterFillsTheScreen("$case guitar")
-            focusString.assertTextEquals("A2")
+            gauge.assert(SemanticsMatcher.expectValue(LensNoteShown, "A2"))
             shownState.value = detected(TunerMode.CHROMATIC)
             shownMode.value = TunerMode.CHROMATIC
             compose.waitForIdle()
             assertMeterFillsTheScreen("$case chromatic")
-            focusString.assertDoesNotExist()
+            gauge.assert(SemanticsMatcher.expectValue(LensNoteShown, "A2"))
         }
     }
 
@@ -157,28 +159,24 @@ class CompactLandscapeStylesTest {
     }
 
     /**
-     * The lens is wide (the window less 24 dp each side) and as tall as the window between the ruler and the word
-     * allows less their gaps, or half its width where that is less (a tablet), the ruler across the window over it
-     * at the top, the word with the cents under it at the start, all within the window, and nothing else of the
-     * tuner shows.
+     * The lens is wide (the window less 24 dp each side) and as tall as the window over the word allows less the gaps,
+     * or half its width where that is less (a tablet), the word with the cents under it at the start, all within the
+     * window, and nothing else of the tuner shows.
      */
     private fun assertMeterFillsTheScreen(case: String) {
         val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
         val meter = gauge.assertIsDisplayed().getBoundsInRoot()
-        val top = ruler.assertIsDisplayed().getBoundsInRoot()
+        ruler.assertDoesNotExist()
         val word = compose.onNodeWithTag(TunerTestTags.WORD).assertIsDisplayed().getBoundsInRoot()
         assertTrue("$case: meter ${meter.width} wide in ${window.width}", abs((window.width - 48.dp - meter.width).value) < 2f)
-        assertTrue("$case: ruler ${top.width} wide in ${window.width}", abs((window.width - top.width).value) < 2f)
         assertTrue(
-            "$case: meter ${meter.width} x ${meter.height} in ${window.width} x ${window.height}, between the ruler $top and the word $word",
-            meter.height >= word.top - top.bottom - FULL_HEIGHT_MARGINS - 1.dp || abs((meter.height - meter.width / 2).value) < 2f,
+            "$case: meter ${meter.width} x ${meter.height} in ${window.width} x ${window.height}, over the word $word",
+            meter.height >= word.top - window.top - FULL_HEIGHT_MARGINS - 1.dp || abs((meter.height - meter.width / 2).value) < 2f,
         )
         assertTrue("$case: at most half as high as wide", meter.height <= meter.width / 2 + 1.dp)
         assertTrue("$case: word $word at the start", abs((word.left - window.left - 24.dp).value) < 2f)
         assertInside(window, "meter", meter, case)
-        assertInside(window, "ruler", top, case)
         assertInside(window, "word", word, case)
-        assertTrue("$case: ruler $top over the lens $meter", top.bottom <= meter.top + 0.5.dp)
         assertTrue("$case: word $word under the lens $meter", word.top >= meter.bottom - 0.5.dp)
         cents.assertIsDisplayed()
         pickerChip.assertDoesNotExist()
@@ -223,7 +221,7 @@ class CompactLandscapeStylesTest {
         pickerChip.assertIsDisplayed()
     }
 
-    /** Focus mode's exit button in the top end corner, over the ruler's end (where it draws no name), wholly shown, also at 2× font. */
+    /** Focus mode's exit button in the top end corner, wholly shown, also at 2× font. */
     @Test
     fun theExitButtonSitsInTheTopEndCorner() {
         show()
@@ -236,8 +234,6 @@ class CompactLandscapeStylesTest {
                 val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
                 val place = button.getBoundsInRoot()
                 assertTrue("$case ${scale}x exit button at $place", abs((window.right - 16.dp - place.right).value) < 2f && place.top <= window.top + 12.dp)
-                val rulerAt = ruler.getBoundsInRoot()
-                assertTrue("$case ${scale}x exit button at $place, over the ruler's end $rulerAt", place.right <= rulerAt.right && place.top >= rulerAt.top)
             }
             shownFontScale.value = 1f
         }
@@ -336,8 +332,8 @@ class CompactLandscapeStylesTest {
         private val PHONE_LANDSCAPE = DpSize(780.dp, 360.dp)
         private val TABLET_LANDSCAPE = DpSize(1280.dp, 800.dp)
 
-        /** The gaps above and below the wide lens (12 dp under the ruler, 12 dp over the word's line), and half a dp for rounding. */
-        private val FULL_HEIGHT_MARGINS = 24.5.dp
+        /** The gaps above and below the wide lens (8 dp at the top, 12 dp over the word's line), and half a dp for rounding. */
+        private val FULL_HEIGHT_MARGINS = 20.5.dp
 
         private val SLACK = 0.5.dp
 

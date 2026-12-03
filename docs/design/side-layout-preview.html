@@ -1,0 +1,209 @@
+<!doctype html>
+<!--
+  Rough mock-up, 2026-12-03: the tuner on a phone on its side (not focus mode). The owner found the meter far too
+  small there, the ruler too wide with too many notes, and ♭ and ♯ far from the meter. Drawn to the Xiaomi 12X's
+  real size on its side (825 × 392 dp, the status bar 32 dp, the gesture bar 16 dp, the camera and the rail at the
+  start), Ink dark only, the Classic dial (2 : 1) as big as each layout lets it be. Every option also puts ♭ and ♯
+  beside the dial's ends and shows about 7 notes on the ruler, as upright; focus mode gets those two fixes too.
+  Second round, the same evening: focus mode without the ruler (the owner's idea), the note in the top corner (F1) or
+  inside the dial (F2).
+  Decisions (owner, 2026-12-03): B, built; F2, built (the strobe, whose bands fill the box, has the note over them).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>Side layout</title>
+<style>
+  @font-face { font-family: "Nunito"; font-weight: 200 1000;
+    src: url(nunito.ttf), url(../../core/designsystem/src/main/res/font/nunito.ttf); }
+  @font-face { font-family: "MusicSigns";
+    src: url(music_signs.ttf), url(../../core/designsystem/src/main/res/font/music_signs.ttf); }
+  :root { --page: #F2F3F5; --text: #1B1F24; --muted: #5A6370; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--page); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 20px; color: var(--muted); max-width: 80ch; }
+  figure { margin: 0 0 28px; }
+  svg { display: block; max-width: 100%; height: auto; border-radius: 22px; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+  figcaption { margin-top: 8px; font-size: 14px; max-width: 825px; }
+  figcaption b { font-size: 15px; }
+</style>
+</head>
+<body>
+<h1>The tuner on its side</h1>
+<p class="lead">Today, then three ways to give the meter more room. Each is drawn at the Xiaomi's real size with
+the low E 12 cents flat. In all three, ♭ and ♯ move to the dial's ends and the ruler shows about 7 notes, as
+upright. Focus mode keeps its layout and gets those two fixes too.</p>
+<div id="shots"></div>
+<script>
+const W = 825, H = 392, TOP = 32, BOTTOM = 16, START = 105; // the body: x 105..825, y 32..376
+const BG = "#0E1116", INK = "#E6E9EE", MUTED = "#8A93A0", FAINT = "#3A414B", AMBER = "#E0A33A", FACE = "#1A1F27";
+const NOTES = ["A♯","B","C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯"];
+let s = "";
+const add = x => s += x;
+const text = (x, y, t, size, colour, weight = 500, anchor = "middle", font = "Nunito") =>
+  add(`<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" font-weight="${weight}" fill="${colour}" text-anchor="${anchor}" dominant-baseline="middle">${t}</text>`);
+
+function frame() {
+  s = "";
+  add(`<rect width="${W}" height="${H}" fill="${BG}"/>`);
+  text(48, 16, "21:01", 13, INK, 600);
+  // The rail: the gear at its top, the three tabs in the middle.
+  add(`<circle cx="${START - 40}" cy="${TOP + 32}" r="22" fill="none" stroke="${MUTED}" stroke-width="1"/>`);
+  text(START - 40, TOP + 33, "⚙", 20, INK);
+  [["Tune", true], ["Metronome", false], ["Practice", false]].forEach(([n, on], i) => {
+    const y = 150 + i * 74;
+    add(`<rect x="${START - 54}" y="${y - 16}" width="28" height="18" rx="4" fill="none" stroke="${on ? "#4FB3F0" : MUTED}"/>`);
+    text(START - 40, y + 14, n, 11, on ? "#4FB3F0" : MUTED);
+  });
+  add(`<rect x="${(W - 240) / 2 + 40}" y="${H - 8}" width="240" height="3" rx="1.5" fill="#888"/>`);
+}
+function chip(cx, cy) {
+  add(`<rect x="${cx - 74}" y="${cy - 20}" width="148" height="40" rx="20" fill="${FACE}" stroke="${FAINT}"/>`);
+  text(cx - 6, cy + 1, "Guitar · Standard", 15, INK, 600);
+  text(cx + 62, cy + 1, "▾", 10, MUTED);
+}
+function focusButton(cx, cy) {
+  add(`<circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="${MUTED}"/>`);
+  text(cx, cy + 1, "⛶", 18, INK);
+}
+// The ruler: names [spacing] apart, the heard one big, a line, small marks, the pointer under it.
+function ruler(cx, y, width, spacing = 58, big = 36, small = 17) {
+  const half = width / 2, fromNote = 6, off = -0.12; // E, 12 cents flat
+  add(`<line x1="${cx - half + 8}" y1="${y + 52}" x2="${cx + half - 8}" y2="${y + 52}" stroke="${FAINT}" stroke-width="1.5"/>`);
+  for (let i = 0; i < NOTES.length; i++) {
+    const x = cx + (i - fromNote - off) * spacing;
+    if (x < cx - half + 12 || x > cx + half - 12) continue;
+    const heard = i === fromNote, sharp = NOTES[i].includes("♯");
+    add(`<line x1="${x}" y1="${y + 52}" x2="${x}" y2="${y + 52 - (sharp ? 5 : 10)}" stroke="${MUTED}" stroke-width="1.5"/>`);
+    text(x, y + 26, NOTES[i], heard ? big : small * (sharp ? 0.82 : 1), heard ? INK : (sharp ? FAINT : MUTED), heard ? 800 : 500);
+  }
+  add(`<path d="M${cx} ${y + 56} l6 11 h-12z" fill="${AMBER}"/>`);
+}
+// The Classic dial, [w] wide (half as high), its box's bottom at [bottom]; ♭ and ♯ at the box's corners
+// ("box", today, the box [boxW] wide) or beside the dial's ends.
+function dial(cx, bottom, w, signs = "dial", boxW = w) {
+  const u = w / 340, r = 150 * u, py = bottom - 17 * u;
+  add(`<path d="M${cx - r} ${py} A${r} ${r} 0 0 1 ${cx + r} ${py}" fill="none" stroke="${FAINT}" stroke-width="${Math.max(1, 2 * u)}"/>`);
+  for (let c = -50; c <= 50; c += 5) {
+    const a = c / 50 * Math.PI / 2, ten = c % 10 === 0, len = (ten ? 16 : 9) * u;
+    const x1 = cx + r * Math.sin(a), y1 = py - r * Math.cos(a), x2 = cx + (r - len) * Math.sin(a), y2 = py - (r - len) * Math.cos(a);
+    if (c !== 0) add(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ten ? INK : MUTED}" stroke-width="${(ten ? 3 : 2) * u}" stroke-linecap="round"/>`);
+    if (ten && c !== 0) text(cx + (r - 34 * u) * Math.sin(a), py - (r - 34 * u) * Math.cos(a), Math.abs(c), 16 * u, INK, 800);
+  }
+  const a = -12 / 50 * Math.PI / 2;
+  add(`<line x1="${cx}" y1="${py}" x2="${cx + (r + 4 * u) * Math.sin(a)}" y2="${py - (r + 4 * u) * Math.cos(a)}" stroke="${AMBER}" stroke-width="${3 * u}" stroke-linecap="round"/>`);
+  add(`<circle cx="${cx}" cy="${py}" r="${7 * u}" fill="${INK}"/><circle cx="${cx}" cy="${py}" r="${3 * u}" fill="${BG}"/>`);
+  // Today 16 dp in from the box's corners; moved, just past the dial's ends (clear of the "— 50" marks).
+  const half = signs === "box" ? boxW / 2 - 16 : w / 2 + 14;
+  text(cx - half, bottom - 16, "♭", 26, MUTED, 400, "middle", "MusicSigns");
+  text(cx + half, bottom - 16, "♯", 24, MUTED, 400, "middle", "MusicSigns");
+}
+function word(x, y, anchor = "start", size = 24) {
+  text(x, y, "Tighten", size, AMBER, 700, anchor);
+  text(x, y + size * 0.95, "12 cents flat", 14, MUTED, 500, anchor);
+}
+const PEGS = [["E", 2], ["A", 2], ["D", 3], ["G", 3], ["B", 3], ["E", 4]];
+function peg(cx, cy, i, heard = i === 0) {
+  add(`<circle cx="${cx}" cy="${cy}" r="24" fill="${FACE}" stroke="${heard ? AMBER : FAINT}" stroke-width="${heard ? 2 : 1}"/>`);
+  text(cx - 2, cy, PEGS[i][0], 18, INK, 600);
+  text(cx + 9, cy + 8, PEGS[i][1], 11, INK, 600);
+}
+function strum(cx, cy) {
+  add(`<circle cx="${cx}" cy="${cy}" r="24" fill="none" stroke="${MUTED}"/>`);
+  text(cx, cy, "⫼", 18, INK);
+}
+function shot(title, note, draw) {
+  frame(); draw();
+  document.getElementById("shots").insertAdjacentHTML("beforeend",
+    `<figure><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}</svg><figcaption><b>${title}</b> · ${note}</figcaption></figure>`);
+}
+const MID = (START + W) / 2;
+
+shot("Today", "the dial gets 106 dp of height; 13 notes on the ruler; ♭ and ♯ at the screen's edges.", () => {
+  chip(MID, TOP + 32); focusButton(W - 38, TOP + 32);
+  ruler(MID, 94, W - START - 16);
+  dial(MID, 290, 212, "box", W - START - 48);
+  word(START + 24, 328);
+  PEGS.forEach((p, i) => peg(MID - 140 + i * 56, 352, i)); strum(MID + 216, 352);
+});
+
+shot("A · Tighter stack", "the same order, the ruler narrower and lower, no empty band over the pegs: the dial about 1.4× today's (148 dp high).", () => {
+  chip(MID, TOP + 32); focusButton(W - 38, TOP + 32);
+  ruler(MID, 84, 406, 58, 30, 15);
+  dial(MID, 300, 296);
+  word(START + 24, 330);
+  PEGS.forEach((p, i) => peg(MID - 140 + i * 56, 342, i)); strum(MID + 216, 342);
+});
+
+shot("B · Side by side", "the ruler and the dial on the left, the chip, the word and the pegs (3 + 3, like a headstock) on the right: the dial about 2× today's (215 dp high), as big as in focus mode.", () => {
+  const L = START + 16, R = 556, lc = (L + R) / 2;
+  ruler(lc, TOP + 6, 406);
+  dial(lc, H - BOTTOM - 8, R - L);
+  const rc = (R + W - 16) / 2 + 10;
+  chip(rc - 22, TOP + 32); focusButton(W - 38, TOP + 32);
+  word(rc - 22, 150, "middle", 26);
+  [0, 1, 2].forEach(i => peg(rc - 78 + i * 56, 252, i));
+  [3, 4, 5].forEach(i => peg(rc - 78 + (i - 3) * 56, 312, i));
+  strum(rc + 100, 312);
+});
+
+// Focus mode, the whole screen (no rail, no bars): no ruler, so the dial takes the height; the note somewhere else.
+function focusFrame() {
+  s = "";
+  add(`<rect width="${W}" height="${H}" fill="${BG}"/>`);
+  focusButtonExit(W - 38, 30);
+}
+function focusButtonExit(cx, cy) {
+  add(`<circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="${MUTED}"/>`);
+  text(cx, cy + 1, "⤡", 18, INK);
+}
+function focusShot(title, note, draw) {
+  focusFrame(); draw();
+  document.getElementById("shots").insertAdjacentHTML("beforeend",
+    `<figure><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${s}</svg><figcaption><b>${title}</b> · ${note}</figcaption></figure>`);
+}
+function bigNote(x, y, anchor = "start", size = 84) {
+  text(x, y, "E", size, INK, 800, anchor);
+  text(x + (anchor === "start" ? size * 0.62 : size * 0.32), y + size * 0.28, "2", size * 0.34, MUTED, 700, "start");
+}
+
+shot("C · Headstock either side", "the word moves up beside the chip, the pegs flank the dial (low strings left, high strings right): the dial about 1.8× today's (194 dp high), the ruler over it.", () => {
+  chip(MID, TOP + 32); focusButton(W - 38, TOP + 32);
+  word(START + 24, TOP + 24);
+  ruler(MID, 86, 406);
+  dial(MID, H - BOTTOM - 8, 388);
+  [0, 1, 2].forEach(i => peg(START + 62, 196 + i * 56, i));
+  [3, 4, 5].forEach(i => peg(W - 62, 196 + (i - 3) * 56, i));
+  strum(W - 62, 140);
+});
+
+document.getElementById("shots").insertAdjacentHTML("beforeend",
+  `<h1 style="margin-top:36px">Focus mode without the ruler</h1><p class="lead">You picked B for the tuner on its
+  side. Focus mode then drops the ruler, so the dial takes nearly the whole height (about 1.4× today's), and the note
+  needs a place of its own. The word still says which way to turn.</p>`);
+
+focusShot("Focus today", "the ruler names the note; the dial 218 dp high.", () => {
+  ruler(W / 2, 14, 406);
+  dial(W / 2, 318, 436);
+  word(40, 344);
+  text(W - 40, 350, "E2", 18, MUTED, 600, "end");
+});
+
+focusShot("F1 · The note in the top corner", "big, in the empty corner the half circle leaves, across from the exit button; the dial 300 dp high.", () => {
+  bigNote(40, 64);
+  dial(W / 2, H - 52, 600);
+  word(40, H - 36);
+});
+
+focusShot("F2 · The note inside the dial", "big, over the needle's hub, as on many tuners; the needle sweeps across it.", () => {
+  dial(W / 2, H - 52, 600);
+  bigNote(W / 2 - 26, H - 150, "start", 96);
+  word(40, H - 36);
+});
+</script>
+</body>
+</html>

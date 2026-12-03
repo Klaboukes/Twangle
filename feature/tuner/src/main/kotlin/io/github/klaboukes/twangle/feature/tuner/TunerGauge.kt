@@ -1,21 +1,37 @@
 package io.github.klaboukes.twangle.feature.tuner
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.zIndex
+import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.dsp.music.Notation
+import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.settings.TunerMode
 import io.github.klaboukes.twangle.feature.tuner.components.IntonationPanel
 import io.github.klaboukes.twangle.feature.tuner.components.Lens
+import io.github.klaboukes.twangle.feature.tuner.components.LensNote
 import io.github.klaboukes.twangle.feature.tuner.components.Ruler
 import io.github.klaboukes.twangle.feature.tuner.components.StrumPanel
 import io.github.klaboukes.twangle.feature.tuner.components.rulerHeardMidi
@@ -27,7 +43,8 @@ import io.github.klaboukes.twangle.feature.tuner.components.rulerRestMidi
  * The tuner's gauge slot (Phase 91, from [TunerContent]): the lens ([Lens], 2.0 Phases 71 and 78) drawing
  * [look]'s look straight on the page, or a tool's panel in its place: the 12th-fret check's for a
  * [TunerUiState.IntonationCheck] (its × calls [onIntonationCheckChange] with false), else the strum check's
- * [strumPanel] while there is one (its × calls [onStrumCheckClose]).
+ * [strumPanel] while there is one (its × calls [onStrumCheckClose]). In focus mode on its side the lens draws the
+ * [note] inside it ([LensNote], 2026-12-03).
  */
 @Composable
 internal fun TunerGauge(
@@ -36,6 +53,7 @@ internal fun TunerGauge(
     look: ReadingLook,
     onIntonationCheckChange: ((Boolean) -> Unit)?,
     onStrumCheckClose: (() -> Unit)?,
+    note: LensNote? = null,
 ) {
     // The 12th-fret check takes the lens's place, at the old meter's shape.
     if (state is TunerUiState.IntonationCheck) {
@@ -58,6 +76,7 @@ internal fun TunerGauge(
             modifier = Modifier.zIndex(-1f).testTag(TunerTestTags.GAUGE),
             reception = look.reception,
             tone = look.tone,
+            note = note,
         )
     }
 }
@@ -144,3 +163,55 @@ internal fun rulerFor(state: TunerUiState, lastHeard: LastHeardNote): RulerShown
     val target = (state as? TunerUiState.Detected)?.takeIf { guitar && it.targetString != null }?.targetMidi
     return RulerShown(names, rest = heard ?: rulerRestMidi(mode, tuning, locked, lastHeard.midi), heard = heard, target = target)
 }
+
+/**
+ * Focus mode's note (2026-12-03, the owner's pick F2 of docs/design/side-layout-preview.html: no ruler in focus mode,
+ * the note big inside the meter): the reading's target (the string in guitar mode, the nearest note in Any note), the
+ * needle's 0; while quiet, resting, the locked string or the note last shown ([lastTarget]); nothing before the first.
+ */
+@Composable
+internal fun focusNoteFor(state: TunerUiState, lastTarget: LastHeardNote): LensNote? = when (state) {
+    is TunerUiState.Detected -> {
+        val midi = state.targetMidi
+        SideEffect { lastTarget.midi = midi }
+        LensNote(state.noteName, state.octave, resting = false)
+    }
+    is TunerUiState.Listening -> {
+        val guitar = state.mode == TunerMode.AUTO
+        val locked = state.lockedString?.takeIf { guitar }?.let { state.tuning.strings.getOrNull(it)?.midi }
+        (locked ?: lastTarget.midi)?.let { midi ->
+            val note = Note(midi)
+            val spelling = if (guitar) state.tuning.spelling ?: state.notation.spelling else state.notation.spelling
+            LensNote(state.notation.nameOf(note.pitchClass, spelling), note.octave, resting = true)
+        }
+    }
+    else -> null
+}
+
+/**
+ * Focus mode's [note] over the strobe, whose bands leave no room inside: big, centred in the ruler's place, its room
+ * kept before the first note (nothing jumps when it comes). TalkBack skips it, as it skips the meter: the word speaks
+ * the reading.
+ */
+@Composable
+internal fun FocusNote(note: LensNote?) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val shown = note ?: LensNote("A", 4, resting = true)
+        Text(
+            text = buildAnnotatedString {
+                append(musicText(shown.name))
+                withStyle(SpanStyle(fontSize = FOCUS_OCTAVE_SIZE.em, baselineShift = BaselineShift(FOCUS_OCTAVE_DROP))) { append(shown.octave.toString()) }
+            },
+            style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold),
+            color = if (shown.resting) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            modifier = Modifier
+                .alpha(if (note == null) 0f else 1f)
+                .testTag(TunerTestTags.FOCUS_NOTE)
+                .semantics { hideFromAccessibility() },
+        )
+    }
+}
+
+private const val FOCUS_OCTAVE_SIZE = 0.6f
+private const val FOCUS_OCTAVE_DROP = -0.25f

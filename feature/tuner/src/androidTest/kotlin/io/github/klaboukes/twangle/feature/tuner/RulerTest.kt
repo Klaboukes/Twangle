@@ -200,12 +200,15 @@ class RulerTest {
             val meter = compose.onNodeWithTag(TunerTestTags.GAUGE).getBoundsInRoot()
             val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
             assertTrue("$size: ruler $box not over the meter $meter", box.bottom <= meter.top)
-            // Upright across the column, as wide as the meter (both 8 dp from the screen's edges since Phase 78);
-            // on its side across the readout pane, over the meter that shrinks to fit.
-            assertTrue("$size: ruler $box narrower than the meter $meter", box.left <= meter.left && box.right >= meter.right)
+            // Upright across the column, as wide as the meter (both 8 dp from the screen's edges since Phase 78); on
+            // its side at most 406 dp, about 7 notes (2026-12-03), centred over the meter.
             if (size.width < size.height) {
-                assertTrue("$size: ruler $box not centred over the meter $meter", abs((meter.left - box.left - (box.right - meter.right)).value) < 1f)
+                assertTrue("$size: ruler $box narrower than the meter $meter", box.left <= meter.left && box.right >= meter.right)
+            } else {
+                assertTrue("$size: ruler $box wider than 406 dp", box.width <= 406.dp + 1.dp)
             }
+            // A pixel's rounding apart at most (the tablet's forced window has its own density).
+            assertTrue("$size: ruler $box not centred over the meter $meter", abs((meter.left - box.left - (box.right - meter.right)).value) < 2f)
             assertTrue("$size: ruler $box outside $window", box.left >= window.left && box.right <= window.right && box.top >= window.top)
             if (size.width < size.height) {
                 val chip = compose.onNodeWithTag(TunerTestTags.PICKER_CHIP).getBoundsInRoot()
@@ -229,21 +232,15 @@ class RulerTest {
     }
 
     /**
-     * Focus mode (2.0, Phase 73, the wide layout): the ruler across the full width names the note, more of the scale
-     * shown than upright, over the lens; the exit button in the top end corner stands over its end, where it draws
-     * no name ([rulerEdgeFade]'s clear zone).
+     * Focus mode has no ruler since 2026-12-03 (the owner's pick F2: just the big meter, the note inside it; until then
+     * the ruler stood across the top, the exit button over its end).
      */
     @Test
-    fun focusModeShowsTheRulerAcrossTheWidthOverTheLens() {
+    fun focusModeHasNoRuler() {
         show(string(-12.3f), size = PHONE_ON_ITS_SIDE, focus = true)
-        val box = ruler.assertIsDisplayed().getBoundsInRoot()
-        assertRulerShows("E")
-        val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
-        assertEquals("ruler $box across $window", window.width.value, box.width.value, 1f)
-        val exit = compose.onNodeWithTag(TunerTestTags.EXIT_FOCUS).assertIsDisplayed().getBoundsInRoot()
-        assertTrue("the exit button $exit over the ruler's end $box", exit.right <= box.right && exit.top >= box.top)
-        val meter = compose.onNodeWithTag(TunerTestTags.GAUGE).getBoundsInRoot()
-        assertTrue("ruler $box not over the lens $meter", box.bottom <= meter.top)
+        compose.onNodeWithTag(TunerTestTags.GAUGE).assertIsDisplayed()
+        compose.onNodeWithTag(TunerTestTags.EXIT_FOCUS).assertIsDisplayed()
+        ruler.assertDoesNotExist()
     }
 
     /** Upright the ruler is big where the column has room (the Xiaomi's), the plain one on a short screen (the S26's). */
