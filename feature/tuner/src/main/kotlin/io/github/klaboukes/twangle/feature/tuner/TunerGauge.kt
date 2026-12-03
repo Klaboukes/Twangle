@@ -80,6 +80,7 @@ internal fun TunerRuler(shown: RulerShown, state: TunerUiState, look: ReadingLoo
         animationsOff = look.animationsOff,
         edgeClear = edgeClear,
         large = large,
+        target = shown.target,
     )
 }
 
@@ -98,8 +99,11 @@ internal fun RulerOverGauge(ruler: (@Composable () -> Unit)?, gap: Dp, gauge: @C
     }
 }
 
-/** What the ruler shows: its 12 [names], where it rests while quiet ([rest]) and the [heard] note (null while quiet). */
-internal class RulerShown(val names: List<String>, val rest: Int, val heard: Int?)
+/**
+ * What the ruler shows: its 12 [names], where it rests while quiet ([rest]), the [heard] note (null while quiet) and
+ * the string's [target] (guitar mode with a reading; null in Any note and while quiet).
+ */
+internal class RulerShown(val names: List<String>, val rest: Int, val heard: Int?, val target: Int? = null)
 
 /** The note the ruler last showed as heard, so it rests there once the string dies away (not state: nothing redraws for it). */
 internal class LastHeardNote {
@@ -136,5 +140,7 @@ internal fun rulerFor(state: TunerUiState, lastHeard: LastHeardNote): RulerShown
     val names = remember(notation, tuning.spelling, guitar) { rulerNames(notation, tuning, guitar) }
     val heard = (state as? TunerUiState.Detected)?.let { rulerHeardMidi(rulerPosition(it.targetMidi, it.cents)) }
     if (heard != null) SideEffect { lastHeard.midi = heard }
-    return RulerShown(names, rest = heard ?: rulerRestMidi(mode, tuning, locked, lastHeard.midi), heard = heard)
+    // The note the string should reach: guitar mode's target, a dot or an arrow on the ruler.
+    val target = (state as? TunerUiState.Detected)?.takeIf { guitar && it.targetString != null }?.targetMidi
+    return RulerShown(names, rest = heard ?: rulerRestMidi(mode, tuning, locked, lastHeard.midi), heard = heard, target = target)
 }

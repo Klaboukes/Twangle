@@ -52,6 +52,45 @@ class RulerGeometryTest {
     }
 
     @Test
+    fun `sharps and flats are the piano's black keys`() {
+        // C4 to B4: C C♯ D D♯ E F F♯ G G♯ A A♯ B.
+        val black = (60..71).filter { rulerIsAccidental(it) }
+        assertEquals(listOf(61, 63, 66, 68, 70), black)
+        // The same in every octave, and below MIDI 0.
+        assertTrue(rulerIsAccidental(61 - 48))
+        assertTrue(rulerIsAccidental(-11))
+        assertTrue(!rulerIsAccidental(40))
+    }
+
+    @Test
+    fun `the string's target is a dot on the ruler, an arrow past either end`() {
+        val width = 360f
+        val room = 16f
+        assertEquals(TARGET_ON_RULER, rulerTargetSide(180f, width, room))
+        assertEquals(TARGET_ON_RULER, rulerTargetSide(room, width, room))
+        assertEquals(TARGET_ON_RULER, rulerTargetSide(width - room, width, room))
+        assertEquals(TARGET_LEFT, rulerTargetSide(room - 1f, width, room))
+        assertEquals(TARGET_LEFT, rulerTargetSide(-500f, width, room))
+        assertEquals(TARGET_RIGHT, rulerTargetSide(width - room + 1f, width, room))
+        // The low E sounding as G: E2 three steps left of the pointer, off a ruler 360 wide.
+        assertEquals(TARGET_LEFT, rulerTargetSide(rulerNoteX(40, rulerPosition(40, 300f), width / 2f, 72f), width, room))
+        // 8 cents flat: E2 just right of the pointer, so the string goes up.
+        val near = rulerNoteX(40, rulerPosition(40, -8f), width / 2f, 72f)
+        assertEquals(TARGET_ON_RULER, rulerTargetSide(near, width, room))
+        assertTrue(near > width / 2f)
+    }
+
+    @Test
+    fun `the target's dot goes as the pointer reaches it`() {
+        assertEquals(0f, rulerTargetDotShown(0f, 3f, 9f), 0f)
+        assertEquals(0f, rulerTargetDotShown(-3f, 3f, 9f), 0f)
+        assertEquals(0.5f, rulerTargetDotShown(6f, 3f, 9f), 1e-6f)
+        assertEquals(0.5f, rulerTargetDotShown(-6f, 3f, 9f), 1e-6f)
+        assertEquals(1f, rulerTargetDotShown(9f, 3f, 9f), 0f)
+        assertEquals(1f, rulerTargetDotShown(-200f, 3f, 9f), 0f)
+    }
+
+    @Test
     fun `every note whose name can show is drawn, and few more`() {
         val width = 350f
         for (position in listOf(40f, 40.3f, 40.5f, 40.99f, 63.2f)) {

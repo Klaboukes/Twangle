@@ -29,6 +29,38 @@ fun rulerHeardMidi(position: Float): Int = floor(position + 0.5f).toInt()
  */
 fun rulerNoteX(midi: Int, position: Float, pointerX: Float, step: Float): Float = pointerX + (midi - position) * step
 
+/**
+ * Whether note [midi] is a sharp or flat (a black key): the ruler draws those smaller and lighter and their marks
+ * shorter, so the natural notes stand out as on a piano (owner's pick 2 of docs/design/ruler-ideas-preview.html).
+ */
+fun rulerIsAccidental(midi: Int): Boolean = midi.mod(12) in ACCIDENTALS
+
+private val ACCIDENTALS = setOf(1, 3, 6, 8, 10)
+
+/**
+ * Where the string's target at [x] is drawn on a ruler [width] wide (owner's pick 1 of
+ * docs/design/ruler-ideas-preview.html): [TARGET_ON_RULER], a dot on the line, while it is at least [room] from
+ * either end; else an arrow at the end it lies beyond, [TARGET_LEFT] or [TARGET_RIGHT].
+ */
+fun rulerTargetSide(x: Float, width: Float, room: Float): Int = when {
+    x < room -> TARGET_LEFT
+    x > width - room -> TARGET_RIGHT
+    else -> TARGET_ON_RULER
+}
+
+/**
+ * How much the target's dot shows (0..1) at [distance] from the pointer: none within [hidden], whole from [whole] on,
+ * eased between (smoothstep). Reached, the note needs no dot: the pointer is on it (and a dot on its tip read as a pawn).
+ */
+fun rulerTargetDotShown(distance: Float, hidden: Float, whole: Float): Float {
+    val t = ((abs(distance) - hidden) / (whole - hidden)).coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}
+
+const val TARGET_LEFT = -1
+const val TARGET_ON_RULER = 0
+const val TARGET_RIGHT = 1
+
 /** The lowest note whose mark (and its name, up to a [step] wide) can be seen on a ruler [width] wide. */
 fun rulerFirstMidi(position: Float, width: Float, step: Float): Int = floor(position - (width / 2f + step) / step).toInt()
 

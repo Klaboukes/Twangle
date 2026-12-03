@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.tuner
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -45,7 +46,8 @@ import kotlin.math.abs
  * setting's names (a string in its tuning's spelling, a string tuned far off as the note it sounds), the
  * quiet state (resting on the last note, a locked string or the first string, muted), above the lens
  * upright, on its side and in focus mode (since the big note went, Phase 71's last step), not spoken, none with a
- * tool's panel, and the scale sliding with the reading.
+ * tool's panel, the scale sliding with the reading, and in guitar mode the string's target, a dot on the line or an
+ * arrow at the end it lies beyond (2026-12-03).
  */
 @RunWith(AndroidJUnit4::class)
 class RulerTest {
@@ -273,8 +275,70 @@ class RulerTest {
         assertFalse("the scale did not move", centred.sameAs(sharp))
     }
 
+    /**
+     * In guitar mode the string's target is a dot in the pointer's tone: 30 cents flat, E2 sits right of the pointer,
+     * so the string goes up. Any note has no target, so nothing toned but the pointer.
+     */
+    @Test
+    fun guitarModeMarksTheStringsTargetWithADot() {
+        show(string(-30f))
+        val dp = compose.density.density
+        val (left, right) = tonedBesideThePointer(ruler.captureToImage().asAndroidBitmap(), dp)
+        assertTrue("the dot right of the pointer: $right", right.any { it in 15f * dp..30f * dp })
+        assertTrue("nothing toned left of the pointer: $left", left.isEmpty())
+
+        // Reached, the dot goes: only the pointer is toned.
+        shownState.value = string(0f)
+        compose.waitForIdle()
+        val (tunedLeft, tunedRight) = tonedBesideThePointer(ruler.captureToImage().asAndroidBitmap(), dp)
+        assertTrue("in tune: no dot, $tunedLeft $tunedRight", tunedLeft.isEmpty() && tunedRight.isEmpty())
+
+        shownState.value = chromatic(Notation.SHARPS, PitchClass.E, 2, cents = -30f)
+        compose.waitForIdle()
+        val (chromaticLeft, chromaticRight) = tonedBesideThePointer(ruler.captureToImage().asAndroidBitmap(), dp)
+        assertTrue("Any note: no target, $chromaticLeft $chromaticRight", chromaticLeft.isEmpty() && chromaticRight.isEmpty())
+    }
+
+    /** The low E sounding as G: E2 is off the ruler to the left, so an arrow at its left end points there. */
+    @Test
+    fun aTargetOffTheRulerIsAnArrowAtItsEnd() {
+        show(string(300f))
+        assertRulerShows("G")
+        val dp = compose.density.density
+        val image = ruler.captureToImage().asAndroidBitmap()
+        val (left, right) = tonedBesideThePointer(image, dp)
+        assertTrue("an arrow at the left end: $left", left.isNotEmpty() && left.all { it > image.width / 2f - 30f * dp })
+        assertTrue("nothing toned right of the pointer: $right", right.isEmpty())
+    }
+
+    /**
+     * The columns of [image] with a toned pixel (amber or green: the pointer's tone, never the grey names, marks and
+     * line), as distances left and right of the pointer, leaving out the pointer itself (8 dp each way).
+     */
+    private fun tonedBesideThePointer(image: Bitmap, dp: Float): Pair<List<Float>, List<Float>> {
+        val centre = image.width / 2f
+        val left = mutableListOf<Float>()
+        val right = mutableListOf<Float>()
+        for (x in 0 until image.width) {
+            val off = x - centre
+            if (abs(off) <= 8f * dp) continue
+            val toned = (0 until image.height).any { y ->
+                val c = image.getPixel(x, y)
+                val r = (c shr 16) and 0xFF
+                val g = (c shr 8) and 0xFF
+                val b = c and 0xFF
+                maxOf(r, g, b) - minOf(r, g, b) >= TONED
+            }
+            if (toned) (if (off < 0) left else right).add(abs(off))
+        }
+        return left to right
+    }
+
     companion object {
         private const val WINDOW = "window"
+
+        /** How far apart a pixel's channels are when it is the amber or green tone, not a grey (0..255). */
+        private const val TONED = 60
 
         /** Each test takes a second or two; 20 s means it hangs, or the phone's screen is off. */
         private const val TEST_TIMEOUT_SECONDS = 20L
