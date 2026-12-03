@@ -244,7 +244,7 @@ class RulerTest {
         assertTrue("ruler $box not over the lens $meter", box.bottom <= meter.top)
     }
 
-    /** Upright the ruler is the big needle where the column has room (the Xiaomi's), the plain one on a short screen (the S26's). */
+    /** Upright the ruler is big where the column has room (the Xiaomi's), the plain one on a short screen (the S26's). */
     @Test
     fun theRulerIsBigOnATallScreenAndPlainOnAShortOne() {
         show(string(-12.3f))

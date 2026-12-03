@@ -22,7 +22,6 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.scale
@@ -78,11 +77,10 @@ import kotlinx.coroutines.launch
  * ([RulerNote], [RulerQuiet]). No name or mark is drawn within [edgeClear] of either end (focus mode's ruler across
  * the full width keeps its exit button's corner clear, Phase 73), as far from both so the pointer stays in the middle.
  *
- * **The needle** (the owner's pick B of docs/design/v2-ruler-needle-preview.html, 2026-11-03): round the pointer the
- * scale is zoomed in ([rulerWarp]), so the last cents to the note slide it far enough to tune by, and as the note gets
- * within 30 cents marks every 5 cents fade in round it, with the in-tune zone a green band on the line
- * ([rulerMarksShown]). Upright it is [large] (taller, its names bigger and further apart, in the room the word and the
- * pegs left); on its side and in focus mode it keeps 2.0's first size, so the lens keeps its height there.
+ * The scale slides at the same rate everywhere, with no cent marks of its own: the meter under it shows how far off
+ * (the needle's zoom, cent marks and green band went on 2026-12-03, the owner finding two meters one too many).
+ * Upright it is [large] (taller, its names bigger and further apart, in the room the word and the pegs left); on its
+ * side and in focus mode it keeps 2.0's first size, so the lens keeps its height there.
  *
  * Its height is fixed ([rulerHeight]) and its names do not grow with the font size: the ruler is a
  * drawing, like the meter's scale. Nothing here allocates while drawing: the names are measured once.
@@ -144,9 +142,7 @@ fun Ruler(
     // The high-contrast look (Phase 86): thicker lines and pointer, every name and mark in full, the names heavier.
     val lines = tokens.lineScale
     val tickAlpha = tokens.fade(TICK_ALPHA)
-    val centAlpha = tokens.fade(CENT_ALPHA)
     val smallAlpha = tokens.fade(SMALL_ALPHA)
-    val zoneAlpha = tokens.fade(ZONE_ALPHA)
     // Nor at the ends: each name and mark there shows whole or not at all (rulerEdgeFade).
     val hardEdges = tokens.highContrast
 
@@ -190,9 +186,6 @@ fun Ruler(
                     val smallBaseline = sizes.smallBaseline.toPx()
                     val bigPx = sizes.bigName.toPx()
                     val smallPx = sizes.smallName.toPx()
-                    val centTick = CENT_TICK.toPx()
-                    val tenCentTick = TEN_CENT_TICK.toPx()
-                    val zoneHalf = ZONE_HALF_HEIGHT.toPx()
                     val half = POINTER_HALF_WIDTH.toPx() * lines.coerceAtMost(HIGH_CONTRAST_POINTER)
                     val pointerBottom = POINTER_BOTTOM.toPx() * lines.coerceAtMost(HIGH_CONTRAST_POINTER)
                     val pointer = Path().apply {
@@ -223,24 +216,6 @@ fun Ruler(
                             if (emphasis < 1f) drawName(small[index], x, baseline, textPx / smallPx, color, alpha * (1f - emphasis))
                         }
                         val cents = currentCents()
-                        // The needle: cent marks round the note being tuned, and its in-tune zone on the line, as it nears.
-                        val near = rulerMarksShown(cents) * shown
-                        if (near > 0f) {
-                            val target = position - cents / CENTS_PER_SEMITONE
-                            val zoneFrom = rulerPlaceX(target - window / CENTS_PER_SEMITONE, position, pointerX, step)
-                            val zoneTo = rulerPlaceX(target + window / CENTS_PER_SEMITONE, position, pointerX, step)
-                            drawRect(green.copy(alpha = zoneAlpha * near), Offset(zoneFrom, baseY - zoneHalf), Size(zoneTo - zoneFrom, 2f * zoneHalf))
-                            var mark = -MARKS_REACH_CENTS
-                            while (mark <= MARKS_REACH_CENTS) {
-                                if (mark != 0) {
-                                    val x = rulerPlaceX(target + mark / CENTS_PER_SEMITONE, position, pointerX, step)
-                                    val edge = rulerEdgeFade(x, size.width, fade, clear, hardEdges)
-                                    val length = if (mark % 10 == 0) tenCentTick else centTick
-                                    if (edge > 0f) drawLine(muted.copy(alpha = centAlpha * near * edge), Offset(x, baseY - length), Offset(x, baseY), line)
-                                }
-                                mark += MARK_STEP_CENTS
-                            }
-                        }
                         val tone = mix(farOff, green, readingToneShare(cents, window, exit, tuned.value))
                         drawPath(pointer, mix(muted, tone, shown))
                     }
@@ -280,7 +255,7 @@ val RulerQuiet = SemanticsPropertyKey<Boolean>("RulerQuiet")
 var SemanticsPropertyReceiver.rulerQuiet by RulerQuiet
 
 /**
- * One size of the ruler: its [height], how far apart the semitones' marks are ([step], before the zoom), the heard
+ * One size of the ruler: its [height], how far apart the semitones' marks are ([step]), the heard
  * note's name and its neighbours' and where their baselines sit, and the scale's line ([base]), with a mark per
  * semitone standing on it and the pointer under it, pointing up at it.
  */
@@ -319,19 +294,6 @@ private const val HIGH_CONTRAST_POINTER = 1.5f
 
 /** Names fade out over this much at each end of the ruler (in Ink; the high-contrast look cuts them halfway). */
 private val EDGE_FADE = 32.dp
-
-/** The needle's cent marks round the note: every [MARK_STEP_CENTS] out to [MARKS_REACH_CENTS], the tens longer. */
-private const val MARK_STEP_CENTS = 5
-private const val MARKS_REACH_CENTS = 30
-private val CENT_TICK = 3.5.dp
-private val TEN_CENT_TICK = 6.dp
-private const val CENT_ALPHA = 0.75f
-
-/** The in-tune zone on the needle's line: this high each way from it, in the in-tune green at this much. */
-private val ZONE_HALF_HEIGHT = 3.dp
-private const val ZONE_ALPHA = 0.3f
-
-private const val CENTS_PER_SEMITONE = 100f
 
 /** A small neighbour's name and the marks, at this much of their colour. */
 private const val SMALL_ALPHA = 0.9f
