@@ -158,25 +158,26 @@ class LensLooksTest {
     }
 
     /**
-     * On its side the meter is wide (2.0, Phase 73, *The meter*, Size wide): the window less 24 dp each side, as high as
-     * the ruler and the word's line leave, so about 3.4 : 1 in focus mode on a phone, flatter with the chip's row and
-     * the pegs.
+     * On its side the meter is wide (2.0, Phase 73, *The meter*, Size wide). In focus mode the window less 24 dp each
+     * side, as high as the word's line leaves (no ruler since 2026-12-03), about 2.4 : 1 on a phone; with its controls
+     * on a phone beside them ([SideBySideLayout], 2026-12-03), still at least 2 : 1, and lower than in focus mode.
      */
     @Test
     fun onItsSideTheMeterIsWideAndTakesTheHeightLeft() {
         shownState.value = detected(-12f)
         shownSize.value = PHONE_LANDSCAPE
         show()
-        val shapes = listOf(false, true).associateWith { compact ->
+        val boxes = listOf(false, true).associateWith { compact ->
             shownCompact.value = compact
             compose.waitForIdle()
-            val box = lens.assertIsDisplayed().getBoundsInRoot()
-            assertEquals("focus $compact: as wide as the window less 24 dp each side", (PHONE_LANDSCAPE.width - 48.dp).value, box.width.value, 2f)
-            box.width / box.height
+            lens.assertIsDisplayed().getBoundsInRoot()
         }
-        val focus = shapes.getValue(true)
-        assertTrue("focus mode's meter $focus : 1", focus in 3f..4.2f)
-        assertTrue("with the pegs ${shapes.getValue(false)} : 1, flatter than focus mode's", shapes.getValue(false) > focus)
+        val focus = boxes.getValue(true)
+        val beside = boxes.getValue(false)
+        assertEquals("focus mode: as wide as the window less 24 dp each side", (PHONE_LANDSCAPE.width - 48.dp).value, focus.width.value, 2f)
+        assertTrue("focus mode's meter ${focus.width / focus.height} : 1", focus.width / focus.height in 2f..3f)
+        assertTrue("beside the controls ${beside.width} x ${beside.height}: at least 2 : 1", beside.width / beside.height >= 1.99f)
+        assertTrue("beside the controls ${beside.height}, lower than focus mode's ${focus.height}", beside.height < focus.height)
     }
 
     // ---- The look: Classic ----

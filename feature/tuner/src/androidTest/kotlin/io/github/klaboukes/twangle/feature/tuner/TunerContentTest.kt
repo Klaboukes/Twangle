@@ -79,6 +79,7 @@ import io.github.klaboukes.twangle.core.testing.isCutOffAtTheBottom
 import io.github.klaboukes.twangle.core.testing.Thorough
 import io.github.klaboukes.twangle.core.testing.assertWhollyShown
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
+import io.github.klaboukes.twangle.feature.tuner.components.LensNoteShown
 import io.github.klaboukes.twangle.feature.tuner.components.RulerNote
 import io.github.klaboukes.twangle.feature.tuner.components.instrumentNameRes
 import io.github.klaboukes.twangle.feature.tuner.components.tuningNameRes
@@ -1194,9 +1195,10 @@ class TunerContentTest {
         stringChip("E2").performScrollTo().assertIsDisplayed()
     }
 
-    // A phone on its side (2.0, Phase 73): the wide layout, the ruler, the lens and the word with the pegs under them.
+    // A phone on its side (2026-12-03, the owner's pick B): the ruler over the lens at the start, the chip, the word and
+    // the pegs beside them (WideLayoutTest has its shape).
     @Test
-    fun phoneOnItsSideShowsTheWideLayoutWithThePegsUnderTheLens() {
+    fun phoneOnItsSideShowsTheMeterBesideThePegs() {
         show(detected(-12.3f), size = PHONE_LANDSCAPE)
         val ruler = compose.onNodeWithTag(TunerTestTags.RULER).assertIsDisplayed().getBoundsInRoot()
         val lens = compose.onNodeWithTag(TunerTestTags.GAUGE).assertIsDisplayed().getBoundsInRoot()
@@ -1207,10 +1209,10 @@ class TunerContentTest {
         val cents = wordCents.getBoundsInRoot()
         assertTrue("the cents end at ${cents.bottom}, window at ${window.bottom}", cents.bottom <= window.bottom)
         assertTrue("ruler $ruler over the lens $lens", ruler.bottom <= lens.top)
-        // Everything is in view without scrolling, the pegs under the lens.
+        // Everything is in view without scrolling, the pegs beside the lens.
         for (label in listOf("E2", "A2", "D3", "G3", "B3", "E4")) {
             val chip = stringChip(label).assertIsDisplayed().getBoundsInRoot()
-            assertTrue("$label should be under the lens", chip.top >= lens.bottom)
+            assertTrue("$label should be beside the lens", chip.left >= lens.right)
             assertTrue("$label in the window", chip.bottom <= window.bottom)
         }
     }
@@ -1933,13 +1935,13 @@ class TunerContentTest {
     }
 
     @Test
-    fun phoneOnItsSideShowsTheWordUnderTheLensWithTheCentsUnderIt() {
+    fun phoneOnItsSideShowsTheWordBesideTheLensWithTheCentsUnderIt() {
         show(detected(-12.3f), size = PHONE_LANDSCAPE)
         val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
         val cents = compose.onNodeWithText(twelveCentsFlat).assertIsDisplayed()
         val hint = compose.onNodeWithText(tuneUp).assertIsDisplayed()
         val lens = compose.onNodeWithTag(TunerTestTags.GAUGE).getBoundsInRoot()
-        assertTrue(hint.getBoundsInRoot().top >= lens.bottom)
+        assertTrue("word ${hint.getBoundsInRoot()} beside the lens $lens", hint.getBoundsInRoot().left >= lens.right)
         assertTrue(cents.getBoundsInRoot().top >= hint.getBoundsInRoot().bottom)
         // All in view without scrolling: the gauge shrinks for the word's lines.
         assertTrue("cents end at ${cents.getBoundsInRoot().bottom}, window at ${window.bottom}", cents.getBoundsInRoot().bottom <= window.bottom)
@@ -2002,22 +2004,22 @@ class TunerContentTest {
         }
     }
 
-    // Focus mode (2.0, Phase 73): the wide layout with nothing but the ruler, the lens and the word, the string small
-    // beside the word; a tap brings back the pegs and the controls for a few seconds. WideLayoutTest has its shape.
+    // Focus mode (2.0, Phase 73; no ruler since 2026-12-03, the owner's pick F2): the wide layout with nothing but the
+    // lens, the note inside it, and the word; a tap brings back the pegs and the controls for a few seconds.
+    // WideLayoutTest has its shape.
+
+    /** The note focus mode's meter draws inside it ("E2"). */
+    private fun lensNote(note: String) = SemanticsMatcher.expectValue(LensNoteShown, note)
 
     @Test
-    fun focusFillsThePhoneWithTheRulerTheLensAndTheWord() {
+    fun focusFillsThePhoneWithTheLensTheNoteAndTheWord() {
         show(detected(-12.3f), size = PHONE_FULL_SCREEN, focusMode = true)
         val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
-        val gauge = compose.onNodeWithTag(TunerTestTags.GAUGE).assertIsDisplayed().getBoundsInRoot()
-        val ruler = compose.onNodeWithTag(TunerTestTags.RULER).assertIsDisplayed()
-            .assert(SemanticsMatcher.expectValue(RulerNote, "E")).getBoundsInRoot()
-        // The ruler across the full width, the lens wide under it: the window less 24 dp each side, as high as the
-        // ruler and the word leave (*The lens*, Size wide).
-        assertEquals("ruler across the window", window.width.value, ruler.width.value, 2f)
+        val gauge = compose.onNodeWithTag(TunerTestTags.GAUGE).assertIsDisplayed().assert(lensNote("E2")).getBoundsInRoot()
+        compose.onNodeWithTag(TunerTestTags.RULER).assertDoesNotExist()
+        // The lens wide: the window less 24 dp each side, as high as the word leaves (*The lens*, Size wide).
         assertEquals("lens 24 dp in from each side", (window.width - 48.dp).value, gauge.width.value, 2f)
-        assertTrue("gauge is ${gauge.height} high in ${window.height}", gauge.height >= window.height - 170.dp)
-        assertTrue("ruler $ruler over the lens $gauge", ruler.bottom <= gauge.top + 0.5.dp)
+        assertTrue("gauge is ${gauge.height} high in ${window.height}", gauge.height >= window.height - 120.dp)
         // The word under the lens at its start, with the cents under it, all in view.
         val said = compose.onNodeWithTag(TunerTestTags.WORD).assertIsDisplayed().getBoundsInRoot()
         word.assertTextEquals(tuneUp)
@@ -2026,41 +2028,35 @@ class TunerContentTest {
         assertTrue("word ends at ${said.bottom}, window at ${window.bottom}", said.bottom <= window.bottom)
         assertEquals("the word at the start", (window.left + 24.dp).value, said.left.value, 2f)
         pickerChip.assertDoesNotExist()
-        // No pegs (the E2 heard is named small at the line's end, the focus string).
+        // No pegs.
         stringChip("A2").assertDoesNotExist()
     }
 
     @Test
-    fun focusLensIsTallerThanWithThePegs() {
+    fun focusLensIsTallerThanBesideThePegs() {
         show(detected(-12.3f), size = PHONE_LANDSCAPE)
         val withPegs = compose.onNodeWithTag(TunerTestTags.GAUGE).getBoundsInRoot()
         shownCompact.value = true
         val focus = compose.onNodeWithTag(TunerTestTags.GAUGE).getBoundsInRoot()
-        // As wide in both; without the chip's row and the pegs the lens gains their height.
-        assertEquals(withPegs.width.value, focus.width.value, 1f)
-        assertTrue("focus lens ${focus.height}, with the pegs ${withPegs.height}", focus.height >= withPegs.height + 40.dp)
+        // Without the ruler, the chip and the pegs beside it the lens gains their room.
+        assertTrue("focus lens ${focus.width} x ${focus.height}, beside the pegs ${withPegs.width} x ${withPegs.height}", focus.height >= withPegs.height + 20.dp && focus.width > withPegs.width)
     }
 
     @Test
-    fun focusLeavesOutTheStringsButNamesTheOneHeardSmall() {
+    fun focusLeavesOutTheStringsAndNamesTheTargetInTheMeter() {
         show(detected(3f, targetString = 1, noteName = "A"), size = PHONE_FULL_SCREEN, focusMode = true)
-        compose.onNodeWithTag(TunerTestTags.RULER).assert(SemanticsMatcher.expectValue(RulerNote, "A"))
+        compose.onNodeWithTag(TunerTestTags.GAUGE).assert(lensNote("A2"))
         compose.onNode(hasText("A2") and hasClickAction()).assertDoesNotExist()
         compose.onNode(hasText("E2") and hasClickAction()).assertDoesNotExist()
-        // The string small at the end of the word's line, level with the word, silent for TalkBack.
-        val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
-        val string = compose.onNodeWithTag(TunerTestTags.FOCUS_STRING, useUnmergedTree = true).assertTextEquals("A2")
-        val place = string.getBoundsInRoot()
-        val said = compose.onNodeWithTag(TunerTestTags.WORD).getBoundsInRoot()
-        assertEquals("at the end", (window.right - 24.dp).value, place.right.value, 2f)
-        assertTrue("level with the word $said: $place", place.top >= said.top && place.bottom <= said.bottom)
-        assertTrue("hidden from TalkBack", string.fetchSemanticsNode().config.contains(SemanticsProperties.HideFromAccessibility))
-        // Any note has no string.
+        compose.onNodeWithTag(TunerTestTags.RULER).assertDoesNotExist()
+        // Any note names the note it measures against.
         shownMode.value = TunerMode.CHROMATIC
         shownState.value = chromatic(-12.3f)
-        compose.onNodeWithTag(TunerTestTags.RULER).assert(SemanticsMatcher.expectValue(RulerNote, "E"))
+        compose.onNodeWithTag(TunerTestTags.GAUGE).assert(lensNote("E2"))
         word.assertTextEquals(spokenTooLow)
-        compose.onNodeWithTag(TunerTestTags.FOCUS_STRING, useUnmergedTree = true).assertDoesNotExist()
+        // The note stays, resting, once the string dies away.
+        shownState.value = TunerUiState.Listening(TunerMode.CHROMATIC, Tunings.STANDARD)
+        compose.onNodeWithTag(TunerTestTags.GAUGE).assert(lensNote("E2"))
     }
 
     @Test
@@ -2072,20 +2068,20 @@ class TunerContentTest {
         val gauge = compose.onNodeWithTag(TunerTestTags.GAUGE).getBoundsInRoot()
         assertTrue("hint at ${hint.left}, ${hint.top}", hint.top >= gauge.bottom - 0.5.dp && hint.bottom <= window.bottom)
         compose.onNode(hasText("D3") and hasClickAction()).assertDoesNotExist()
-        // The locked string small beside it.
-        compose.onNodeWithTag(TunerTestTags.FOCUS_STRING, useUnmergedTree = true).assertTextEquals("D3")
+        // The locked string in the meter, resting.
+        compose.onNodeWithTag(TunerTestTags.GAUGE).assert(lensNote("D3"))
     }
 
     @Test
-    fun focusTabletShowsTheLensBigUnderTheRuler() {
+    fun focusTabletShowsTheLensBigWithTheNoteInside() {
         show(detected(3f, targetString = 1), size = TABLET_LANDSCAPE, focusMode = true)
         val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
         val gauge = compose.onNodeWithTag(TunerTestTags.GAUGE).assertIsDisplayed().getBoundsInRoot()
         assertEquals("gauge is ${gauge.width} wide in ${window.width}", (window.width - 48.dp).value, gauge.width.value, 2f)
         // At most half as high as wide: on a tablet's side the room is taller than that.
         assertTrue("gauge ${gauge.width} × ${gauge.height}", gauge.height <= gauge.width / 2 + 1.dp)
-        val ruler = compose.onNodeWithTag(TunerTestTags.RULER).assertIsDisplayed().getBoundsInRoot()
-        assertTrue("ruler $ruler over the lens $gauge", ruler.bottom <= gauge.top + 0.5.dp)
+        compose.onNodeWithTag(TunerTestTags.GAUGE).assert(lensNote("E2"))
+        compose.onNodeWithTag(TunerTestTags.RULER).assertDoesNotExist()
         word.assertIsDisplayed()
         pickerChip.assertDoesNotExist()
     }
@@ -2099,13 +2095,8 @@ class TunerContentTest {
         assertWhollyShown(tipNode, "tip", scroll = false)
         val tip = tipNode.getBoundsInRoot()
         assertTrue("tip ends at ${tip.bottom}, window at ${window.bottom}", tip.bottom <= window.bottom)
-        // Under the word, clear of the ruler, the lens and the exit button (which stands over the ruler's end, where it
-        // draws no name).
-        assertNoOverlap(
-            "tip" to tipNode,
-            "ruler" to compose.onNodeWithTag(TunerTestTags.RULER),
-            "lens" to compose.onNodeWithTag(TunerTestTags.GAUGE),
-        )
+        // Under the word, clear of the lens and the exit button.
+        assertNoOverlap("tip" to tipNode, "lens" to compose.onNodeWithTag(TunerTestTags.GAUGE))
         assertNoOverlap("tip" to tipNode, "exit" to compose.onNodeWithTag(TunerTestTags.EXIT_FOCUS))
     }
 

@@ -131,6 +131,9 @@ import io.github.klaboukes.twangle.feature.tuner.TunerTestTags
  * the peg's box so nothing moves (the row above the pegs keeps room for it, `GuitarControls`), and TalkBack hears it
  * as the peg's state ("Tighten"; "Locked, Tighten" on the locked peg).
  *
+ * With [columns] (the phone on its side, 2026-12-03) the full-size pegs stand in a grid that many across, low to
+ * high row by row (a six-string's 3 + 3, like a headstock), [PEG_GRID_GAP] apart, never squeezed.
+ *
  * [small] draws a narrow row of small pegs, for the compact landscape layout: it only shows which
  * string is the target, and the lock. It takes no more width than it needs and is hidden from TalkBack, since the
  * note's reading already names the string.
@@ -152,6 +155,7 @@ fun StringSelector(
     tuned: TunedStrings? = null,
     tone: LiveTone? = null,
     strumMarks: List<StrumString>? = null,
+    columns: Int? = null,
 ) {
     val checkLabel = stringResource(R.string.tuner_intonation_check_string)
     val markLabels = StringMark.entries.associateWith { spokenMark(it) }
@@ -171,22 +175,17 @@ fun StringSelector(
     val speech = rememberNoteNameSpeech()
     val spokenString = stringResource(R.string.tuner_spoken_string)
     val spokenOctaveCourse = stringResource(R.string.tuner_spoken_octave_course)
-    BoxWithConstraints(if (small) modifier else modifier.fillMaxWidth()) {
+    BoxWithConstraints(if (small || columns != null) modifier else modifier.fillMaxWidth()) {
         // 4 to 8 strings: full-size buttons while they fit, else equal shares of the row, shrunk.
-        val width = if (constraints.hasBoundedWidth) maxWidth else Dp.Infinity
-        val shortGap = shortStringGapFor(width, tuning, small)
+        val width = if (constraints.hasBoundedWidth && columns == null) maxWidth else Dp.Infinity
+        // The grid's rows have no short-string gap: the banjo's short string ends its first row.
+        val shortGap = if (columns != null) 0.dp else shortStringGapFor(width, tuning, small)
         val fit = stringRowFitFor(width, tuning.strings.size, small, shortGap)
         // Low to high, left to right, in every language: like a keyboard and the meter, not mirrored
         // in right-to-left languages (Material's rule for graphs and gauges).
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(
-                modifier = if (small && !fit.squeezed) Modifier else Modifier.fillMaxWidth(),
-                horizontalArrangement = when {
-                    fit.squeezed -> Arrangement.Start
-                    small -> Arrangement.spacedBy(SMALL_CHIP_SPACING)
-                    else -> Arrangement.SpaceEvenly
-                },
-            ) {
+            // Each peg, in a row or the grid ([squeezedPeg]: a squeezed row's share).
+            val pegs = @Composable { squeezedPeg: Modifier ->
                 tuning.strings.forEachIndexed { index, note ->
                     val locked = index == lockedString
                     val sounding = index == soundingString
@@ -200,7 +199,7 @@ fun StringSelector(
                     PegWithMark(
                         mark = strum?.let { { StrumMark(it, index, animationsOff = marksAnimationsOff) } },
                         modifier = when {
-                            fit.squeezed -> Modifier.weight(1f)
+                            fit.squeezed -> squeezedPeg
                             // Outside the button, so the gap is no part of it to touch.
                             endsShortStrings(tuning, index) -> Modifier.padding(end = shortGap)
                             else -> Modifier
@@ -247,9 +246,49 @@ fun StringSelector(
                     }
                 }
             }
+            if (columns != null) {
+                PegGrid(columns) { pegs(Modifier) }
+            } else {
+                Row(
+                    modifier = if (small && !fit.squeezed) Modifier else Modifier.fillMaxWidth(),
+                    horizontalArrangement = when {
+                        fit.squeezed -> Arrangement.Start
+                        small -> Arrangement.spacedBy(SMALL_CHIP_SPACING)
+                        else -> Arrangement.SpaceEvenly
+                    },
+                ) { pegs(Modifier.weight(1f)) }
+            }
         }
     }
 }
+
+/**
+ * The pegs ([content], one each) in a grid [columns] across, row by row from the top start, each in a cell as big as
+ * the biggest peg and [PEG_GRID_GAP] apart.
+ */
+@Composable
+private fun PegGrid(columns: Int, content: @Composable () -> Unit) {
+    Layout(content = content) { measurables, _ ->
+        val placeables = measurables.map { it.measure(Constraints()) }
+        val cellWidth = placeables.maxOfOrNull { it.width } ?: 0
+        val cellHeight = placeables.maxOfOrNull { it.height } ?: 0
+        val gap = PEG_GRID_GAP.roundToPx()
+        val across = columns.coerceIn(1, maxOf(1, placeables.size))
+        val rows = (placeables.size + across - 1) / across
+        val width = across * cellWidth + (across - 1) * gap
+        val height = (rows * cellHeight + (rows - 1) * gap).coerceAtLeast(0)
+        layout(width, height) {
+            placeables.forEachIndexed { index, placeable ->
+                val x = (index % across) * (cellWidth + gap) + (cellWidth - placeable.width) / 2
+                val y = (index / across) * (cellHeight + gap) + (cellHeight - placeable.height) / 2
+                placeable.placeRelative(x, y)
+            }
+        }
+    }
+}
+
+/** Between the pegs of a [PegGrid], across and down: as the upright six-string's spread row (48 dp buttons 56 apart). */
+internal val PEG_GRID_GAP = 8.dp
 
 /**
  * A [peg] with its strum [mark] (if any) centred above it, [MARK_GAP] above its face (its box less [faceInset] at the

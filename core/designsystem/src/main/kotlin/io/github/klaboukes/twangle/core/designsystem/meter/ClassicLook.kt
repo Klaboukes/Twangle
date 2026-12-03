@@ -65,6 +65,9 @@ internal class ClassicDial(size: Size) {
     val cy = (size.height + DIAL_HIGH_UNITS * u) / 2f - DIAL_PIVOT_UNITS * u
     val r = DIAL_RADIUS_UNITS * u
 
+    /** How wide the dial is: the box's width, or less in a box wider than 2 : 1 (on its side). */
+    val width = DIAL_WIDE_UNITS * u
+
     /** The x of the point [distance] from the pivot towards [cents]. */
     fun x(distance: Float, cents: Float): Float = cx + distance * sin(meterAngle(cents))
 

@@ -7,7 +7,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -22,10 +26,12 @@ import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.klaboukes.twangle.core.designsystem.StyleBackdrop
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
+import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.settings.LensLook
 import io.github.klaboukes.twangle.core.settings.TunerMode
 import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
+import io.github.klaboukes.twangle.feature.tuner.components.LensNoteShown
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -38,12 +44,14 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * The wide layout (2.0, Phase 73; v2-plan.md, *The lens*, Size wide), any window wider than tall, in Ink: the ruler
- * across the full width, the lens wide under it (the window less 24 dp each side, as high as the rest leave), the
- * word under it at the start of its line; with its controls the picker chip on top and the pegs centred under the
- * lens with the tools' buttons beside them; in focus mode no pegs and no chip until a tap, the string small at the
- * end of the word's line; and the Light arc and the strobe drawn in the wide box, light and dark (the trail's line wide
- * in `LensLooksTest`, which drives its clock). [TunerContentTest] has
+ * The wide layout (2.0, Phase 73; v2-plan.md, *The lens*, Size wide), any window wider than tall, in Ink: the lens wide
+ * (the window less 24 dp each side, as high as the rest leave), the word under it at the start of its line; with its
+ * controls on a tablet the ruler centred over the lens, at most 406 dp wide (about 7 notes, 2026-12-03), the picker
+ * chip on top and the pegs centred under the lens with the tools' buttons beside them; a phone on its side with its
+ * controls the meter beside them instead ([SideBySideLayout], the owner's pick B, 2026-12-03); in focus mode no ruler,
+ * pegs or chip until a tap, the note inside the meter (the owner's pick F2) or, over the strobe, in the ruler's place;
+ * and each look drawn in the wide box, light and dark (the trail's line wide in `LensLooksTest`, which drives its
+ * clock). [TunerContentTest] has
  * the taps, Back and the timings; [CompactLandscapeStylesTest] focus mode's corners and font sizes.
  */
 @RunWith(AndroidJUnit4::class)
@@ -106,25 +114,35 @@ class WideLayoutTest {
     /** The pegs, low to high. */
     private fun pegs(): List<DpRect> = listOf("E2", "A2", "D3", "G3", "B3", "E4").map { peg(it).assertIsDisplayed().getBoundsInRoot() }
 
+    /**
+     * The lens wide with the word under it; on a tablet with its controls the ruler centred over it, at most 406 dp
+     * wide; in focus mode (a phone's only wide layout) no ruler, the note inside the meter.
+     */
     @Test
-    fun theRulerSpansTheWidthOverTheWideLensAndTheWordUnderIt() {
+    fun theWideLensHasTheWordUnderItAndTheRulerOrTheNote() {
         show()
-        for (size in listOf(PHONE_SIDE, PHONE_FULL_SCREEN, TABLET_SIDE)) {
-            for (focus in listOf(false, true)) {
+        for ((size, focus) in listOf(PHONE_SIDE to true, PHONE_FULL_SCREEN to true, TABLET_SIDE to false, TABLET_SIDE to true)) {
+            run {
                 shownSize.value = size
                 shownFocus.value = focus
                 compose.waitForIdle()
                 val case = "${size.width} x ${size.height}${if (focus) " focus" else ""}:"
                 val window = window
-                val rulerAt = ruler.assertIsDisplayed().getBoundsInRoot()
                 val lensAt = lens.assertIsDisplayed().getBoundsInRoot()
                 val wordAt = word.assertIsDisplayed().getBoundsInRoot()
-                assertEquals("$case the ruler across the window", window.width.value, rulerAt.width.value, 2f)
+                if (focus) {
+                    ruler.assertDoesNotExist()
+                    lens.assert(SemanticsMatcher.expectValue(LensNoteShown, "E2"))
+                } else {
+                    val rulerAt = ruler.assertIsDisplayed().getBoundsInRoot()
+                    assertEquals("$case the ruler at most 406 dp wide", minOf(window.width.value, 406f), rulerAt.width.value, 2f)
+                    assertEquals("$case the ruler centred", ((window.left + window.right) / 2).value, ((rulerAt.left + rulerAt.right) / 2).value, 2f)
+                    assertTrue("$case ruler $rulerAt over the lens $lensAt", rulerAt.bottom <= lensAt.top + 0.5.dp)
+                }
                 assertEquals("$case the lens 24 dp in from each side", (window.width - 48.dp).value, lensAt.width.value, 2f)
                 assertEquals("$case the lens centred", (window.left + 24.dp).value, lensAt.left.value, 2f)
                 assertTrue("$case lens ${lensAt.width} x ${lensAt.height}: at most half as high as wide", lensAt.height <= lensAt.width / 2 + 1.dp)
                 assertTrue("$case lens ${lensAt.width} x ${lensAt.height}: wide", lensAt.width / lensAt.height >= 1.99f)
-                assertTrue("$case ruler $rulerAt over the lens $lensAt", rulerAt.bottom <= lensAt.top + 0.5.dp)
                 assertTrue("$case word $wordAt under the lens $lensAt", wordAt.top >= lensAt.bottom)
                 assertEquals("$case the word at the start", (window.left + 24.dp).value, wordAt.left.value, 2f)
                 assertTrue("$case word $wordAt in the window $window", wordAt.bottom <= window.bottom + 0.5.dp)
@@ -133,13 +151,53 @@ class WideLayoutTest {
     }
 
     /**
-     * With its controls: the picker chip on top, the pegs under the lens, centred where the word keeps its room beside
-     * them (else at the end of the line, a narrow phone beside the rail), the strum check's switch after them.
+     * A phone on its side with its controls (2026-12-03, the owner's pick B of docs/design/side-layout-preview.html): the
+     * ruler over the meter at the start, the meter at least half the window's height (the stacked layout gave the Xiaomi's
+     * Classic dial 106 dp of 360); at the end the chip with focus mode's button in the top end corner, the word under it
+     * and the pegs in a grid of 3 + 3, low strings first, under the word, all in the window.
+     */
+    @Test
+    fun aPhoneOnItsSideShowsTheMeterBesideTheControls() {
+        show()
+        for (size in listOf(PHONE_SIDE_WIDE, PHONE_SIDE, NARROW_SIDE)) {
+            shownSize.value = size
+            compose.waitForIdle()
+            val case = "${size.width} x ${size.height}:"
+            val window = window
+            compose.onNodeWithTag(TunerTestTags.SIDE_BY_SIDE).assertExists()
+            val rulerAt = ruler.assertIsDisplayed().getBoundsInRoot()
+            val lensAt = lens.assertIsDisplayed().getBoundsInRoot()
+            val chip = pickerChip.assertIsDisplayed().getBoundsInRoot()
+            val wordAt = word.assertIsDisplayed().getBoundsInRoot()
+            val pegs = pegs()
+            assertTrue("$case ruler $rulerAt over the lens $lensAt", rulerAt.bottom <= lensAt.top + 0.5.dp)
+            assertTrue("$case lens $lensAt at least half the window's height", lensAt.height >= window.height / 2)
+            assertTrue("$case ruler $rulerAt at most 406 dp", rulerAt.width <= 406.dp + 1.dp)
+            assertEquals("$case the ruler centred over the lens", ((lensAt.left + lensAt.right) / 2).value, ((rulerAt.left + rulerAt.right) / 2).value, 2f)
+            for (part in listOf(chip, wordAt) + pegs) {
+                assertTrue("$case $part beside the lens $lensAt and in the window $window", part.left >= lensAt.right && part.right <= window.right && part.bottom <= window.bottom + 0.5.dp)
+            }
+            assertTrue("$case chip $chip over the word $wordAt", chip.bottom <= wordAt.top)
+            assertTrue("$case word $wordAt over the pegs", pegs.all { it.top >= wordAt.bottom })
+            // 3 + 3: the low strings' row over the high strings', each lined up with the one above it.
+            for (i in 0 until 3) {
+                assertEquals("$case peg ${i + 4} under peg ${i + 1}", pegs[i].left.value, pegs[i + 3].left.value, 1f)
+                assertTrue("$case peg ${i + 4} ${pegs[i + 3]} under peg ${i + 1} ${pegs[i]}", pegs[i + 3].top >= pegs[i].bottom)
+            }
+            val focusButton = compose.onNodeWithTag(TunerTestTags.ENTER_FOCUS).assertIsDisplayed().getBoundsInRoot()
+            assertEquals("$case focus mode's button top right", (window.right - 16.dp).value, focusButton.right.value, 1f)
+            assertTrue("$case focus mode's button $focusButton beside the chip $chip", focusButton.left >= chip.right)
+        }
+    }
+
+    /**
+     * A tablet with its controls: the picker chip on top, the pegs under the lens, centred where the word keeps its room
+     * beside them, the strum check's switch after them.
      */
     @Test
     fun withItsControlsThePegsAreUnderTheLensAndTheChipOnTop() {
         show()
-        for ((size, centred) in listOf(PHONE_SIDE_WIDE to true, PHONE_SIDE to false, NARROW_SIDE to false, TABLET_SIDE to true)) {
+        for ((size, centred) in listOf(TABLET_SIDE to true)) {
             shownSize.value = size
             compose.waitForIdle()
             val case = "${size.width} x ${size.height}:"
@@ -175,6 +233,30 @@ class WideLayoutTest {
         assertEquals(guitar.left.value, word.getBoundsInRoot().left.value, 0.5f)
         assertEquals(guitar.top.value, word.getBoundsInRoot().top.value, 0.5f)
         peg("E2").assertDoesNotExist()
+    }
+
+    /**
+     * Over the strobe, whose bands fill the box, focus mode's note stands big in the ruler's place, centred over the
+     * bands; its room is kept while nothing was heard yet.
+     */
+    @Test
+    fun inFocusModeOverTheStrobeTheNoteStandsOverTheBands() {
+        shownFocus.value = true
+        shownSize.value = PHONE_FULL_SCREEN
+        shownLook.value = LensLook.STROBE
+        show()
+        val note = compose.onNodeWithTag(TunerTestTags.FOCUS_NOTE, useUnmergedTree = true).assertTextEquals("E2")
+        val noteAt = note.getBoundsInRoot()
+        val lensAt = lens.getBoundsInRoot()
+        val window = window
+        assertTrue("note $noteAt over the bands $lensAt", noteAt.bottom <= lensAt.top + 0.5.dp)
+        assertEquals("the note centred", ((window.left + window.right) / 2).value, ((noteAt.left + noteAt.right) / 2).value, 2f)
+        assertTrue("hidden from TalkBack", note.fetchSemanticsNode().config.contains(SemanticsProperties.HideFromAccessibility))
+        lens.assert(SemanticsMatcher.keyNotDefined(LensNoteShown))
+        // Before any note the bands stay where they are.
+        shownState.value = TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD)
+        compose.waitForIdle()
+        assertEquals("the bands keep their place", lensAt.top.value, lens.getBoundsInRoot().top.value, 0.5f)
     }
 
     /** Focus mode: no pegs, no chip, the whole screen, until a tap brings them back for a few seconds. */
@@ -245,7 +327,7 @@ class WideLayoutTest {
         /** A Galaxy S26 on its side beside the rail, without the status bar; and full screen, as focus mode shows it. */
         val PHONE_SIDE = DpSize(700.dp, 330.dp)
 
-        /** A narrow phone on its side beside the rail: the pegs at the line's end. */
+        /** A narrow phone on its side beside the rail. */
         val NARROW_SIDE = DpSize(640.dp, 330.dp)
 
         /** A Xiaomi 12X on its side beside the rail, without the status bar and the camera's cutout. */

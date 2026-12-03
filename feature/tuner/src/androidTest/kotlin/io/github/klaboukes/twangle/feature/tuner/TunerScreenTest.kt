@@ -78,9 +78,10 @@ class TunerScreenTest {
     private val pickerChip get() = compose.onNodeWithTag(TunerTestTags.PICKER_CHIP)
 
     @Test
-    fun onItsSideTheScreenShowsTheWideLayoutWithThePegsByDefault() {
+    fun onItsSideTheScreenShowsTheMeterBesideThePegsByDefault() {
         show(FakeSettingsRepository())
-        compose.onNodeWithTag(TunerTestTags.WIDE).assertExists()
+        // A phone on its side: the meter beside the controls (2026-12-03; the wide layout until then, a tablet's still).
+        compose.onNodeWithTag(TunerTestTags.SIDE_BY_SIDE).assertExists()
         compose.onNodeWithTag(TunerTestTags.GAUGE).assertExists()
         pickerChip.assertExists()
     }

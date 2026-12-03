@@ -76,8 +76,11 @@ object TunerTestTags {
     /** The wide layout (2.0, Phase 73): a window wider than tall, the ruler, the lens and the word, with the pegs or in focus mode without. */
     const val WIDE = "tuner_wide"
 
-    /** In focus mode's wide layout, the string heard (or locked), small at the end of the word's line (TalkBack hears it in the word). */
-    const val FOCUS_STRING = "tuner_focus_string"
+    /** A phone on its side (2026-12-03): the ruler and the meter at the start, the chip, the word and the pegs beside them. */
+    const val SIDE_BY_SIDE = "tuner_side_by_side"
+
+    /** In focus mode's wide layout over the strobe, the note big in the ruler's place (the other looks draw it inside them). */
+    const val FOCUS_NOTE = "tuner_focus_note"
 
     /** Focus mode's exit button, in the top end corner of the full-screen tuner. */
     const val EXIT_FOCUS = "tuner_exit_focus"

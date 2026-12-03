@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.designsystem.ScaledUp
 import io.github.klaboukes.twangle.core.designsystem.TwangleButton
 import io.github.klaboukes.twangle.core.designsystem.columnScaleFor
+import io.github.klaboukes.twangle.core.designsystem.lens.lensHasNoteInside
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
@@ -105,8 +106,9 @@ import kotlinx.coroutines.delay
  *
  * It picks its arrangement from the space it gets ([tunerLayoutFor]): one centred column when held upright; any
  * window wider than tall the wide layout (2.0, Phase 73, [WideLayout]): the ruler across the full width, the lens
- * wide, the word under it and the pegs, or in [focusMode] nothing but the ruler, the lens and the word with the
- * string small beside it, until a tap brings the pegs and the tabs back for a few seconds. The 12th-fret check's panel
+ * wide, the word under it and the pegs (a phone on its side: the meter beside the controls, [SideBySideLayout]), or in
+ * [focusMode] nothing but the lens with the note inside it and the word (no ruler since 2026-12-03, [focusNoteFor]),
+ * until a tap brings the pegs and the tabs back for a few seconds. The 12th-fret check's panel
  * keeps 1.1's arrangements on its side (two panes, in focus mode the compact row). While [touchExploration] is on
  * (TalkBack, whose gestures are no touches) the controls a tap brought up stay until the button takes them away. All state lives in the
  * ViewModel, so rotating keeps the mode, the tuning and a locked string.
@@ -176,21 +178,43 @@ fun TunerContent(
     // Kept while the instrument and the player's tunings stay, so the chip isn't redrawn with each reading (a list
     // inside counts as changeable, so a new wrapper would; Phase 89).
     val tuningNames = remember(instrument, customTunings) { TuningNames(instrument, customTunings) }
-    // chipInRow: the chip in the row's middle, in the name's place (a phone on its side, [ChipRow]).
-    val header = @Composable { chipInRow: Boolean ->
+    // Whether focus mode shows full screen in this window (not upright, where it is the column): set as the window is
+    // measured below, read when a button turns focus mode on or off.
+    val focusFullScreen = remember { booleanArrayOf(false) }
+    val currentOnFullScreenChange by rememberUpdatedState(onFullScreenChange)
+    val currentOnFocusModeChange by rememberUpdatedState(onFocusModeChange)
+    // Focus mode on or off, and the full screen with it in the same frame: the app hides or shows the rail and the
+    // system bars as the layout changes, not a frame later from an effect (the owner saw the turn in two steps,
+    // 2026-12-03). The effects below still say it, for every other way in and out.
+    val focusChange = remember(onFocusModeChange != null) {
+        if (onFocusModeChange == null) {
+            null
+        } else {
+            { on: Boolean ->
+                currentOnFullScreenChange(on && focusFullScreen[0])
+                currentOnFocusModeChange?.invoke(on)
+                Unit
+            }
+        }
+    }
+    // chipInRow: the chip in the row's middle, in the name's place (a phone on its side, [ChipRow]); beside: over the
+    // pegs beside the meter ([SideBySideLayout]).
+    val headerWith = @Composable { chipInRow: Boolean, beside: Boolean ->
         TunerHeader(
             chipInRow = chipInRow,
+            beside = beside,
             mode = mode,
             tuning = shownTuning,
             names = tuningNames,
             onPickerOpenChange = onPickerOpenChange,
             focusMode = focusMode,
-            onFocusModeChange = onFocusModeChange,
+            onFocusModeChange = focusChange,
             contentState = contentState,
             settingsButton = settingsButton,
             title = title,
         )
     }
+    val header = @Composable { chipInRow: Boolean -> headerWith(chipInRow, false) }
     // The reading's tone, one for the lens's border, the word, the heard peg's ring and the whole screen's tint
     // (Phase 71), so they agree.
     val tone = rememberLiveTone(needleCents, (state as? TunerUiState.Detected)?.inTune == true, inTunePrecision, animationsOff)
@@ -216,8 +240,8 @@ fun TunerContent(
     val strumPanel = shownTuning?.takeIf { mode == TunerMode.AUTO && (state is TunerUiState.Detected || state is TunerUiState.Listening) }?.let {
         strumShown ?: waitingPanel?.takeIf { strumCheck }
     }
-    // wide: the pegs in the wide layout's one row (Phase 73).
-    val guitarSlotWith = @Composable { wide: Boolean ->
+    // wide: the pegs in the wide layout's one row (Phase 73); grid: in a grid beside the meter (a phone on its side).
+    val guitarSlotWith = @Composable { wide: Boolean, grid: Boolean ->
         // No marks over the pegs: the panel's columns show the strum (the marks stay for the other layouts' tests).
         // Kept while they stay the same, so the pegs aren't redrawn with each reading (Phase 89).
         val strings = remember(onStringClick, onStringLongClick, soundingString, ticks, tone) {
@@ -228,9 +252,9 @@ fun TunerContent(
         val strumButton = onStrumCheckChange?.takeIf { TunerTool.STRUM_CHECK in tunerTools && mode == TunerMode.AUTO }?.let { onStrum ->
             @Composable { StrumCheckButton(on = strumCheck, onChange = onStrum) }
         }
-        GuitarSlotFor(state, mode, strings, strumButton, wide = wide)
+        GuitarSlotFor(state, mode, strings, strumButton, wide = wide, grid = grid)
     }
-    val guitarSlot = @Composable { guitarSlotWith(false) }
+    val guitarSlot = @Composable { guitarSlotWith(false, false) }
     val gauge = @Composable { TunerGauge(state, strumPanel, look, onIntonationCheckChange, onStrumCheckClose) }
     // The word under the lens (Phase 71), the tuner's one speaking item: what to do, the cents under it, or what to play.
     val word = @Composable { compact: Boolean, start: Boolean ->
@@ -245,13 +269,18 @@ fun TunerContent(
     // None over the strum check's panel either: it names its strings itself.
     val rulerShown = rulerFor(state, contentState.lastHeard)?.takeIf { strumPanel == null }
     // large: upright, the needle in the room over the lens (2026-11-03); on its side and in focus mode the plain size.
-    val rulerWith = @Composable { large: Boolean, edgeClear: Dp ->
-        if (rulerShown != null) TunerRuler(rulerShown, state, look, large = large, edgeClear = edgeClear)
+    val rulerWith = @Composable { large: Boolean ->
+        if (rulerShown != null) TunerRuler(rulerShown, state, look, large = large, edgeClear = 0.dp)
     }
-    val ruler = rulerShown?.let { @Composable { rulerWith(false, 0.dp) } }
+    val ruler = rulerShown?.let { @Composable { rulerWith(false) } }
     val rulerAndGauge = @Composable { largeRuler: Boolean, rulerGap: Dp ->
-        RulerOverGauge(ruler = ruler?.let { { rulerWith(largeRuler, 0.dp) } }, gap = rulerGap, gauge = gauge)
+        RulerOverGauge(ruler = ruler?.let { { rulerWith(largeRuler) } }, gap = rulerGap, gauge = gauge)
     }
+    // Focus mode's note, in the ruler's place there (the owner's pick F2, 2026-12-03): inside the meter, or over the
+    // strobe, whose bands leave no room. None over the strum check's panel, which names its strings.
+    val focusNote = focusNoteFor(state, contentState.lastTarget).takeIf { strumPanel == null }
+    val noteInside = lensHasNoteInside(lensLook)
+    val focusGauge = @Composable { TunerGauge(state, strumPanel, look, onIntonationCheckChange, onStrumCheckClose, note = focusNote?.takeIf { noteInside }) }
     val error = (state as? TunerUiState.Error)?.reason
     // The plain tuner's lens; with a tool on, its panel takes the lens's place.
     val plainMeter = (state is TunerUiState.Detected || state is TunerUiState.Listening) && strumPanel == null
@@ -292,20 +321,31 @@ fun TunerContent(
             }
         }
         val windowHeight = maxHeight
-        // The wide layout (Phase 73) with the pegs, or in focus mode without: the ruler, the lens and the word, the
-        // string small beside the word.
+        // The wide layout (Phase 73) with the pegs, or in focus mode without: the lens with the note and the word.
         val wide = @Composable { focus: Boolean ->
-            WideLayout(
-                height = windowHeight,
-                error = error,
-                onRetry = onRetry,
-                header = if (focus) null else ({ header(chipInRow) }),
-                ruler = rulerShown?.let { if (focus) ({ rulerWith(false, WIDE_RULER_CLEAR) }) else ruler },
-                gauge = gauge,
-                word = { word(true, true) },
-                pegs = if (focus) null else ({ guitarSlotWith(true) }),
-                string = if (focus) ({ FocusString(state) }) else null,
-            )
+            if (!focus && chipInRow) {
+                // A phone on its side: the meter at the start, as big as the height lets it be, the controls beside it.
+                SideBySideLayout(
+                    error = error,
+                    onRetry = onRetry,
+                    header = { headerWith(true, true) },
+                    ruler = ruler,
+                    gauge = gauge,
+                    word = { word(true, false) },
+                    pegs = { guitarSlotWith(false, true) },
+                )
+            } else {
+                WideLayout(
+                    height = windowHeight,
+                    error = error,
+                    onRetry = onRetry,
+                    header = if (focus) null else ({ header(chipInRow) }),
+                    ruler = if (!focus) ruler else if (noteInside || strumPanel != null) null else ({ FocusNote(focusNote) }),
+                    gauge = if (focus) focusGauge else gauge,
+                    word = { word(true, true) },
+                    pegs = if (focus) null else ({ guitarSlotWith(true, false) }),
+                )
+            }
         }
         // The 12th-fret check's and the strum check's panels are laid out as in 1.1 on its side.
         val toolPanel = state is TunerUiState.IntonationCheck || strumPanel != null
@@ -317,6 +357,7 @@ fun TunerContent(
             }
         }
         val layout = tunerLayoutFor(maxWidth.value, maxHeight.value, focusMode, toolPanel)
+        focusFullScreen[0] = tunerLayoutFor(maxWidth.value, maxHeight.value, focusMode = true, toolPanel) != TunerLayout.SINGLE_COLUMN
         CompositionLocalProvider(LocalLensWide provides (maxWidth > maxHeight)) {
             when {
                 !focusMode || layout == TunerLayout.SINGLE_COLUMN -> controls()
@@ -335,8 +376,13 @@ fun TunerContent(
                         ) ?: COMPACT_CONTROLS_SHOWN_MS
                     }
                     val showing = controlsShown
+                    // The controls come and go with the rail and the system bars in the same frame (see focusChange).
+                    val showControls = { shown: Boolean ->
+                        controlsShown = shown
+                        currentOnFullScreenChange(!shown)
+                    }
                     DisposableEffect(Unit) {
-                        contentState.hideControls = { controlsShown = false }
+                        contentState.hideControls = { showControls(false) }
                         onDispose { contentState.hideControls = null }
                     }
                     // A screen reader's swipes and double taps are no touches (they never reach onEveryTouch), so while
@@ -344,23 +390,22 @@ fun TunerContent(
                     LaunchedEffect(controlsShown, touches, pickerOpen, touchExploration) {
                         if (controlsShown && !pickerOpen && !touchExploration) {
                             delay(shownMillis)
-                            controlsShown = false
+                            showControls(false)
                         }
                     }
                     // Without the controls the tuner takes the whole screen: the app hides the rail and the system bars.
-                    val currentOnFullScreenChange by rememberUpdatedState(onFullScreenChange)
                     LaunchedEffect(showing) { currentOnFullScreenChange(!showing) }
                     DisposableEffect(Unit) { onDispose { currentOnFullScreenChange(false) } }
                     // Back leaves focus mode, as it leaves a video player's full screen, before it leaves the app.
-                    if (onFocusModeChange != null) BackHandler { onFocusModeChange(false) }
+                    if (focusChange != null) BackHandler { focusChange(false) }
                     Crossfade(targetState = showing, label = "compactControls") { shown ->
                         if (shown) {
                             // The same layout with its controls: the pegs and the picker chip, the rail beside it.
                             Box(Modifier.fillMaxSize().onEveryTouch { touches++ }) { controls() }
                         } else {
                             CompactLayout(
-                                onShowControls = { controlsShown = true },
-                                onExitFocus = onFocusModeChange?.let { { it(false) } },
+                                onShowControls = { showControls(true) },
+                                onExitFocus = focusChange?.let { { it(false) } },
                             ) {
                                 if (layout == TunerLayout.WIDE) {
                                     wide(true)
