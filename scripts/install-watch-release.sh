@@ -15,7 +15,8 @@
 #
 # The device: ANDROID_SERIAL, else the first watch connected (scripts/devices.sh). The install holds the
 # watch's lock, so it never swaps the app under another run's tests.
-# Exit codes: 0 installed (or built), 1 the build or the install failed, 3 no watch, 5 another run is
+# Exit codes: 0 installed and started (or built), 1 the build or the install failed or the app didn't start
+# (the message says why: a hung copy needs a restart of the watch), 3 no watch, 5 another run is
 # using the watch (wait for it and run again).
 set -uo pipefail
 
@@ -70,4 +71,32 @@ if ! out="$(timeout 300 "$ADB_EXE" install -r -g "$apk" 2>&1)"; then
     }
 fi
 dismiss_play_protect $PKG
-echo "The watch app's release-type build is on the $(device_name "$ANDROID_SERIAL")."
+
+# Starts the app and makes sure its screen comes up. On 2026-12-03 a copy of Twangle left hanging by the watch's
+# UI tests "refused to die" (the system's words) through the install, and the watch cancelled every start after
+# it (the splash, then the app list) while the install had said it was done. Android gives up on such a copy
+# after about 10 s, so a second try usually starts; a copy that hangs on is gone only with a restart of the watch.
+# Back on the watch face afterwards, so the app holds no microphone once this is done.
+started=0
+for try in 1 2; do
+    adb shell am force-stop $PKG < /dev/null > /dev/null 2>&1
+    adb logcat -c < /dev/null > /dev/null 2>&1
+    out="$(timeout 60 "$ADB_EXE" shell am start -W -n $PKG/.wear.WatchActivity < /dev/null 2>&1 | tr -d '\r')"
+    if grep -q "^Status: ok" <<< "$out" && grep -q "^TotalTime:" <<< "$out" \
+        && ! adb logcat -d < /dev/null 2>/dev/null | grep -q "$PKG.*refused to die"; then
+        started=1
+        break
+    fi
+    [ $try = 1 ] && echo "The app didn't start on the watch (a hung copy of it?); trying again in 15 s..." && sleep 15
+done
+adb shell input keyevent KEYCODE_HOME < /dev/null > /dev/null 2>&1
+if [ $started = 0 ]; then
+    if adb logcat -d < /dev/null 2>/dev/null | grep -q "$PKG.*refused to die"; then
+        echo "FAILED: it installed, but a hung copy of Twangle on the watch won't end and blocks every start:"
+        echo "restart the watch (hold both buttons, then Turn off and on again), then run this again"
+    else
+        echo "FAILED: it installed, but it didn't start on the watch: $(grep -E 'Error|Status' <<< "$out" | head -1)"
+    fi
+    exit 1
+fi
+echo "The watch app's release-type build is on the $(device_name "$ANDROID_SERIAL"), and it starts."
