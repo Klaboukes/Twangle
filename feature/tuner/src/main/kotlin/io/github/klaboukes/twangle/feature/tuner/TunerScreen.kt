@@ -7,11 +7,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -19,8 +17,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +42,7 @@ import io.github.klaboukes.twangle.core.audio.TonePlayer
 import io.github.klaboukes.twangle.core.designsystem.appLanguage
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
 import io.github.klaboukes.twangle.core.designsystem.rememberTouchExploration
+import io.github.klaboukes.twangle.core.designsystem.steadySafeDrawing
 import io.github.klaboukes.twangle.core.dsp.awake.ScreenAwakePhase
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.settings.AppSettings
@@ -187,14 +188,20 @@ fun TunerScreen(
     )
     val animationsOff = rememberAnimationsOff()
 
-    // safeDrawing also keeps clear of the camera cutout, which is at the side when the phone is turned.
-    // See-through, so the style's background (drawn behind every screen) shows.
+    // Focus mode's full screen (the app hides the system bars around it): told here in the same frame as the app,
+    // so the tuner takes the bars' room at once, and gives it back at once when the controls show, instead of
+    // following the bars as they slide away and back a moment later.
+    var fullScreen by remember { mutableStateOf(false) }
+    val currentOnFullScreenChange by rememberUpdatedState(onFullScreenChange)
+    val reportFullScreen = remember { { on: Boolean -> fullScreen = on; currentOnFullScreenChange(on) } }
+    // safeDrawing's room (with the bars' room kept while they are hidden), which also keeps clear of the camera
+    // cutout at the side when the phone is turned. See-through, so the style's background (drawn behind every screen) shows.
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         // A see-through container gives no content colour of its own.
         contentColor = MaterialTheme.colorScheme.onBackground,
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = steadySafeDrawing(barsHidden = fullScreen),
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -242,7 +249,7 @@ fun TunerScreen(
                     onCheckAgain = viewModel::checkIntonationAgain,
                     onNextString = viewModel::checkNextString,
                     lensLook = lensLook,
-                    onFullScreenChange = onFullScreenChange,
+                    onFullScreenChange = reportFullScreen,
                     onFocusModeChange = onFocusModeChange,
                     settingsButton = settingsButton,
                     title = title,
