@@ -37,8 +37,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.designsystem.MusicSignsFont
+import io.github.klaboukes.twangle.core.designsystem.lens.GLOW_EDGE_DEPTH
 import io.github.klaboukes.twangle.core.designsystem.lens.LensLookArt
 import io.github.klaboukes.twangle.core.designsystem.lens.LensReading
+import io.github.klaboukes.twangle.core.designsystem.lens.ZONE_EDGE_DEPTH
 import io.github.klaboukes.twangle.core.designsystem.meter.meterCents
 import io.github.klaboukes.twangle.core.designsystem.meter.meterFeel
 import io.github.klaboukes.twangle.core.designsystem.meter.meterGlowSpec
@@ -199,9 +201,10 @@ private class TunerLensReading(
 
     override val presence: Float get() = liveTone.value.presence
 
-    override val tuned: Float get() = liveTone.value.tuned
+    // Both deepen as the needle closes in on 0 (owner, 2026-12-03): fully only within a cent, part way at the window's edge.
+    override val tuned: Float get() = liveTone.value.let { it.tuned * it.depth(ZONE_EDGE_DEPTH) }
 
-    override val glow: Float get() = glowAmount.value
+    override val glow: Float get() = glowAmount.value * liveTone.value.depth(GLOW_EDGE_DEPTH)
 
     override val inTuneWindow: Float get() = window.value
 

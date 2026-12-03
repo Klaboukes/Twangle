@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import io.github.klaboukes.twangle.core.designsystem.LocalScreenTint
 import io.github.klaboukes.twangle.core.designsystem.ScreenTint
 import io.github.klaboukes.twangle.core.designsystem.ScreenTone
+import io.github.klaboukes.twangle.core.designsystem.lens.inTuneDepth
 import io.github.klaboukes.twangle.core.designsystem.lens.meterInTuneExit
 import io.github.klaboukes.twangle.core.designsystem.lens.readingToneAmount
 import io.github.klaboukes.twangle.core.designsystem.lens.readingToneShare
@@ -60,11 +61,21 @@ class LiveTone internal constructor(
     /** The note's tone without the rest's muting: amber toward green, green in tune. */
     val heard: Color
         get() {
-            val now = cents.value()
-            if (!now.isNaN()) heldCents = now
             val shown = colours.value
-            return mixColour(shown.farOff, shown.green, readingToneShare(heldCents, window.value, exit.value, tunedAmount.value))
+            return mixColour(shown.farOff, shown.green, readingToneShare(held(), window.value, exit.value, tunedAmount.value))
         }
+
+    /**
+     * How much of the in-tune look shows for the reading now: [edge] at the in-tune window's edge, 1 dead on
+     * ([inTuneDepth]), so the meter's zone and glow deepen as the needle closes in on 0.
+     */
+    fun depth(edge: Float): Float = inTuneDepth(held(), window.value, edge)
+
+    private fun held(): Float {
+        val now = cents.value()
+        if (!now.isNaN()) heldCents = now
+        return heldCents
+    }
 
     /** The tone as the lens and the word show it: [heard], muted as the note fades to rest. */
     val colour: Color get() = mixColour(colours.value.muted, heard, presence)

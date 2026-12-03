@@ -39,7 +39,8 @@ import kotlin.math.sin
 
 /**
  * The face under the note: the green wash ([glow]), the scale, the in-tune bar and mark ([glow]), and the needle at
- * [cents] in the colour [tone], as far as a note is there ([presence]). [locale] gives the numbers' digits. Each value
+ * [cents] in the colour [tone], as far as a note is there ([presence]). The wash and the bar show in full only near
+ * 0 ([depth] gives how much for a share at the window's edge). [locale] gives the numbers' digits. Each value
  * is read while drawing, so a change redraws its layer and recomposes nothing.
  */
 @Composable
@@ -47,6 +48,7 @@ internal fun BoxScope.ClassicFace(
     cents: () -> Float,
     presence: () -> Float,
     glow: () -> Float,
+    depth: (edge: Float) -> Float,
     share: () -> Float,
     tone: ColorProducer,
     locale: Locale,
@@ -55,7 +57,7 @@ internal fun BoxScope.ClassicFace(
     // The wash: drawn once in full, its layer's opacity following the glow, so easing it in redraws nothing.
     Spacer(
         Modifier.matchParentSize().graphicsLayer {
-            alpha = glow().coerceIn(0f, 1f)
+            alpha = glow().coerceIn(0f, 1f) * depth(WatchTone.GLOW_EDGE_DEPTH)
             compositingStrategy = CompositingStrategy.ModulateAlpha
         }.drawWithCache {
             val d = size.minDimension
@@ -86,7 +88,7 @@ internal fun BoxScope.ClassicFace(
             val markInner = pointAt(size.center, rim - d * WatchDial.MARK_IN, 0f)
             val markWidth = d * WatchDial.MARK_WIDTH
             onDrawBehind {
-                val tuned = glow().coerceIn(0f, 1f)
+                val tuned = glow().coerceIn(0f, 1f) * depth(WatchTone.BAR_EDGE_DEPTH)
                 val colour = mix(WatchColors.muted, WatchColors.inTune, tuned)
                 drawArc(
                     colour,

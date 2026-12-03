@@ -288,6 +288,7 @@ fun WatchTuner(
             cents = { needleCents },
             presence = { presence },
             glow = { glow },
+            depth = { edge -> WatchTone.depth(needleCents, edge) },
             share = share,
             tone = tone,
             locale = locale,

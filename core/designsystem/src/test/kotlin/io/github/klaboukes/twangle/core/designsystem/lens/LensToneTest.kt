@@ -46,10 +46,48 @@ class LensToneTest {
     }
 
     @Test
-    fun `in tune the tone is fully green, up to where the tuner lets go`() {
-        for (cents in listOf(0f, 3f, -5f, 7f, -7f)) {
+    fun `in tune the tone is fully green only dead on`() {
+        for (cents in listOf(0f, 0.5f, -1f, 1f)) {
             assertEquals("$cents", 1f, readingToneShare(cents, relaxedWindow, relaxedExit, tuned = 1f), 1e-6f)
         }
+    }
+
+    @Test
+    fun `in tune at the window's edge the tone is part way green, up to where the tuner lets go`() {
+        for (cents in listOf(5f, -5f, 6f, 7f, -7f)) {
+            assertEquals("$cents", TONE_EDGE_DEPTH, readingToneShare(cents, relaxedWindow, relaxedExit, tuned = 1f), 1e-6f)
+        }
+    }
+
+    @Test
+    fun `in tune the green deepens smoothly as the needle closes in`() {
+        var last = Float.NaN
+        var cents = 5f
+        while (cents >= 0f) {
+            val share = readingToneShare(cents, relaxedWindow, relaxedExit, tuned = 1f)
+            if (!last.isNaN()) {
+                assertTrue("never paler nearer 0, at $cents", share >= last - 1e-6f)
+                assertTrue("no jump at $cents: $last to $share", abs(share - last) < 0.02f)
+            }
+            last = share
+            cents -= 0.1f
+        }
+        // Visibly greener half way in than at the edge.
+        assertTrue(readingToneShare(3f, relaxedWindow, relaxedExit, 1f) > TONE_EDGE_DEPTH + 0.1f)
+    }
+
+    @Test
+    fun `closeness is 0 at the window's edge and beyond, 1 within a cent, NaN dead on`() {
+        assertEquals(0f, inTuneCloseness(5f, relaxedWindow), 0f)
+        assertEquals(0f, inTuneCloseness(-6.5f, relaxedWindow), 0f)
+        assertEquals(1f, inTuneCloseness(1f, relaxedWindow), 0f)
+        assertEquals(1f, inTuneCloseness(0f, relaxedWindow), 0f)
+        assertEquals(0.5f, inTuneCloseness(3f, relaxedWindow), 1e-6f)
+        assertEquals(1f, inTuneCloseness(Float.NaN, relaxedWindow), 0f)
+        assertEquals("Precise: the edge at 2", 0f, inTuneCloseness(2f, 2f), 0f)
+        assertEquals(0.5f, inTuneCloseness(1.5f, 2f), 1e-6f)
+        assertEquals(ZONE_EDGE_DEPTH, inTuneDepth(5f, relaxedWindow, ZONE_EDGE_DEPTH), 1e-6f)
+        assertEquals(1f, inTuneDepth(0f, relaxedWindow, GLOW_EDGE_DEPTH), 1e-6f)
     }
 
     /**
@@ -95,7 +133,8 @@ class LensToneTest {
     @Test
     fun `Precise lets go nearer`() {
         val exit = meterInTuneExit(InTunePrecision.PRECISE)
-        assertEquals(1f, readingToneShare(3f, 2f, exit, tuned = 1f), 1e-6f)
+        assertEquals(1f, readingToneShare(1f, 2f, exit, tuned = 1f), 1e-6f)
+        assertEquals(TONE_EDGE_DEPTH, readingToneShare(3f, 2f, exit, tuned = 1f), 1e-6f)
         assertEquals(readingToneAmount(7f, 2f), readingToneShare(7f, 2f, exit, tuned = 1f), 1e-6f)
     }
 }
