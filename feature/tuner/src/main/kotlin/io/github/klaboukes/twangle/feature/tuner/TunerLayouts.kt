@@ -56,6 +56,7 @@ import io.github.klaboukes.twangle.feature.tuner.components.FocusModeButton
 import io.github.klaboukes.twangle.feature.tuner.components.shortStringGapFor
 import io.github.klaboukes.twangle.feature.tuner.components.Lens
 import io.github.klaboukes.twangle.feature.tuner.components.LENS_LEAST
+import io.github.klaboukes.twangle.feature.tuner.components.PEG_GRID_GAP
 import io.github.klaboukes.twangle.feature.tuner.components.TuneWordLine
 import io.github.klaboukes.twangle.feature.tuner.components.RULER_HEIGHT
 import io.github.klaboukes.twangle.feature.tuner.components.StringSelector
@@ -498,7 +499,10 @@ internal fun SideBySideLayout(
     }
 }
 
-/** The controls' side of [SideBySideLayout]: the pegs' grid with the strum check's slot (3 × 56 + 56 dp) and a margin. */
+/**
+ * The controls' side of [SideBySideLayout]: the pegs' grid with the strum check's slot (3 × 56 + 56 dp) and a margin.
+ * A 7- or 8-string's grid of 4 across is as wide, with the button in its last column ([GridPegs]).
+ */
 internal val SIDE_CONTROLS_WIDTH = 264.dp
 
 /**
@@ -573,29 +577,47 @@ internal fun WidePegs(count: Int, strings: @Composable () -> Unit, button: @Comp
 }
 
 /**
- * The pegs in a grid ([strings], [pegColumnsFor] across) with the strum check's [button] after the grid's last row, in a
- * slot of at least [WIDE_TOOL_SLOT] kept whether it shows or not, so the pegs never move when it comes or goes (the
- * phone on its side, [SideBySideLayout]).
+ * The [count] pegs in a grid ([strings], [columns] across, [pegColumnsFor]) with the strum check's [button] in a slot
+ * of at least [WIDE_TOOL_SLOT], kept whether it shows or not, so the pegs never move when it comes or goes (the phone
+ * on its side, [SideBySideLayout]). Where the slot fits beside the grid (3 across or fewer: a six-string's 3 + 3) it
+ * stands after the grid's last row. A grid of 4 across (a 7- or 8-string, Phase 96) leaves no room beside it in the
+ * controls' side, so the button takes the last column instead: in the last row's empty end cell (a 7-string's 4 + 3),
+ * or in a row of its own under the grid (an 8-string's 4 + 4). Either way it stands where a six-string's does, 3 pegs
+ * in from the grid's start, and the controls' side, and so the meter, keep their widths.
  */
 @Composable
-internal fun GridPegs(strings: @Composable () -> Unit, button: @Composable () -> Unit) {
+internal fun GridPegs(count: Int, columns: Int, strings: @Composable () -> Unit, button: @Composable () -> Unit) {
     Layout(contents = listOf(strings, button)) { (stringMeasurables, buttonMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val buttonPlaceable = buttonMeasurables.firstOrNull()?.measure(loose)
         val gap = TOOL_STRINGS_GAP.roundToPx()
         val slot = maxOf(WIDE_TOOL_SLOT.roundToPx(), buttonPlaceable?.width ?: 0)
         val stringsPlaceable = stringMeasurables.single().measure(loose)
-        val width = (stringsPlaceable.width + gap + slot).coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = maxOf(stringsPlaceable.height, buttonPlaceable?.height ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val gridWidth = stringsPlaceable.width
+        val gridHeight = stringsPlaceable.height
+        val rowHeight = WIDE_PEGS_HEIGHT.roundToPx()
+        val beside = !constraints.hasBoundedWidth || gridWidth + gap + slot <= constraints.maxWidth
+        val across = columns.coerceIn(1, maxOf(1, count))
+        // In the last column: in the last row where it ends short, else in a row under the grid.
+        val underneath = !beside && count % across == 0
+        val width = (if (beside) gridWidth + gap + slot else gridWidth).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val tall = if (underneath) gridHeight + PEG_GRID_GAP.roundToPx() + maxOf(rowHeight, buttonPlaceable?.height ?: 0) else gridHeight
+        val height = maxOf(tall, buttonPlaceable?.height ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
         layout(width, height) {
             stringsPlaceable.placeRelative(0, 0)
-            // Level with the last row of pegs.
-            buttonPlaceable?.placeRelative(stringsPlaceable.width + gap, stringsPlaceable.height - (WIDE_PEGS_HEIGHT.roundToPx() + buttonPlaceable.height) / 2)
+            if (buttonPlaceable != null) {
+                // The last column's cell: the grid's cells are equal, PEG_GRID_GAP apart.
+                val cell = (gridWidth - (across - 1) * PEG_GRID_GAP.roundToPx()) / across
+                val x = if (beside) gridWidth + gap else gridWidth - cell + (cell - buttonPlaceable.width) / 2
+                // Level with the last row of pegs, or centred in the row under them.
+                val y = if (underneath) gridHeight + PEG_GRID_GAP.roundToPx() + (rowHeight - buttonPlaceable.height) / 2 else gridHeight - (rowHeight + buttonPlaceable.height) / 2
+                buttonPlaceable.placeRelative(x, y)
+            }
         }
     }
 }
 
-/** How many pegs across the grid on its side: half the strings, at most 4 (a six-string's 3 + 3, an eight's 4 + 4, a 12-string's three rows). */
+/** How many pegs across the grid on its side: half the strings, at most 4 (a six-string's 3 + 3, a seven's 4 + 3, an eight's 4 + 4). */
 internal fun pegColumnsFor(count: Int): Int = ((count + 1) / 2).coerceIn(1, 4)
 
 /** The strum check's button beside the wide layout's pegs: its 48 dp touch area, kept whether it shows or not (and as much before the first peg). */

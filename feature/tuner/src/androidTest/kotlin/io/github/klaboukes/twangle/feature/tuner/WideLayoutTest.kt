@@ -20,16 +20,19 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.klaboukes.twangle.core.designsystem.StyleBackdrop
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
+import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.settings.LensLook
 import io.github.klaboukes.twangle.core.settings.TunerMode
 import io.github.klaboukes.twangle.core.testing.PhoneScreen
+import io.github.klaboukes.twangle.core.testing.assertWhollyShown
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
 import io.github.klaboukes.twangle.feature.tuner.components.LensNoteShown
 import org.junit.Assert.assertEquals
@@ -72,6 +75,7 @@ class WideLayoutTest {
     private val shownDark = mutableStateOf(false)
     private val shownFocus = mutableStateOf(false)
     private val shownLook = mutableStateOf(LensLook.CLASSIC)
+    private val shownTools = mutableStateOf(emptyList<TunerTool>())
     private val fullScreenReports = mutableListOf<Boolean>()
 
     /** The page under the meter in the theme shown (the meter has no face of its own since Phase 78). */
@@ -95,6 +99,8 @@ class WideLayoutTest {
                         onFocusModeChange = {},
                         onFullScreenChange = { fullScreenReports += it },
                         lensLook = shownLook.value,
+                        tunerTools = shownTools.value,
+                        onStrumCheckChange = {},
                     )
                 }
             }
@@ -154,40 +160,75 @@ class WideLayoutTest {
      * A phone on its side with its controls (2026-12-03, the owner's pick B of docs/design/side-layout-preview.html): the
      * ruler over the meter at the start, the meter at least half the window's height (the stacked layout gave the Xiaomi's
      * Classic dial 106 dp of 360); at the end the chip with focus mode's button in the top end corner, the word under it
-     * and the pegs in a grid of 3 + 3, low strings first, under the word, all in the window.
+     * and the pegs in a grid of 3 + 3, low strings first, under the word, all in the window. The strum check's button
+     * after the grid's last row, whole and in the window; with a 7- or 8-string's 4 across (Phase 96: it hung 22 dp off
+     * the controls' side) in the grid's last column, in the same place as the six-string's, never on a peg.
      */
     @Test
     fun aPhoneOnItsSideShowsTheMeterBesideTheControls() {
+        shownTools.value = listOf(TunerTool.STRUM_CHECK)
         show()
-        for (size in listOf(PHONE_SIDE_WIDE, PHONE_SIDE, NARROW_SIDE)) {
-            shownSize.value = size
-            compose.waitForIdle()
-            val case = "${size.width} x ${size.height}:"
-            val window = window
-            compose.onNodeWithTag(TunerTestTags.SIDE_BY_SIDE).assertExists()
-            val rulerAt = ruler.assertIsDisplayed().getBoundsInRoot()
-            val lensAt = lens.assertIsDisplayed().getBoundsInRoot()
-            val chip = pickerChip.assertIsDisplayed().getBoundsInRoot()
-            val wordAt = word.assertIsDisplayed().getBoundsInRoot()
-            val pegs = pegs()
-            assertTrue("$case ruler $rulerAt over the lens $lensAt", rulerAt.bottom <= lensAt.top + 0.5.dp)
-            assertTrue("$case lens $lensAt at least half the window's height", lensAt.height >= window.height / 2)
-            assertTrue("$case ruler $rulerAt at most 406 dp", rulerAt.width <= 406.dp + 1.dp)
-            assertEquals("$case the ruler centred over the lens", ((lensAt.left + lensAt.right) / 2).value, ((rulerAt.left + rulerAt.right) / 2).value, 2f)
-            for (part in listOf(chip, wordAt) + pegs) {
-                assertTrue("$case $part beside the lens $lensAt and in the window $window", part.left >= lensAt.right && part.right <= window.right && part.bottom <= window.bottom + 0.5.dp)
+        val sixStringButton = mutableMapOf<DpSize, DpRect>()
+        for (tuning in listOf(Tunings.STANDARD, Instruments.GUITAR_7.tunings.first(), Instruments.GUITAR_8.tunings.first())) {
+            shownState.value = LensLooksTest.detected(-12f).copy(tuning = tuning)
+            val count = tuning.strings.size
+            val across = pegColumnsFor(count)
+            for (size in listOf(PHONE_SIDE_WIDE, PHONE_SIDE, NARROW_SIDE)) {
+                shownSize.value = size
+                compose.waitForIdle()
+                val case = "$count strings, ${size.width} x ${size.height}:"
+                val window = window
+                compose.onNodeWithTag(TunerTestTags.SIDE_BY_SIDE).assertExists()
+                val rulerAt = ruler.assertIsDisplayed().getBoundsInRoot()
+                val lensAt = lens.assertIsDisplayed().getBoundsInRoot()
+                val chip = pickerChip.assertIsDisplayed().getBoundsInRoot()
+                val wordAt = word.assertIsDisplayed().getBoundsInRoot()
+                val pegs = allPegs()
+                assertEquals("$case every peg", count, pegs.size)
+                assertTrue("$case ruler $rulerAt over the lens $lensAt", rulerAt.bottom <= lensAt.top + 0.5.dp)
+                assertTrue("$case lens $lensAt at least half the window's height", lensAt.height >= window.height / 2)
+                assertTrue("$case ruler $rulerAt at most 406 dp", rulerAt.width <= 406.dp + 1.dp)
+                assertEquals("$case the ruler centred over the lens", ((lensAt.left + lensAt.right) / 2).value, ((rulerAt.left + rulerAt.right) / 2).value, 2f)
+                for (part in listOf(chip, wordAt) + pegs) {
+                    assertTrue("$case $part beside the lens $lensAt and in the window $window", part.left >= lensAt.right && part.right <= window.right && part.bottom <= window.bottom + 0.5.dp)
+                }
+                assertTrue("$case chip $chip over the word $wordAt", chip.bottom <= wordAt.top)
+                assertTrue("$case word $wordAt over the pegs", pegs.all { it.top >= wordAt.bottom })
+                // 3 + 3 (4 + 3, 4 + 4): the low strings' row over the high strings', each lined up with the one above it.
+                for (i in 0 until count - across) {
+                    assertEquals("$case peg ${i + across + 1} under peg ${i + 1}", pegs[i].left.value, pegs[i + across].left.value, 1f)
+                    assertTrue("$case peg ${i + across + 1} ${pegs[i + across]} under peg ${i + 1} ${pegs[i]}", pegs[i + across].top >= pegs[i].bottom)
+                }
+                // The strum check's button: whole, in the window and its box, none of it on a peg, where the six-string's is.
+                val strumButton = compose.onNodeWithTag(TunerTestTags.STRUM_BUTTON, useUnmergedTree = true)
+                assertWhollyShown(strumButton, "$case the strum check's button", scroll = false)
+                val button = strumButton.getBoundsInRoot()
+                // Its touch area round its face (48 dp across) and the controls' side's end margin, 14 dp, inside the window.
+                val touch = ((48.dp - button.width) / 2).coerceAtLeast(0.dp)
+                assertTrue("$case button $button beside the lens $lensAt", button.left - touch >= lensAt.right)
+                assertTrue("$case button $button and its touch area in the window $window", button.right + touch <= window.right - 14.dp + 0.5.dp && button.bottom + touch <= window.bottom + 0.5.dp)
+                for (peg in pegs) {
+                    val clear = button.left >= peg.right || button.right <= peg.left || button.top >= peg.bottom || button.bottom <= peg.top
+                    assertTrue("$case button $button clear of peg $peg", clear)
+                }
+                assertTrue("$case button $button under the word", button.top >= wordAt.bottom)
+                if (count == 6) {
+                    sixStringButton[size] = button
+                } else {
+                    assertEquals("$case button's start where the six-string's is", sixStringButton.getValue(size).left.value, button.left.value, 1f)
+                }
+                val focusButton = compose.onNodeWithTag(TunerTestTags.ENTER_FOCUS).assertIsDisplayed().getBoundsInRoot()
+                assertEquals("$case focus mode's button top right", (window.right - 16.dp).value, focusButton.right.value, 1f)
+                assertTrue("$case focus mode's button $focusButton beside the chip $chip", focusButton.left >= chip.right)
             }
-            assertTrue("$case chip $chip over the word $wordAt", chip.bottom <= wordAt.top)
-            assertTrue("$case word $wordAt over the pegs", pegs.all { it.top >= wordAt.bottom })
-            // 3 + 3: the low strings' row over the high strings', each lined up with the one above it.
-            for (i in 0 until 3) {
-                assertEquals("$case peg ${i + 4} under peg ${i + 1}", pegs[i].left.value, pegs[i + 3].left.value, 1f)
-                assertTrue("$case peg ${i + 4} ${pegs[i + 3]} under peg ${i + 1} ${pegs[i]}", pegs[i + 3].top >= pegs[i].bottom)
-            }
-            val focusButton = compose.onNodeWithTag(TunerTestTags.ENTER_FOCUS).assertIsDisplayed().getBoundsInRoot()
-            assertEquals("$case focus mode's button top right", (window.right - 16.dp).value, focusButton.right.value, 1f)
-            assertTrue("$case focus mode's button $focusButton beside the chip $chip", focusButton.left >= chip.right)
         }
+    }
+
+    /** Every peg, low to high: the buttons that can be picked (a peg is selected while its string is the target). */
+    private fun allPegs(): List<DpRect> {
+        val matcher = hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
+        val count = compose.onAllNodes(matcher).fetchSemanticsNodes().size
+        return (0 until count).map { compose.onAllNodes(matcher)[it].assertIsDisplayed().getBoundsInRoot() }
     }
 
     /**

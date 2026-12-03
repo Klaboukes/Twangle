@@ -191,7 +191,7 @@ internal fun GuitarControls(
         )
     }
     if (grid) {
-        GridPegs(strings, buttonSlot)
+        GridPegs(tuning.strings.size, pegColumnsFor(tuning.strings.size), strings, buttonSlot)
         return
     }
     if (beside) {
