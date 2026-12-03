@@ -44,3 +44,4 @@
 #61 none     the phone's string pick moved into :core:dsp with the same behaviour (TunerInterpreter); the rest is the watch app, in no phone or tablet picture
 #78 none     the tuner on its side and focus mode only (side by side, the note in the meter, the one-step turn); every picture is upright with focus mode off, where the meter, the ♭ ♯ and the pegs draw as before
 #79 none     screens on their side only (tool panels, pitch trail, Scales, a panel beside its button); every picture is upright, where nothing moves
+#82 none     the pitch trail on a tablet (its arrangement on its side, its 560 dp width); no store picture shows the pitch trail
