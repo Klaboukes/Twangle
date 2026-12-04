@@ -62,6 +62,7 @@ import io.github.klaboukes.twangle.core.designsystem.NAV_MARK_WIDTH
 import io.github.klaboukes.twangle.core.designsystem.NavMark
 import io.github.klaboukes.twangle.core.designsystem.PressIndication
 import io.github.klaboukes.twangle.core.designsystem.over
+import io.github.klaboukes.twangle.core.designsystem.stageEdge
 import io.github.klaboukes.twangle.core.designsystem.steadySafeDrawing
 import kotlin.math.min
 
@@ -167,7 +168,8 @@ fun AppNavigationBar(
     destinations: List<Destination> = Destination.entries,
     onReselect: (Destination) -> Unit = {},
 ) {
-    val background = MaterialTheme.colorScheme.background
+    // The stage's colour at its far edge, where the bar is (Phase 97): the plain background would show as a lighter band.
+    val background = stageEdge(MaterialTheme.colorScheme)
     val tint = LocalScreenTint.current
     Row(
         modifier
@@ -216,7 +218,7 @@ fun AppNavigationRail(
     onReselect: (Destination) -> Unit = {},
     gear: (@Composable () -> Unit)? = null,
 ) {
-    val background = MaterialTheme.colorScheme.background
+    val background = stageEdge(MaterialTheme.colorScheme)
     val tint = LocalScreenTint.current
     Box(
         modifier

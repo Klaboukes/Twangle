@@ -54,13 +54,12 @@ class StylePaletteTest {
     }
 
     @Test
-    fun `controls' edges stand out from the background and the string buttons' names are in full ink`() = forEach { name, p, dark ->
+    fun `the muted outline stands out from the background and the string buttons' names are in full ink`() = forEach { name, p, dark ->
         val scheme = p.toColorScheme(dark)
+        // The lines that still use it (the drone button's divider, the 12th-fret check's pegs); the buttons'
+        // own edges are soft since Phase 97 (SoftFaceTest).
         assertContrast("$name control outline", controlOutline(scheme), p.background, AA_MARKS)
-        val fill = stringChipFill(scheme)
-        // The edge is drawn over the fill's rim, so it must stand out where the fill meets the background.
-        assertContrast("$name string button edge", controlOutline(scheme).compositeOver(fill), p.background, AA_MARKS)
-        assertContrast("$name string button name", scheme.onSurface, fill, AA_TEXT)
+        assertContrast("$name string button name", scheme.onSurface, stringChipFill(scheme), AA_TEXT)
     }
 
     @Test
