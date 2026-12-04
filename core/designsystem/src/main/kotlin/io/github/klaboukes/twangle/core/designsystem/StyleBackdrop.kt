@@ -56,11 +56,11 @@ fun StyleBackdrop(modifier: Modifier = Modifier, tint: ScreenTint? = LocalScreen
     val edge = stageEdge(scheme)
     val grainInk = scheme.onSurface
     val grainAlpha = if (scheme.isLightGround) GRAIN_ON_LIGHT else GRAIN_ON_DARK
-    val grain = remember { grainTile() }
+    val grain = remember(flat) { if (flat) null else grainTile() }
     Spacer(
         modifier.drawWithCache {
             val depth = if (flat) null else depthPaint(size.width, size.height, centre, middle, edge)
-            val specks = if (flat) null else grainPaint(grain, grainInk, grainAlpha)
+            val specks = grain?.let { grainPaint(it, grainInk, grainAlpha) }
             // Whole pixels per speck, so the grain stays crisp.
             val speck = (density * GRAIN_SPECK_DP).roundToInt().coerceAtLeast(1).toFloat()
             onDrawBehind {
