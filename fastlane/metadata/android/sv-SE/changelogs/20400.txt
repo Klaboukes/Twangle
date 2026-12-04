@@ -1,0 +1,7 @@
+Stämmare och metronom för gitarr, bas, ukulele och fiol. Ingen reklam. Offline.
+
+- Det gröna för stämd blir djupare ju närmare mitten nålen kommer.
+- En lugnare linjal över mätaren, med strängens ton markerad och korsförtecken som svarta tangenter.
+- Liggande står mätaren bredvid knapparna.
+- Klocka: telefonens utseende, välj vad du stämmer, slag per takt på metronomen.
+- Bättre i delad skärm och popup-fönster.

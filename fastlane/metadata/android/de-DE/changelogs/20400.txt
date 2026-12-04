@@ -1,0 +1,7 @@
+Stimmgerät und Metronom für Gitarre, Bass, Ukulele, Geige. Werbefrei. Offline.
+
+- Das Grün für gestimmt wird kräftiger, je näher die Nadel der Mitte kommt.
+- Ein ruhigeres Lineal über der Anzeige, mit markiertem Ton der Saite und erhöhten Tönen als schwarze Tasten.
+- Im Querformat steht die Anzeige neben den Bedienelementen.
+- Uhr: das Aussehen des Handys, wählen, was du stimmst, Schläge pro Takt beim Metronom.
+- Besser im Splitscreen und in Pop-up-Fenstern.
