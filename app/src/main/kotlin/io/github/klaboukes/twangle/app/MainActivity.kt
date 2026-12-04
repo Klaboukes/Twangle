@@ -123,6 +123,7 @@ class MainActivity : AppCompatActivity() {
         // What a 2.0 test build saved for a setting that went before release (the 12th-fret check's switch).
         container.save { forgetDroppedSettings() }
         takeLensLook(intent)
+        keepClearOfUnreportedBars()
         setContent {
             // Nothing is drawn for the few milliseconds until the settings are read, so the app
             // never flashes the wrong theme. The opening screen covers that gap.
