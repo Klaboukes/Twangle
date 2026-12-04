@@ -1,0 +1,7 @@
+Stemmer og metronom for gitar, bass, ukulele og fiolin. Ingen reklame. Offline.
+
+- Grønnfargen for stemt blir dypere jo nærmere nålen kommer midten.
+- En roligere linjal over måleren, med strengens tone markert og kryss som svarte tangenter.
+- Liggende står måleren ved siden av knappene.
+- Klokke: telefonens utseende, velg hva du stemmer, slag i takten på metronomen.
+- Bedre i delt skjerm og popup-vinduer.

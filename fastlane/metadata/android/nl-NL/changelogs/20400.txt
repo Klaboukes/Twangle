@@ -1,0 +1,7 @@
+Stemmer en metronoom voor gitaar, bas, ukelele en viool. Geen reclame. Offline.
+
+- Het groen van zuiver wordt dieper naarmate de naald het midden nadert.
+- Een rustiger liniaal boven de meter, met de toon van de snaar gemarkeerd en kruizen als zwarte toetsen.
+- Liggend staat de meter naast de knoppen.
+- Horloge: de look van de telefoon, kies wat je stemt, tellen per maat bij de metronoom.
+- Beter in gesplitst scherm en pop-upvensters.

@@ -1,0 +1,7 @@
+Accordeur et métronome : guitare, basse, ukulélé, violon. Sans pub. Hors ligne.
+
+- Le vert de l'accord juste s'intensifie à mesure que l'aiguille approche du centre.
+- Une règle plus calme au-dessus de l'affichage, avec la note de la corde marquée et les dièses en touches noires.
+- À l'horizontale, l'affichage se place à côté des commandes.
+- Montre : l'apparence du téléphone, choix de ce que vous accordez, temps par mesure au métronome.
+- Mieux en écran partagé et en fenêtre pop-up.

@@ -1,0 +1,7 @@
+Stroik do gitary, basu, ukulele i skrzypiec, plus metronom. Bez reklam. Offline.
+
+- Zielony kolor nastrojenia pogłębia się, gdy wskazówka zbliża się do środka.
+- Spokojniejsza linijka nad wskaźnikiem, z zaznaczonym dźwiękiem struny i krzyżykami jako czarnymi klawiszami.
+- W poziomie wskaźnik stoi obok przycisków.
+- Zegarek: wygląd telefonu, wybór, co stroisz, metrum w metronomie.
+- Lepsze działanie na podzielonym ekranie i w oknach wyskakujących.

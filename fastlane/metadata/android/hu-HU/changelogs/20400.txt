@@ -1,0 +1,7 @@
+Gitár-, basszus-, ukulele- és hegedűhangoló metronómmal. Nincs reklám. Offline.
+
+- A tiszta hang zöldje egyre mélyebb, ahogy a mutató a középhez közelít.
+- Nyugodtabb skála a kijelző fölött: a húr hangja jelölve, a keresztek fekete billentyűként.
+- Fekvő helyzetben a kijelző a gombok mellett van.
+- Óra: a telefon megjelenése, válaszd ki, mit hangolsz, ütemmutató a metronómban.
+- Jobb osztott képernyőn és előugró ablakban.
