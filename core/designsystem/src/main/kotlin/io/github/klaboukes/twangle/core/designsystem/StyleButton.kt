@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.painterResource
@@ -35,9 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 
 /*
- * Twangle's one button for an icon (Phase 63, docs/architecture/ui.md *Shared controls*): a round,
- * see-through face on the background (the surface at 45 % behind a thin outline in the muted colour, 3:1
- * against the background since Phase 65, [controlOutline]), picked ones in the container colour with a
+ * Twangle's one button for an icon (Phase 63, docs/architecture/ui.md *Shared controls*): a round soft
+ * face on the background (Phase 97, SoftFace.kt: an opaque fill with a soft edge; until then the surface at
+ * 45 % behind a thin outline in the muted colour, [controlOutline]), picked ones in the container colour with a
  * 2 dp accent outline, a screen's main action filled in the accent. Every one shows Twangle's press
  * effect ([pressFeedback]). It began as the metronome's buttons (docs/design/1.x/metronome-nav-preview.html);
  * the instrument button, Chords' and Capo's ‹ ›, Ear training's ▶, the top row's buttons ([TopBarButton])
@@ -52,12 +51,12 @@ class ButtonLook(val shape: Shape, private val scheme: ColorScheme, private val 
     /** A button's face ([StyleButton]): a circle (1.1's Contemporary; 2.0 has one look). */
     val buttonShape: Shape = CircleShape
 
-    /** A see-through button's backing; [picked] ones in the container colour. */
-    fun fill(picked: Boolean = false): Color = if (picked) scheme.primaryContainer else scheme.surface.copy(alpha = BACKING_ALPHA)
+    /** A button's fill: the soft face's ([softFill], opaque since Phase 97); [picked] ones in the container colour. */
+    fun fill(picked: Boolean = false): Color = if (picked) scheme.primaryContainer else softFill(scheme)
 
-    /** A see-through button's outline: muted ([controlOutline]), [picked] ones 2 dp in the accent. */
+    /** A button's edge: the soft face's ([softEdge]; Phase 65's muted outline until Phase 97), [picked] ones 2 dp in the accent. */
     fun outline(picked: Boolean = false): BorderStroke =
-        if (picked) BorderStroke(2.dp * lines, scheme.primary) else BorderStroke(1.dp * lines, controlOutline(scheme))
+        if (picked) BorderStroke(2.dp * lines, scheme.primary) else softEdge(scheme, lines)
 
     private val lines: Float get() = if (highContrast) HIGH_CONTRAST_LINES else 1f
 
@@ -212,24 +211,19 @@ private val STEPPER_ICON = 20.dp
 /** A [StyleButton]'s face by default: a whole touch area. */
 val STYLE_BUTTON_FACE = 48.dp
 
-private const val BACKING_ALPHA = 0.45f
-
 private const val DISABLED_ALPHA = 0.38f
 
 /**
  * The resting outline of a see-through control in [scheme] (Phase 65): the muted colour, strong enough
  * to stand 3:1 against the background, light and dark (WCAG's rule for a control's edge, checked in
  * StylePaletteTest). A light ground needs more of it than a dark one: 80 % in light (Ink's light muted
- * at 1.1's 75 % gave 2.97:1), 60 % in dark. The buttons ([ButtonLook.outline]) and the string buttons use it.
- * In the high-contrast look ([isHighContrast], Phase 86) it is the ink in full.
+ * at 1.1's 75 % gave 2.97:1), 60 % in dark. The buttons and the string buttons drew it until Phase 97 gave them
+ * a soft edge ([softEdge]); a line that must still be seen on the stage uses it (the drone button's divider, the
+ * 12th-fret check's pegs). In the high-contrast look ([isHighContrast], Phase 86) it is the ink in full.
  */
 fun controlOutline(scheme: ColorScheme): Color {
     if (scheme.isHighContrast) return scheme.onSurface
-    val light = scheme.background.luminance() >= LIGHT_GROUND
-    return scheme.onSurfaceVariant.copy(alpha = if (light) MUTED_OUTLINE_LIGHT else MUTED_OUTLINE_DARK)
+    return scheme.onSurfaceVariant.copy(alpha = if (scheme.isLightGround) MUTED_OUTLINE_LIGHT else MUTED_OUTLINE_DARK)
 }
-
-/** A background at least this bright (relative luminance) is a light one. */
-private const val LIGHT_GROUND = 0.2f
 private const val MUTED_OUTLINE_LIGHT = 0.8f
 private const val MUTED_OUTLINE_DARK = 0.6f

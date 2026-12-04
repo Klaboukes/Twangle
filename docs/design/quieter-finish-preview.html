@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>Twangle: a quieter finish (rough mock-up, Phase 97)</title>
+<!--
+  Rough mock-up, 2026-12-04, the owner's picks after three rounds (Phase 97). Kept and built: soft fills instead of
+  hairline outlines (steady: they never take the tuner's amber or green), a stage with depth, a fine grain, and the
+  resting tuner behind Android's microphone question at the first start.
+  Dropped: the icon's harmonics colours, a "twang" of the ruler's line, a second colour in the Practice cards'
+  pictures and colours in the chord chart (no meaning, so distracting), a floating navigation bar, the note's colour
+  as a light, bigger card pictures, thin big numbers.
+  Left: 2.4.0. Right: proposed. Dark only; the app's light and high-contrast forms were decided while building
+  (docs/architecture/ui-meter-and-styles.md, *Visual styles*).
+-->
+<style>
+@font-face{font-family:Nunito;src:url(../../core/designsystem/src/main/res/font/nunito.ttf);font-weight:200 900}
+@font-face{font-family:Signs;src:url(../../core/designsystem/src/main/res/font/music_signs.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEE;color:#14181D;font:15px/1.45 Nunito,system-ui,sans-serif}
+header{padding:22px 28px 6px;max-width:1100px}
+h1{font-size:24px;margin:0 0 4px;font-weight:800}
+h2{font-size:18px;margin:0 0 2px;font-weight:800}
+p{margin:0 0 8px}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #d5d9de;padding:10px 28px;display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center}
+.bar label{display:flex;gap:7px;align-items:center;font-weight:700;cursor:pointer}
+.bar input{width:18px;height:18px}
+.bar .grp{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#59626e;margin-right:-10px}
+.bar select{font:inherit;font-weight:700;padding:4px 8px;border-radius:8px}
+.bar button{font:inherit;font-weight:700;padding:6px 14px;border-radius:18px;border:1px solid #9aa2ad;background:#f4f5f7;cursor:pointer}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(650px,1fr));gap:34px 28px;padding:22px 28px 60px}
+section>p{max-width:640px;color:#3a424d}
+.pair{display:flex;gap:28px;margin-top:12px}
+.pair>div>small{display:block;text-align:center;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#59626e;margin-bottom:6px}
+
+/* ---- the phone, today's Ink dark ---- */
+.phone{width:300px;height:640px;border-radius:36px;border:6px solid #2B3039;position:relative;overflow:hidden;
+  font-family:Nunito,sans-serif;color:#EEF1F5;background:#0E1116;flex:none;user-select:none}
+.stage,.tint{position:absolute;inset:0}
+.stage{background:#0E1116}
+.tint{background:var(--tone,transparent);opacity:calc(var(--p,0)*.14)}
+.grain,.big{display:none}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 16px 0}
+.top{display:flex;align-items:center;justify-content:space-between;height:40px;flex:none}
+.top b{font-size:17px;font-weight:700}
+.btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
+  border:1px solid rgba(168,176,188,.6);background:#12161C;color:#EEF1F5}
+.btn.ghost{visibility:hidden}
+.btn.fill{background:#5FC4FF;color:#0E1116;border-color:#5FC4FF}
+.chip{align-self:center;margin-top:8px;padding:6px 14px;border-radius:18px;font-size:13px;font-weight:600;
+  background:#171B22;border:1px solid #262C35}
+.nav{margin:auto -16px 0;height:62px;display:flex;justify-content:space-around;align-items:center;flex:none;
+  font-size:11px;font-weight:600;color:#A8B0BC}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;padding-bottom:9px}
+.nav .on{color:#5FC4FF}
+.nav .on::after{content:"";position:absolute;bottom:0;width:20px;height:4px;border-radius:2px;background:#5FC4FF}
+.only-new{display:none}
+
+/* tuner */
+.glow{position:absolute;left:30px;top:150px;width:240px;height:240px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(61,220,132,.34),rgba(61,220,132,0) 66%)}
+.word{text-align:center;font-size:26px;font-weight:700;height:36px;margin-top:6px}
+.sub{text-align:center;font-size:14px;color:#A8B0BC;height:20px}
+.strum{display:flex;justify-content:flex-end;margin-top:auto;padding-right:14px}
+.pegs{display:flex;justify-content:space-between;margin:10px 0 4px}
+.peg{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;
+  border:1px solid rgba(168,176,188,.6);background:#171B22;position:relative}
+.peg sub{font-size:9px;vertical-align:baseline;position:relative;top:4px;left:1px}
+.peg i{position:absolute;inset:-4px;border-radius:50%;border:2px solid #FFB648;opacity:0}
+
+/* metronome */
+.tempo{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:0 6px}
+.tempo b{font-size:84px;font-weight:800;line-height:1}
+.unit{text-align:center;color:#A8B0BC;font-size:13px;margin-top:4px}
+.beats{display:flex;justify-content:space-around;align-items:center;height:96px;margin:8px 30px 0}
+.beat{width:8px;height:60px;border-radius:4px;background:#3A3F47;transition:background .12s,box-shadow .12s}
+.beat:first-child{height:84px}
+.beat.lit{background:#5FC4FF;box-shadow:0 0 26px 8px rgba(95,196,255,.16)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.seg{display:flex;margin-top:14px;border:1px solid rgba(168,176,188,.6);border-radius:22px;overflow:hidden;background:#12161C}
+.seg span{flex:1;text-align:center;padding:9px 0;font-size:13px;font-weight:600;border-left:1px solid rgba(168,176,188,.6)}
+.seg span:first-child{border-left:0}
+.seg .sel{background:#2F4A63}
+.pill{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;
+  border:1px solid rgba(168,176,188,.6);background:#12161C;margin:12px 0 4px}
+.pill.go{background:#5FC4FF;border-color:#5FC4FF;color:#0E1116}
+
+/* practice */
+.last{display:flex;align-items:center;gap:14px;padding:8px 8px 10px;font-size:15px}
+.last small{display:block;color:#A8B0BC;font-size:11px}
+.last svg:last-child{margin-left:auto;color:#A8B0BC}
+.card{display:flex;align-items:center;gap:14px;height:72px;padding:0 14px;margin-bottom:9px;border-radius:22px;
+  background:#171B22;border:1px solid #262C35}
+.card b{display:block;font-size:17px;font-weight:700}
+.card span{font-size:11.5px;color:#A8B0BC;white-space:nowrap}
+.pic{width:44px;height:44px;flex:none}
+
+/* chords */
+.pick{flex:1;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:600;
+  border:1px solid rgba(168,176,188,.6);background:#12161C}
+
+/* microphone */
+.mic{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:0 10px 30px}
+.mic h3{font-size:21px;font-weight:700;margin:0;line-height:1.25}
+.mic span{color:#A8B0BC;font-size:14px}
+.disc{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;color:#5FC4FF;
+  background:radial-gradient(circle,#2F4A63 0 42%,rgba(47,74,99,.5) 43%,rgba(47,74,99,0) 70%)}
+.mic .pill{flex:none;width:210px}
+
+/* first start: Android's question over the app */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+[data-screen=first] .scr,[data-screen=first] .stage{filter:blur(2.2px)}
+.dlg{position:absolute;left:8px;right:8px;bottom:8px;border-radius:26px;background:#23262C;padding:18px 16px 12px;text-align:center;
+  font-family:system-ui,sans-serif;color:#E6E8EC;font-size:15px}
+.dlg p{margin:8px 0 14px;line-height:1.3}
+.dlg div{background:#343943;border-radius:6px;padding:13px 0;margin-top:3px;font-size:14px;color:#A8C7FA}
+.dlg div:first-of-type{border-radius:18px 18px 6px 6px}.dlg div:last-of-type{border-radius:6px 6px 18px 18px}
+.prompt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:0 16px}
+.prompt h3{font-size:22px;font-weight:300;margin:0;line-height:1.25}
+.prompt span{color:#A8B0BC;font-size:14.5px;line-height:1.4}
+.prompt small{color:#A8B0BC;font-size:12.5px}
+.prompt .pill{flex:none;padding:0 26px;margin:0}
+
+/* ---- new, round 2 ---- */
+/* fine grain */
+body.g1 .new .grain{display:block;position:absolute;inset:0;opacity:.09;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.2 0 0 0 -.75'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ---- idea 3: a stage with depth ---- */
+body.on3 .new .stage{background:radial-gradient(130% 76% at 50% 30%,#19212F 0%,#0F131B 54%,#07090D 100%)}
+
+/* ---- idea 2: soft fills instead of hairline outlines ---- */
+body.on2 .new .btn:not(.fill),body.on2 .new .peg,body.on2 .new .pill:not(.go),body.on2 .new .pick,body.on2 .new .chip{
+  border-color:transparent;background:#21252C;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 14px rgba(0,0,0,.34)}
+body.on2 .new .btn.fill,body.on2 .new .pill.go{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px rgba(95,196,255,.18)}
+body.on2 .new .seg{border-color:transparent;background:#1B1F26;padding:3px}
+body.on2 .new .seg span{border-left-color:transparent;border-radius:18px;padding:6px 0}
+body.on2 .new .seg .sel{background:#34536F;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 10px rgba(0,0,0,.4)}
+body.on2 .new .card{border-color:transparent;background:#1C2027;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 18px rgba(0,0,0,.3)}
+
+/* ---- idea 1: harmonics inside ---- */
+body.on1 .new .only-new{display:block}
+body.on1 .new .only-old{display:none}
+</style>
+</head>
+<body class="on2 on3 g1">
+<header>
+  <h1>A face of its own</h1>
+  <p>Rough mock-up, dark only. Left is 2.4.0, right is the proposal the owner picked after three rounds (Phase 97); switch each idea on and off.</p>
+</header>
+<div class="bar">
+  <span class="grp">Kept</span>
+  <label><input type="checkbox" data-on="on2" checked>Soft fills</label>
+  <label><input type="checkbox" data-on="on3" checked>Stage with depth</label>
+  <label><input type="checkbox" data-on="g1" checked>Fine grain</label>
+  <select id="pal" hidden><option value="none" selected>Blue only</option></select>
+</div>
+<main>
+  <section><h2>Tuner</h2>
+    <p>Filled buttons, chip and string buttons with a soft lift, on a stage with depth and a fine grain. The fills stay the same grey while the screen turns amber and green. The meter, the layout and the glow are untouched.</p>
+    <div class="pair" data-screen="tuner"></div></section>
+  <section><h2>Practice</h2>
+    <p>Filled cards. The pictures stay in the one blue (the owner, 2026-12-04: no second colour).</p>
+    <div class="pair" data-screen="practice"></div></section>
+  <section><h2>Chords</h2>
+    <p>The chart stays as today (the owner, 2026-12-04: colours without a meaning distract there). Only the picker changes.</p>
+    <div class="pair" data-screen="chords"></div></section>
+  <section><h2>Metronome</h2>
+    <p>Filled controls with a soft lift, and the segmented switch’s pick as a raised pill.</p>
+    <div class="pair" data-screen="metronome"></div></section>
+  <section><h2>First start</h2>
+    <p>Today the tuner's place holds an explanation with its own button while Android asks its question over it, so half a blurred text shows. Proposed: the resting tuner is behind the question, and "While using the app" just lets it start. The explanation stays for a player who says no.</p>
+    <div class="pair" data-screen="first"></div></section>
+</main>
+<script>
+const C={bg:'#0E1116',ink:'#EEF1F5',muted:'#A8B0BC',accent:'#5FC4FF',green:'#3DDC84',amber:'#FFB648',pink:'#F48FB1'};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return 'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(',')+')'};
+const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const ic=(d,s=20,w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  focus:'<path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
+  vib:'<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/>',
+  strum:'<path d="M7 5v9M11 5v9M15 5v9M19 5v9M5 17c5 3 10 3 15 0"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>', next:'<path d="M9 5l7 7-7 7"/>', down:'<path d="M6 9l6 6 6-6"/>',
+  tune:'<path d="M4 16a8 8 0 0 1 16 0M12 16l4-6"/>', metro:'<path d="M9 4h6l3 16H6zM12 16l5-9"/>',
+  grid:'<path d="M6 5h12v14H6zM10 5v14M14 5v14M6 10h12M6 15h12"/>', tap:'<path d="M9 4v10M13 4v10M6 14c0 4 3 6 6 6s6-2 6-6M5 21h14"/>',
+  stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'
+};
+const nav=on=>`<div class="nav">${[['tune','Tune'],['metro','Metronome'],['grid','Practice']].map(([k,n],i)=>`<div class="${i==on?'on':''}">${ic(I[k],22)}${n}</div>`).join('')}</div>`;
+const shell=inner=>`<div class="stage"></div><div class="tint"></div><div class="grain"></div>${inner}`;
+
+/* The icon's figure: a string's first three harmonics, see-through, each overlap with a colour of its own. */
+let uid=0;
+function harmonics(w){
+  const id='h'+(uid++), L=200, amps=[76,38,25.3], sign=[1,-1,1], col=['#FFB648','#5FC4FF','#3DDC84'], op=[.85,.78,.95];
+  const path=n=>{let d='M0 0';for(let i=1;i<=60;i++){const x=L*i/60;d+=`L${x.toFixed(1)} ${(-sign[n]*amps[n]*Math.sin((n+1)*Math.PI*x/L)).toFixed(1)}`}return d+'Z'};
+  const p=[0,1,2].map(path);
+  return `<svg width="${w}" viewBox="-6 -84 212 132"><defs>
+    <clipPath id="${id}a"><path d="${p[0]}"/></clipPath><clipPath id="${id}b"><path d="${p[1]}"/></clipPath>
+    <clipPath id="${id}ab"><path d="${p[1]}" clip-path="url(#${id}a)"/></clipPath></defs>
+    <path d="${p[0]}" fill="${col[0]}" opacity="${op[0]}"/><path d="${p[1]}" fill="${col[1]}" opacity="${op[1]}"/>
+    <path d="${p[1]}" fill="#DBFADB" clip-path="url(#${id}a)"/>
+    <path d="${p[2]}" fill="${col[2]}" opacity="${op[2]}"/>
+    <path d="${p[2]}" fill="#A6FAFF" clip-path="url(#${id}b)"/><path d="${p[2]}" fill="#F48FB1" clip-path="url(#${id}ab)"/></svg>`;
+}
+
+/* ---------- tuner ---------- */
+function dial(){
+  const cx=150,cy=158,R=128,pt=(c,r)=>{const a=c/50*Math.PI/2;return [(cx+r*Math.sin(a)).toFixed(1),(cy-r*Math.cos(a)).toFixed(1)]};
+  let s=`<path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="#4A515C" stroke-width="2"/>`;
+  for(let c=-50;c<=50;c+=5){ if(!c)continue; const big=c%10==0,[x1,y1]=pt(c,R-4),[x2,y2]=pt(c,R-(big?17:11));
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#EEF1F5" stroke-opacity="${big?1:.5}" stroke-width="${big?2.1:1.3}" stroke-linecap="round"/>`;
+    if(big){const [x,y]=pt(c,R-31);s+=`<text x="${x}" y="${+y+4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#EEF1F5" fill-opacity=".8">${Math.abs(c)}</text>`}}
+  for(let c=-4;c<=4;c++){ if(!c)continue; const [x1,y1]=pt(c,R-4),[x2,y2]=pt(c,R-9);
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#EEF1F5" stroke-opacity=".5" stroke-width=".8"/>`}
+  const [zx1,zy1]=pt(-5,R),[zx2,zy2]=pt(5,R);
+  s+=`<path class="zone" d="M${zx1} ${zy1}A${R} ${R} 0 0 1 ${zx2} ${zy2}" fill="none" stroke="#8D96A3" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<line class="zone" x1="${cx}" y1="${cy-R-5}" x2="${cx}" y2="${cy-R+14}" stroke="#8D96A3" stroke-width="2.6" stroke-linecap="round"/>`;
+  s+=`<g class="needle"><polygon points="${cx-1.9},${cy+8} ${cx+1.9},${cy+8} ${cx+.6},${cy-R+9} ${cx-.6},${cy-R+9}"/></g>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="6" fill="#EEF1F5"/><circle cx="${cx}" cy="${cy}" r="2.2" fill="#0E1116"/>`;
+  s+=`<text x="12" y="178" font-family="Signs" font-size="17" fill="#A8B0BC">♭</text><text x="279" y="178" font-family="Signs" font-size="17" fill="#A8B0BC">♯</text>`;
+  return `<svg width="300" height="184" viewBox="0 0 300 184" style="margin:0 -16px;overflow:visible">${s}</svg>`;
+}
+const RX=[40,95,150,205,260];
+function ruler(){
+  const names=['D','D♯','E','F','F♯'];
+  let s=names.map((n,i)=>i==2?`<text x="150" y="42" text-anchor="middle" font-size="40" font-weight="800" fill="#EEF1F5" class="note">E</text>`
+    :`<text x="${RX[i]}" y="40" text-anchor="middle" font-size="${n.length>1?15:18}" fill="#A8B0BC" fill-opacity="${n.length>1?.55:.9}">${n[0]}${n[1]?'<tspan font-family="Signs" font-size="11" dy="-4">♯</tspan>':''}</text>`).join('');
+  s+=`<path class="line" d="M12 58H288" fill="none" stroke="#3A414C" stroke-width="1.6" stroke-linecap="round"/>`;
+  s+=RX.map((x,i)=>`<line class="tick" data-x="${x}" x1="${x}" x2="${x}" y1="${i%2?52:48}" y2="58" stroke="#A8B0BC" stroke-opacity="${i%2?.5:.9}" stroke-width="1.5"/>`).join('');
+  s+=`<polygon class="ptr" points="150,62 144,71 156,71" opacity="0"/>`;
+  return `<svg width="300" height="76" viewBox="0 0 300 76" style="margin:14px -16px 0;overflow:visible">${s}</svg>`;
+}
+const tuner=()=>shell(`<div class="glow"></div><div class="scr">
+  <div class="top"><div class="btn">${ic(I.gear,19,1.5)}</div><b>Tune</b><div class="btn">${ic(I.focus)}</div></div>
+  <div class="chip">Guitar · Standard ▾</div>${ruler()}${dial()}
+  <div class="word"></div><div class="sub"></div>
+  <div class="strum"><div class="btn">${ic(I.strum)}</div></div>
+  <div class="pegs">${['E2','A2','D3','G3','B3','E4'].map((p,i)=>`<div class="peg">${i?'':'<i></i>'}<span>${p[0]}<sub>${p[1]}</sub></span></div>`).join('')}</div>
+  ${nav(0)}</div>`);
+
+/* ---------- metronome ---------- */
+function tempoRuler(){
+  let s='';for(let i=-22;i<=22;i++){const x=150+i*6,big=i%5==0,fade=1-Math.pow(Math.abs(i)/23,3);
+    if(i)s+=`<line x1="${x}" x2="${x}" y1="${big?24:34}" y2="46" stroke="#A8B0BC" stroke-opacity="${(big?.9:.4)*fade}" stroke-width="${big?1.8:1.4}" stroke-linecap="round"/>`}
+  s+=`<line x1="150" x2="150" y1="20" y2="47" stroke="#5FC4FF" stroke-width="3" stroke-linecap="round"/>`;
+  s+=[[-10,110],[10,130]].map(([i,n])=>`<text x="${150+i*6}" y="12" text-anchor="middle" font-size="11" fill="#A8B0BC">${n}</text>`).join('');
+  return `<svg width="300" height="50" viewBox="0 0 300 50" style="margin:16px -16px 0">${s}</svg>`;
+}
+const metronome=()=>shell(`<div class="scr">
+  <div class="top"><div class="btn">${ic(I.gear,19,1.5)}</div><b>Metronome</b><div class="btn ghost"></div></div>
+  <div class="tempo"><div class="btn">${ic('<path d="M7 12h10"/>')}</div><b>120</b><div class="btn">${ic('<path d="M7 12h10M12 7v10"/>')}</div></div>
+  <div class="unit">beats per minute · Allegro</div>${tempoRuler()}
+  <div class="beats"><div class="beat"></div><div class="beat"></div><div class="beat"></div><div class="beat"></div></div>
+  <div class="row" style="padding:0 6px"><div class="btn">${ic(I.vib)}</div><div class="btn">${ic(I.mic)}</div></div>
+  <div class="seg">${['2/4','3/4','4/4','5/4','6/8','7/8'].map(m=>`<span class="${m=='4/4'?'sel':''}">${m}</span>`).join('')}</div>
+  <div class="row"><div class="pill">${ic(I.tap,18)}Tap the beat</div><div class="pill go">${ic(I.stop,18)}Stop</div></div>
+  ${nav(1)}</div>`);
+
+/* ---------- practice ---------- */
+const g44=(inner)=>`<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const fretGrid='M10 8h24M10 8v28M18 8v28M26 8v28M34 8v28M10 17h24M10 26h24';
+const earPath='M15 33c-5-3-7-9-7-14a9.5 9.5 0 0 1 19 0c0 5-4 6-5 9s-1 8-5 8c-3 0-4-2-3-4';
+const PIC={
+  Chords:[`<path d="${fretGrid}" stroke="#5FC4FF" stroke-width="2"/><g fill="#5FC4FF"><circle cx="26" cy="12.5" r="3.4"/><circle cx="18" cy="21.5" r="3.4"/><circle cx="10" cy="21.5" r="3.4"/></g>`,
+          `<path d="${fretGrid}" stroke="#A8B0BC" stroke-opacity=".7" stroke-width="1.6"/><circle cx="26" cy="12.5" r="4.6" fill="#5FC4FF"/><circle cx="18" cy="21.5" r="4.6" fill="#FFB648"/><circle cx="10" cy="30.5" r="4.6" fill="#F48FB1"/>`],
+  Scales:[`<path d="M5 11h34M5 19h34M5 27h34M5 35h34M14 8v30M24 8v30M34 8v30" stroke="#5FC4FF" stroke-width="2"/><g fill="#5FC4FF"><circle cx="9" cy="35" r="3"/><circle cx="19" cy="27" r="3"/><circle cx="29" cy="19" r="3"/><circle cx="38" cy="11" r="3"/></g>`,
+          `<path d="M5 11h34M5 19h34M5 27h34M5 35h34M14 8v30M24 8v30M34 8v30" stroke="#A8B0BC" stroke-opacity=".7" stroke-width="1.6"/><circle cx="9" cy="35" r="4.6" fill="#FFB648" fill-opacity=".9"/><circle cx="19" cy="27" r="4.6" fill="#5FC4FF" fill-opacity=".9"/><circle cx="29" cy="19" r="4.6" fill="#F48FB1" fill-opacity=".85"/><circle cx="38" cy="11" r="4.6" fill="#FFB648" fill-opacity=".9"/>`],
+  Capo:[`<path d="${fretGrid}" stroke="#5FC4FF" stroke-width="2"/><rect x="5" y="13" width="34" height="8" rx="4" fill="#5FC4FF"/>`,
+        `<path d="${fretGrid}" stroke="#A8B0BC" stroke-opacity=".7" stroke-width="1.6"/><rect x="4" y="12" width="36" height="10" rx="5" fill="#FFB648" fill-opacity=".88"/>`],
+  'Ear training':[`<path d="${earPath}M32 12a12 12 0 0 1 0 17M37 8a18 18 0 0 1 0 25" stroke="#5FC4FF" stroke-width="2"/>`,
+        `<path d="${earPath}" stroke="#5FC4FF" stroke-width="2.4"/><path d="M32 12a12 12 0 0 1 0 17" stroke="#FFB648" stroke-width="2.6"/><path d="M37 8a18 18 0 0 1 0 25" stroke="#F48FB1" stroke-width="2.6"/>`],
+  'Pitch trail':[`<path d="M5 18h12M5 22h9M5 26h12M14 22c4 0 3-9 6-9s4 18 7 18 3-13 6-13 2 4 6 4" stroke="#5FC4FF" stroke-width="2"/>`,
+        `<rect x="4" y="16" width="36" height="12" rx="6" fill="#5FC4FF" fill-opacity=".34"/><path d="M5 22c6 0 7-9 11-9s5 18 9 18 4-13 7-13 3 4 7 4" stroke="#FFB648" stroke-width="2.6"/>`]
+};
+const grid2=d=>`<path d="${d}" stroke="#A8B0BC" stroke-opacity=".7" stroke-width="1.6"/>`, f=(n,o=1)=>`style="fill:var(--c${n});fill-opacity:${o}"`, k=n=>`style="stroke:var(--c${n})" stroke-width="2.5"`;
+PIC.Chords[1]=grid2(fretGrid)+`<circle cx="26" cy="12.5" r="4.6" ${f(1)}/><circle cx="18" cy="21.5" r="4.6" ${f(2)}/><circle cx="10" cy="30.5" r="4.6" ${f(3)}/>`;
+PIC.Scales[1]=grid2('M5 11h34M5 19h34M5 27h34M5 35h34M14 8v30M24 8v30M34 8v30')+`<circle cx="9" cy="35" r="4.6" ${f(2)}/><circle cx="19" cy="27" r="4.6" ${f(1)}/><circle cx="29" cy="19" r="4.6" ${f(3)}/><circle cx="38" cy="11" r="4.6" ${f(2)}/>`;
+PIC.Capo[1]=grid2(fretGrid)+`<rect x="4" y="12" width="36" height="10" rx="5" ${f(2,.92)}/>`;
+PIC['Ear training'][1]=`<path d="${earPath}" ${k(1)}/><path d="M32 12a12 12 0 0 1 0 17" ${k(2)}/><path d="M37 8a18 18 0 0 1 0 25" ${k(3)}/>`;
+PIC['Pitch trail'][1]=`<rect x="4" y="16" width="36" height="12" rx="6" ${f(1,.3)}/><path d="M5 22c6 0 7-9 11-9s5 18 9 18 4-13 7-13 3 4 7 4" ${k(2)}/>`;
+const both=n=>`<div class="only-old">${g44(PIC[n][0])}</div><div class="only-new">${g44(PIC[n][1])}</div>`;
+const pic=n=>`<div class="pic"><div class="only-old">${g44(PIC[n][0])}</div><div class="only-new">${g44(PIC[n][1])}</div></div>`;
+const practice=()=>shell(`<div class="scr">
+  <div class="top"><div class="btn">${ic(I.gear,19,1.5)}</div><b>Practice</b><div class="btn ghost"></div></div>
+  <div class="last"><span style="color:#5FC4FF">${ic(I.grid,24)}</span><div><small>Last used</small>Chords · C major</div>${ic(I.next,18)}</div>
+  ${[['Chords','Every shape, left-handed too'],['Scales','With a drone to play along'],['Capo','Which fret for the key you want'],['Ear training','Hear a note, play it back'],['Pitch trail','How steady is your note?']]
+    .map(([n,l])=>`<div class="card">${pic(n)}<div><b>${n}</b><span>${l}</span></div><div class="big">${both(n)}</div></div>`).join('')}
+  ${nav(2)}</div>`);
+
+/* ---------- chords: A minor, x 0 2 2 1 0 ---------- */
+function chart(nw){
+  const X=i=>45+i*42, Y=k=>62+k*56, deg={A:'--root',C:'--third',E:'--fifth'};
+  const fill=n=>nw?`style="fill:var(${deg[n]})"`:'fill="#EEF1F5"', line=n=>nw?`style="stroke:var(${deg[n]})"`:'stroke="#EEF1F5"';
+  let s='';
+  for(let k=1;k<=4;k++)s+=`<line x1="45" x2="255" y1="${Y(k)}" y2="${Y(k)}" stroke="#6B7380" stroke-width="2"/>`;
+  for(let i=0;i<6;i++)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="62" y2="${Y(4)}" stroke="#8D96A3" stroke-width="2"/>`;
+  s+=`<line x1="42" x2="258" y1="60" y2="60" stroke="#EEF1F5" stroke-width="8" stroke-linecap="round"/>`;
+  s+=`<path d="M36 28l18 18M54 28L36 46" stroke="#EEF1F5" stroke-width="2.6" stroke-linecap="round"/>`;
+  [[1,'A'],[5,'E']].forEach(([i,n])=>s+=`<circle cx="${X(i)}" cy="37" r="9" fill="none" ${line(n)} stroke-width="3"/>`);
+  [[2,2,'2','E'],[3,2,'3','A'],[4,1,'1','C']].forEach(([i,k,f,n])=>
+    s+=`<circle cx="${X(i)}" cy="${Y(k)-28}" r="17" ${fill(n)}/><text x="${X(i)}" y="${Y(k)-21.5}" text-anchor="middle" font-size="19" font-weight="700" fill="#0E1116">${f}</text>`);
+  ['A','E','A','C','E'].forEach((n,j)=>s+=`<text x="${X(j+1)}" y="322" text-anchor="middle" font-size="19" font-weight="${nw||n=='A'?700:500}" ${nw?fill(n):`fill="${n=='A'?C.accent:C.muted}"`}>${n}</text>`);
+  return `<svg width="300" height="336" viewBox="0 0 300 336" style="margin:26px -16px 0">${s}</svg>`;
+}
+const chords=()=>shell(`<div class="scr">
+  <div class="top"><div class="btn">${ic(I.back)}</div><b>Chords</b><div class="btn ghost"></div></div>
+  <div class="row" style="margin-top:14px"><div class="pick">A minor ${ic(I.down,16)}</div><div class="btn fill" style="width:44px;height:44px">${ic(I.mic)}</div></div>
+  ${chart(false)}
+  ${nav(2)}</div>`);
+
+/* ---------- first start: Android's question over the app ---------- */
+const question=`<div class="veil"></div><div class="dlg">${ic(I.mic,22,1.6)}<p>Allow <b>Twangle</b> to record audio?</p><div>While using the app</div><div>Only this time</div><div>Don't allow</div></div>`;
+const first=nw=>nw?tuner()+question:shell(`<div class="scr">
+  <div class="top"><div class="btn">${ic(I.gear,19,1.5)}</div><b>Tune</b><div class="btn ghost"></div></div>
+  <div class="prompt"><span style="color:#5FC4FF">${ic(I.mic,26)}</span><h3>Twangle needs your microphone</h3>
+    <span>To tune, Twangle listens to your instrument. Sound is analysed on your device and never recorded or sent anywhere.</span>
+    <div class="pill go">Allow microphone</div><small>The metronome and the Practice tools work without the microphone.</small></div>
+  ${nav(0)}</div>`)+question;
+
+/* ---------- build ---------- */
+const SCREENS={tuner,metronome,practice,chords,first};
+document.querySelectorAll('.pair').forEach(p=>{
+  p.innerHTML=['Today',''].map((_,i)=>`<div><small>${i?'Proposed':'Today'}</small><div class="phone ${i?'new':''}">${SCREENS[p.dataset.screen](i)}</div></div>`).join('');
+});
+document.querySelectorAll('.bar input').forEach(c=>c.onchange=()=>document.body.classList.toggle(c.dataset.on,c.checked));
+// The colour sets for the drawings: three picture colours, and the chord's root, third and fifth. Green and amber stay the tuner's.
+const PAL={none:null,
+  blues:{c1:'#5FC4FF',c2:'#C4E8FF',c3:'#5FC4FF',root:'#5FC4FF',third:'#EEF1F5',fifth:'#EEF1F5'},
+  lilac:{c1:'#5FC4FF',c2:'#B7A4FF',c3:'#5FC4FF',root:'#B7A4FF',third:'#5FC4FF',fifth:'#5FC4FF'},
+  pastel:{c1:'#8CCBF2',c2:'#B9AEEA',c3:'#E7A9C6',root:'#8CCBF2',third:'#B9AEEA',fifth:'#E7A9C6'},
+  sand:{c1:'#5FC4FF',c2:'#E8D5B0',c3:'#5FC4FF',root:'#E8D5B0',third:'#5FC4FF',fifth:'#5FC4FF'}};
+const pal=document.getElementById('pal'), ask=new URLSearchParams(location.search);
+if(ask.get('pal'))pal.value=ask.get('pal');
+(pal.onchange=()=>{const c=PAL[pal.value];document.body.classList.toggle('on1',!!c);for(const k in c||{})document.body.style.setProperty('--'+(k[0]=='c'?k:k),c[k])})();
+// The resting tuner behind Android's question.
+document.querySelectorAll('[data-screen=first] .phone.new').forEach(ph=>{const w=ph.querySelector('.word');w.textContent='Play a string';w.style.cssText='color:#A8B0BC;font-size:18px';ph.querySelector('.needle').setAttribute('opacity',.3);ph.querySelector('.needle').setAttribute('fill','#EEF1F5')});
+
+/* ---------- motion: one demo reading for both tuners ---------- */
+const still=ask.get('t');          // ?t=4.5 holds one moment (for a still picture)
+let t0=performance.now();
+const tuners=[...document.querySelectorAll('[data-screen=tuner] .phone')].map(ph=>({ph,q:s=>ph.querySelector(s),ticks:[...ph.querySelectorAll('.tick')]}));
+const beats=[...document.querySelectorAll('[data-screen=metronome] .phone')].map(ph=>[...ph.querySelectorAll('.beat')]);
+function frame(now){
+  const t=still!==null?+still:((now-t0)/1000)%8;
+  const gone=1-sm((t-6)/.6), presence=sm((t-1)/.15)*gone, cents=-12*(1-sm((t-1.8)/1.8)), tuned=sm((t-3.3)/.4)*gone;
+  const tone=mix(C.amber,C.green,tuned), here=presence>.5;
+  for(const {ph,q,ticks} of tuners){
+    q('.tint').style.cssText=`--tone:${tone};--p:${presence}`;
+    q('.glow').style.opacity=tuned;
+    q('.needle').setAttribute('transform',`rotate(${cents/50*90*presence} 150 158)`);
+    q('.needle').setAttribute('fill',mix(C.ink,C.green,tuned)); q('.needle').setAttribute('opacity',.3+.7*presence);
+    ph.querySelectorAll('.zone').forEach(z=>z.setAttribute('stroke',mix('#8D96A3',C.green,tuned)));
+    q('.ptr').setAttribute('fill',tone); q('.ptr').setAttribute('opacity',presence);
+    q('.peg i').style.cssText=`border-color:${tone};opacity:${presence}`;
+    const w=q('.word'); w.textContent=!here?'Play a string':tuned>.5?'In tune':'Tighten'; w.style.color=!here?C.muted:tone; w.style.fontSize=here?'26px':'18px';
+    q('.sub').textContent=!here?'':tuned>.5?'0 cents':Math.round(-cents)+' cents flat';
+  }
+  const b=Math.floor((now/500)%4); beats.forEach(bs=>bs.forEach((e,i)=>e.classList.toggle('lit',i==b)));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

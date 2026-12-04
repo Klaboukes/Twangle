@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -165,6 +166,11 @@ fun TunerScreen(
     ReportShown(viewModel::setShown, viewModel::setInFront)
     val granted = mic.status == MicPermissionStatus.GRANTED
     LaunchedEffect(granted) { viewModel.onPermissionChanged(granted) }
+    // First start (Phase 97): behind Android's microphone question stands the tuner at rest, not the explanation,
+    // whose button nobody can reach there (MicPermissionRules.tunerBehindQuestion). It hears nothing and says
+    // nothing: the microphone, Keep screen on and the rest below still wait for the permission.
+    val panelTuning by viewModel.panelTuning.collectAsStateWithLifecycle()
+    val resting = if (!granted && mic.tunerBehindQuestion) panelTuning else null
     // Keep screen on lets go after a quiet spell, with a warning first (ScreenAwakeRule).
     val awake = rememberScreenAwake(readings, enabled = granted && keepScreenOn)
     if (granted && keepScreenOn && awake.phase != ScreenAwakePhase.OFF) KeepScreenOn()
@@ -211,9 +217,11 @@ fun TunerScreen(
                 .touchesKeepAwake(awake),
             contentAlignment = Alignment.Center,
         ) {
-            if (granted) {
+            if (granted || resting != null) {
                 TunerContent(
-                    state = state,
+                    state = if (resting != null) TunerUiState.Listening(mode, resting.tuning, notation = resting.notation) else state,
+                    // Behind the question nothing of it can be used, so TalkBack hears only the question.
+                    modifier = if (resting != null) Modifier.clearAndSetSemantics {} else Modifier,
                     needleCents = exactCents,
                     reception = reception,
                     rulerPitch = rulerPitch,
@@ -278,7 +286,6 @@ fun TunerScreen(
                 // microphone is asked for (the gear in the row's corner), and the picker chip works without the
                 // microphone too: the sheet opens over the prompt, and the tuning picked is the one the tuner listens
                 // for once allowed.
-                val panelTuning by viewModel.panelTuning.collectAsStateWithLifecycle()
                 val shown = panelTuning
                 BoxWithConstraints(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
                     val chipInRow = maxWidth > maxHeight && maxHeight < CHIP_LINE_MIN_HEIGHT

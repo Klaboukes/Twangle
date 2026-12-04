@@ -9,6 +9,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -81,6 +82,7 @@ import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.pressSink
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.softEdge
 import io.github.klaboukes.twangle.core.designsystem.stringChipFill
 import io.github.klaboukes.twangle.core.designsystem.StringChipShape
 import io.github.klaboukes.twangle.core.designsystem.StringChipSize
@@ -452,8 +454,9 @@ private fun StringChip(
             )
             .padding(ringGap)
             .background(stringChipFill(colors), shape)
-            // An edge 3:1 against the background, as the round buttons' (Phase 65); the heard ring lies over it.
-            .border(if (highContrast) HIGH_CONTRAST_EDGE else 1.dp, controlOutline(colors), shape)
+            // A soft edge, as the round buttons' (Phase 97; Phase 65's 3:1 outline until then, which the
+            // high-contrast look keeps in the ink); the heard ring lies over it.
+            .border(if (highContrast) BorderStroke(HIGH_CONTRAST_EDGE, controlOutline(colors)) else softEdge(colors), shape)
             .indication(press, PressIndication(shape))
             .semantics(mergeDescendants = true) {
                 contentDescription = spokenName

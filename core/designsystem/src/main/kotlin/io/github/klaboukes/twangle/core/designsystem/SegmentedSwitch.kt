@@ -1,5 +1,7 @@
 package io.github.klaboukes.twangle.core.designsystem
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Twangle's segmented switch: one of [options], [selected] in the accent container (the
+ * Twangle's segmented switch: one of [options] on a soft track, [selected] a pill in the accent container (the
  * fill alone tells it, with no check mark: the owner's choice, 2026-10-18), a tap on another calls
  * [onSelect]. The tuner's mode switch (Strings · Chromatic) is this switch (the Practice tab's tool switch was too, until Phase 47 gave it a tool button). Each
  * segment shows [label] on one line, all of them shrinking to one size where the widest must, and carries the test tag [tag].
@@ -66,6 +68,8 @@ fun <T> SegmentedSwitch(
 ) {
     val scheme = MaterialTheme.colorScheme
     val (selectedFill, selectedContent) = selectedSegmentColors(scheme)
+    val edge = segmentEdge(scheme)
+    val soft = !scheme.isHighContrast
     val crowded = options.size >= CROWDED_SEGMENTS
     // A capsule, as the round buttons beside it (Phase 63's review).
     val base = CircleShape
@@ -74,9 +78,12 @@ fun <T> SegmentedSwitch(
     // The press effect in place of Material's ripple, the light over the segment's own fill; the
     // touch area set round the light, as the Twangle buttons do (OwnTouchArea).
     OwnTouchArea { touch ->
-        SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        // One soft track under all the segments (Phase 97, SoftFace.kt), the picked one a pill in it; the
+        // high-contrast look keeps Material's joined segments, each with its outline.
+        val track = if (soft) Modifier.background(softFill(scheme), base).border(softEdge(scheme), base) else Modifier
+        SingleChoiceSegmentedButtonRow(modifier = modifier.then(track)) {
             options.forEachIndexed { index, option ->
-                val shape = SegmentedButtonDefaults.itemShape(index, options.size, base)
+                val shape = if (soft) base else SegmentedButtonDefaults.itemShape(index, options.size, base)
                 val press = remember { MutableInteractionSource() }
                 val name = spoken?.invoke(option) ?: if (icon != null) label(option) else null
                 SegmentedButton(
@@ -88,13 +95,14 @@ fun <T> SegmentedSwitch(
                     shape = shape,
                     interactionSource = press,
                     // The selected segment takes the accent (Material's default is the secondary
-                    // colour). The unselected one gets a backing, so it reads on the background.
+                    // colour). The unselected ones show the track under them (a backing with an outline
+                    // each until Phase 97; still so in the high-contrast look, [segmentEdge]).
                     colors = SegmentedButtonDefaults.colors(
                         activeContainerColor = selectedFill,
                         activeContentColor = selectedContent,
-                        inactiveContainerColor = scheme.surface.copy(alpha = 0.6f),
-                        activeBorderColor = scheme.outline,
-                        inactiveBorderColor = scheme.outline,
+                        inactiveContainerColor = if (soft) Color.Transparent else softFill(scheme),
+                        activeBorderColor = edge,
+                        inactiveBorderColor = edge,
                     ),
                     // Three segments (Practice's tool switch until Phase 47; none today) keep less padding, so Dutch
                     // "Metronoom" still fits a 320 dp phone at 2× text. Two keep Material's 12 dp where
@@ -181,6 +189,12 @@ fun <T> SegmentedSwitch(
  */
 internal fun selectedSegmentColors(scheme: ColorScheme): Pair<Color, Color> =
     if (scheme.isHighContrast) scheme.primary to scheme.onPrimary else scheme.primaryContainer to scheme.onPrimaryContainer
+
+/**
+ * The line round each segment: none in Ink since Phase 97, where the segments lie on one soft track with its own
+ * soft edge and the picked one's fill tells it; the outline colour in the high-contrast look, which keeps every edge.
+ */
+internal fun segmentEdge(scheme: ColorScheme): Color = if (scheme.isHighContrast) scheme.outline else Color.Transparent
 
 /**
  * A segment's label: its intrinsic size, both minimum and maximum, is [whole] (its one line at full
