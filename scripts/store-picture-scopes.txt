@@ -47,3 +47,4 @@
 #82 none     the pitch trail on a tablet (its arrangement on its side, its 560 dp width); no store picture shows the pitch trail
 #83 none     focus mode in split screen and free-form windows only (no full screen there, the bars' room kept); every picture has the whole screen
 #86 none     focus mode in a split-screen or free-form window taller than wide only (the meter alone there); every picture has the whole screen
+#87 none     free-form and pop-up windows only (the bars' room they lie under, which Android doesn't report); every picture has the whole screen
