@@ -33,6 +33,7 @@ import io.github.klaboukes.twangle.core.designsystem.ScaledUp
 import io.github.klaboukes.twangle.core.designsystem.TwangleButton
 import io.github.klaboukes.twangle.core.designsystem.columnScaleFor
 import io.github.klaboukes.twangle.core.designsystem.lens.lensHasNoteInside
+import io.github.klaboukes.twangle.core.designsystem.windowSharesScreen
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
@@ -108,7 +109,11 @@ import kotlinx.coroutines.delay
  * window wider than tall the wide layout (2.0, Phase 73, [WideLayout]): the ruler across the full width, the lens
  * wide, the word under it and the pegs (a phone on its side: the meter beside the controls, [SideBySideLayout]), or in
  * [focusMode] nothing but the lens with the note inside it and the word (no ruler since 2026-12-03, [focusNoteFor]),
- * until a tap brings the pegs and the tabs back for a few seconds. The 12th-fret check's panel
+ * until a tap brings the pegs and the tabs back for a few seconds. Held upright focus mode keeps the column, as the app
+ * turns the phone on its side for it, but in a window that [sharesScreen] (split screen, a free-form window, where
+ * Android doesn't turn it) a column shows the meter alone too, beside the tab bar or rail (Phase 96: before, the
+ * focus button changed nothing there but itself, seen on the Galaxy S26 in split screen on its side, 2026-12-04).
+ * The 12th-fret check's panel
  * keeps 1.1's arrangements on its side (two panes, in focus mode the compact row). While [touchExploration] is on
  * (TalkBack, whose gestures are no touches) the controls a tap brought up stay until the button takes them away. All state lives in the
  * ViewModel, so rotating keeps the mode, the tuning and a locked string.
@@ -164,6 +169,7 @@ fun TunerContent(
     settingsButton: (@Composable () -> Unit)? = null,
     title: String? = null,
     touchExploration: Boolean = false,
+    sharesScreen: Boolean = windowSharesScreen(),
 ) {
     // The little state of its own: focus mode's controls, the ruler's last note, TalkBack's pacing of the word.
     val contentState = rememberTunerContentState()
@@ -366,9 +372,12 @@ fun TunerContent(
         }
         val layout = tunerLayoutFor(maxWidth.value, maxHeight.value, focusMode, toolPanel)
         focusFullScreen[0] = tunerLayoutFor(maxWidth.value, maxHeight.value, focusMode = true, toolPanel) != TunerLayout.SINGLE_COLUMN
+        // Upright focus mode is the column while the app turns the phone on its side; in a window that shares the screen,
+        // which Android doesn't turn, the column too shows the meter alone (not with a tool's panel, which keeps its own).
+        val columnFocus = layout == TunerLayout.SINGLE_COLUMN && sharesScreen && !toolPanel
         CompositionLocalProvider(LocalLensWide provides (maxWidth > maxHeight)) {
             when {
-                !focusMode || layout == TunerLayout.SINGLE_COLUMN -> controls()
+                !focusMode || (layout == TunerLayout.SINGLE_COLUMN && !columnFocus) -> controls()
                 else -> {
                     var controlsShown by remember { mutableStateOf(false) }
                     // Every touch while the controls show, and an open instrument and tuning panel, keep them a while longer.
@@ -415,7 +424,7 @@ fun TunerContent(
                                 onShowControls = { showControls(true) },
                                 onExitFocus = focusChange?.let { { it(false) } },
                             ) {
-                                if (layout == TunerLayout.WIDE) {
+                                if (layout == TunerLayout.WIDE || columnFocus) {
                                     wide(true)
                                 } else {
                                     // The 12th-fret check keeps its panel beside its own lines and buttons.
