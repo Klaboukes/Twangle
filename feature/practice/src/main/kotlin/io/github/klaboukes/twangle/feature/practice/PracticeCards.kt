@@ -59,7 +59,6 @@ import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.softEdge
 import io.github.klaboukes.twangle.core.designsystem.softFill
-import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
@@ -174,7 +173,8 @@ private fun ToolRow(tool: PracticeTool, picture: Dp, short: Boolean, onClick: ()
     Row(
         modifier
             .testTag(PracticeTestTags.card(tool))
-            .pressFeedback(source, shape, fill = softFill(MaterialTheme.colorScheme), outline = softEdge(MaterialTheme.colorScheme, MaterialTheme.styleTokens.lineScale))
+            // The high-contrast look keeps its 1 dp line in the ink (softEdge's line unscaled).
+            .pressFeedback(source, shape, fill = softFill(MaterialTheme.colorScheme), outline = softEdge(MaterialTheme.colorScheme))
             .clickable(interactionSource = source, indication = null, role = Role.Button) {
                 source.pressFlash()
                 onClick()
