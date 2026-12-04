@@ -161,6 +161,9 @@ class TunerContentTest {
     /** What goes under the meter (Phase 78), changeable while shown. */
     private val shownUnderMeter = mutableStateOf(UnderMeter.DEFAULT)
 
+    /** Whether [show] says the window shares the screen (split screen, a free-form window), changeable while shown. */
+    private val shownSharesScreen = mutableStateOf(false)
+
     /** The theme's tones, as [show] draws them. */
     private lateinit var tokens: StyleTokens
 
@@ -182,6 +185,7 @@ class TunerContentTest {
         underMeter: UnderMeter = UnderMeter.DEFAULT,
         highContrast: Boolean = false,
         touchExploration: Boolean = false,
+        sharesScreen: Boolean = false,
     ) {
         shownMode.value = mode
         shownState.value = state
@@ -192,6 +196,7 @@ class TunerContentTest {
         shownSize.value = size
         shownGone.value = false
         shownUnderMeter.value = underMeter
+        shownSharesScreen.value = sharesScreen
         compose.setContent {
             val content = @Composable {
                 backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -229,6 +234,7 @@ class TunerContentTest {
                         onFullScreenChange = { fullScreenReports += it },
                         onFocusModeChange = { focusChanges += it },
                         touchExploration = touchExploration,
+                        sharesScreen = shownSharesScreen.value,
                     )
                     }
                 }
@@ -2271,6 +2277,36 @@ class TunerContentTest {
         compose.onNodeWithTag(TunerTestTags.COMPACT).assertDoesNotExist()
     }
 
+    /**
+     * In a window that shares the screen Android doesn't turn the phone for focus mode, so a column there shows the meter
+     * alone too (Phase 96; before, the button changed nothing but itself: the Galaxy S26 in split screen on its side,
+     * beside the rail, 2026-12-04). Both an upright split-screen window and that one.
+     */
+    @Test
+    fun focusInASharedColumnShowsTheMeterAlone() {
+        show(detected(-12.3f), size = SPLIT_BESIDE_RAIL, focusMode = true, sharesScreen = true)
+        for (size in listOf(SPLIT_BESIDE_RAIL, PHONE)) {
+            shownSize.value = size
+            compose.waitForIdle()
+            val window = compose.onNodeWithTag(WINDOW).getBoundsInRoot()
+            compose.onNodeWithTag(TunerTestTags.COMPACT).assertExists()
+            val gauge = compose.onNodeWithTag(TunerTestTags.GAUGE).assertIsDisplayed().assert(lensNote("E2")).getBoundsInRoot()
+            val said = compose.onNodeWithTag(TunerTestTags.WORD).assertIsDisplayed().getBoundsInRoot()
+            assertTrue("$size: word $said under the lens $gauge", said.top >= gauge.bottom - 0.5.dp)
+            assertTrue("$size: word ends at ${said.bottom}, window at ${window.bottom}", said.bottom <= window.bottom + 0.5.dp)
+            assertTrue("$size: lens $gauge in the window $window", gauge.left >= window.left - 0.5.dp && gauge.right <= window.right + 0.5.dp)
+            pickerChip.assertDoesNotExist()
+            compose.onNodeWithTag(TunerTestTags.RULER).assertDoesNotExist()
+            stringChip("A2").assertDoesNotExist()
+            exitButton.assertIsDisplayed()
+        }
+        // On the whole screen upright it stays the column (the app turns the phone).
+        shownSharesScreen.value = false
+        compose.waitForIdle()
+        pickerChip.assertIsDisplayed()
+        compose.onNodeWithTag(TunerTestTags.COMPACT).assertDoesNotExist()
+    }
+
     @Test
     fun tappingTheCompactScreenBringsBackTheControlsForAFewSeconds() {
         show(detected(-12.3f), size = PHONE_FULL_SCREEN, focusMode = true)
@@ -2362,6 +2398,9 @@ class TunerContentTest {
 
         /** A Galaxy S26 on its side with the system bars hidden, as focus mode shows the tuner. */
         val PHONE_FULL_SCREEN = DpSize(780.dp, 360.dp)
+
+        /** The tuner's room in split screen on a Galaxy S26 on its side, beside the rail and under the status bar. */
+        val SPLIT_BESIDE_RAIL = DpSize(270.dp, 320.dp)
 
         /** A frame or two, for effects to run on a stopped clock. */
         const val FRAME_MS = 32L
