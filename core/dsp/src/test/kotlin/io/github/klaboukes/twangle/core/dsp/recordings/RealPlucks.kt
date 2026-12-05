@@ -111,7 +111,9 @@ internal class RealPluck(
      * than the fundamental, as a low string's is through a phone, is 30 dB down), read by YIN, which
      * on a lone partial is exact to about 0.1 cent. NaN when nothing is found or the window runs
      * past the file. One reference for the tuner's reading: a real string glides, and its lowest
-     * partials sit a few cents from where its upper partials point ([Partials.seriesHz]).
+     * partials sit a few cents from where its upper partials point ([Partials.seriesHz]). On these
+     * recordings its frames scatter 1 to 4.5 cents (everything under the cut-off is in its band),
+     * so over a stretch of time [strobe] is the surer reference (`StrobeCompareReport`, `theReference`).
      */
     fun fundamentalAt(seconds: Float): Float {
         val end = onsetSample + (seconds * sampleRate).roundToInt()
@@ -121,6 +123,12 @@ internal class RealPluck(
         val result = detector.detect(fundamentalOnly.copyOfRange(end - window, end))
         return if (result.isPitched) result.frequencyHz else Float.NaN
     }
+
+    /**
+     * A strobe tuner set to this string's note, watching the take from the pluck on: the yardstick
+     * for the reading shown ([SimulatedStrobe]; `StrobeYardstickTest`).
+     */
+    val strobe: SimulatedStrobe by lazy { SimulatedStrobe(samples, sampleRate, RealPlucks.nominalHz(string), onsetSample) }
 
     private val fundamentalOnly: FloatArray by lazy {
         val cutoff = 1.3f * RealPlucks.nominalHz(string)
