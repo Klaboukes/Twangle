@@ -70,6 +70,7 @@ import io.github.klaboukes.twangle.core.designsystem.WholeWordsAutoSize
 import io.github.klaboukes.twangle.core.designsystem.controlOutline
 import io.github.klaboukes.twangle.core.designsystem.faceFill
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
+import io.github.klaboukes.twangle.core.designsystem.softEdge
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSound
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSynth
@@ -107,8 +108,8 @@ internal fun droneRootHz(root: PitchClass, a4Hz: Float): Float = NoteMapper(a4Hz
  * segmented switch is (Phase 75, the one look; until then two rounded boxes side by side), ▶ on its start half while
  * the drone is still, ■ on the accent while it sounds ([playing]; the app's one ▶ and ■, `ic_play` and `ic_stop`, since
  * Phase 77), a tap calling [onPlayStop]; then [sound]'s icon with
- * ⌄, a tap calling [onOpenPanel]. One thin outline round the whole pill and a line where the halves meet, in the
- * buttons' muted outline colour ([controlOutline]); each half lights on its own when pressed. Both halves keep their
+ * ⌄, a tap calling [onOpenPanel]. The buttons' soft edge round the whole pill ([softEdge], Phase 97) and a line where
+ * the halves meet in the muted outline colour ([controlOutline]); each half lights on its own when pressed. Both halves keep their
  * size whatever plays. TalkBack hears "Play the drone" or "Stop the drone", and "Drone sound: Tanpura" as a drop-down
  * list.
  */
@@ -130,7 +131,7 @@ internal fun DroneButton(
     Row(
         modifier
             .size(DRONE_BUTTON_WIDTH, height)
-            .border(1.dp, line, CircleShape),
+            .border(softEdge(scheme), CircleShape),
     ) {
         Row(
             Modifier

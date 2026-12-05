@@ -56,6 +56,23 @@ object MicPermissionRules {
         else -> MicPermissionStatus.NOT_REQUESTED
     }
 
+    /**
+     * Whether the screen shows the resting tuner rather than the explanation (Phase 97): only behind Android's
+     * dialog when the screen asks by itself, the first time it is shown, of a player who never refused. The
+     * dialog dims and half covers whatever is behind it, and the explanation with a button nobody can reach
+     * read as a broken screen there; the tuner at rest shows what the answer is for. [askedByItself]: the screen
+     * has sent its own request; [answerPending]: that request's dialog hasn't come back. Before the request is
+     * sent (the screen's first frame) it holds too, so the explanation doesn't flash. Any answer but a grant
+     * brings the explanation, whose button asks again; a player who [refusedBefore] sees it at once, since
+     * Android may answer for them without a dialog.
+     */
+    fun tunerBehindQuestion(
+        status: MicPermissionStatus,
+        askedByItself: Boolean,
+        answerPending: Boolean,
+        refusedBefore: Boolean,
+    ): Boolean = status == MicPermissionStatus.NOT_REQUESTED && !refusedBefore && (!askedByItself || answerPending)
+
     /** Whether a request with this outcome is a refusal worth remembering for [afterRequest]'s `refusedBefore`. */
     fun isRefusal(status: MicPermissionStatus): Boolean =
         status == MicPermissionStatus.DENIED || status == MicPermissionStatus.PERMANENTLY_DENIED

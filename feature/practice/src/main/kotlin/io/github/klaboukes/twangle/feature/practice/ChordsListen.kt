@@ -57,9 +57,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.klaboukes.twangle.core.audio.AudioRecorderException
 import io.github.klaboukes.twangle.core.audio.MicPermissionRules
 import io.github.klaboukes.twangle.core.audio.MicPermissionStatus
-import io.github.klaboukes.twangle.core.designsystem.controlOutline
 import io.github.klaboukes.twangle.core.designsystem.faceFill
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
+import io.github.klaboukes.twangle.core.designsystem.softEdge
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.pitch.PitchRange
@@ -180,7 +180,7 @@ private fun ListenFace(
         Modifier
             .size(height)
             .testTag(PracticeTestTags.CHORDS_LISTEN)
-            .border(1.dp, controlOutline(scheme), CircleShape)
+            .border(softEdge(scheme), CircleShape)
             .pressFeedback(press, CircleShape, fill = if (listening) scheme.primary else faceFill(picked = false), outline = null)
             .clickable(interactionSource = press, indication = null, role = Role.Button, onClick = onClick)
             .semantics {

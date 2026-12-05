@@ -1,6 +1,5 @@
 package io.github.klaboukes.twangle.feature.practice
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +57,8 @@ import io.github.klaboukes.twangle.core.designsystem.breakableAtHyphens
 import io.github.klaboukes.twangle.core.designsystem.koreanWordsKeptWhole
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
+import io.github.klaboukes.twangle.core.designsystem.softEdge
+import io.github.klaboukes.twangle.core.designsystem.softFill
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
@@ -162,8 +163,8 @@ private fun TitleRow(title: String, settingsButton: (@Composable () -> Unit)?) {
 }
 
 /**
- * One tool's row: its [picture]-sized picture at the start, its name and what it does beside it, on the surface with a
- * thin line round it, closer together where [short].
+ * One tool's row: its [picture]-sized picture at the start, its name and what it does beside it, on a soft face
+ * (Phase 97; the surface with a thin line round it until then), closer together where [short].
  */
 @Composable
 private fun ToolRow(tool: PracticeTool, picture: Dp, short: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -172,7 +173,8 @@ private fun ToolRow(tool: PracticeTool, picture: Dp, short: Boolean, onClick: ()
     Row(
         modifier
             .testTag(PracticeTestTags.card(tool))
-            .pressFeedback(source, shape, fill = MaterialTheme.colorScheme.surface, outline = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant))
+            // The high-contrast look keeps its 1 dp line in the ink (softEdge's line unscaled).
+            .pressFeedback(source, shape, fill = softFill(MaterialTheme.colorScheme), outline = softEdge(MaterialTheme.colorScheme))
             .clickable(interactionSource = source, indication = null, role = Role.Button) {
                 source.pressFlash()
                 onClick()
