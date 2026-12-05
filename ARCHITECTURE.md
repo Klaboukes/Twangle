@@ -154,6 +154,8 @@ core/dsp/src/main/kotlin/io/github/klaboukes/twangle/core/dsp/
                 NoteNameSpeech (+ LetterNames, noteNameSpeech): note names as said, phone and watch
 core/dsp/src/testFixtures/…/core/dsp/testsignals/
                 TestSignals (sine, saw, square, weak fundamental, pluck, noise, hum, mix, band-limit)
+core/dsp/src/testFixtures/…/core/dsp/recordings/
+                WavFile (the recorded plucks' reader), SimulatedStrobe (a strobe tuner's view of a recording: the accuracy yardstick, Phase 97)
 
 core/audio/src/main/kotlin/io/github/klaboukes/twangle/core/audio/
     AudioRecorder (interface), AndroidAudioRecorder, AudioConfig, AudioRecorderException,
