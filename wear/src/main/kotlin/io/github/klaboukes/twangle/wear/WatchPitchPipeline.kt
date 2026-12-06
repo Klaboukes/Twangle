@@ -204,7 +204,7 @@ class WatchPitchPipeline(
                         chain.analyse()
                         val pitch = chain.pitch
                         if (pitch.isPitched) {
-                            smoother.update(mapper.midiOf(pitch.frequencyHz), pitch.confidence, chain.isAboveThreshold, chain.levelDbfs)
+                            smoother.update(mapper.midiOf(pitch.frequencyHz), pitch.confidence, chain.isAboveThreshold, chain.levelDbfs, chain.isSettling)
                         } else {
                             smoother.noReading(chain.sustained, chain.levelDbfs)
                         }

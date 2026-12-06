@@ -128,7 +128,7 @@ class IntonationInterpreter(
         if (step == IntonationStep.FRET && (!smoother.hasReading || reading.levelDbfs > lastLevelDbfs + PLUCK_RISE_DB)) plucked = true
         lastLevelDbfs = reading.levelDbfs
         if (reading.isPitched) {
-            smoother.update(noteMapper.midiOf(reading.frequencyHz), reading.confidence, reading.levelDbfs >= SignalGate.DEFAULT_THRESHOLD_DBFS)
+            smoother.update(noteMapper.midiOf(reading.frequencyHz), reading.confidence, reading.levelDbfs >= SignalGate.DEFAULT_THRESHOLD_DBFS, settling = reading.settling)
         } else {
             smoother.noReading(reading.sustained)
         }

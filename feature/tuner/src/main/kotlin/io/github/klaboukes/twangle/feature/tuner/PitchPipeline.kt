@@ -44,6 +44,11 @@ data class PitchReading(
      * Such a frame isn't analysed, so it has no pitch, but it doesn't mean a shown note is gone.
      */
     val sustained: Boolean = true,
+    /**
+     * True while the frame is still a pluck's attack (`PitchChain.isSettling`, its first 0.19 s): the
+     * smoother starts no reading on it and moves none by it.
+     */
+    val settling: Boolean = false,
 ) : PipelineReading {
     val isPitched: Boolean get() = frequencyHz > 0f
 }
@@ -127,6 +132,7 @@ class PitchPipeline(
                         PitchReading(
                             pitch.frequencyHz, pitch.confidence, tuner.levelDbfs, tuner.gateOpen,
                             tuner.noiseFloorDbfs, tuner.snrDb, Clarity.of(pitch.confidence), tuner.peakDbfs, tuner.sustained,
+                            tuner.isSettling,
                         ),
                     )
                 }

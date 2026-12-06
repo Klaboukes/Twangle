@@ -22,6 +22,12 @@ import io.github.klaboukes.twangle.core.settings.TunerMode
  * so the in-tune colour and the hint agree. Both restart whenever the target changes. [frameSeconds]
  * is the time between readings (hop / sample rate).
  *
+ * A pluck's reading starts only once its attack has passed ([PitchReading.settling], about 0.2 s). The
+ * direction's wait counts the frames of the attack that had a pitch, so the word comes with the first
+ * reading or a frame or two after it and not 0.2 s later still: the first reading is a calm one
+ * already. "In tune" is not helped along: its 300 ms count from the first reading (Phase 97;
+ * `SpokenPluckTest` holds what it does to TalkBack's first word).
+ *
  * How well the note is heard ([TunerUiState.Detected.reception]) comes from a [ReceptionTracker] fed
  * with every pitched frame's level, SNR and clarity; it starts afresh with each note. [reception]
  * gives the tracker itself, e.g. for which factor holds the figure down.
@@ -39,6 +45,8 @@ import io.github.klaboukes.twangle.core.settings.TunerMode
 class TunerInterpreter(
     private val frameSeconds: Float,
     private val smoother: PitchSmoother = PitchSmoother(),
+    /** False: the direction's wait starts at the first reading and counts none of the attack; tests turn it off to compare. */
+    private val countAttack: Boolean = true,
 ) {
     private var noteMapper = NoteMapper()
     private var inTunePrecision = InTunePrecision.DEFAULT
@@ -51,6 +59,9 @@ class TunerInterpreter(
     val reception = ReceptionTracker(frameSeconds)
     private val strings = StringTracker()
     private var targetMidi = NO_TARGET
+
+    // How long the pluck whose reading has not started yet has been heard (its attack's frames with a pitch).
+    private var attackSeconds = 0f
 
     fun interpret(reading: PitchReading, options: TunerOptions): TunerUiState {
         val mode = options.mode
@@ -68,7 +79,7 @@ class TunerInterpreter(
         smoother.strings = if (mode == TunerMode.AUTO && lockedString(options) == null) tuning else null
         if (reading.isPitched) {
             val loudEnough = reading.levelDbfs >= SignalGate.DEFAULT_THRESHOLD_DBFS
-            smoother.update(noteMapper.midiOf(reading.frequencyHz), reading.confidence, loudEnough, reading.levelDbfs)
+            smoother.update(noteMapper.midiOf(reading.frequencyHz), reading.confidence, loudEnough, reading.levelDbfs, reading.settling)
             reception.update(reading.levelDbfs, reading.snrDb, reading.clarity)
         } else {
             // A tick that has passed can't start a note, nor end the one shown.
@@ -76,6 +87,7 @@ class TunerInterpreter(
         }
         val tip = tipLine.update(tipCue.update(reading, smoother.hasReading, frameSeconds), frameSeconds)
         if (!smoother.hasReading) {
+            attackSeconds = if (countAttack && reading.isPitched && reading.settling) attackSeconds + frameSeconds else 0f
             strings.reset()
             targetMidi = NO_TARGET
             restartHint()
@@ -130,7 +142,10 @@ class TunerInterpreter(
             targetMidi = target.midi
             restartHint()
         }
-        val hint = hintLine.update(tuningCue.update(cents, frameSeconds), frameSeconds)
+        // A pluck's reading starts once its attack has passed: the direction has waited that long already.
+        val heard = attackSeconds
+        attackSeconds = 0f
+        val hint = hintLine.update(tuningCue.update(cents, frameSeconds), frameSeconds + heard)
         return TunerUiState.Detected(
             mode = options.mode,
             tuning = options.tuning,

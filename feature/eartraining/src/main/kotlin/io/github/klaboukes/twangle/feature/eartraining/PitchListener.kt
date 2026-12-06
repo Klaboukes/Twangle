@@ -26,13 +26,15 @@ interface PitchListener {
  * One frame's raw pitch, before smoothing: [frequencyHz] (0 when there is none) and its [confidence]
  * (0..1), whether the frame was [loudEnough] to start a note (the tuner's signal gate), and whether
  * its sound was [sustained] (false for a tick that had died away, which neither starts a note nor
- * ends one).
+ * ends one), and whether it is still a pluck's attack ([settling], the tuner's own: the smoother
+ * starts no reading on such a frame and moves none by it).
  */
 data class HeardFrame(
     val frequencyHz: Float,
     val confidence: Float,
     val loudEnough: Boolean = true,
     val sustained: Boolean = true,
+    val settling: Boolean = false,
 ) {
     val isPitched: Boolean get() = frequencyHz > 0f
 }

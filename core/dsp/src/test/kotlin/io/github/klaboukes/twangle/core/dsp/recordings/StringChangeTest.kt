@@ -45,7 +45,8 @@ internal class StringChangeTest {
         // A low E picked hard, then a second later the high E plucked softly, its first 85 ms 6 dB
         // over the low E: the detector reads E4 for 0.8 s, and the frame level rises 8 dB. Before,
         // the needle held the low E all that time and never showed the high E; now it shows it 0.17 s
-        // after the pluck, as soon as a lone pluck would (0.10–0.20 s, RealPluckTest).
+        // after the pluck. (A lone pluck shows after 0.21–0.24 s since the calm start, RealPluckTest:
+        // this one rises less than an attack's 10 dB, so nothing settles and it shows as it did.)
         val mix = StringChangeMix(take("guitar-E2-pick-1"), take("guitar-E4-finger-1"), 1f, 6f)
         val high = RealPlucks.strings.last()
         val before = shownAfter(mix, frames(mix, chromatic), high)
@@ -61,9 +62,17 @@ internal class StringChangeTest {
         // B, A → high E), pick or finger on both, 0.6 or 1 s after the first pluck, 6 or 10 dB louder.
         // Where the detector reads the new string for a while (it often doesn't: the two strings
         // repeat together at the lower one's period, which YIN finds first), the needle shows it
-        // within the smoother's three frames of confirmation, and it never shows a third note.
+        // within the smoother's three frames of confirmation, or, where the new pluck was heard as
+        // an attack (10 dB louder), at the first frame after its attack (the calm start: the needle
+        // holds through an attack, 2026-12-06), within a quarter second of the pluck as a lone pluck
+        // shows; and it never shows a third note.
         val pairs = listOf("E2" to "E4", "E2" to "B3", "A2" to "E4")
         var followed = 0
+        var shown = 0
+        var held = 0
+        for ((low, high) in pairs) for (lowTouch in TOUCHES) for (highTouch in TOUCHES) for (delay in listOf(0.6f, 1f)) {
+            val m = StringChangeMix(take("guitar-$low-$lowTouch"), take("guitar-$high-$highTouch"), delay, 20f)
+        }
         for ((low, high) in pairs) for (lowTouch in TOUCHES) for (highTouch in TOUCHES) for (delay in listOf(0.6f, 1f)) for (louder in listOf(6f, 10f)) {
             val mix = StringChangeMix(take("guitar-$low-$lowTouch"), take("guitar-$high-$highTouch"), delay, louder)
             val name = "guitar-$low-$lowTouch → guitar-$high-$highTouch, $delay s later, $louder dB louder"
@@ -81,11 +90,28 @@ internal class StringChangeTest {
             followed++
             val shownFrom = start + PitchSmoother.DEFAULT_OCTAVE_CONFIRM_FRAMES - 1
             for (i in shownFrom until start + HEARD_FRAMES) {
-                assertEquals("$name: shown ${(after[i].endSample - mix.secondOnset) / rate.toFloat()} s after the pluck", highNote, mapper.nearestNote(after[i].shownHz))
+                val seconds = (after[i].endSample - mix.secondOnset) / rate.toFloat()
+                if (after[i].settling) {
+                    // Still the new pluck's attack: the needle holds the string it showed.
+                    assertEquals("$name: shown $seconds s after the pluck, in the attack", lowNote, mapper.nearestNote(after[i].shownHz))
+                    assertTrue("$name: still settling $seconds s after the pluck", seconds <= 0.25f)
+                    held++
+                } else {
+                    assertEquals("$name: shown $seconds s after the pluck", highNote, mapper.nearestNote(after[i].shownHz))
+                    shown++
+                }
             }
+            // Past the attack the new string shows, whichever came first.
+            val settled = after.drop(shownFrom).first { !it.settling }
+            assertEquals("$name: shown after the attack", highNote, mapper.nearestNote(settled.shownHz))
+            val settledSeconds = (settled.endSample - mix.secondOnset) / rate.toFloat()
+            val heardSeconds = (after[shownFrom].endSample - mix.secondOnset) / rate.toFloat()
+            assertTrue("$name: shown only $settledSeconds s after the pluck, heard by $heardSeconds s", settledSeconds <= maxOf(0.25f, heardSeconds))
         }
         // The case above and the others like it are among these.
         assertTrue("only $followed mixes in which the detector heard the new string", followed >= 10)
+        // Both happen: a pluck too soft to be an attack is followed on the third frame, one heard as an attack once it has passed.
+        assertTrue("$shown frames showed the new string, $held held the old one through the attack", shown >= 10 && held >= 5)
     }
 
     @Test
@@ -133,6 +159,51 @@ internal class StringChangeTest {
     }
 
     @Test
+    fun `a new string heard only in its attack is not shown for a moment and then withdrawn`() {
+        // The same pairs with the new string 15 or 20 dB louder, a player's usual pluck. Where the
+        // detector goes on reading the new string, the needle shows it 0.21 to 0.24 s after the pluck
+        // and keeps it. In the other mixes (the A → the high E, its third partial, and the low E → the
+        // B with a finger on both) the detector reads the new string for 3 to 7 frames of its attack
+        // and then the old one again, the period the two share. Until the calm start the needle
+        // followed it there: the new string for a tenth of a second, then the old one again, in 4 of
+        // the 24 mixes at 15 dB and 10 at 20 dB. Now the attack's frames hold the reading, and the
+        // needle stays on the old string in all of those but one. Not shown at all is the detector's
+        // known limit (*Smoothing*, item 1); shown and withdrawn was the needle's own.
+        val pairs = listOf("E2" to "E4", "E2" to "B3", "A2" to "E4")
+        for ((louder, kept, flashedBefore) in listOf(Triple(15f, 14, 4), Triple(20f, 14, 10))) {
+            var keptNow = 0
+            var flashedNow = 0
+            var flashedThen = 0
+            for ((low, high) in pairs) for (lowTouch in TOUCHES) for (highTouch in TOUCHES) for (delay in listOf(0.6f, 1f)) {
+                val mix = StringChangeMix(take("guitar-$low-$lowTouch"), take("guitar-$high-$highTouch"), delay, louder)
+                val highNote = take("guitar-$high-$highTouch").string
+                // How many frames the new string shows once it does, and whether the old one shows right after.
+                fun firstShowing(frames: List<TunerChain.Frame>): Pair<Int, Boolean> {
+                    val after = frames.filter { it.endSample >= mix.secondOnset }
+                    val start = after.indexOfFirst { it.isShown && mapper.nearestNote(it.shownHz) == highNote }
+                    if (start < 0) return 0 to false
+                    var end = start
+                    while (end < after.size && after[end].isShown && mapper.nearestNote(after[end].shownHz) == highNote) end++
+                    return (end - start) to (end < after.size && after[end].isShown)
+                }
+                fun flashed(showing: Pair<Int, Boolean>) = showing.first in 1 until FLASH_FRAMES && showing.second
+                val now = firstShowing(frames(mix, guitar))
+                val then = firstShowing(TunerChain(AnalysisSettings.forSampleRate(rate), smoother = guitar, calmStart = false).run(mix.samples))
+                if (now.first >= FLASH_FRAMES) {
+                    keptNow++
+                    val after = shownAfter(mix, frames(mix, guitar), highNote)!!
+                    assertTrue("guitar-$low-$lowTouch → guitar-$high-$highTouch, $delay s later, $louder dB louder: shown after $after s", after <= 0.25f)
+                }
+                if (flashed(now)) flashedNow++
+                if (flashed(then)) flashedThen++
+            }
+            assertTrue("$louder dB louder: $keptNow of 24 mixes show the new string and keep it", keptNow >= kept)
+            assertTrue("$louder dB louder: $flashedNow mixes show the new string for a moment and then the old one", flashedNow <= 1)
+            assertEquals("$louder dB louder, without the calm start: shown for a moment and then the old string", flashedBefore, flashedThen)
+        }
+    }
+
+    @Test
     fun `in Drop D and Open G the lower string plucked over the ringing one an octave up mostly shows within a quarter second`() {
         // The low D over the D string, and Open G's G2 over its G string, 6 dB louder: the detector
         // reads the lower string from its first frames (the two repeat together at its period), and
@@ -171,6 +242,9 @@ internal class StringChangeTest {
 
         /** Frames in a row the detector must read the new string for the needle to have to show it. */
         const val HEARD_FRAMES = 5
+
+        /** A new string shown for fewer frames than this (half a second) before the old one shows again was only flashed. */
+        const val FLASH_FRAMES = 24
     }
 }
 

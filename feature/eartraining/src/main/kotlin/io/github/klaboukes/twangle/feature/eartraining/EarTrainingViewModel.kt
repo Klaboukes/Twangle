@@ -749,7 +749,7 @@ class EarTrainingViewModel(
                         smoother.reset()
                     }
                     if (frame.isPitched) {
-                        smoother.update(mapper.midiOf(frame.frequencyHz), frame.confidence, frame.loudEnough)
+                        smoother.update(mapper.midiOf(frame.frequencyHz), frame.confidence, frame.loudEnough, settling = frame.settling)
                     } else {
                         smoother.noReading(frame.sustained)
                     }

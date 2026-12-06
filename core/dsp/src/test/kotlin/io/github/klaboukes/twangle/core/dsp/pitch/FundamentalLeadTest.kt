@@ -299,26 +299,146 @@ internal class FundamentalLeadTest {
         assertEquals(PitchResult.NONE, lead.lead(frame, PitchResult.NONE, -20f))
     }
 
+    /** Half a second of a room (white noise at [roomDbfs]), then [signal] plucked into it. */
+    private fun plucked(signal: FloatArray, roomDbfs: Float = -70f, rate: Int = RATE, seed: Long = 5): FloatArray {
+        val room = TestSignals.noise(rate / 2 + signal.size, rms = 10f.pow(roomDbfs / 20), seed = seed)
+        return FloatArray(room.size) { room[it] + if (it >= rate / 2) signal[it - rate / 2] else 0f }
+    }
+
+    @Test
+    fun `a pluck's first reading waits for its attack and is the fundamental's`() {
+        // The wound strings and the G plucked into a quiet room, the partials 6 cents sharp, at the
+        // phone's two rates and at 16 kHz. Before the calm start the first reading was the detector's
+        // own, 5.8 cents sharp and 0.08 to 0.12 s after the pluck, and the needle swept those 5.8
+        // cents to the fundamental inside the first half second. Now the attack's frames show
+        // nothing, the first reading comes 0.20 s after the pluck and is the fundamental's (the
+        // opening look), and the needle stays there.
+        for (rate in listOf(48_000, 44_100, 16_000)) for (note in listOf(82.41, 110.0, 146.83, 196.0)) {
+            val signal = plucked(string(note, partialsSharpCents = 6.0, seconds = 2f, rate = rate), rate = rate)
+            val settings = AnalysisSettings.forSampleRate(rate)
+            fun TunerChain.Frame.afterPluck() = (endSample - rate / 2) / rate.toFloat()
+            fun sweep(frames: List<TunerChain.Frame>) = frames.filter { it.isShown && it.afterPluck() <= 0.5f }.map { cents(it.shownHz, note) }.let { it.max() - it.min() }
+            val at = "$note Hz at $rate Hz"
+
+            val frames = TunerChain(settings).run(signal)
+            val first = frames.first { it.isShown }
+            assertTrue("$at: first shown ${first.afterPluck()} s after the pluck", first.afterPluck() in 0.19f..0.22f)
+            assertTrue("$at: the first reading is the fundamental's own", first.led)
+            assertEquals("$at: the first reading, cents from the fundamental", 0.0, cents(first.shownHz, note), 0.2)
+            assertTrue("$at: sweeps ${sweep(frames)} cents in its first half second", sweep(frames) <= 0.2)
+            // The attack's frames: every pitched frame before the first reading, none from it on.
+            val settling = frames.filter { it.settling }
+            assertTrue("$at: ${settling.size} frames settling", settling.size in 5..FundamentalLead.SETTLE_FRAMES)
+            assertTrue("$at: settling until ${settling.last().afterPluck()} s", settling.all { it.endSample < first.endSample && it.rawHz > 0f && !it.isShown })
+            assertTrue(frames.filter { it.rawHz > 0f && it.endSample < first.endSample }.all { it.settling })
+
+            val before = TunerChain(settings, calmStart = false).run(signal)
+            val firstBefore = before.first { it.isShown }
+            assertTrue("$at, without the calm start: first shown ${firstBefore.afterPluck()} s after the pluck", firstBefore.afterPluck() < 0.13f)
+            assertTrue("$at, without the calm start: the first reading is ${cents(firstBefore.shownHz, note)} cents sharp", cents(firstBefore.shownHz, note) > 5.0)
+            assertTrue("$at, without the calm start: sweeps ${sweep(before)} cents", sweep(before) > 5.0)
+            assertTrue(before.none { it.settling })
+        }
+    }
+
+    @Test
+    fun `a note that comes without an attack is read as before`() {
+        // The microphone opens on a string already ringing: no attack is heard, nothing settles, and
+        // every frame reads as it does without the calm start.
+        for (note in listOf(82.41, 196.0)) {
+            val signal = string(note, partialsSharpCents = 6.0, seconds = 2f)
+            val frames = TunerChain().run(signal)
+            val before = TunerChain(calmStart = false).run(signal)
+            assertTrue(frames.none { it.settling })
+            for ((a, b) in frames.zip(before)) assertEquals("$note Hz, ${a.seconds()} s", b.shownHz, a.shownHz, 0f)
+        }
+    }
+
+    @Test
+    fun `where the room is nearly as loud as the fundamental the first reading is the detector's`() {
+        // The low E's fundamental at -30 dBFS. Over a room 15 dB under it the opening look reads it;
+        // over one 10 dB or less under it (a TV on) its pairs are the room's as much as the string's,
+        // and the first reading is the detector's median, as sharp as the detector is, at the same moment.
+        val note = 82.41
+        for ((roomDbfs, opens) in listOf(-70f to true, -45f to true, -40f to false, -36f to false)) {
+            val frames = TunerChain().run(plucked(string(note, partialsSharpCents = 6.0, seconds = 2f), roomDbfs))
+            val first = frames.first { it.isShown }
+            assertEquals("a room at $roomDbfs dBFS: first shown, s after the pluck", 0.2f, (first.endSample - RATE / 2) / RATE.toFloat(), 0.02f)
+            assertEquals("a room at $roomDbfs dBFS: the first reading is the fundamental's", opens, first.led)
+            val sharp = cents(first.shownHz, note)
+            if (opens) assertEquals(0.0, sharp, 0.3) else assertEquals(5.8, sharp, 0.5)
+        }
+    }
+
+    @Test
+    fun `in the low range the first reading waits for the attack too, and is the detector's`() {
+        // A known limit: the low range's window is twice as long, so the first pair clear of the
+        // attack comes after the reading has settled. A bass's or a cello's first reading shows as
+        // late as a guitar's (0.20 s; it was 0.14 to 0.18) and is the detector's median; the
+        // fundamental's correction still arrives inside the first half second.
+        val settings = AnalysisSettings.forSampleRate(RATE, PitchRange.LOW)
+        for (note in listOf(30.87, 41.2, 55.0, 65.41)) {
+            val frames = TunerChain(settings).run(plucked(string(note, partialsSharpCents = 6.0, seconds = 3f)))
+            val first = frames.first { it.isShown }
+            assertEquals("$note Hz: first shown, s after the pluck", 0.2f, (first.endSample - RATE / 2) / RATE.toFloat(), 0.02f)
+            assertFalse("$note Hz: the first reading is the detector's", first.led)
+            assertEquals("$note Hz: the first reading, cents sharp", 5.8, cents(first.shownHz, note), 0.4)
+            assertTrue(frames.count { it.settling } in 3..FundamentalLead.SETTLE_FRAMES)
+            val later = frames.filter { it.isShown && (it.endSample - RATE / 2) / RATE.toFloat() in 1.2f..2.5f }
+            assertTrue("$note Hz: once it rings", later.all { abs(cents(it.shownHz, note)) <= 1.0 })
+        }
+    }
+
+    @Test
+    fun `a string plucked again over itself holds its reading through the new attack`() {
+        // The A plucked again a second and a half later, as hard or twice as hard as the first time:
+        // an attack, so the needle holds for its frames and goes on where it was. Half as hard, the
+        // level rises under 10 dB over the ringing string: no attack is heard and the reading moves
+        // with the pluck as it did, here by a cent.
+        val note = 110.0
+        val long = string(note, partialsSharpCents = 6.0, seconds = 3f)
+        val half = long.size / 2
+        for ((gain, attack) in listOf(0.5f to false, 1f to true, 2f to true)) {
+            val twice = FloatArray(long.size) { long[it] + if (it >= half) gain * long[it - half] else 0f }
+            val frames = TunerChain().run(plucked(twice))
+            val around = frames.filter { it.endSample > RATE / 2 + half && it.endSample < RATE / 2 + half + RATE / 2 }
+            assertTrue(around.all { it.isShown })
+            assertEquals("plucked again $gain times as hard: heard as an attack", attack, around.any { it.settling })
+            val furthest = around.maxOf { abs(cents(it.shownHz, note)) }
+            if (attack) {
+                assertTrue("plucked again $gain times as hard: $furthest cents from the fundamental", furthest <= 0.1)
+                assertTrue(around.count { it.settling } in 5..FundamentalLead.SETTLE_FRAMES)
+            } else {
+                assertTrue("plucked again $gain times as hard: $furthest cents from the fundamental", furthest in 0.5..1.5)
+            }
+        }
+    }
+
     @Test
     fun `leading allocates nothing`() {
         val lead = FundamentalLead(RATE, 4096, 1024)
         val signal = string(110.0, partialsSharpCents = 6.0, seconds = 2f)
         val frame = FloatArray(lead.frameSize)
         var hz = 0f
+        var settling = 0
         fun run() {
             lead.reset()
             var from = 0
             while (from + lead.frameSize <= signal.size) {
                 signal.copyInto(frame, 0, from, from + lead.frameSize)
-                // Every tenth frame without a pitch, every seventh another note: all of its paths.
+                // Every tenth frame without a pitch, every seventh another note, and a pluck's attack
+                // out of quiet every thirty frames: all of its paths.
                 val frames = from / 1024
-                if (frames % 10 == 9) lead.noPitch() else hz += lead.lead(frame, PitchResult.of(if (frames % 7 == 6) 165f else 110.3f, 0.9f), -20f).frequencyHz
+                val level = if (frames % 30 < 3) -60f else -20f
+                if (frames % 10 == 9 || frames % 30 < 3) lead.noPitch(level) else hz += lead.lead(frame, PitchResult.of(if (frames % 7 == 6) 165f else 110.3f, 0.9f), level).frequencyHz
+                if (lead.isSettling) settling++
                 from += 1024
             }
         }
         repeat(3) { run() }
         assertEquals(0L, allocatedBytes { run() })
         assertTrue(hz > 0f)
+        assertTrue("$settling frames settling", settling > 20)
     }
 
     private companion object {
