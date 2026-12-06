@@ -15,7 +15,7 @@ In this file:
 
 Topic files:
 - §3 Signal pipeline:
-  - **[Signal pipeline](docs/architecture/signal-pipeline.md)**: Pipeline · One frame chain · Key numbers (the accuracy measured, *in tune*) · Other sample rates · Frame assembly · Low notes · Signal gate · Sustain check (ticks and clicks) · Noise floor, SNR and clarity · Reception · Tips · Pitch detection (YIN) · The fundamental leads · Smoothing · Edge cases (measured, EdgeCaseTest; against a strobe tuner)
+  - **[Signal pipeline](docs/architecture/signal-pipeline.md)**: Pipeline · One frame chain · Key numbers (the accuracy measured, *in tune*) · Other sample rates · Frame assembly · Low notes · Signal gate · Sustain check (ticks and clicks) · Noise floor, SNR and clarity · Reception · Tips · Pitch detection (YIN) · The fundamental leads · Smoothing · Edge cases (measured, EdgeCaseTest; against a strobe tuner) · Accuracy audit (2026-12-06: the theoretical limit, the yardstick checked, the fundamental against the string's own series, the phone's clock)
   - **[Notes, tunings and audio](docs/architecture/notes-and-audio.md)**: Note math · Tunings · Instruments · Chord shapes and scales · Capo · Ear training questions · Intonation check · Strobe model · Pitch history · Audio source selection · Audio capture · Reference tone · Drone
   - **[Strum check and metronome](docs/architecture/strum-and-metronome.md)**: Strum check (polyphonic) · Chord naming · The strum check's button · Metronome · Tempo from music
 - §4 **[Threading and performance](docs/architecture/performance.md)**: Threads and the main thread · Measured on the Galaxy S26 · Low-note window on the Xiaomi 12X · Watch CPU and the native detector · Meter looks · Baseline Profile · Release build: shrinking and signing
