@@ -10,7 +10,8 @@ import kotlin.math.abs
  * were measured on) and each set recorded since on another guitar or phone
  * (`scripts/record-plucks.sh --set <name>`; docs/architecture/testing.md, *More guitars and phones*).
  * Per take, Phase 97's figures against the simulated strobe ([StrobeYardstick]), then a line per
- * session. Prints only, asserts nothing. Not part of `test`; run with
+ * session, and whether each set's files are whole. The sets are on this PC only, out of git, in the
+ * folder the `benchmark` task names. Prints only, asserts nothing. Not part of `test`; run with
  * `./gradlew :core:dsp:benchmark --tests '*RecordingSetsReport*'`.
  */
 internal class RecordingSetsReport {
@@ -32,9 +33,16 @@ internal class RecordingSetsReport {
         println("=== A line per session (quiet-room takes)")
         println("%-28s %-34s %5s %12s %10s %10s %9s %8s %6s".format("session", "phone", "takes", "within $GOAL_CENTS", "worst", "sweep", "first", "led", "wrong"))
         for (session in sessions) summary(session)
+        println()
+        val folder = System.getProperty(RecordingSets.LOCAL_SETS_PROPERTY)
         if (RecordingSets.all.isEmpty()) {
-            println()
-            println("No set beside the first session yet: scripts/record-plucks.sh --set <name> records one.")
+            println("No set beside the first session yet: scripts/record-plucks.sh --set <name> records one (looked in ${folder ?: "no folder: ${RecordingSets.LOCAL_SETS_PROPERTY} is not set"}).")
+        } else {
+            println("=== Whether each set's files are whole (as the recorder writes one session), from $folder")
+            for (set in RecordingSets.all) {
+                val problems = set.problems()
+                println("${set.name}: " + if (problems.isEmpty()) "whole, ${set.plucks.size} takes" else problems.joinToString("; "))
+            }
         }
     }
 

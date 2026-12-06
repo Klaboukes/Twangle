@@ -13,9 +13,10 @@ import java.io.File
 /**
  * The recording sessions beside the first one (`scripts/record-plucks.sh --set <name>`: another
  * guitar, another phone; docs/architecture/testing.md, *More guitars and phones*): that their files
- * are read as the script names them, and that every set in the fixtures is as the recorder writes
- * it. What the tuner makes of a set is `RecordingSetsReport`'s to print; a limit on it comes with
- * the set, once it is measured.
+ * are read as the script names them, and that a set not as the recorder writes it says where. The
+ * sets themselves are kept on the PC, out of git, so this test reads none of them: what the tuner
+ * makes of a set, and whether its files are whole, is `RecordingSetsReport`'s to print. A set a
+ * test must hold a limit on moves into the fixtures, and is then checked here too.
  */
 internal class RecordingSetsTest {
 
@@ -105,23 +106,43 @@ internal class RecordingSetsTest {
     }
 
     @Test
-    fun `every set in the fixtures is as the recorder writes it`() {
-        for (set in RecordingSets.all) {
-            assertTrue("$set: no recordings", set.plucks.isNotEmpty())
-            assertEquals("$set: recorded on one phone, by the recorder's note", 1, set.phones.size)
-            assertTrue("$set: the phone in the recorder's note", set.phones.single().isNotEmpty())
-            for (pluck in set.plucks) {
-                assertTrue("${pluck.name}: rate ${pluck.sampleRate}", pluck.sampleRate == 44_100 || pluck.sampleRate == 48_000)
-                assertTrue("${pluck.name}: ${pluck.wav.seconds} s", pluck.wav.seconds >= 3f)
-                assertTrue("${pluck.name}: comment '${pluck.wav.comment}'", "input " in pluck.wav.comment && "${pluck.sampleRate} Hz" in pluck.wav.comment)
-                // The pluck's attack is inside the file, after the recorder's first 50 ms of silence, with time to ring.
-                assertTrue("${pluck.name}: onset at ${pluck.onsetSeconds} s", pluck.onsetSeconds in 0.05f..(pluck.wav.seconds - 1.5f))
-            }
-            // Takes count from 1 without a gap, for each string and way of playing.
-            for ((group, takes) in set.plucks.groupBy { it.string to it.touch }) {
-                assertEquals("$set: takes of $group", (1..takes.size).toList(), takes.map { it.take })
-            }
-        }
+    fun `a set as the recorder writes it has no problems, and one that isn't says where`() {
+        val whole = temp.newFolder("whole")
+        for (take in 1..2) copy("guitar-E2-pick-$take.wav", File(whole, "guitar-E2-pick-$take.wav"))
+        copy("guitar-A2-finger-1.wav", File(whole, "guitar-A2-finger-1.wav"))
+        assertEquals(emptyList<String>(), RecordingSets.read(whole).problems())
+
+        // A take missing from the count.
+        val gap = temp.newFolder("gap")
+        copy("guitar-E2-pick-2.wav", File(gap, "guitar-E2-pick-2.wav"))
+        assertTrue(RecordingSets.read(gap).problems().single().startsWith("takes of E2 pick"))
+
+        // A take cut short: the pluck has no time left to ring, or isn't found.
+        val take = RealPlucks.all.first { it.name == "guitar-E2-pick-1" }
+        val cut = WavFile(take.sampleRate, take.samples.copyOfRange(0, take.onsetSample + take.sampleRate / 2), take.wav.comment)
+        val problems = RecordingSet("short", "guitar", listOf(RealPluck("short/guitar-E2-pick-1", take.string, take.touch, 1, cut))).problems()
+        assertTrue("$problems", problems.any { "only" in it } && problems.any { "pluck" in it })
+
+        // No takes at all.
+        assertEquals(listOf("no recordings"), RecordingSet("empty", "guitar", emptyList()).problems())
+    }
+
+    @Test
+    fun `the sets are read from a folder of them, and a missing folder holds none`() {
+        val sets = temp.newFolder("sets")
+        copy("guitar-E2-pick-1.wav", File(sets, "steel-b/guitar-E2-pick-1.wav").also { it.parentFile.mkdirs() })
+        copy("guitar-E2-pick-1.wav", File(sets, "steel-a/guitar-E2-pick-1.wav").also { it.parentFile.mkdirs() })
+        File(sets, "readme.txt").writeText("a file beside the sets is left alone")
+        assertEquals(listOf("steel-a", "steel-b"), RecordingSets.readAll(sets).map { it.name })
+        assertEquals(emptyList<RecordingSet>(), RecordingSets.readAll(File(sets, "none")))
+        assertEquals(emptyList<RecordingSet>(), RecordingSets.readAll(null))
+    }
+
+    @Test
+    fun `every set this run sees is as the recorder writes it`() {
+        // In `test` these are the sets moved into the fixtures for a limit of their own (none so far);
+        // the sets kept on the PC are checked where they are read, by RecordingSetsReport.
+        for (set in RecordingSets.all) assertEquals("$set", emptyList<String>(), set.problems())
     }
 
     private fun copy(fixture: String, to: File) {
