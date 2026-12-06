@@ -2,7 +2,7 @@
 
 **A tuner that does what you need it to do. And nothing else.**
 
-Twangle is a free tuner for Android. Open it, play a string, and you see the note and how far off it is, right down to a single cent. No ads, no account, nothing to unlock. It tunes guitar, bass, ukulele, violin and anything else that plays one clear note, and once you're in tune it keeps going: a metronome, chord charts, scales, a capo helper and ear training. Tools that listen (12th-fret check, pitch trail, chord name, strum check), a home-screen widget and a Wear OS watch app come with it.
+Twangle is a free tuner for Android. Open it, play a string, and you see the note and how many cents it is off. No ads, no account, nothing to unlock. It tunes guitar, bass, ukulele, violin and anything else that plays one clear note, and once you're in tune it keeps going: a metronome, chord charts, scales, a capo helper and ear training. Tools that listen (12th-fret check, pitch trail, chord name, strum check), a home-screen widget and a Wear OS watch app come with it.
 
 The website, **https://klaboukes.github.io/** ([Nederlands](https://klaboukes.github.io/nl/)), shows how each tool works and answers common questions ([help](https://klaboukes.github.io/help.html)).
 
@@ -38,8 +38,8 @@ Your settings stay on your device too (and in Android's own backup, if you have 
 - **Chromatic mode:** anything else that plays one clear note: your voice, a sax, a trumpet, a harmonica, a kalimba.
 - **A4 calibration:** set the reference pitch anywhere from 415 to 466 Hz, e.g. 442 Hz to match an orchestra.
 - **Helpful hints:** *Tighten* or *Loosen* under the meter, and a tip when it's too quiet, too noisy or too loud to hear you well.
-- **Clear when in tune:** the screen eases from amber to green, with a short vibration if you like.
-- **Accurate:** within ±1 cent on test signals, from the low B of a 5-string bass up to the highest frets.
+- **Clear when in tune:** the screen eases from amber to green as the string comes within 2 cents (5 with *Relaxed tuning* in Settings), with a short vibration if you like.
+- **Accurate:** within ±1 cent on test signals, from the low B of a 5-string bass up to the highest frets. On recordings of a real guitar through one phone (24 plucks in a quiet room), the reading stays within 2 cents of a strobe tuner simulated on the same recordings, from half a second after the pluck. Other guitars and phones are still to be measured ([how it is measured](docs/architecture/signal-pipeline.md#key-numbers)).
 - **Keeps the screen on** while you tune (can be turned off).
 
 ### Tools that listen

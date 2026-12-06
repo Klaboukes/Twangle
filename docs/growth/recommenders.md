@@ -192,7 +192,7 @@ always write the personal line yourself. Square brackets are for you to fill.
 > leave the phone, and every feature is free: no ads, no purchases, no account, no analytics. The
 > code is public under GPL 3.
 >
-> Besides the tuner (guitar, bass, ukulele, violin and more, to a cent) it has a metronome, chord
+> Besides the tuner (guitar, bass, ukulele, violin and more) it has a metronome, chord
 > charts, scales, ear training, and a Wear OS app that tunes with the watch's own microphone.
 >
 > How it's made: the code is written with Claude, an AI, to my design, and I test every version on

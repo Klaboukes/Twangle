@@ -95,7 +95,9 @@ that set Twangle apart (*Standing out*); the rest are what most tuners say too.
 - A guitar tuner for Android that also tunes bass (4 and 5 strings, down to the low B), ukulele
   (baritone too), violin, viola, cello, mandolin and 5-string banjo, 7-, 8- and 12-string guitar,
   and a chromatic mode for anything else.
-- Precise to a cent. Drop D, half and full step down, DADGAD, open tunings, any tuning lowered by ½
+- Within a cent on test signals (not "precise to a cent": on recordings of a real guitar the
+  release after 2.3.0 reads within 2 cents of a simulated strobe tuner, one guitar and one phone so
+  far; Phase 97). Drop D, half and full step down, DADGAD, open tunings, any tuning lowered by ½
   to 2½ steps, and your own tunings.
 - A metronome (30–250, tap tempo, clicks between the beats, a speed trainer), chord charts and
   scales for your tuning, a capo helper and ear training. In 36 languages.
@@ -267,9 +269,10 @@ makes this message different from the others.
   else, and be open that you made it.
 - **The audience:** Germany's biggest musicians' board (now with Thomann); thorough, technical,
   sceptical; they ask how it measures and how exact it is, and value *Datenschutz*.
-- **Say:** *Stimmgerät* for guitar, bass, ukulele, violin and more, chromatic too; cent-precise
-  (YIN, about 47 readings a second); no ads, no account, no internet permission (*keine
-  Internetberechtigung*); German app with H for B if you like (*Notennamen mit H*); the 12th-fret
+- **Say:** *Stimmgerät* for guitar, bass, ukulele, violin and more, chromatic too; within a cent
+  on test signals (YIN, about 47 readings a second; they ask how exact it is, so give what is
+  measured, as *The facts to pick from* has it, never "cent-precise"); no ads, no account, no
+  internet permission (*keine Internetberechtigung*); German app with H for B if you like (*Notennamen mit H*); the 12th-fret
   check (*Bundreinheit*); how it's made.
 - **Opening (in German, say it your way):**
   > Hallo zusammen, ich bin der Entwickler von Twangle, einem kostenlosen Stimmgerät für Android
@@ -299,7 +302,7 @@ makes this message different from the others.
 - **Not guitariste.com:** its terms forbid advertising and self-promotion outside paid *Sujets
   Pro*; answer questions there only when asked, without a link unless someone asks for one.
 - **The audience:** home-studio and gear people; technical; they ask about precision and latency.
-- **Say:** *accordeur* for guitar, bass, ukulele and more, cent-precise; strobe and needle meters;
+- **Say:** *accordeur* for guitar, bass, ukulele and more, within a cent on test signals; strobe and needle meters;
   no ads, no account, no internet permission; the app in French with Do Ré Mi; how it's made.
 - **Opening (in French, say it your way):**
   > Bonjour, je suis le développeur de Twangle, un accordeur gratuit pour Android (guitare, basse,
