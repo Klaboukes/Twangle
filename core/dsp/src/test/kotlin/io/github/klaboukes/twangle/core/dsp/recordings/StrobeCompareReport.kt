@@ -64,6 +64,97 @@ internal class StrobeCompareReport {
         println("  takes whose every stretch is within 2 cents of the strobe: ${all.count { abs(it.furthest.sharp) <= 2f }} of ${all.size}; whose sweep is within 5 cents: ${all.count { it.sweep <= 5f }}")
     }
 
+    /** Phase 97's second step: the reading led by the fundamental against the detector's own, take by take. */
+    @Test
+    fun theLead() {
+        println("=== The fundamental's lead (FundamentalLead) against the detector's own reading (the tuner until Phase 97), cents.")
+        println("    Per take, first without the lead, then with it: sweep to 0.5 s, the reading minus the strobe per stretch, the")
+        println("    wobble from 0.5 s; then the part of the frames from 0.5 s whose reading was the fundamental's own.")
+        println()
+        println("%-18s | %-36s | %-36s | %s".format("take", "the detector's own", "led by the fundamental", "led"))
+        var worst = 0f
+        var over = 0
+        val wobbles = FloatArray(2)
+        for (pluck in RealPlucks.quietRoom) {
+            val line = StringBuilder("%-18s".format(pluck.name.removePrefix("guitar-")))
+            var led = Float.NaN
+            for ((i, lead) in listOf(false, true).withIndex()) {
+                val figures = StrobeYardstick(pluck, pluck.frames(leadWithFundamental = lead))
+                line.append(" | %5.1f %s  %5.2f".format(figures.sweep, StrobeYardstick.STRETCHES.joinToString(" ") { stretch -> "%6s".format(figures.stretches.firstOrNull { it.from == stretch.start }?.let { fmt(it.sharp, 2) } ?: "-") }, figures.wobble))
+                wobbles[i] += figures.wobble / RealPlucks.quietRoom.size
+                if (lead) {
+                    led = figures.ledShare
+                    worst = maxOf(worst, abs(figures.furthest.sharp))
+                    if (abs(figures.furthest.sharp) > 2f) over++
+                }
+            }
+            println(line.append(" | %3.0f %%".format(100 * led)))
+        }
+        println("  led: takes with a stretch over 2 cents from the strobe: $over, the worst %.2f; mean wobble %.3f, the detector's own %.3f".format(worst, wobbles[1], wobbles[0]))
+        println()
+        println("Frame by frame from the pluck to 3 s, every take: L the fundamental leads, h the detector's reading moved by the usual offset,")
+        println("- the detector's reading as it is (before the fundamental has led), . no pitch")
+        for (pluck in RealPlucks.all) {
+            val frames = pluck.frames().filter { pluck.secondsOf(it) in 0f..TO_SECONDS }
+            println("%-24s %s".format(pluck.name.removePrefix("guitar-"), frames.joinToString("") { if (it.rawHz <= 0f) "." else if (it.led) "L" else if (it.rawHz != it.detectedHz) "h" else "-" }))
+        }
+        println()
+        println("The noisy-room takes: the readings shown from the pluck on, cents from the string's note, lowest to highest")
+        for (pluck in RealPlucks.all.filter { !it.touch.quietRoom }) {
+            val line = StringBuilder("  %-22s".format(pluck.name.removePrefix("guitar-")))
+            for (lead in listOf(false, true)) {
+                val cents = pluck.frames(leadWithFundamental = lead).filter { it.isShown && pluck.secondsOf(it) >= 0f }.map { NoteMapper.centsBetween(it.shownHz, RealPlucks.nominalHz(pluck.string)) }
+                line.append(" | %s %6.1f to %5.1f (%d readings)".format(if (lead) "led" else "the detector's own", cents.min(), cents.max(), cents.size))
+            }
+            println(line)
+        }
+        println()
+        println("What RealPluckTest holds, the detector's own and led: when the first reading shows (s after the pluck), from when the")
+        println("reading stays within 2 cents of the one at 2 s (s), and the furthest it is from that one from 0.5 s on (cents); last, the")
+        println("furthest the strobe's own figure (over the last 0.2 s) is from its figure at 2 s, from 0.5 s on: the string's own glide and beat")
+        for (pluck in RealPlucks.quietRoom) {
+            val line = StringBuilder("  %-18s".format(pluck.name.removePrefix("guitar-")))
+            for (lead in listOf(false, true)) {
+                val frames = pluck.frames(leadWithFundamental = lead)
+                val settled = pluck.settled(frames)!!
+                val worst = frames.filter { it.isShown && pluck.secondsOf(it) >= 0.5f && it.endSample <= settled.endSample }.map { NoteMapper.centsBetween(it.shownHz, settled.shownHz) }.maxBy { abs(it) }
+                line.append(" | %s first %.2f settles %.2f worst %s".format(if (lead) "led" else "own", pluck.secondsOf(pluck.firstShown(frames)!!), pluck.settleSeconds(frames, 2f), fmt(worst, 2)))
+            }
+            val series = pluck.strobe.series(MOVE_FROM_SECONDS, 2f)
+            println(line.append(" | strobe %s".format(if (series.isEmpty()) "-" else fmt(series.map { it.second - series.last().second }.maxBy { abs(it) }, 2))))
+        }
+        println()
+        println("Moment by moment from 0.5 s to 3 s: the reading shown minus the strobe's figure over the 0.3 s before it (the needle's")
+        println("own window and smoothing), rms and furthest, the detector's own and led")
+        val moment = FloatArray(4)
+        for (pluck in RealPlucks.quietRoom) {
+            val line = StringBuilder("  %-18s".format(pluck.name.removePrefix("guitar-")))
+            for ((i, lead) in listOf(false, true).withIndex()) {
+                val nominal = RealPlucks.nominalHz(pluck.string)
+                val off = pluck.frames(leadWithFundamental = lead).filter { it.isShown && pluck.secondsOf(it) in MOVE_FROM_SECONDS..minOf(TO_SECONDS, pluck.strobe.endSeconds) }
+                    .map { NoteMapper.centsBetween(it.shownHz, nominal) - pluck.strobe.cents(pluck.secondsOf(it) - 0.3f, pluck.secondsOf(it)) }.filter { !it.isNaN() }
+                val rms = sqrt(off.map { it * it }.average()).toFloat()
+                line.append(" | %s rms %.2f furthest %s".format(if (lead) "led" else "own", rms, fmt(off.maxBy { abs(it) }, 2)))
+                moment[2 * i] += rms / RealPlucks.quietRoom.size
+                moment[2 * i + 1] = maxOf(moment[2 * i + 1], off.maxOf { abs(it) })
+            }
+            println(line)
+        }
+        println("  mean rms %.2f own, %.2f led; furthest %.2f own, %.2f led".format(moment[0], moment[2], moment[1], moment[3]))
+        println()
+        println("Each quiet-room take plucked again 1.5 s after its pluck, the second pluck: the sweep to 0.5 s (from the reading held")
+        println("through the attack), and the reading minus the strobe 0.5-1 s and 1-2 s")
+        for (pluck in RealPlucks.quietRoom) {
+            val again = pluck.pluckedAgain()
+            val line = StringBuilder("  %-18s".format(pluck.name.removePrefix("guitar-")))
+            for (lead in listOf(false, true)) {
+                val figures = StrobeYardstick(again, again.frames(leadWithFundamental = lead))
+                line.append(" | %s sweep %4.1f, %s".format(if (lead) "led" else "own", figures.sweep, figures.stretches.take(2).joinToString(" ") { fmt(it.sharp, 2) }))
+            }
+            println(line)
+        }
+    }
+
     @Test
     fun theReference() {
         println("=== How sure the strobe figure is, quiet-room takes, cents from the nominal note, 1 s to 3 s after the pluck (or")

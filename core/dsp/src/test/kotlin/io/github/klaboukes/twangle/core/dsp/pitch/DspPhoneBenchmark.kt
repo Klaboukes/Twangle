@@ -127,14 +127,15 @@ object DspPhoneBenchmark {
 
         // The frame chain every listener shares (PitchChain, Phase 65): one hop pushed and one frame
         // analysed, as the phone's tuner runs it in either range and the watch at 16 kHz. Without the
-        // smoother, so a little less than the chains above.
-        for ((rate, range) in listOf(48_000 to PitchRange.STANDARD, 48_000 to PitchRange.LOW, 16_000 to PitchRange.STANDARD)) {
-            val chain = PitchChain(rate).also { it.range = range }
+        // smoother, so a little less than the chains above. Without the fundamental's lead too
+        // (Phase 97), to see what it costs.
+        for ((rate, range) in listOf(48_000 to PitchRange.STANDARD, 48_000 to PitchRange.LOW, 16_000 to PitchRange.STANDARD)) for (lead in listOf(true, false)) {
+            val chain = PitchChain(rate, leadWithFundamental = lead).also { it.range = range }
             val hop = AnalysisSettings.forSampleRate(rate).hopSize
             val stream = TestSignals.withNoise(TestSignals.pluck(if (range == PitchRange.LOW) 41.2f else 110f, rate, sampleRate = rate, decaySeconds = 2.0), snrDb = 30f)
             var pos = 0
             report(
-                "PitchChain ${rate / 1000} kHz $range hop",
+                "PitchChain ${rate / 1000} kHz $range hop" + if (lead) "" else ", no lead",
                 time { _ ->
                     if (pos + hop > stream.size) pos = 0
                     chain.push(stream, pos, hop)

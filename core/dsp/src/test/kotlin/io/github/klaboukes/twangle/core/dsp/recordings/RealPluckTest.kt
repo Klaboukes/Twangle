@@ -17,8 +17,15 @@ import kotlin.math.abs
  * at the file's rate: the right note from the first reading and never another, how soon the needle
  * shows and settles, and in the noisy room the needle holding the string as it sinks into the TV
  * and then going blank. The figures held here are what these recordings measured, with a margin
- * ([RealPluckReport] prints them); they are bounds on this guitar through this phone, never constants
- * in the detector.
+ * ([RealPluckReport] prints them, and `StrobeCompareReport`'s `theLead` beside the detector's own
+ * reading); they are bounds on this guitar through this phone, never constants in the detector.
+ *
+ * This test holds the reading against **itself** (the one at 2 s). Whether that reading is right is
+ * `StrobeYardstickTest`'s, against a strobe tuner. Since Phase 97 the string's fundamental leads the
+ * reading once the note rings, so it settles on what a strobe shows and moves as the fundamental
+ * does: less than before on the wound strings, whose partials glided, a little more on the G, B and
+ * high E, whose fundamentals move 2 to 4 cents in their first two seconds where their partials held
+ * still.
  */
 internal class RealPluckTest {
 
@@ -62,8 +69,9 @@ internal class RealPluckTest {
         // first frame or two with no pitch (the pick's noise, the low strings' first periods), then
         // the three agreeing frames the onset asks for; in the noisy room the picked A took 0.30 s
         // (the TV through its attack). Settling is the string's: a hard pick on a low string glides
-        // down with its partials for over a second (docs/architecture/signal-pipeline.md, *Accuracy
-        // target*), the G and high E strings and a finger on the D settle within half a second.
+        // down for over a second (docs/architecture/signal-pipeline.md, *Accuracy target*), a finger
+        // on the D, G or high E settles within half a second, on the fundamental's reading, which
+        // arrives 0.3 to 0.4 s after a first pluck (Phase 97).
         for (pluck in RealPlucks.all) {
             val frames = pluck.frames()
             val first = pluck.firstShown(frames)
@@ -98,14 +106,15 @@ internal class RealPluckTest {
 
     @Test
     fun `in a quiet room the reading half a second in is within a few cents of the settled one, and only settles from there`() {
-        // The roadmap's 2 cents hold on the G and high E strings and the finger-plucked D. The low
-        // strings glide: a hard pick on the owner's low E, A or D reads +7 to +9 cents half a second
-        // in and +3 to +5 at 2 s (the whole waveform, without the refinement, twice that), and even
-        // with a finger the E and A move 3 to 5 cents between 0.5 and 2 s. That is the string, not
-        // the detector: its upper partials start 10–25 cents sharp and settle as they die away,
-        // and on the low E partial 1 itself sits 5–8 cents under where partials 3 and up point
-        // (the body's resonances pull it), so the reading, which weighs partials 1 to 3, settles
-        // with them. See docs/architecture/signal-pipeline.md, *Accuracy target* and *Edge cases*.
+        // The roadmap's 2 cents hold with a finger on the D, G and high E. The rest is the string:
+        // the reading is its fundamental's now (Phase 97), and a strobe tuner's own figure moves as
+        // much between 0.5 and 2 s on these takes: 3.6 to 4.1 cents on the low E, 2 to 5 on the A,
+        // 2.3 to 2.7 on the picked D, and on the G, B and high E, whose fundamentals beat, 1 to 4
+        // by the stretch and more by the moment (`StrobeCompareReport`, `theLead`). Until Phase 97
+        // the reading weighed partials 1 to 3 and settled with those: further on the picked A and D
+        // (6.5 and 3.5 cents), less on the picked G, B and high E (1.3, 2.9 and 1.4), and 3 to 6
+        // cents sharp of the strobe on the wound strings all the while. See
+        // docs/architecture/signal-pipeline.md, *Accuracy target* and *Edge cases*.
         for (pluck in RealPlucks.quietRoom) {
             val frames = pluck.frames()
             val settled = pluck.settled(frames)
@@ -136,32 +145,46 @@ internal class RealPluckTest {
 
         /**
          * By when the reading stays within [SETTLE_WITHIN_CENTS] of the settled one, per open string
-         * and touch: the measured worst of the two takes (`RealPluckReport`'s "settles", 2026-10-29)
-         * plus a margin. E2 pick 1.40, finger 1.43; A2 pick 1.60, finger 1.05; D3 pick 0.93, finger
-         * 0.20; G3 pick 0.38, finger 0.24; B3 pick 0.65, finger 0.64; E4 pick 0.43, finger 0.16.
+         * and touch: the measured worst of the two takes (2026-12-06, the fundamental leading;
+         * `StrobeCompareReport`'s `theLead`) plus a margin. E2 pick 1.23, finger 1.51; A2 pick 1.79,
+         * finger 1.11; D3 pick 0.94, finger 0.41; G3 pick 0.76, finger 0.26; B3 pick 0.67, finger
+         * 0.77; E4 pick 0.66, finger 0.16. By the detector's own reading (2026-10-29): E2 pick 1.40,
+         * finger 1.43; A2 pick 1.60, finger 1.05; D3 pick 0.93, finger 0.20; G3 pick 0.38, finger
+         * 0.24; B3 pick 0.65, finger 0.64; E4 pick 0.43, finger 0.16. So three limits went up with
+         * Phase 97 (the D with a finger from 0.3, the picked G from 0.5, the picked high E from
+         * 0.55): the reading now settles on the fundamental, which arrives 0.3 to 0.4 s after a first
+         * pluck (the D, which sat 4 cents sharp of the strobe from its first reading on) and on the
+         * G and high E glides down for its first 0.7 s where the partials held still. The picked
+         * low E's came down.
          */
         val SETTLE_SECONDS: Map<Pair<String, Touch>, Float> = mapOf(
-            ("E2" to Touch.PICK) to 1.6f, ("E2" to Touch.FINGER) to 1.6f,
+            ("E2" to Touch.PICK) to 1.4f, ("E2" to Touch.FINGER) to 1.6f,
             ("A2" to Touch.PICK) to 1.8f, ("A2" to Touch.FINGER) to 1.25f,
-            ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.3f,
-            ("G3" to Touch.PICK) to 0.5f, ("G3" to Touch.FINGER) to 0.35f,
+            ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.5f,
+            ("G3" to Touch.PICK) to 0.85f, ("G3" to Touch.FINGER) to 0.35f,
             ("B3" to Touch.PICK) to 0.8f, ("B3" to Touch.FINGER) to 0.8f,
-            ("E4" to Touch.PICK) to 0.55f, ("E4" to Touch.FINGER) to 0.25f,
+            ("E4" to Touch.PICK) to 0.75f, ("E4" to Touch.FINGER) to 0.25f,
         )
 
         /**
          * How far the reading may stray from the settled one from 0.5 s on, per open string and
          * touch: 2 cents where the roadmap's figure holds, else the measured worst on the owner's
-         * guitar (2026-10-29, `RealPluckReport`'s "worst") plus a margin: E2 pick 4.4, finger 4.7;
-         * A2 pick 6.5, finger 4.0; D3 pick 3.5; B3 pick 2.9, finger 2.6.
+         * guitar (2026-12-06, the fundamental leading; `StrobeCompareReport`'s `theLead`) plus a
+         * margin: E2 pick 5.6, finger 4.0; A2 pick 4.6, finger 4.2; D3 pick 2.2; G3 pick 2.7; B3
+         * pick 4.0, finger 3.1; E4 pick 2.5. Within 2: D3 finger 0.4, G3 finger 1.4, E4 finger 1.1.
+         * By the detector's own reading (2026-10-29): E2 pick 4.4, finger 4.7; A2 pick 6.5, finger
+         * 4.0; D3 pick 3.5; B3 pick 2.9, finger 2.6, the rest within 2. So four limits went up with
+         * Phase 97 (the picked low E from 5, G from 2, B from 3.5 and high E from 2) and four came
+         * down (the low E with a finger from 5.5, the A from 7.5 and 5, the picked D from 4.5): the
+         * reading follows the fundamental, as a strobe's does (see the test).
          */
         val SETTLE_CENTS: Map<Pair<String, Touch>, Float> = mapOf(
-            ("E2" to Touch.PICK) to 5f, ("E2" to Touch.FINGER) to 5.5f,
-            ("A2" to Touch.PICK) to 7.5f, ("A2" to Touch.FINGER) to 5f,
-            ("D3" to Touch.PICK) to 4.5f, ("D3" to Touch.FINGER) to 2f,
-            ("G3" to Touch.PICK) to 2f, ("G3" to Touch.FINGER) to 2f,
-            ("B3" to Touch.PICK) to 3.5f, ("B3" to Touch.FINGER) to 3.5f,
-            ("E4" to Touch.PICK) to 2f, ("E4" to Touch.FINGER) to 2f,
+            ("E2" to Touch.PICK) to 6f, ("E2" to Touch.FINGER) to 4.5f,
+            ("A2" to Touch.PICK) to 5f, ("A2" to Touch.FINGER) to 4.6f,
+            ("D3" to Touch.PICK) to 2.6f, ("D3" to Touch.FINGER) to 2f,
+            ("G3" to Touch.PICK) to 3.2f, ("G3" to Touch.FINGER) to 2f,
+            ("B3" to Touch.PICK) to 4.4f, ("B3" to Touch.FINGER) to 3.5f,
+            ("E4" to Touch.PICK) to 3f, ("E4" to Touch.FINGER) to 2f,
         )
     }
 }
