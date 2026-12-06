@@ -30,6 +30,18 @@ tasks.register<Test>("benchmark") {
     classpath = sourceSets.test.get().runtimeClasspath
     include("**/*Benchmark*", "**/*Report*")
     outputs.upToDateWhen { false }
+    // The recording sessions on other guitars and phones are kept out of git, in the main folder's
+    // recordings/sets (scripts/record-plucks.sh --set; testing.md, *More guitars and phones*), so a
+    // report sees them from every worktree: a worktree's .git is a file that names the main folder's
+    // .git/worktrees/<name>. TWANGLE_RECORDINGS names another folder. Only here, never for `test`,
+    // whose result must not depend on the PC (nor its cache key on a full path).
+    val checkout = rootDir
+    val named = providers.environmentVariable("TWANGLE_RECORDINGS")
+    doFirst {
+        val git = File(checkout, ".git")
+        val mainFolder = if (git.isFile) File(git.readText().substringAfter("gitdir:").trim()).parentFile.parentFile.parentFile else checkout
+        systemProperty("twangle.recordingSets", named.orNull ?: File(mainFolder, "recordings/sets").path)
+    }
     testLogging {
         showStandardStreams = true
     }

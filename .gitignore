@@ -35,6 +35,11 @@ fastlane/metadata/android/*/images/*
 !fastlane/metadata/android/en-US/images/icon.png
 !fastlane/metadata/android/*/images/featureGraphic.png
 
+# Plucked strings recorded on other guitars and phones (scripts/record-plucks.sh --set): on the PC only,
+# read by core/dsp's reports (docs/architecture/testing.md, More guitars and phones). The first session,
+# which the tests read, is committed in core/dsp/src/test/resources/fixtures/.
+/recordings/
+
 # Release bundles and their notes, made by scripts/release.sh bundle (docs/release.md)
 /release/
 

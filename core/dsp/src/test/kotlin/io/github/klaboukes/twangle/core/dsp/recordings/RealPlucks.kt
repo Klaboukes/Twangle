@@ -288,9 +288,9 @@ internal class PluckName(val instrument: String, val string: Note, val touch: To
 
 /**
  * One more recording session beside the first: another guitar, another phone or both
- * (`scripts/record-plucks.sh --set <name>`), in `src/test/resources/fixtures/sets/<name>/`. The first
- * session's takes ([RealPlucks]) are what the tuner's limits were measured on; a set is sound the
- * tuner was never tuned to (docs/architecture/testing.md, *More guitars and phones*).
+ * (`scripts/record-plucks.sh --set <name>`). The first session's takes ([RealPlucks]) are what the
+ * tuner's limits were measured on; a set is sound the tuner was never tuned to. Sets are kept on the
+ * PC, out of git ([RecordingSets]; docs/architecture/testing.md, *More guitars and phones*).
  */
 internal class RecordingSet(val name: String, val instrument: String, val plucks: List<RealPluck>) {
     /** The quiet-room takes, what the strobe's figures are for. */
@@ -298,6 +298,31 @@ internal class RecordingSet(val name: String, val instrument: String, val plucks
 
     /** The phones the recorder noted in the takes ("Xiaomi 2112123AG, Android 13"): one, unless a session was carried on on another. */
     val phones: List<String> get() = plucks.map { phoneOf(it.wav.comment) }.distinct()
+
+    /**
+     * Where the set is not as the recorder writes one session, in words; empty when it is: takes on
+     * one phone by the recorder's note, at the tuner's rate, at least 3 s long, the pluck's attack
+     * found after the recorder's first 50 ms of silence with 1.5 s to ring, and takes counted from 1
+     * without a gap for each string and way of playing.
+     */
+    fun problems(): List<String> {
+        val found = mutableListOf<String>()
+        if (plucks.isEmpty()) found += "no recordings"
+        if (phones.size > 1) found += "recorded on ${phones.size} phones: $phones"
+        if (phones.any { it.isEmpty() }) found += "a take without the phone in the recorder's note"
+        for (pluck in plucks) {
+            if (pluck.sampleRate != 44_100 && pluck.sampleRate != 48_000) found += "${pluck.name}: rate ${pluck.sampleRate}"
+            if (pluck.wav.seconds < 3f) found += "${pluck.name}: only ${pluck.wav.seconds} s"
+            if ("input " !in pluck.wav.comment || "${pluck.sampleRate} Hz" !in pluck.wav.comment) found += "${pluck.name}: comment '${pluck.wav.comment}'"
+            val onset = runCatching { pluck.onsetSeconds }.getOrNull()
+            if (onset == null) found += "${pluck.name}: no pluck found"
+            else if (onset < 0.05f || onset > pluck.wav.seconds - 1.5f) found += "${pluck.name}: pluck at $onset s of ${pluck.wav.seconds}"
+        }
+        for ((group, takes) in plucks.groupBy { it.string to it.touch }) {
+            if (takes.map { it.take } != (1..takes.size).toList()) found += "takes of ${group.first} ${group.second.label}: ${takes.map { it.take }}"
+        }
+        return found
+    }
 
     override fun toString(): String = name
 
@@ -307,18 +332,35 @@ internal class RecordingSet(val name: String, val instrument: String, val plucks
     }
 }
 
-/** Every [RecordingSet] in the fixtures, by name; none until a second session is recorded. */
+/**
+ * Every [RecordingSet] this run can see, by name. The sets are not in git (owner, 2026-12-06: tens of
+ * megabytes that only a report reads, a room's own sound, someone else's phone): the script keeps
+ * them in the main folder's `recordings/sets/`, and the `benchmark` task names that folder in
+ * [LOCAL_SETS_PROPERTY], so the reports see them from every worktree. `test` sets no such property:
+ * it reads only a set that was moved into the fixtures (`src/test/resources/fixtures/sets/<name>/`)
+ * because a test holds a limit on it, and none is so far.
+ */
 internal object RecordingSets {
 
-    val all: List<RecordingSet> by lazy { load() }
+    val all: List<RecordingSet> by lazy {
+        val sets = inFixtures() + onThisPc()
+        require(sets.map { it.name }.distinct().size == sets.size) { "a set's name twice, in the fixtures and on this PC: ${sets.map { it.name }}" }
+        sets
+    }
 
     /** A set's folder name: lower-case words and digits with hyphens between, as the script takes it. */
     val SET_NAME = Regex("""[a-z0-9]+(-[a-z0-9]+)*""")
 
-    private fun load(): List<RecordingSet> {
-        val folder = RealPlucks::class.java.getResource("/fixtures/sets")?.let { File(it.toURI()) } ?: return emptyList()
-        return folder.listFiles { file -> file.isDirectory }.orEmpty().sortedBy { it.name }.map { read(it) }
-    }
+    /** The system property naming the folder of the sets kept out of git. */
+    const val LOCAL_SETS_PROPERTY = "twangle.recordingSets"
+
+    private fun inFixtures(): List<RecordingSet> = readAll(RealPlucks::class.java.getResource("/fixtures/sets")?.let { File(it.toURI()) })
+
+    private fun onThisPc(): List<RecordingSet> = readAll(System.getProperty(LOCAL_SETS_PROPERTY)?.let { File(it) })
+
+    /** The sets in [folder], one per folder inside it, by name; none when it is null or missing. */
+    fun readAll(folder: File?): List<RecordingSet> =
+        folder?.listFiles { file -> file.isDirectory }.orEmpty().sortedBy { it.name }.map { read(it) }
 
     /** The set in [folder], its takes in the order the session asks for them (a ukulele's G before its C). */
     fun read(folder: File): RecordingSet {

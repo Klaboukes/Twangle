@@ -11,15 +11,17 @@
 # at, with the phone, the input and the rate noted inside (the INFO comment).
 #
 # That folder holds the first session (2026-10-29: the owner's steel-string guitar on the Xiaomi 12X),
-# which the tuner's limits were measured on. Every other guitar or phone is a set of its own, in
-# fixtures/sets/<name>/ (--set), so the sessions sit side by side (testing.md, *More guitars and phones*).
+# which the tuner's limits were measured on and the tests read. Every other guitar or phone is a set
+# of its own (--set), kept on this PC only, out of git: in the main folder's recordings/sets/<name>/
+# (or under TWANGLE_RECORDINGS), with no second copy anywhere unless the owner makes one (testing.md,
+# *More guitars and phones*).
 #
 #   scripts/record-plucks.sh             the whole session: every open string hard with a pick, then
 #                                        softly with a finger (a quiet room), then with a pick in a
 #                                        noisy room (a TV on, people talking)
 #   scripts/record-plucks.sh --test      one 2 s recording, no tap and no playing needed: checks the
 #                                        recorder end to end on the phone, then deletes the file
-#   --set NAME     another guitar or phone: record into fixtures/sets/NAME/ (lower-case words and
+#   --set NAME     another guitar or phone: record into recordings/sets/NAME/ (lower-case words and
 #                  digits with hyphens: steel-s26, nylon-xiaomi, ukulele-xcover). Name the guitar and
 #                  the phone; the same name later carries on with that set
 #   --instrument I guitar (default) or ukulele (G4 C4 E4 A4); a ukulele needs --set
@@ -43,6 +45,9 @@ cd "$ROOT"
 . "$ROOT/scripts/devices.sh"
 
 FIXTURES=core/dsp/src/test/resources/fixtures
+# The sets of other guitars and phones: on this PC only, out of git, in the main folder so every
+# worktree records into and reads the same ones (core/dsp's benchmark task names the same folder).
+SETS="${TWANGLE_RECORDINGS:-$(cd "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/recordings/sets}"
 PULLED=core/testing/build/outputs/connected_android_test_additional_output
 LOG=build/ui-tests-core-testing.log
 RUNLOG=build/record-plucks.log
@@ -59,7 +64,7 @@ while [ $# -gt 0 ]; do
         --instrument) instrument="${2:-}"; shift ;;
         --quiet-only) quiet_only=1 ;;
         --dry-run) dry=1 ;;
-        -h | --help) sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h | --help) sed -n '2,39p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown argument: $1 (see --help)" >&2; exit 2 ;;
     esac
     shift
@@ -70,7 +75,7 @@ done
 if [ -n "$set" ]; then
     [[ "$set" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || {
         echo "--set needs a name of lower-case words and digits with hyphens, like steel-s26 or nylon-xiaomi" >&2; exit 2; }
-    DEST="$FIXTURES/sets/$set"
+    DEST="$SETS/$set"
 else
     DEST="$FIXTURES"
 fi
@@ -259,7 +264,7 @@ moved=()
 for wav in "${wavs[@]}"; do
     mv -f "$wav" "$DEST/" && moved+=("$DEST/$(basename "$wav")")
 done
-echo "Saved ${#moved[@]} recordings in $DEST:"
+echo "Saved ${#moved[@]} recordings in $DEST${set:+ (on this PC only, not in git)}:"
 describe "${moved[@]}"
 left=0
 [ $status = 0 ] || left=1
