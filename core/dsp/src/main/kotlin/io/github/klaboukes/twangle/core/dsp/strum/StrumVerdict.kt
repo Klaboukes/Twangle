@@ -15,10 +15,10 @@ enum class StrumVerdict {
 
     companion object {
         /**
-         * The tuner's Relaxed in-tune tolerance (docs/architecture/signal-pipeline.md, *Key numbers*);
-         * Precise is 2.
+         * The tuner's in-tune window (docs/architecture/signal-pipeline.md, *Key numbers*; 2 cents since
+         * Phase 97); with the phone's *Relaxed tuning* it is 5.
          */
-        const val DEFAULT_TOLERANCE_CENTS = 5f
+        const val DEFAULT_TOLERANCE_CENTS = 2f
 
         /**
          * Extra tolerance for a [StrumResult.shadowed] string, whose reading comes from peaks merged
@@ -30,7 +30,7 @@ enum class StrumVerdict {
 
         /**
          * A string that was [IN_TUNE] in the previous reading stays so until this much past the
-         * tolerance, so a reading hovering at the edge doesn't flicker (like the tuner's 5/7 cents).
+         * tolerance, so a reading hovering at the edge doesn't flicker (like the tuner's 2/4 cents).
          */
         const val RELEASE_CENTS = 1f
 

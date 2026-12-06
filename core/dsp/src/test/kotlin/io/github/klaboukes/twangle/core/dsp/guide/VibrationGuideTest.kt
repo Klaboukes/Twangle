@@ -31,12 +31,15 @@ class VibrationGuideTest {
     fun `the time between groups eases from 700 ms far off to 300 ms at the window's edge`() {
         assertEquals(0.7f, VibrationGuide.intervalSeconds(30f), 1e-6f)
         assertEquals(0.7f, VibrationGuide.intervalSeconds(-80f), 1e-6f)
-        assertEquals(0.3f, VibrationGuide.intervalSeconds(5f), 1e-6f)
-        assertEquals(0.3f, VibrationGuide.intervalSeconds(-2f), 1e-6f)
-        assertEquals(0.5f, VibrationGuide.intervalSeconds(17.5f), 1e-6f)
-        // Precise's narrower window: the quickest rate only at its own edge.
-        assertEquals(0.3f, VibrationGuide.intervalSeconds(2f, edgeCents = 2f), 1e-6f)
-        assertTrue(VibrationGuide.intervalSeconds(5f, edgeCents = 2f) > 0.3f)
+        // The window everyone has (2 cents): the quickest rate only at its edge.
+        assertEquals(2f, VibrationGuide.DEFAULT_EDGE_CENTS, 0f)
+        assertEquals(0.3f, VibrationGuide.intervalSeconds(2f), 1e-6f)
+        assertEquals(0.3f, VibrationGuide.intervalSeconds(-1f), 1e-6f)
+        assertEquals(0.5f, VibrationGuide.intervalSeconds(16f), 1e-6f)
+        assertTrue(VibrationGuide.intervalSeconds(5f) > 0.3f)
+        // Relaxed tuning's wider window: the quickest rate from its own edge.
+        assertEquals(0.3f, VibrationGuide.intervalSeconds(5f, edgeCents = 5f), 1e-6f)
+        assertEquals(0.5f, VibrationGuide.intervalSeconds(17.5f, edgeCents = 5f), 1e-6f)
         assertEquals(0.7f, VibrationGuide.intervalSeconds(Float.NaN), 1e-6f)
     }
 
@@ -178,7 +181,7 @@ class VibrationGuideTest {
     fun `on the watch the groups come 1_5 s apart far off, 0_8 s at the edge, and the taps follow the same rule`() {
         val watch = VibrationGuide(GuideTiming.WATCH)
         assertEquals(1.5f, GuideTiming.WATCH.intervalSeconds(40f), 1e-6f)
-        assertEquals(0.8f, GuideTiming.WATCH.intervalSeconds(-5f), 1e-6f)
+        assertEquals(0.8f, GuideTiming.WATCH.intervalSeconds(-2f), 1e-6f)
         val played = mutableListOf<Pair<Float, GuidePulse>>()
         for (i in 0 until (4f / FRAME).toInt()) {
             val pulse = watch.update(GuideCue.TIGHTEN, -40f, E2, FRAME)
