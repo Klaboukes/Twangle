@@ -59,7 +59,7 @@ fun tunerHintFor(
 
 /**
  * The tuning cue a note asks for, frame by frame: "in tune" from [detector] (with its enter and exit
- * margins and 300 ms hold), otherwise "Tune up" or "Tune down", which only swap once the reading
+ * margins, its 300 ms hold and its wider edge after a new pluck), otherwise "Tune up" or "Tune down", which only swap once the reading
  * leaves the detector's in-tune window on the other side ([tunerHintFor] with
  * [InTuneDetector.enterCents] as the margin). The result goes through a [SteadyHint] before it is
  * shown. Allocation-free and not thread-safe.
@@ -67,9 +67,12 @@ fun tunerHintFor(
 class TuningCue(private val detector: InTuneDetector = InTuneDetector()) {
     private var direction: TunerHint? = null
 
-    /** Feeds one smoothed reading lasting [frameSeconds] and returns the hint it asks for. */
-    fun update(cents: Float, frameSeconds: Float): TunerHint? {
-        val wanted = tunerHintFor(cents, detector.update(cents, frameSeconds), direction, detector.enterCents)
+    /**
+     * Feeds one smoothed reading lasting [frameSeconds] and returns the hint it asks for. [settling]: the frame is in
+     * a pluck's attack, the reading held ([InTuneDetector.update]).
+     */
+    fun update(cents: Float, frameSeconds: Float, settling: Boolean = false): TunerHint? {
+        val wanted = tunerHintFor(cents, detector.update(cents, frameSeconds, settling), direction, detector.enterCents)
         if (wanted?.isDirection == true) direction = wanted
         return wanted
     }

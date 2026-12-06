@@ -22,26 +22,26 @@ class WatchWordTest {
 
     @Test
     fun `near the note the word keeps its direction, so it doesn't swap while the reading wobbles`() {
+        assertEquals(WatchWord.TIGHTEN, WatchWord.of(reading(1), WatchWord.TIGHTEN))
         assertEquals(WatchWord.TIGHTEN, WatchWord.of(reading(2), WatchWord.TIGHTEN))
-        assertEquals(WatchWord.TIGHTEN, WatchWord.of(reading(5), WatchWord.TIGHTEN))
-        assertEquals(WatchWord.LOOSEN, WatchWord.of(reading(-5), WatchWord.LOOSEN))
-        // Clearly on the other side it turns.
-        assertEquals(WatchWord.LOOSEN, WatchWord.of(reading(6), WatchWord.TIGHTEN))
-        assertEquals(WatchWord.TIGHTEN, WatchWord.of(reading(-6), WatchWord.LOOSEN))
+        assertEquals(WatchWord.LOOSEN, WatchWord.of(reading(-2), WatchWord.LOOSEN))
+        // Clearly on the other side, past the in-tune window's 2 cents, it turns.
+        assertEquals(WatchWord.LOOSEN, WatchWord.of(reading(3), WatchWord.TIGHTEN))
+        assertEquals(WatchWord.TIGHTEN, WatchWord.of(reading(-3), WatchWord.LOOSEN))
     }
 
     @Test
     fun `near the note with nothing to keep there is no word yet`() {
         assertNull(WatchWord.of(reading(0), null))
-        assertNull(WatchWord.of(reading(3), WatchWord.IN_TUNE))
+        assertNull(WatchWord.of(reading(2), WatchWord.IN_TUNE))
     }
 
     @Test
     fun `the held word follows one note and starts afresh for another`() {
         val held = HeldWatchWord()
         assertEquals(WatchWord.TIGHTEN, held.next(reading(-12)))
-        assertEquals(WatchWord.TIGHTEN, held.next(reading(3)))
-        assertNull(held.next(reading(3, note = a2)))
+        assertEquals(WatchWord.TIGHTEN, held.next(reading(2)))
+        assertNull(held.next(reading(2, note = a2)))
         assertEquals(WatchWord.LOOSEN, held.next(reading(8, note = a2)))
         assertNull(held.next(null))
         assertNull(held.next(reading(2, note = a2)))

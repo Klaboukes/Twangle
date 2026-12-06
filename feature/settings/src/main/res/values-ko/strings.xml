@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">A4를 1\u00A0Hz 낮추기</string>
     <string name="settings_a4_raise">A4를 1\u00A0Hz 높이기</string>
     <string name="settings_a4_reset">%1$d\u00A0Hz로 초기화</string>
-    <string name="settings_precise_title">정밀 튜닝</string>
-    <string name="settings_precise_summary">5센트 대신 2센트 이내에서 음이 맞음</string>
 
     <string name="settings_notation_title">음이름</string>
     <string name="settings_notation_sharps">샵: C, C♯, D …</string>

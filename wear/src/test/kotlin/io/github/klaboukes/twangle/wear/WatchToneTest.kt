@@ -13,11 +13,13 @@ import org.junit.Test
 
 class WatchToneTest {
 
-    /** The watch's copy is the phone's tone at the phone's default (Relaxed) window, the one the watch's detector uses. */
+    /** The watch's copy is the phone's tone at the window everyone has (2 cents, Phase 97), the one the watch's detector uses. */
     @Test
     fun `the tone is the phone's, from amber far off to green in tune`() {
-        val window = meterInTuneWindow(InTunePrecision.RELAXED)
-        val exit = meterInTuneExit(InTunePrecision.RELAXED)
+        val window = meterInTuneWindow(InTunePrecision.DEFAULT)
+        val exit = meterInTuneExit(InTunePrecision.DEFAULT)
+        assertEquals(2f, WatchTone.WINDOW, 0f)
+        assertEquals(4f, WatchTone.EXIT, 0f)
         for (tenths in -600..600 step 7) {
             val cents = tenths / 10f
             for (tuned in listOf(0f, 0.3f, 1f)) {
@@ -29,7 +31,7 @@ class WatchToneTest {
 
     @Test
     fun `the green deepens toward 0 as on the phone`() {
-        val window = meterInTuneWindow(InTunePrecision.RELAXED)
+        val window = meterInTuneWindow(InTunePrecision.DEFAULT)
         assertEquals(TONE_EDGE_DEPTH, WatchTone.TONE_EDGE_DEPTH, 0f)
         assertEquals(ZONE_EDGE_DEPTH, WatchTone.BAR_EDGE_DEPTH, 0f)
         assertEquals(GLOW_EDGE_DEPTH, WatchTone.GLOW_EDGE_DEPTH, 0f)

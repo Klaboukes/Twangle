@@ -140,14 +140,16 @@ class RatingMomentTest {
         all.update(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD))
         repeat(second - 5) { all.update(sharp) }
         all.update(detected(1))
-        // Just inside the exit margin (7 cents, Relaxed): not clearly out of tune.
-        repeat(2 * second) { all.update(detected(1, inTune = false, cents = 6.5f, hint = TunerHint.TUNE_DOWN)) }
+        // Just inside the exit margin (4 cents): not clearly out of tune.
+        repeat(2 * second) { all.update(detected(1, inTune = false, cents = 3.5f, hint = TunerHint.TUNE_DOWN)) }
+        // With Relaxed tuning the margin is 7 cents, and 6.5 is not clearly off either.
+        repeat(2 * second) { all.update(detected(1, inTune = false, cents = 6.5f, hint = TunerHint.TUNE_DOWN), outCents = 7f) }
         // Another string heard off pitch says nothing about this one.
         repeat(2 * second) { all.update(detected(2, inTune = false, cents = 15f, hint = TunerHint.TUNE_DOWN)) }
         assertEquals(0b10L, all.tuned)
 
-        // Precise's narrower window (out past 3 cents) counts 6.5 cents as clearly off.
-        repeat(second) { all.update(detected(1, inTune = false, cents = 6.5f, hint = TunerHint.TUNE_DOWN), outCents = 3f) }
+        // The window everyone has (out past 4 cents) counts 6.5 cents as clearly off.
+        repeat(second) { all.update(detected(1, inTune = false, cents = 6.5f, hint = TunerHint.TUNE_DOWN)) }
         assertEquals(0L, all.tuned)
     }
 

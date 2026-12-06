@@ -39,19 +39,21 @@ enum class TunerMode {
 }
 
 /**
- * How close a note has to be to count as "in tune". Saved in settings by [name], so don't rename
- * the entries.
+ * How close a note has to be to count as "in tune" (the in-tune window). Since Phase 97 everyone has
+ * [PRECISE], which agrees with a strobe tuner, and [RELAXED] is a choice to turn on (Settings →
+ * *Relaxed tuning*; the owner, 2026-12-06, with the measured figures). Saved in settings by [name],
+ * so don't rename the entries.
  */
 enum class InTunePrecision {
-    /** Within 5 cents: easy to reach, fine for strumming chords. */
+    /** Within 5 cents: easier to reach, for a quick tune-up or a noisy room. A choice. */
     RELAXED,
 
-    /** Within 2 cents: for players who want it spot on. */
+    /** Within 2 cents: what the tuner shows unless the player chose otherwise. */
     PRECISE,
     ;
 
     companion object {
-        val DEFAULT = RELAXED
+        val DEFAULT = PRECISE
     }
 }
 
@@ -169,7 +171,7 @@ data class AppSettings(
      * ([Notation.forLanguage]). Read the one to show with [notationFor].
      */
     val notationChoice: Notation? = null,
-    /** How close a note has to be to count as "in tune". */
+    /** How close a note has to be to count as "in tune": 2 cents, or 5 with *Relaxed tuning* on. */
     val inTunePrecision: InTunePrecision = InTunePrecision.DEFAULT,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     /**

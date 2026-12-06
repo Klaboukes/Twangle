@@ -423,32 +423,33 @@ class SettingsContentTest {
     }
 
     /**
-     * In-tune precision is one switch, "Precise tuning" (since 2026-11-05; two choice rows, then a segmented switch,
-     * until then): off is Relaxed, on is Precise, and its line says what it does, in Dutch too.
+     * The in-tune window is one switch (since 2026-11-05; two choice rows, then a segmented switch, until then). Since
+     * Phase 97 it is "Relaxed tuning": off is 2 cents, what everyone has, on is 5, and its line says what it does, in
+     * Dutch too. Until then it was the other way round, "Precise tuning", with 5 cents for everyone.
      */
     @Test
-    fun preciseTuningIsASwitchOffByDefault() = assertPreciseSwitch("en", "Precise tuning", "In tune within 2 cents instead of 5")
+    fun relaxedTuningIsASwitchOffByDefault() = assertRelaxedSwitch("en", "Relaxed tuning", "In tune within 5 cents instead of 2")
 
     @Test
-    fun dutchPreciseTuningIsASwitchOffByDefault() = assertPreciseSwitch("nl", "Precies stemmen", "Zuiver binnen 2 cent in plaats van 5")
+    fun dutchRelaxedTuningIsASwitchOffByDefault() = assertRelaxedSwitch("nl", "Ruimer stemmen", "Zuiver binnen 5 cent in plaats van 2")
 
-    private fun assertPreciseSwitch(locale: String, title: String, summary: String) {
+    private fun assertRelaxedSwitch(locale: String, title: String, summary: String) {
         show(AppSettings(), locale = locale)
         val res = resourcesIn(locale)
-        assertEquals(listOf(title, summary), listOf(R.string.settings_precise_title, R.string.settings_precise_summary).map(res::getString))
+        assertEquals(listOf(title, summary), listOf(R.string.settings_relaxed_title, R.string.settings_relaxed_summary).map(res::getString))
         val switch = compose.onNodeWithText(title)
         switch.performScrollTo().assertIsOff()
         compose.onNodeWithText(summary).assertIsDisplayed()
         switch.performClick()
-        assertEquals(listOf(InTunePrecision.PRECISE), precisionChanges)
+        assertEquals(listOf(InTunePrecision.RELAXED), precisionChanges)
     }
 
     @Test
-    fun preciseTuningShowsItIsOnAndTurnsBackToRelaxed() {
-        show(AppSettings(inTunePrecision = InTunePrecision.PRECISE))
-        val switch = compose.onNodeWithText(context.getString(R.string.settings_precise_title))
+    fun relaxedTuningShowsItIsOnAndTurnsBackToPrecise() {
+        show(AppSettings(inTunePrecision = InTunePrecision.RELAXED))
+        val switch = compose.onNodeWithText(context.getString(R.string.settings_relaxed_title))
         switch.performScrollTo().assertIsOn().performClick()
-        assertEquals(listOf(InTunePrecision.RELAXED), precisionChanges)
+        assertEquals(listOf(InTunePrecision.PRECISE), precisionChanges)
     }
 
     /**
@@ -773,7 +774,7 @@ class SettingsContentTest {
             top(context.getString(R.string.settings_string_tick_off_title)),
             top(context.getString(R.string.settings_group_tuning)),
             top(context.getString(R.string.settings_notation_title)),
-            top(context.getString(R.string.settings_precise_title)),
+            top(context.getString(R.string.settings_relaxed_title)),
             top(context.getString(R.string.settings_a4_title)),
             top(context.getString(R.string.settings_group_twangle)),
             top(context.getString(R.string.settings_language_title)),
@@ -1094,12 +1095,12 @@ class SettingsContentTest {
         val res = resourcesIn(locale)
         val texts = listOf(
             R.string.settings_group_tuning,
-            // Note names and Light or dark are rows that open their lists, Precise tuning a switch (2026-11-05).
+            // Note names and Light or dark are rows that open their lists, Relaxed tuning a switch (2026-11-05).
             R.string.settings_notation_title,
             R.string.settings_theme_title,
             R.string.settings_theme_system,
-            R.string.settings_precise_title,
-            R.string.settings_precise_summary,
+            R.string.settings_relaxed_title,
+            R.string.settings_relaxed_summary,
             R.string.settings_group_while_tuning,
             R.string.settings_group_look,
             R.string.settings_group_twangle,

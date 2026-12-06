@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">A4-ஐ 1 Hz உயர்த்து</string>
     <string name="settings_a4_reset">%1$d Hz-க்கு மீட்டமை</string>
 
-    <string name="settings_precise_title">துல்லியமான ட்யூனிங்</string>
-    <string name="settings_precise_summary">5 சென்ட்டுக்குப் பதிலாக 2 சென்ட்டுக்குள் சுருதி சரி</string>
     <string name="settings_notation_title">நோட் பெயர்கள்</string>
     <string name="settings_notation_sharps">ஷார்ப்கள்: C, C♯, D …</string>
     <string name="settings_notation_flats">ஃப்ளாட்கள்: C, D♭, D …</string>

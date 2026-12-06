@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">Obniż A4 o 1\u00A0Hz</string>
     <string name="settings_a4_raise">Podnieś A4 o 1\u00A0Hz</string>
     <string name="settings_a4_reset">Przywróć %1$d\u00A0Hz</string>
-    <string name="settings_precise_title">Precyzyjne strojenie</string>
-    <string name="settings_precise_summary">Nastrojone w granicach 2 centów zamiast 5</string>
 
     <string name="settings_notation_title">Nazwy dźwięków</string>
     <string name="settings_notation_sharps">Krzyżyki: C, C♯, D …</string>

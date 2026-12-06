@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">Bajar A4 1\u00A0Hz</string>
     <string name="settings_a4_raise">Subir A4 1\u00A0Hz</string>
     <string name="settings_a4_reset">Volver a %1$d\u00A0Hz</string>
-    <string name="settings_precise_title">Afinación precisa</string>
-    <string name="settings_precise_summary">Afinado con margen de 2 cents en vez de 5</string>
 
     <string name="settings_notation_title">Nombres de las notas</string>
     <string name="settings_notation_sharps">Sostenidos: C, C♯, D …</string>

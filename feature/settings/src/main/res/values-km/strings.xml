@@ -11,8 +11,6 @@
     <string name="settings_a4_lower">បន្ថយ A4 1\u00A0Hz</string>
     <string name="settings_a4_raise">បង្កើន A4 1\u00A0Hz</string>
     <string name="settings_a4_reset">កំណត់\u200Bឡើង\u200Bវិញ\u200Bទៅ %1$d\u00A0Hz</string>
-    <string name="settings_precise_title">តម្រូវ\u200Bសំឡេង\u200Bយ៉ាង\u200Bសុក្រឹត</string>
-    <string name="settings_precise_summary">ត្រូវ\u200Bសំឡេង\u200Bក្នុង\u200Bរង្វង់ 2 សេ\u2060ន ជំនួស\u200Bឱ្យ 5</string>
     <string name="settings_notation_title">ឈ្មោះ\u200Bណុ\u2060ត</string>
     <string name="settings_notation_sharps">ស្ហា\u2060ប៖ C, C♯, D …</string>
     <string name="settings_notation_flats">ហ្វ្លា\u2060ត៖ C, D♭, D …</string>

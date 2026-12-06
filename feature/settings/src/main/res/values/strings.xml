@@ -27,10 +27,10 @@
     <!-- Reference pitch: text button that puts it back to the standard. %1$d is 440. -->
     <string name="settings_a4_reset">Reset to %1$d\u00A0Hz</string>
 
-    <!-- Setting with an on/off switch, in the Tuning group: on, a note counts as in tune only very close to the target. -->
-    <string name="settings_precise_title">Precise tuning</string>
-    <!-- Under "Precise tuning": what the switch does; a cent is a hundredth of a semitone, and off a note counts as in tune within 5. -->
-    <string name="settings_precise_summary">In tune within 2 cents instead of 5</string>
+    <!-- Setting with an on/off switch, in the Tuning group: on, a note counts as in tune a little further from the target than usual, so "in tune" is easier to reach and less exact. -->
+    <string name="settings_relaxed_title">Relaxed tuning</string>
+    <!-- Under "Relaxed tuning": what the switch does; a cent is a hundredth of a semitone, and off a note counts as in tune within 2. -->
+    <string name="settings_relaxed_summary">In tune within 5 cents instead of 2</string>
     <!-- Notation. -->
     <string name="settings_notation_title">Note names</string>
     <!-- Note names choice (radio button): note names with sharps, a few shown as a sample. -->

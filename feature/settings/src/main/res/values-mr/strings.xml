@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">A4 १ Hz ने वाढवा</string>
     <string name="settings_a4_reset">%1$d Hz वर रीसेट करा</string>
 
-    <string name="settings_precise_title">अचूक ट्यूनिंग</string>
-    <string name="settings_precise_summary">५ ऐवजी २ सेंटच्या आत सुरात</string>
 
     <string name="settings_notation_title">स्वरांची नावे</string>
     <string name="settings_notation_sharps">शार्प: C, C♯, D …</string>

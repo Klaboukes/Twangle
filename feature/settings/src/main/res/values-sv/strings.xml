@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">Sänk A4 med 1 Hz</string>
     <string name="settings_a4_raise">Höj A4 med 1 Hz</string>
     <string name="settings_a4_reset">Återställ till %1$d Hz</string>
-    <string name="settings_precise_title">Exakt stämning</string>
-    <string name="settings_precise_summary">Stämd inom 2 cent i stället för 5</string>
 
     <string name="settings_notation_title">Tonnamn</string>
     <string name="settings_notation_sharps">Korsförtecken: C, C♯, D …</string>

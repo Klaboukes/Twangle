@@ -35,14 +35,15 @@ class LensToneTest {
     }
 
     @Test
-    fun `the Precise window starts the easing nearer`() {
+    fun `the window everyone has starts the easing nearer than Relaxed`() {
         assertTrue(readingToneAmount(8f, 2f) < readingToneAmount(8f, 5f))
     }
 
     @Test
     fun `the tuner's release is its own`() {
         assertEquals(7f, meterInTuneExit(InTunePrecision.RELAXED))
-        assertEquals(3f, meterInTuneExit(InTunePrecision.PRECISE))
+        assertEquals(4f, meterInTuneExit(InTunePrecision.PRECISE))
+        assertEquals(4f, meterInTuneExit(InTunePrecision.DEFAULT))
     }
 
     @Test
@@ -84,7 +85,7 @@ class LensToneTest {
         assertEquals(1f, inTuneCloseness(0f, relaxedWindow), 0f)
         assertEquals(0.5f, inTuneCloseness(3f, relaxedWindow), 1e-6f)
         assertEquals(1f, inTuneCloseness(Float.NaN, relaxedWindow), 0f)
-        assertEquals("Precise: the edge at 2", 0f, inTuneCloseness(2f, 2f), 0f)
+        assertEquals("the window everyone has: the edge at 2", 0f, inTuneCloseness(2f, 2f), 0f)
         assertEquals(0.5f, inTuneCloseness(1.5f, 2f), 1e-6f)
         assertEquals(ZONE_EDGE_DEPTH, inTuneDepth(5f, relaxedWindow, ZONE_EDGE_DEPTH), 1e-6f)
         assertEquals(1f, inTuneDepth(0f, relaxedWindow, GLOW_EDGE_DEPTH), 1e-6f)
@@ -131,10 +132,14 @@ class LensToneTest {
     }
 
     @Test
-    fun `Precise lets go nearer`() {
+    fun `the window everyone has lets go nearer than Relaxed`() {
         val exit = meterInTuneExit(InTunePrecision.PRECISE)
         assertEquals(1f, readingToneShare(1f, 2f, exit, tuned = 1f), 1e-6f)
         assertEquals(TONE_EDGE_DEPTH, readingToneShare(3f, 2f, exit, tuned = 1f), 1e-6f)
-        assertEquals(readingToneAmount(7f, 2f), readingToneShare(7f, 2f, exit, tuned = 1f), 1e-6f)
+        assertEquals("whole up to the release at 4", TONE_EDGE_DEPTH, readingToneShare(-4f, 2f, exit, tuned = 1f), 1e-6f)
+        assertEquals("gone 4 cents past it", readingToneAmount(8f, 2f), readingToneShare(8f, 2f, exit, tuned = 1f), 1e-6f)
+        // A string plucked again may stay in tune up to 7 cents for half a second: the green is mostly gone there, as the reading is.
+        val pluck = readingToneShare(7f, 2f, exit, tuned = 1f)
+        assertTrue("7 cents in tune after a pluck: $pluck", pluck > readingToneAmount(7f, 2f) && pluck < 0.25f)
     }
 }

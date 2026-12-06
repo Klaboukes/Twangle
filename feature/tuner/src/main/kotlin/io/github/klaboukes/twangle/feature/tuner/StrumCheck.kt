@@ -60,7 +60,7 @@ data class StrumStringReading(val cents: Float, val present: Boolean, val shadow
 
 /**
  * Turns [StrumReading]s into [TunerUiState.StrumCheck] states: the [StrumPhase], and each string's
- * [StrumVerdict] at the tolerance of [TunerOptions.inTunePrecision] (5 cents Relaxed, 2 Precise; a
+ * [StrumVerdict] at the tolerance of [TunerOptions.inTunePrecision] (the tuner's own 2 cents, or 5 with *Relaxed tuning*; a
  * less sure string gets [StrumVerdict.SHADOWED_MARGIN_CENTS] more). Within one strum a string that
  * was in tune stays so a little further ([StrumVerdict.RELEASE_CENTS]), so readings every 0.1 s
  * don't flicker. A new strum keeps the last strum's strings on screen (faded by the view) until its
@@ -173,10 +173,10 @@ class StrumCheckInterpreter {
 
         private val NOT_HEARD = StrumStringReading(Float.NaN, present = false, shadowed = false)
 
-        /** The strum check's in-tune tolerance for [precision]: the tuner's own 5 or 2 cents. */
+        /** The strum check's in-tune tolerance for [precision]: the tuner's own 2 or 5 cents. */
         fun toleranceFor(precision: InTunePrecision): Float = when (precision) {
-            InTunePrecision.RELAXED -> StrumVerdict.DEFAULT_TOLERANCE_CENTS
-            InTunePrecision.PRECISE -> InTuneDetector.PRECISE_ENTER_CENTS
+            InTunePrecision.PRECISE -> StrumVerdict.DEFAULT_TOLERANCE_CENTS
+            InTunePrecision.RELAXED -> InTuneDetector.RELAXED_ENTER_CENTS
         }
     }
 }

@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">A4 を 1\u00A0Hz 下げる</string>
     <string name="settings_a4_raise">A4 を 1\u00A0Hz 上げる</string>
     <string name="settings_a4_reset">%1$d\u00A0Hz に戻す</string>
-    <string name="settings_precise_title">精密チューニング</string>
-    <string name="settings_precise_summary">5 セントでなく 2 セント以内で合っていると判定</string>
 
     <string name="settings_notation_title">音名</string>
     <string name="settings_notation_sharps">シャープ：C, C♯, D …</string>

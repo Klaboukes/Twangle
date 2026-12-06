@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">A4ను 1 Hz పెంచు</string>
     <string name="settings_a4_reset">%1$d Hzకి రీసెట్ చేయి</string>
 
-    <string name="settings_precise_title">ఖచ్చితమైన ట్యూనింగ్</string>
-    <string name="settings_precise_summary">5కి బదులు 2 సెంట్లలోపే శ్రుతి సరి</string>
     <string name="settings_notation_title">నోట్ పేర్లు</string>
     <string name="settings_notation_sharps">షార్ప్‌లు: C, C♯, D …</string>
     <string name="settings_notation_flats">ఫ్లాట్‌లు: C, D♭, D …</string>

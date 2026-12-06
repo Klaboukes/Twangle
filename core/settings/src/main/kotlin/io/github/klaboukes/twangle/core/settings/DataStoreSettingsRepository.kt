@@ -238,7 +238,7 @@ class DataStoreSettingsRepository internal constructor(
     }
 
     override suspend fun setInTunePrecision(precision: InTunePrecision) {
-        save { it[IN_TUNE_PRECISION] = precision.name }
+        save { it[IN_TUNE_WINDOW] = precision.name }
     }
 
     override suspend fun setTheme(theme: ThemeMode) {
@@ -442,7 +442,7 @@ class DataStoreSettingsRepository internal constructor(
             tuning = tuning,
             customTunings = customTunings,
             notationChoice = enumOrNull<Notation>(prefs[NOTATION]),
-            inTunePrecision = enumOrNull<InTunePrecision>(prefs[IN_TUNE_PRECISION]) ?: defaults.inTunePrecision,
+            inTunePrecision = enumOrNull<InTunePrecision>(prefs[IN_TUNE_WINDOW]) ?: defaults.inTunePrecision,
             theme = enumOrNull<ThemeMode>(prefs[THEME]) ?: defaults.theme,
             dynamicColor = prefs[DYNAMIC_COLOR] ?: defaults.dynamicColor,
             highContrast = prefs[HIGH_CONTRAST] ?: defaults.highContrast,
@@ -504,7 +504,14 @@ class DataStoreSettingsRepository internal constructor(
         /** How many semitones the picked tuning is lowered (1 to 5; no key: as written). */
         private val TUNING_LOWERED_BY = intPreferencesKey("tuning_lowered_by")
         private val NOTATION = stringPreferencesKey("notation")
-        private val IN_TUNE_PRECISION = stringPreferencesKey("in_tune_precision")
+
+        /**
+         * The in-tune window ([InTunePrecision], by its name), written only once its switch is touched. A key of
+         * Phase 97: versions up to 2.4 saved the choice as `in_tune_precision`, when 5 cents was what everyone had and
+         * 2 the choice; that key is not read, so every install has 2 cents after the update whatever it said, and it
+         * is removed at start ([DROPPED_KEYS]).
+         */
+        private val IN_TUNE_WINDOW = stringPreferencesKey("in_tune_window")
         private val THEME = stringPreferencesKey("theme")
         private val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
 
@@ -558,11 +565,13 @@ class DataStoreSettingsRepository internal constructor(
         /**
          * Settings that went, removed at start ([forgetDroppedSettings]): Phase 71's switch for the 12th-fret check's
          * way in on the tuner screen (the check is opened from the picker sheet since), and "Show signal bars", in versions up
-         * to 2.0 (the owner dropped the bars on 2026-11-07; the tips say what to fix).
+         * to 2.0 (the owner dropped the bars on 2026-11-07; the tips say what to fix); and the in-tune window as
+         * versions up to 2.4 saved it ([IN_TUNE_WINDOW] says why it is not read).
          */
-        private val DROPPED_KEYS = listOf(
+        private val DROPPED_KEYS: List<Preferences.Key<*>> = listOf(
             booleanPreferencesKey("show_intonation_check"),
             booleanPreferencesKey("show_signal_bars"),
+            stringPreferencesKey("in_tune_precision"),
         )
         private val METRONOME_BPM = intPreferencesKey("metronome_bpm")
 

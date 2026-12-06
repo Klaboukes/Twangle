@@ -220,7 +220,7 @@ class TunerViewModel(
         .map { it.lensLook }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.lensLook)
 
-    /** How close to the note counts as in tune: Relaxed or Precise (a saved setting), for the meter's in-tune window. */
+    /** How close to the note counts as in tune: 2 cents, or 5 with *Relaxed tuning* on (a saved setting), for the meter's in-tune window. */
     val inTunePrecision: StateFlow<InTunePrecision> = loaded
         .map { it.inTunePrecision }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.inTunePrecision)

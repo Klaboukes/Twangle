@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">A4 को 1\u00A0Hz घटाएँ</string>
     <string name="settings_a4_raise">A4 को 1\u00A0Hz बढ़ाएँ</string>
     <string name="settings_a4_reset">%1$d\u00A0Hz पर रीसेट करें</string>
-    <string name="settings_precise_title">सटीक ट्यूनिंग</string>
-    <string name="settings_precise_summary">5 की जगह 2 सेंट के भीतर सुर में</string>
 
     <string name="settings_notation_title">नोट के नाम</string>
     <string name="settings_notation_sharps">शार्प: C, C♯, D …</string>

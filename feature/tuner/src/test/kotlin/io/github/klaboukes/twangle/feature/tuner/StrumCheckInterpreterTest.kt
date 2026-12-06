@@ -66,15 +66,15 @@ class StrumCheckInterpreterTest {
     @Test
     fun `a string in tune stays so a cent further within one strum, not into the next`() {
         val interpreter = StrumCheckInterpreter()
-        interpreter.interpret(StrumReading(1, true, 1, strings(0f, 4.5f, 0f, 0f, 0f, 0f)), options)
-        interpreter.interpret(StrumReading(1, true, 2, strings(0f, 5.6f, 0f, 0f, 0f, 0f)), options)
-        val edge = interpreter.interpret(StrumReading(1, true, 3, strings(0f, 5.6f, 0f, 0f, 0f, 0f)), options)
-        assertEquals(6f, edge.strings[1].cents)
+        interpreter.interpret(StrumReading(1, true, 1, strings(0f, 1.5f, 0f, 0f, 0f, 0f)), options)
+        interpreter.interpret(StrumReading(1, true, 2, strings(0f, 2.6f, 0f, 0f, 0f, 0f)), options)
+        val edge = interpreter.interpret(StrumReading(1, true, 3, strings(0f, 2.6f, 0f, 0f, 0f, 0f)), options)
+        assertEquals(3f, edge.strings[1].cents)
         assertEquals(StrumVerdict.IN_TUNE, edge.strings[1].verdict)
 
         // As from the pipeline: the next strum is heard, then read.
         interpreter.interpret(StrumReading(2, ringing = true, readingsSinceStrum = 0), options)
-        val next = interpreter.interpret(StrumReading(2, true, 1, strings(0f, 5.6f, 0f, 0f, 0f, 0f)), options)
+        val next = interpreter.interpret(StrumReading(2, true, 1, strings(0f, 2.6f, 0f, 0f, 0f, 0f)), options)
         assertEquals(StrumVerdict.SHARP, next.strings[1].verdict)
     }
 
@@ -145,7 +145,21 @@ class StrumCheckInterpreterTest {
     }
 
     @Test
-    fun `precise asks for 2 cents, and a less sure string gets a little more room`() {
+    fun `relaxed tuning asks for 5 cents, the tuner's own choice`() {
+        val relaxed = options.copy(inTunePrecision = InTunePrecision.RELAXED)
+        val state = StrumCheckInterpreter().interpret(StrumReading(1, true, 1, strings(4.5f, -5.5f, 0f, 0f, 7f, -8f, shadowed = setOf(4, 5))), relaxed)
+        assertEquals(5f, state.toleranceCents)
+        assertEquals(StrumVerdict.IN_TUNE, state.strings[0].verdict)
+        assertEquals(StrumVerdict.FLAT, state.strings[1].verdict)
+        // 5 + 2.5 cents for the shadowed B3 and E4.
+        assertEquals(StrumVerdict.IN_TUNE, state.strings[4].verdict)
+        assertEquals(StrumVerdict.FLAT, state.strings[5].verdict)
+        assertEquals(5f, StrumCheckInterpreter.toleranceFor(InTunePrecision.RELAXED))
+        assertEquals(2f, StrumCheckInterpreter.toleranceFor(InTunePrecision.DEFAULT))
+    }
+
+    @Test
+    fun `everyone's window asks for 2 cents, and a less sure string gets a little more room`() {
         val precise = options.copy(inTunePrecision = InTunePrecision.PRECISE)
         val state = StrumCheckInterpreter().interpret(StrumReading(1, true, 1, strings(3f, 1.5f, 0f, 0f, 4f, -6f, shadowed = setOf(4, 5))), precise)
         assertEquals(2f, state.toleranceCents)

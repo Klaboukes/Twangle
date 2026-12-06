@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">A4 降低 1 Hz</string>
     <string name="settings_a4_raise">A4 升高 1 Hz</string>
     <string name="settings_a4_reset">重設為 %1$d Hz</string>
-    <string name="settings_precise_title">精準調音</string>
-    <string name="settings_precise_summary">2 音分內即算調準，而非 5 音分</string>
 
     <string name="settings_notation_title">音名</string>
     <string name="settings_notation_sharps">升記號：C, C♯, D …</string>

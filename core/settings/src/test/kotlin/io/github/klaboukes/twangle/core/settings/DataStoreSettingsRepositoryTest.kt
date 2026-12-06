@@ -105,7 +105,7 @@ class DataStoreSettingsRepositoryTest {
         assertEquals("a fresh install follows the app's language", null, settings.notationChoice)
         assertEquals(Notation.SHARPS, settings.notationFor("en"))
         assertEquals(Notation.GERMAN, settings.notationFor("de"))
-        assertEquals(InTunePrecision.RELAXED, settings.inTunePrecision)
+        assertEquals("in tune within 2 cents (Phase 97)", InTunePrecision.PRECISE, settings.inTunePrecision)
         assertEquals(ThemeMode.SYSTEM, settings.theme)
         assertEquals("Ink, not the wallpaper's colours (2026-11-03)", false, settings.dynamicColor)
         assertEquals(true, settings.keepScreenOn)
@@ -146,7 +146,7 @@ class DataStoreSettingsRepositoryTest {
         repo.setMode(TunerMode.CHROMATIC)
         repo.setTuning(Tunings.DADGAD)
         repo.setNotation(Notation.SOLFEGE)
-        repo.setInTunePrecision(InTunePrecision.PRECISE)
+        repo.setInTunePrecision(InTunePrecision.RELAXED)
         repo.setTheme(ThemeMode.DARK)
         repo.setDynamicColor(false)
         repo.setKeepScreenOn(false)
@@ -185,7 +185,7 @@ class DataStoreSettingsRepositoryTest {
             mode = TunerMode.CHROMATIC,
             tuning = Tunings.DADGAD,
             notationChoice = Notation.SOLFEGE,
-            inTunePrecision = InTunePrecision.PRECISE,
+            inTunePrecision = InTunePrecision.RELAXED,
             theme = ThemeMode.DARK,
             dynamicColor = false,
             keepScreenOn = false,
@@ -279,7 +279,7 @@ class DataStoreSettingsRepositoryTest {
             setMode(TunerMode.CHROMATIC)
             setTuning(Tunings.DROP_D)
             setNotation(Notation.FLATS)
-            setInTunePrecision(InTunePrecision.PRECISE)
+            setInTunePrecision(InTunePrecision.RELAXED)
             setLensLook(LensLook.LIGHT_ARC)
             setMetronomeBpm(72)
             setMetronomeMeter(Meter.SIX_EIGHT)
@@ -311,7 +311,7 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(Tunings.DROP_D, settings.tuning)
         assertEquals(Notation.FLATS, settings.notationChoice)
         assertEquals("a picked notation wins over the language", Notation.FLATS, settings.notationFor("fr"))
-        assertEquals(InTunePrecision.PRECISE, settings.inTunePrecision)
+        assertEquals(InTunePrecision.RELAXED, settings.inTunePrecision)
         assertEquals("the lens look is kept", LensLook.LIGHT_ARC, settings.lensLook)
         assertEquals("the metronome's tempo is kept", 72, settings.metronomeBpm)
         assertEquals("the metronome's meter is kept", Meter.SIX_EIGHT, settings.metronomeMeter)
@@ -659,7 +659,7 @@ class DataStoreSettingsRepositoryTest {
             it[stringPreferencesKey("tuning_id")] = "removed_in_v2"
             it[stringPreferencesKey("instrument_id")] = "theremin"
             it[stringPreferencesKey("notation")] = "SHAPE_NOTES"
-            it[stringPreferencesKey("in_tune_precision")] = "PERFECT"
+            it[stringPreferencesKey("in_tune_window")] = "PERFECT"
             it[stringPreferencesKey("theme")] = "SEPIA"
             it[stringPreferencesKey("visual_style")] = "BAROQUE"
             it[stringPreferencesKey("wave_look")] = "LAVA_LAMP"
@@ -864,7 +864,7 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(Instruments.GUITAR, own.instrument)
         assertEquals(listOf(38, 45, 50, 55, 60, 64), own.notes.map { it.midi })
         assertEquals(Notation.SOLFEGE, settings.notationChoice)
-        assertEquals(InTunePrecision.PRECISE, settings.inTunePrecision)
+        assertEquals("1.1's Precise is what everyone has now; its key is no longer read", InTunePrecision.PRECISE, settings.inTunePrecision)
         // While tuning
         assertFalse(settings.keepScreenOn)
         assertFalse(settings.vibrateInTune)
@@ -1114,6 +1114,39 @@ class DataStoreSettingsRepositoryTest {
         assertEquals("the switch is removed", null, saved[booleanPreferencesKey("show_signal_bars")])
         assertEquals("the rest stays", 442f, saved[floatPreferencesKey("a4_hz")])
         assertEquals("it was never read", before, repo.settings.first())
+    }
+
+    /**
+     * Phase 97: 2 cents for everyone, new and old installs alike. Versions up to 2.4 saved the window as
+     * `in_tune_precision` once its switch was touched: "RELAXED" (5 cents, then the default) after Precise was turned
+     * on and off again, "PRECISE" while it was on. Neither is read, and the key goes at start.
+     */
+    @Test
+    fun `the in-tune window saved before Phase 97 is not read and is removed at start, whatever it said`() = runTest {
+        for (old in listOf("RELAXED", "PRECISE")) {
+            val store = dataStore()
+            store.edit {
+                // The file is the one of the round before.
+                it.clear()
+                it[stringPreferencesKey("in_tune_precision")] = old
+                it[floatPreferencesKey("a4_hz")] = 442f
+            }
+            val repo = repository(store)
+            val before = repo.settings.first()
+            assertEquals("$old before the update is 2 cents after it", InTunePrecision.PRECISE, before.inTunePrecision)
+            repo.forgetDroppedSettings()
+            val saved = store.data.first()
+            assertEquals("the old key is removed", null, saved[stringPreferencesKey("in_tune_precision")])
+            assertEquals("the rest stays", 442f, saved[floatPreferencesKey("a4_hz")])
+            assertEquals("it was never read", before, repo.settings.first())
+            // The choice made after the update is saved under the new key and kept.
+            repo.setInTunePrecision(InTunePrecision.RELAXED)
+            assertEquals("RELAXED", store.data.first()[stringPreferencesKey("in_tune_window")])
+            assertEquals(InTunePrecision.RELAXED, repository(store).settings.first().inTunePrecision)
+            repo.forgetDroppedSettings()
+            assertEquals("the new choice stays through the next start", InTunePrecision.RELAXED, repo.settings.first().inTunePrecision)
+            close()
+        }
     }
 
     @Test
@@ -1424,7 +1457,7 @@ class DataStoreSettingsRepositoryTest {
         val real = dataStore()
         val kept = DataStoreSettingsRepository(real)
         kept.addCustomTuning("Mine", Instruments.GUITAR, dropC, pick = true)!!
-        kept.setInTunePrecision(InTunePrecision.PRECISE)
+        kept.setInTunePrecision(InTunePrecision.RELAXED)
         real.edit {
             it[booleanPreferencesKey("focus_mode")] = true
             it[booleanPreferencesKey("show_intonation_check")] = true
@@ -1445,7 +1478,7 @@ class DataStoreSettingsRepositoryTest {
             "updateCustomTuning" to { assertNull(repo.updateCustomTuning(mine.id, "Changed", openC, pick = true)) },
             "deleteCustomTuning" to { repo.deleteCustomTuning(mine.id) },
             "setNotation" to { repo.setNotation(Notation.entries.last()) },
-            "setInTunePrecision" to { repo.setInTunePrecision(InTunePrecision.entries.last()) },
+            "setInTunePrecision" to { repo.setInTunePrecision(InTunePrecision.PRECISE) },
             "setTheme" to { repo.setTheme(ThemeMode.entries.last()) },
             "setDynamicColor" to { repo.setDynamicColor(!before.dynamicColor) },
             "setHighContrast" to { repo.setHighContrast(true) },

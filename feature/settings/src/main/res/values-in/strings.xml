@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">Turunkan A4 1\u00A0Hz</string>
     <string name="settings_a4_raise">Naikkan A4 1\u00A0Hz</string>
     <string name="settings_a4_reset">Kembalikan ke %1$d\u00A0Hz</string>
-    <string name="settings_precise_title">Stem presisi</string>
-    <string name="settings_precise_summary">Pas dalam 2 sen, bukan 5</string>
 
     <string name="settings_notation_title">Nama nada</string>
     <string name="settings_notation_sharps">Kres: C, C♯, D …</string>

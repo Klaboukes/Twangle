@@ -72,9 +72,9 @@ class SettingsViewModelTest {
     @Test
     fun `saves the in-tune precision`() = runTest(dispatcher) {
         val vm = SettingsViewModel(repository)
-        vm.setInTunePrecision(InTunePrecision.PRECISE)
+        vm.setInTunePrecision(InTunePrecision.RELAXED)
         runCurrent()
-        assertEquals(InTunePrecision.PRECISE, repository.current.inTunePrecision)
+        assertEquals(InTunePrecision.RELAXED, repository.current.inTunePrecision)
     }
 
     @Test

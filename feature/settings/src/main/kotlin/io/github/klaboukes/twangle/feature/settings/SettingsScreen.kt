@@ -495,13 +495,14 @@ private fun SettingsGroups(
                     rowTag = NOTATION_SETTING_TAG,
                     optionTag = ::notationOptionTag,
                 )
-                // Relaxed or Precise is a yes or no, so a switch like the others (two choice rows, then a segmented
-                // switch, until 2026-11-05): on means Precise.
+                // Precise or Relaxed is a yes or no, so a switch like the others (two choice rows, then a segmented
+                // switch, until 2026-11-05). Since Phase 97 everyone has Precise (2 cents) and on means Relaxed (5);
+                // until then it was the other way round, "Precise tuning".
                 SwitchSetting(
-                    title = stringResource(R.string.settings_precise_title),
-                    summary = stringResource(R.string.settings_precise_summary),
-                    checked = settings.inTunePrecision == InTunePrecision.PRECISE,
-                    onCheckedChange = { onInTunePrecisionChange(if (it) InTunePrecision.PRECISE else InTunePrecision.RELAXED) },
+                    title = stringResource(R.string.settings_relaxed_title),
+                    summary = stringResource(R.string.settings_relaxed_summary),
+                    checked = settings.inTunePrecision == InTunePrecision.RELAXED,
+                    onCheckedChange = { onInTunePrecisionChange(if (it) InTunePrecision.RELAXED else InTunePrecision.PRECISE) },
                 )
                 A4Calibration(a4Hz = settings.a4Hz, onA4Change = onA4Change)
             }

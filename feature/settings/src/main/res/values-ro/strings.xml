@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">Ridicați A4 cu 1 Hz</string>
     <string name="settings_a4_reset">Reveniți la %1$d Hz</string>
 
-    <string name="settings_precise_title">Acordaj precis</string>
-    <string name="settings_precise_summary">Acordat în limita a 2 cenți, nu 5</string>
     <string name="settings_notation_title">Numele notelor</string>
     <string name="settings_notation_sharps">Diezi: C, C♯, D …</string>
     <string name="settings_notation_flats">Bemoli: C, D♭, D …</string>

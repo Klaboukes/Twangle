@@ -106,13 +106,13 @@ class WatchGuideTest {
     private fun off(hz: Float, cents: Float): Float = hz * 2f.pow(cents / 1200f)
 
     @Test
-    fun `the cue follows the word and waits within the last 5 cents`() {
+    fun `the cue follows the word and waits within the last 2 cents`() {
         assertEquals(GuideCue.NONE, watchGuideCue(heard = false, inTune = false, cents = 0))
         assertEquals(GuideCue.IN_TUNE, watchGuideCue(heard = true, inTune = true, cents = 4))
-        assertEquals(GuideCue.WAIT, watchGuideCue(heard = true, inTune = false, cents = -5))
-        assertEquals(GuideCue.WAIT, watchGuideCue(heard = true, inTune = false, cents = 3))
-        assertEquals(GuideCue.TIGHTEN, watchGuideCue(heard = true, inTune = false, cents = -6))
-        assertEquals(GuideCue.LOOSEN, watchGuideCue(heard = true, inTune = false, cents = 6))
+        assertEquals(GuideCue.WAIT, watchGuideCue(heard = true, inTune = false, cents = -2))
+        assertEquals(GuideCue.WAIT, watchGuideCue(heard = true, inTune = false, cents = 1))
+        assertEquals(GuideCue.TIGHTEN, watchGuideCue(heard = true, inTune = false, cents = -3))
+        assertEquals(GuideCue.LOOSEN, watchGuideCue(heard = true, inTune = false, cents = 3))
     }
 
     @Test

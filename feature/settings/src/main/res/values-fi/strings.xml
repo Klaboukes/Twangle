@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">A4 1 Hz alemmas</string>
     <string name="settings_a4_raise">A4 1 Hz ylemmäs</string>
     <string name="settings_a4_reset">Palauta %1$d Hz</string>
-    <string name="settings_precise_title">Tarkka viritys</string>
-    <string name="settings_precise_summary">Vireessä 2 sentin tarkkuudella 5:n sijaan</string>
 
     <string name="settings_notation_title">Sävelnimet</string>
     <string name="settings_notation_sharps">Ylennykset: C, C♯, D …</string>

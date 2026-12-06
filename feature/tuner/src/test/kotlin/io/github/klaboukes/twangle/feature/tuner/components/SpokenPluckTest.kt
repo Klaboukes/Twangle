@@ -36,10 +36,12 @@ import kotlin.math.roundToInt
  * It decides how soon the phone may say a reading ([SpokenReadingThrottle.HELD_WORD_SETTLE_MILLIS]): sooner, but never
  * the pluck's first wobble (the attack's word, then the settled one, two readings in its first second), and never the
  * note and cents alone a moment before the word. And it holds what Phase 97's calm start did to the first word: no
- * later, and the settled one twice as often.
+ * later, and the settled one nearly twice as often.
  *
- * For Phase 97's *The in-tune window* it says the same plucks at windows of 2, 3 and 5 cents ([Window]), and holds
- * the word line's *in tune* against the copy `:core:dsp`'s `InTuneWindowTest` measures with.
+ * Every figure is at the window everyone has since Phase 97's *The in-tune window* (in tune within 2 cents, left past
+ * 4), where they were measured at 5 cents before; what moved with it is named at each test. For that item it also
+ * says the same plucks at windows of 3 and 5 cents ([Window]), and holds the word line's *in tune* against the copy
+ * `:core:dsp`'s `InTuneWindowTest` measures with.
  */
 class SpokenPluckTest {
 
@@ -95,9 +97,9 @@ class SpokenPluckTest {
 
     /**
      * Why not lower, when Phase 94 chose it: a pluck's attack held its word about that long, so the wobble would be
-     * said (233 plucks against 41). Since Phase 97's calm start the first reading comes after the attack, and a little
-     * lower says a second reading only a little more often (92 against 81): the pacing could come down by what that is
-     * worth, and was left as it is.
+     * said (187 plucks against 47 at today's window of 2 cents; 233 against 41 at the 5 cents of then). Since Phase
+     * 97's calm start the first reading comes after the attack, and a little lower says a second reading only a little
+     * more often (92 against 87): the pacing could come down by what that is worth, and was left as it is.
      */
     @Test
     fun `a little lower would say the pluck's first wobble, before the calm start`() {
@@ -122,14 +124,21 @@ class SpokenPluckTest {
      * to 0.24 s after the pluck where it was 0.10 to 0.20, and is the one that stays). The word under the lens waits
      * 0.2 s for its side to hold and TalkBack 0.3 s more: counted from the first reading, the first word came 80 ms
      * later than before. So the word's wait counts the attack already heard (`TunerInterpreter`), and the first word
-     * comes a little sooner than before (18 ms). It was not the settled word on 286 of the 1,530 plucks and is not on 129.
+     * comes a little sooner than before (35 ms). It was not the settled word on 216 of the 1,530 plucks and is not on 116.
      *
-     * The price, named: a second reading in the first second on 81 plucks where it was 41, and on 73 by the same
+     * The price, named: a second reading in the first second on 87 plucks where it was 47, and on 78 by the same
      * moment after the pluck (a second after the first reading as it came before the calm start). With the attack not
-     * counted it stays 41, and the first word comes 80 ms later than before. A second reading is another word: the
+     * counted it stays 47, and the first word comes 78 ms later than before. A second reading is another word: the
      * reading crossed an edge of the in-tune window inside that second, as a string that starts sharp and settles
      * does. The direction now shows with the first reading, its 0.2 s already counted, where it had to hold 0.2 s
      * after it, so on those plucks the first word is said before the crossing and the next after it.
+     *
+     * Those are the figures at the window of 2 cents everyone has since *The in-tune window*. At the 5 cents this was
+     * first measured at they were 18 ms sooner, 286 and 129, 81 and 41 (73 by the same moment). So two limits moved
+     * with the window, both named in the pull request: the wrong first words came down from 135 allowed to 120 and
+     * are held to 55 % of what they were before the calm start, where at 5 cents they were held to half (116 of 216
+     * is 54 %; 129 of 286 was 45 %: the narrow window had fewer wrong first words to begin with, since fewer plucks
+     * start inside it); and the second readings went from 85 allowed to the 90 the window of 2 cents already had.
      */
     @Test
     fun `with the calm start the first word comes no later and is the settled one more often`() {
@@ -156,22 +165,22 @@ class SpokenPluckTest {
         assertTrue(now.all { it.firstWordMs != null } && then.all { it.firstWordMs != null })
         assertTrue("the first word comes ${atMs(now) - atMs(then)} ms later", atMs(now) <= atMs(then))
         assertTrue("without the attack counted the first word comes only ${atMs(uncounted) - atMs(then)} ms later", atMs(uncounted) - atMs(then) >= 60.0)
-        assertTrue("a first word that was not the settled one: $wrongNow, before $wrongThen", wrongNow <= WRONG_FIRST_WORDS && 2 * wrongNow <= wrongThen)
+        assertTrue("a first word that was not the settled one: $wrongNow, before $wrongThen", wrongNow <= WRONG_FIRST_WORDS && 100 * wrongNow <= 55 * wrongThen)
         assertTrue("two readings in the first second: $twiceNow, before $twiceThen", twiceNow <= TWO_READINGS)
         assertTrue("two readings by the same moment after the pluck: $twiceBySameMoment", twiceBySameMoment <= twiceNow)
     }
 
     /**
-     * Phase 97's *The in-tune window*, for TalkBack: the same 1,530 plucks said at windows of 2, 3 and 5 cents. The
-     * window's width hardly matters to what is said: two readings in the first second on 81 plucks at 5 cents, 85 at
-     * 3 and 86 at 2 (of the 210 plucks within 3 cents of the tuning: 29, 33 and 32); the first word is not the one
-     * the pluck settles on on 129, 129 and 127; and it comes a little sooner at a narrower window (418, 399 and 390
-     * ms after the first reading), since fewer plucks wait for *in tune*'s 0.3 s. A second reading is a string that
-     * starts outside the window and comes inside it within the second, and a picked string starts 2 to 6 cents sharp
-     * of where it rings whatever the window is.
+     * Phase 97's *The in-tune window*, for TalkBack: the same 1,530 plucks said at windows of 2 cents (the one
+     * everyone has, left past 4), 3 and 5 (Relaxed tuning). The window's width hardly matters to what is said: two
+     * readings in the first second on 87 plucks at 2 cents, 85 at 3 and 81 at 5 (of the 210 plucks within 3 cents of
+     * the tuning: 32, 33 and 29); the first word is not the one the pluck settles on on 116, 129 and 129; and it comes
+     * a little sooner at a narrower window (390, 399 and 418 ms after the first reading), since fewer plucks wait for
+     * *in tune*'s 0.3 s. A second reading is a string that starts outside the window and comes inside it within the
+     * second, and a picked string starts 2 to 6 cents sharp of where it rings whatever the window is.
      *
      * And whether the 300 ms pacing should move with the window: no. A shorter or longer wait moves the count by the
-     * same handful at every window (2 cents: 91 at 250 ms, 89 at 275, 86 at 300, 82 at 350, 75 at 400; 5 cents: 92,
+     * same handful at every window (2 cents: 92 at 250 ms, 90 at 275, 87 at 300, 83 at 350, 76 at 400; 5 cents: 92,
      * 90, 81, 78, 71).
      */
     @Test
@@ -189,10 +198,11 @@ class SpokenPluckTest {
             println(line)
             twice[window.name] = said.count { it.twoInFirstSecond }
             assertTrue("${window.name}: no reading is said before its word", said.none { it.wordless })
-            assertTrue("${window.name}: a first word that was not the settled one on ${said.count { it.firstWordWrong }}", said.count { it.firstWordWrong } <= WRONG_FIRST_WORDS)
+            val wrongAllowed = if (window === TWO_CENTS) WRONG_FIRST_WORDS else WRONG_FIRST_WORDS_WIDER
+            assertTrue("${window.name}: a first word that was not the settled one on ${said.count { it.firstWordWrong }}", said.count { it.firstWordWrong } <= wrongAllowed)
         }
         val (two, three, five) = twice.values.toList()
-        assertTrue("two readings in the first second: $twice", five <= TWO_READINGS && three <= TWO_READINGS_AT_THREE && two <= TWO_READINGS_AT_TWO)
+        assertTrue("two readings in the first second: $twice", two <= TWO_READINGS && three <= TWO_READINGS_AT_THREE && five <= TWO_READINGS_AT_FIVE)
     }
 
     /**
@@ -249,7 +259,7 @@ class SpokenPluckTest {
     private fun sayAll(throttle: () -> SpokenReadingThrottle): List<Said> = sayAll(takes, throttle)
 
     /** The same for [takes]; [countAttack] false to compare (`TunerInterpreter`'s). */
-    private fun sayAll(takes: List<Take>, throttle: () -> SpokenReadingThrottle, countAttack: Boolean = true, window: Window = FIVE_CENTS): List<Said> =
+    private fun sayAll(takes: List<Take>, throttle: () -> SpokenReadingThrottle, countAttack: Boolean = true, window: Window = TWO_CENTS): List<Said> =
         takes.flatMap { take -> OFFSETS.map { say(take, it, throttle(), countAttack, window) } }
 
     private fun say(take: Take, offsetCents: Int, throttle: SpokenReadingThrottle, countAttack: Boolean, window: Window): Said {
@@ -293,8 +303,8 @@ class SpokenPluckTest {
     private class Frame(val atMs: Long, val text: String, val key: SpokenReadingKey?)
 
     /**
-     * An in-tune window to say the plucks at: a setting's ([precision]: Relaxed is 5 cents, Precise 2), or with
-     * [custom] one no setting has.
+     * An in-tune window to say the plucks at: a setting's ([precision]: 2 cents for everyone, 5 with Relaxed tuning),
+     * or with [custom] one no setting has, put in place of the default's.
      */
     private class Window(val name: String, val precision: InTunePrecision, val custom: (() -> InTuneDetector)? = null)
 
@@ -305,27 +315,42 @@ class SpokenPluckTest {
         /** A reading's word counts as settled this long after the first reading (the recordings' "2 s in"). */
         const val SETTLED_MS = 2_000L
 
-        /** Of the 1,530 plucks, those whose first word may differ from the settled one (measured: 129, before the calm start 286). */
-        const val WRONG_FIRST_WORDS = 135
+        /**
+         * Of the 1,530 plucks, those whose first word may differ from the settled one (measured: 116, before the calm
+         * start 216; at Relaxed tuning's 5 cents 129, where the limit was 135 while that was the default).
+         */
+        const val WRONG_FIRST_WORDS = 120
 
-        /** Of the 1,530 plucks, those that may say two readings in their first second (measured: 81; 41 before the calm start, see the test). */
-        const val TWO_READINGS = 85
+        /** The same at 3 cents and at Relaxed tuning's 5 (measured: 129 at both), the limit as it was. */
+        const val WRONG_FIRST_WORDS_WIDER = 135
 
-        /** The same at 3 and at 2 cents (measured: 85 and 86). */
+        /**
+         * Of the 1,530 plucks, those that may say two readings in their first second (measured: 87; 47 before the calm
+         * start, see the test). The limit the window of 2 cents had before it was everyone's, when it measured 86.
+         */
+        const val TWO_READINGS = 90
+
+        /** The same at 3 cents and at Relaxed tuning's 5 (measured: 85 and 81; the 5 cents' limit as it was). */
         const val TWO_READINGS_AT_THREE = 90
-        const val TWO_READINGS_AT_TWO = 90
+        const val TWO_READINGS_AT_FIVE = 85
 
         /** The detunings where the window's width matters most: the guitar this near its tuning. */
         const val NEAR_CENTS = 3
 
-        /** Today's default, the Relaxed setting. */
+        /** Relaxed tuning, the default before Phase 97's *The in-tune window*. */
         val FIVE_CENTS = Window("5 cents", InTunePrecision.RELAXED)
 
-        /** The windows Phase 97 measured, as `:core:dsp`'s `InTuneWindow` has them: 2 (Precise), 3 (released past 4.5, no setting) and 5. */
-        val WINDOWS = listOf(Window("2 cents", InTunePrecision.PRECISE), Window("3 cents", InTunePrecision.RELAXED) { InTuneDetector(3f, 4.5f) }, FIVE_CENTS)
+        /** The window everyone has since then: in tune within 2 cents, left past 4. */
+        val TWO_CENTS = Window("2 cents", InTunePrecision.DEFAULT)
+
+        /**
+         * The windows Phase 97 measured, as `:core:dsp`'s `InTuneWindow` has them: 2, 3 (left past 4.5, no setting;
+         * the default's detector is swapped for it) and 5.
+         */
+        val WINDOWS = listOf(TWO_CENTS, Window("3 cents", InTunePrecision.DEFAULT) { InTuneDetector(3f, 4.5f) }, FIVE_CENTS)
 
         /** Per window: the frames with *in tune* on and the sum of each pluck's first such frame, `InTuneWindowTest.WORD_LINE_COUNTS` in `:core:dsp`. */
-        val WORD_LINE_COUNTS = listOf(12_008 to 17_083, 18_459 to 21_321, 30_563 to 28_727)
+        val WORD_LINE_COUNTS = listOf(13_200 to 17_216, 18_459 to 21_321, 30_563 to 28_727)
 
         /** The fixtures of `:core:dsp` (Gradle runs unit tests in the module's folder; an input of this task). */
         val takes: List<Take> by lazy { takes(calmStart = true) }

@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">ลด A4 ลง 1 Hz</string>
     <string name="settings_a4_raise">เพิ่ม A4 ขึ้น 1 Hz</string>
     <string name="settings_a4_reset">รีเซ็ตเป็น %1$d Hz</string>
-    <string name="settings_precise_title">จูนแบบละเอียด</string>
-    <string name="settings_precise_summary">ตรงเสียงภายใน 2 เซนต์ แทน 5 เซนต์</string>
 
     <string name="settings_notation_title">ชื่อโน้ต</string>
     <string name="settings_notation_sharps">ชาร์ป: C, C♯, D …</string>

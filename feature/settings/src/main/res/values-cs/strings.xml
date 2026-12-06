@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">Zvýšit A4 o 1 Hz</string>
     <string name="settings_a4_reset">Vrátit na %1$d Hz</string>
 
-    <string name="settings_precise_title">Přesné ladění</string>
-    <string name="settings_precise_summary">Naladěno do 2 centů místo 5</string>
     <string name="settings_notation_title">Názvy tónů</string>
     <string name="settings_notation_sharps">Křížky: C, C♯, D …</string>
     <string name="settings_notation_flats">Béčka: C, D♭, D …</string>

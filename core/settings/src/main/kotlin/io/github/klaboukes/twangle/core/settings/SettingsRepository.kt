@@ -89,6 +89,7 @@ interface SettingsRepository {
     /** Saves the player's pick, or null for Automatic: follow the app's language (see [AppSettings.notationChoice]). */
     suspend fun setNotation(notation: Notation?)
 
+    /** The in-tune window: the player's flip of *Relaxed tuning* ([AppSettings.inTunePrecision]). */
     suspend fun setInTunePrecision(precision: InTunePrecision)
 
     suspend fun setTheme(theme: ThemeMode)

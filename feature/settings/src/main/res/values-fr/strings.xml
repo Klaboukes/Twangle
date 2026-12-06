@@ -13,8 +13,6 @@
     <string name="settings_a4_lower">Baisser A4 de 1\u00A0Hz</string>
     <string name="settings_a4_raise">Monter A4 de 1\u00A0Hz</string>
     <string name="settings_a4_reset">Revenir à %1$d\u00A0Hz</string>
-    <string name="settings_precise_title">Accordage précis</string>
-    <string name="settings_precise_summary">Juste à 2 cents près au lieu de 5</string>
 
     <string name="settings_notation_title">Noms des notes</string>
     <string name="settings_notation_sharps">Dièses : C, C♯, D …</string>
