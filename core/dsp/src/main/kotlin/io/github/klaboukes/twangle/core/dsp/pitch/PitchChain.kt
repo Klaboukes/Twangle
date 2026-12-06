@@ -8,11 +8,13 @@ import io.github.klaboukes.twangle.core.dsp.level.NoiseFloorTracker
  * readings Ear training hears too), the watch's tuner (`WatchPitchPipeline`) and the tests that feed
  * whole recordings through the tuner (`TunerChain`). Audio in chunks of any size → [FrameAssembler]
  * (in the low range through the [MainsHumCanceller]) → [SignalGate] → [SustainCheck] → the pitch
- * detector (YIN, [AnalysisSettings.newPitchDetector]) → [NoiseFloorTracker], one frame per hop
+ * detector (YIN, [AnalysisSettings.newPitchDetector]) → [FundamentalLead] (the string's fundamental
+ * leads the reading once the note rings) → [NoiseFloorTracker], one frame per hop
  * (docs/architecture/signal-pipeline.md). A fix to any of these steps lands here once.
  *
  * [range] may change at any hop: both ranges share one ring buffer, which keeps the low range's long
- * window, one gate and one noise floor, so a switch loses no audio. Right after the microphone opens
+ * window and a hop more, one gate and one noise floor, so a switch loses no audio (the fundamental's
+ * lead starts over). Right after the microphone opens
  * the low range waits until one long window has arrived ([analyse] passes the frames before by). In
  * the low range a pitch at mains frequency is no note ([MainsHumCanceller.isMainsPitch]): hum the
  * canceller hasn't learned yet. The low range's frame buffer, detector and hum canceller are made the
@@ -29,7 +31,8 @@ import io.github.klaboukes.twangle.core.dsp.level.NoiseFloorTracker
  * ```
  * After construction nothing allocates but the low range's buffers, once. One caller at a time.
  *
- * [refineOnLowestPartials] and [cancelHum] are on for the app; tests turn them off to compare.
+ * [refineOnLowestPartials], [cancelHum] and [leadWithFundamental] are on for the app; tests turn them
+ * off to compare.
  */
 class PitchChain(
     /** The microphone's rate, in [AnalysisSettings.MIN_SAMPLE_RATE]..[AnalysisSettings.MAX_SAMPLE_RATE]. */
@@ -37,6 +40,8 @@ class PitchChain(
     private val refineOnLowestPartials: Boolean = true,
     /** False: no [MainsHumCanceller] in the low range, nor its mains-pitch rule. */
     private val cancelHum: Boolean = true,
+    /** False: no [FundamentalLead], so [pitch] is the detector's own reading ([detected]). */
+    private val leadWithFundamental: Boolean = true,
 ) {
 
     private val standard = Window(AnalysisSettings.forSampleRate(sampleRate, PitchRange.STANDARD))
@@ -44,7 +49,8 @@ class PitchChain(
     private var low: Window? = null
     private var current = standard
 
-    private val assembler = FrameAssembler(standard.size, standard.settings.hopSize, capacity = lowSettings.windowSize)
+    // The ring keeps the low range's window and the hop before it: what its FundamentalLead reads.
+    private val assembler = FrameAssembler(standard.size, standard.settings.hopSize, capacity = lowSettings.windowSize + lowSettings.hopSize)
     private val gate = SignalGate()
     private val noise = standard.settings.newNoiseFloorTracker()
 
@@ -55,14 +61,27 @@ class PitchChain(
     var range: PitchRange = PitchRange.STANDARD
         set(value) {
             field = value
-            current = if (value == PitchRange.LOW) low ?: Window(lowSettings).also { low = it } else standard
+            val window = if (value == PitchRange.LOW) low ?: Window(lowSettings).also { low = it } else standard
+            // The other range's lead missed the frames in between.
+            if (window !== current) window.lead?.reset()
+            current = window
             // Setting another filter resets it: after the standard range the canceller learns the hum afresh.
             assembler.filter = current.humCanceller
         }
 
-    /** The last analysed frame's pitch: [PitchResult.NONE] when the gate was closed, the sound had died away, or it was mains hum. */
+    /**
+     * The last analysed frame's pitch: [PitchResult.NONE] when the gate was closed, the sound had died
+     * away, or it was mains hum. Once the note rings it is the string's fundamental ([FundamentalLead]).
+     */
     var pitch: PitchResult = PitchResult.NONE
         private set
+
+    /** The detector's own reading of the last frame, before [FundamentalLead]; the tests compare the two. */
+    var detected: PitchResult = PitchResult.NONE
+        private set
+
+    /** Whether [pitch] is the fundamental's own reading ([FundamentalLead.isLeading]); false where the detector's stands. */
+    val isLed: Boolean get() = current.lead?.isLeading == true
 
     /** False when the last frame's sound had died away by its end ([SustainCheck]: a tick that has passed). */
     var sustained: Boolean = true
@@ -97,7 +116,7 @@ class PitchChain(
         assembler.push(samples, offset, length)
 
     /**
-     * Runs the ready frame through gate → sustain check → detector → noise floor in [range]. True with
+     * Runs the ready frame through gate → sustain check → detector → lead → noise floor in [range]. True with
      * a new reading in [pitch] and the rest; false when no frame was ready, or when the low range's long
      * window hasn't filled since the start (that frame is passed by).
      */
@@ -116,9 +135,24 @@ class PitchChain(
         sustained = !open || window.sustain.isSustained(frame, floorDbfs = noise.floorDbfs)
         val heard = if (open && sustained) window.detector.detect(frame) else PitchResult.NONE
         // Hum the canceller hasn't learned yet reads at mains frequency: no note.
-        pitch = if (window.humCanceller != null && MainsHumCanceller.isMainsPitch(heard.frequencyHz)) PitchResult.NONE else heard
+        val note = if (window.humCanceller != null && MainsHumCanceller.isMainsPitch(heard.frequencyHz)) PitchResult.NONE else heard
+        detected = note
+        pitch = led(window, note)
         noise.update(gate.levelDbfs, noteSounding = pitch.isPitched)
         return true
+    }
+
+    // The fundamental's reading where it leads (FundamentalLead), else the detector's.
+    private fun led(window: Window, note: PitchResult): PitchResult {
+        val lead = window.lead ?: return note
+        if (!note.isPitched) {
+            lead.noPitch()
+            return note
+        }
+        // The first frame after the start has no window a hop before it yet.
+        if (assembler.available < lead.frameSize) return note
+        assembler.copyLatest(window.leadFrame, lead.frameSize)
+        return lead.lead(window.leadFrame, note, gate.levelDbfs)
     }
 
     /**
@@ -132,20 +166,24 @@ class PitchChain(
     /**
      * Drops the buffered audio, so the next frame starts afresh rather than joining audio from before
      * (e.g. after the microphone's chunks went elsewhere for a while). The hum canceller, which missed
-     * that audio too, learns the hum afresh. The gate and the noise floor keep what they know.
+     * that audio too, learns the hum afresh, and the fundamental's lead starts over. The gate and the
+     * noise floor keep what they know.
      */
     fun restart() {
+        current.lead?.reset()
         assembler.reset()
         assembler.filter = null
         assembler.filter = current.humCanceller
     }
 
-    // One range's frame buffer, sustain check, detector and hum canceller (none in the standard range).
+    // One range's frame buffer, sustain check, detector, hum canceller (none in the standard range) and lead.
     private inner class Window(val settings: AnalysisSettings) {
         val size: Int = settings.windowSize
         val frame = FloatArray(size)
         val sustain = settings.newSustainCheck()
         val detector = settings.newPitchDetector(refineOnLowestPartials)
         val humCanceller: MainsHumCanceller? = if (cancelHum) settings.newHumCanceller() else null
+        val lead: FundamentalLead? = if (leadWithFundamental) FundamentalLead(settings.sampleRate, size, settings.hopSize) else null
+        val leadFrame = FloatArray(lead?.frameSize ?: 0)
     }
 }

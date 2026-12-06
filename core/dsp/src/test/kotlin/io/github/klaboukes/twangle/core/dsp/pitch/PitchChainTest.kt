@@ -143,6 +143,62 @@ class PitchChainTest {
     }
 
     @Test
+    fun `the fundamental leads the reading once the note rings, and without the lead the detector's own stands`() {
+        // A low E whose partials sit 6 cents sharp of its fundamental (FundamentalLeadTest has the rest).
+        val note = 82.41f
+        val signal = flatFundamentalString(note.toDouble(), partialsSharpCents = 6.0, seconds = 1.5f)
+        val chain = PitchChain(48_000)
+        val plain = PitchChain(48_000, leadWithFundamental = false)
+        var frames = 0
+        var pos = 0
+        while (pos < signal.size) {
+            pos += chain.push(signal, pos, signal.size - pos).also { plain.push(signal, pos, it) }
+            if (!chain.analyse()) continue
+            assertTrue(plain.analyse())
+            frames++
+            // The detector's own reading is the same in both, and without the lead it is the reading.
+            assertEquals(chain.detected, plain.detected)
+            assertEquals(plain.detected, plain.pitch)
+            assertFalse(plain.isLed)
+            if (!chain.isLed) continue
+            assertTrue("led frame $frames: off by ${cents(chain.pitch.frequencyHz, note)} c", abs(cents(chain.pitch.frequencyHz, note)) < 1f)
+            assertTrue("led frame $frames: the detector's own is ${cents(chain.detected.frequencyHz, note)} c sharp", cents(chain.detected.frequencyHz, note) > 3f)
+        }
+        assertTrue(chain.isLed)
+        assertEquals(chain.pitch.confidence, chain.detected.confidence)
+    }
+
+    @Test
+    fun `a restart and a change of range start the lead over`() {
+        val signal = flatFundamentalString(82.41, partialsSharpCents = 6.0, seconds = 1f)
+        val chain = PitchChain(48_000)
+        fun feed(range: PitchRange, from: Int, to: Int): Boolean {
+            var analysed = false
+            var pos = from
+            while (pos < to) {
+                chain.range = range
+                pos += chain.push(signal, pos, to - pos)
+                if (chain.analyse()) analysed = true
+            }
+            return analysed
+        }
+        feed(PitchRange.STANDARD, 0, 24_000)
+        assertTrue(chain.isLed)
+        // A restart: the buffered audio is gone, and the next reading is the detector's own again.
+        chain.restart()
+        assertTrue(feed(PitchRange.STANDARD, 24_000, 24_000 + 6 * 1024))
+        assertFalse(chain.isLed)
+        assertEquals(chain.detected, chain.pitch)
+        feed(PitchRange.STANDARD, 24_000 + 6 * 1024, 48_000)
+        assertTrue(chain.isLed)
+        // The low range and back: the standard range's lead missed those frames.
+        assertTrue(feed(PitchRange.LOW, 0, 4 * 1024))
+        assertTrue(feed(PitchRange.STANDARD, 4 * 1024, 5 * 1024))
+        assertFalse(chain.isLed)
+        assertEquals(chain.detected, chain.pitch)
+    }
+
+    @Test
     fun `the per-frame loop allocates nothing once both ranges are made`() {
         val chain = PitchChain(48_000)
         val signal = TestSignals.weakFundamental(41.2f, length = 48_000)

@@ -7,7 +7,7 @@ import io.github.klaboukes.twangle.core.dsp.smoothing.PitchSmoother
 
 /**
  * The tuner as the app runs it, for tests that feed whole recordings through it: the app's own frame
- * chain ([PitchChain]: frame assembly → gate → sustain check → YIN → noise floor; in the low range,
+ * chain ([PitchChain]: frame assembly → gate → sustain check → YIN → the fundamental's lead → noise floor; in the low range,
  * mains hum cancelled on the way into the frames and a pitch at mains hum's own frequency no note) and
  * then the smoother, as `TunerInterpreter` has it in the app's default mode (guitar mode, standard
  * tuning: [PitchSmoother.strings]). [settings] (from [AnalysisSettings.forSampleRate]) give the rate
@@ -20,6 +20,8 @@ internal class TunerChain(
     private val humCanceller: () -> MainsHumCanceller? = { settings.newHumCanceller() },
     /** The refinement on the lowest partials, as the tuner has it; false to compare (the whole waveform). */
     private val refineOnLowestPartials: Boolean = true,
+    /** The fundamental's lead ([FundamentalLead]), as the tuner has it; false to compare (the detector's own reading, the tuner until Phase 97). */
+    private val leadWithFundamental: Boolean = true,
     /**
      * The smoother, as the tuner has it in guitar mode with the standard tuning; another to compare
      * (any-note mode's, without strings, or one that follows an octave without an attack).
@@ -32,7 +34,7 @@ internal class TunerChain(
         val endSample: Int,
         val gateOpen: Boolean,
         val levelDbfs: Float,
-        /** Raw detector output in Hz, or 0. */
+        /** The chain's reading before the smoother in Hz (the fundamental's where it leads), or 0. */
         val rawHz: Float,
         val confidence: Float,
         /** Smoothed reading in Hz, or 0 when nothing is shown. */
@@ -45,13 +47,17 @@ internal class TunerChain(
         val clarity: Float,
         /** False when [SustainCheck] found the frame's sound had died away by its end. */
         val sustained: Boolean,
+        /** The detector's own reading in Hz, before the fundamental's lead, or 0. */
+        val detectedHz: Float,
+        /** Whether [rawHz] is the fundamental's own reading ([FundamentalLead.isLeading]). */
+        val led: Boolean,
     ) {
         val isShown: Boolean get() = shownHz > 0f
     }
 
     /** Feeds [stream] in chunks of [chunkSize] samples and returns one [Frame] per hop. */
     fun run(stream: FloatArray, chunkSize: Int = settings.hopSize): List<Frame> {
-        val chain = PitchChain(settings.sampleRate, refineOnLowestPartials, cancelHum = humCanceller() != null)
+        val chain = PitchChain(settings.sampleRate, refineOnLowestPartials, cancelHum = humCanceller() != null, leadWithFundamental = leadWithFundamental)
         chain.range = settings.range
         val smoother = smoother()
         val frames = ArrayList<Frame>()
@@ -75,6 +81,7 @@ internal class TunerChain(
                 frames += Frame(
                     position, chain.gateOpen, chain.levelDbfs, pitch.frequencyHz, pitch.confidence, shown,
                     chain.noiseFloorDbfs, chain.snrDb, Clarity.of(pitch.confidence), chain.sustained,
+                    chain.detected.frequencyHz, chain.isLed,
                 )
             }
             start = end
