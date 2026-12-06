@@ -15,7 +15,7 @@ In this file:
 
 Topic files:
 - §3 Signal pipeline:
-  - **[Signal pipeline](docs/architecture/signal-pipeline.md)**: Pipeline · Key numbers · Other sample rates · Frame assembly · Low notes · Signal gate · Sustain check (ticks and clicks) · Noise floor, SNR and clarity · Reception · Tips · Pitch detection (YIN) · Smoothing · Edge cases (measured, EdgeCaseTest)
+  - **[Signal pipeline](docs/architecture/signal-pipeline.md)**: Pipeline · One frame chain · Key numbers (the accuracy measured, *in tune*) · Other sample rates · Frame assembly · Low notes · Signal gate · Sustain check (ticks and clicks) · Noise floor, SNR and clarity · Reception · Tips · Pitch detection (YIN) · The fundamental leads · Smoothing · Edge cases (measured, EdgeCaseTest; against a strobe tuner)
   - **[Notes, tunings and audio](docs/architecture/notes-and-audio.md)**: Note math · Tunings · Instruments · Chord shapes and scales · Capo · Ear training questions · Intonation check · Strobe model · Pitch history · Audio source selection · Audio capture · Reference tone · Drone
   - **[Strum check and metronome](docs/architecture/strum-and-metronome.md)**: Strum check (polyphonic) · Chord naming · The strum check's button · Metronome · Tempo from music
 - §4 **[Threading and performance](docs/architecture/performance.md)**: Threads and the main thread · Measured on the Galaxy S26 · Low-note window on the Xiaomi 12X · Watch CPU and the native detector · Meter looks · Baseline Profile · Release build: shrinking and signing
@@ -27,7 +27,7 @@ Topic files:
   - **[Metronome, widget and watch](docs/architecture/ui-other-screens.md)**: Metronome screen · Practice tab · Home-screen widget · Watch app (Wear OS)
   - **[Languages](docs/architecture/languages.md)**: Languages and registers · One language list · Day and night · In-app language (Settings → Language) · Per-app language (Android 13+) · Formatting · Right to left (Arabic) · Guard · Adding a language
   - **[Translation glossary](docs/architecture/glossary.md)**: the app's words for its recurring terms, per language
-- §8 **[Testing strategy](docs/architecture/testing.md)**: Test layers · Fast UI tests · Any phone · Every screen light and dark · Every language · Quick and thorough UI runs
+- §8 **[Testing strategy](docs/architecture/testing.md)**: Test layers · Fast UI tests · Any phone · Every screen light and dark · Every language · Quick and thorough UI runs · Real recordings (the real guitar's takes, the strobe yardstick, the in-tune window)
 - **[Website](docs/architecture/website.md)** (klaboukes.github.io, Phase 54): Where it lives · Pages and the frame · Nothing from another site · Languages · Pictures · Publishing
 - **[The 2.0 plan](docs/architecture/v2-plan.md)** (on the `v2` branch only, Phases 66–76): Modules: kept, changed, gone · The lens · Settings from 1.1 · The two tools · Order and size · Tests
 - **[History](docs/architecture/history.md)**: Overview · Threading and performance · Lifecycle, permissions and settings · UI basics · Tuner screen · Meter, wave and styles · Metronome, widget and watch · Strum check and metronome · Languages · Testing
@@ -39,14 +39,14 @@ Topic files:
 | Language | **Kotlin 2.x** | First-class Android language, null safety, coroutines. |
 | UI | **Jetpack Compose + Material 3** | A screen that redraws ~30–60×/s from one state object; custom drawing with `Canvas`. |
 | Audio capture | **`android.media.AudioRecord`** (PCM float, mono) | Raw samples, no dependencies. A tuner tolerates ~50–100 ms latency, so Oboe/AAudio isn't needed. |
-| Pitch detection | **YIN in pure Kotlin** (`:core:dsp`) | Sub-cent accuracy on monophonic signals, resistant to octave errors, unit-testable on the JVM. |
+| Pitch detection | **YIN in pure Kotlin** (`:core:dsp`) | Sub-cent accuracy on synthetic monophonic signals, resistant to octave errors, unit-testable on the JVM. On a real string its reading is led by the fundamental's own frequency once the note rings (`FundamentalLead`, Phase 97), measured against a simulated strobe tuner ([Signal pipeline](docs/architecture/signal-pipeline.md), *Key numbers*). |
 | Async | **Coroutines + Flow / StateFlow** | Audio frames → pitch → UI state is a stream. |
 | State holder | **AndroidX ViewModel** | Survives configuration changes and owns the pipeline's lifetime. |
 | DI | **Manual (`AppContainer`)** | The graph is tiny; Hilt would cost build time. Revisit if it grows. |
 | Persistence | **DataStore (Preferences)** (`:core:settings`) | Saved settings (see [Lifecycle](docs/architecture/lifecycle.md)). |
 | Ratings | **Google Play In-App Review** (`com.google.android.play:review`, `:app` only) | Google's own rating window, asked for once at a good moment (Phase 50); adds no permission. Not open source, so the free build for F-Droid (`-Ptwangle.foss=true`) leaves it out (see [Lifecycle](docs/architecture/lifecycle.md), *Google's rating window*). |
 | Build | **Gradle 9 + AGP 9 (built-in Kotlin), Kotlin DSL + version catalog** | Versions live only in `gradle/libs.versions.toml`. compileSdk, minSdk, targetSdk and the JVM toolchain are set once for every module in the root `build.gradle.kts` (Phase 91); a module sets only a minSdk of its own (`:wear` 30, `:baselineprofile` 28). |
-| Testing | JUnit 4, kotlinx-coroutines-test, Compose UI test | DSP checked with synthesized signals (see [Testing strategy](docs/architecture/testing.md)). |
+| Testing | JUnit 4, kotlinx-coroutines-test, Compose UI test | DSP checked with synthesized signals and, against a simulated strobe tuner, with 30 recordings of a real guitar (see [Testing strategy](docs/architecture/testing.md)). |
 | CI | **GitHub Actions** (`.github/workflows/android.yml`) | test + lint + assembleDebug + unsigned assembleRelease/bundleRelease in one Gradle call, then the free F-Droid build's release, once a night on `main` (03:00 UTC, skipped when only documentation, scripts or the website changed) and by hand, and on pull requests from other people's forks (since 2026-11-12, when the code went public); Dependabot proposes the pinned actions' updates monthly; every change is checked locally first, so per-PR and per-merge runs only duplicated it, and per-merge runs used up the free plan's minutes in a week (2026-10-16). No APK upload: nobody downloaded it, and it filled the free plan's artifact storage (2026-10-16). |
 | Min / target SDK | **26** (Android 8.0) / 37 | `ENCODING_PCM_FLOAT` and `UNPROCESSED` work from API 24+ (16-bit recording where a phone refuses float); 26 covers ~97 % of devices and needs no PNG icon fallbacks. |
 
