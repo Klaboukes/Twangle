@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">Giảm A4 1 Hz</string>
     <string name="settings_a4_raise">Tăng A4 1 Hz</string>
     <string name="settings_a4_reset">Đặt lại về %1$d Hz</string>
-    <string name="settings_precise_title">Lên dây chính xác</string>
-    <string name="settings_precise_summary">Chuẩn trong 2 cent thay vì 5</string>
 
     <string name="settings_notation_title">Tên nốt</string>
     <string name="settings_notation_sharps">Dấu thăng: C, C♯, D …</string>

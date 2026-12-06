@@ -51,7 +51,7 @@ object Intonation {
      *
      * 3 cents, because:
      * - Setup practice aims for the 12th fret within a few cents of the open string's octave. It is
-     *   its own number, not the tuner's Precise (2) or Relaxed (5) in-tune setting.
+     *   its own number, not the tuner's in-tune window (2 cents, or 5 with *Relaxed tuning*).
      * - Each reading is within ±1 cent (YIN on synthetic notes, the project's accuracy target), so the
      *   difference of two can be 2 cents off: 3 keeps a well set-up guitar from being told to move.
      * - About 1 mm of saddle: moving the saddle back by `d` on a scale of length `L`, with the open

@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">A4ን በ1 Hz ከፍ አድርግ</string>
     <string name="settings_a4_reset">ወደ %1$d Hz መልስ</string>
 
-    <string name="settings_precise_title">ትክክለኛ ቅኝት</string>
-    <string name="settings_precise_summary">ተቃኝቷል የሚባለው በ2 ሴንት ውስጥ ብቻ (ከ5 ይልቅ)</string>
     <string name="settings_notation_title">የኖታ ስሞች</string>
     <string name="settings_notation_sharps">ሻርፕ፦ C፣ C♯፣ D …</string>
     <string name="settings_notation_flats">ፍላት፦ C፣ D♭፣ D …</string>

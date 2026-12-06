@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.core.dsp.guide
 
+import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneDetector
 import kotlin.math.abs
 
 /**
@@ -75,7 +76,7 @@ class VibrationGuide(val timing: GuideTiming = GuideTiming.PHONE) {
 
     /**
      * Feeds one frame of [frameSeconds]: the tuner's [cue], the reading's [cents] off the target note [targetMidi], and
-     * the in-tune window's [edgeCents] (5, or 2 in Precise). Returns what to play now, usually [GuidePulse.NONE].
+     * the in-tune window's [edgeCents] (2, or 5 with *Relaxed tuning*). Returns what to play now, usually [GuidePulse.NONE].
      */
     fun update(cue: GuideCue, cents: Float, targetMidi: Int, frameSeconds: Float, edgeCents: Float = DEFAULT_EDGE_CENTS): GuidePulse {
         nowSeconds += frameSeconds
@@ -177,8 +178,8 @@ class VibrationGuide(val timing: GuideTiming = GuideTiming.PHONE) {
         /** Where the time between groups stops growing. */
         const val FAR_CENTS = 30f
 
-        /** The in-tune window's edge in the Relaxed setting (`InTuneDetector.DEFAULT_ENTER_CENTS`). */
-        const val DEFAULT_EDGE_CENTS = 5f
+        /** The in-tune window's edge (2 cents since Phase 97; the phone passes 5 with *Relaxed tuning*). */
+        const val DEFAULT_EDGE_CENTS = InTuneDetector.DEFAULT_ENTER_CENTS
 
         /** The same note in tune again within this long doesn't buzz again (`InTuneTickRule.DEFAULT_QUIET_MILLIS`). */
         const val QUIET_SECONDS = 1.5f

@@ -44,7 +44,8 @@ fun interface WatchA4Source {
  * extras (reception, tips, strum check): microphone → [PitchChain] (the phone's own frame chain:
  * `FrameAssembler` → [SignalGate] → `SustainCheck` → YIN → noise floor, standard range) →
  * [PitchSmoother] → note and cents (docs/architecture/signal-pipeline.md), and
- * the phone's [InTuneDetector] (within 5 cents for 300 ms, released past 7) for the in-tune ring.
+ * the phone's [InTuneDetector] (within 2 cents for 300 ms, released past 4, a string plucked again past 7 for
+ * half a second) for the in-tune ring.
  *
  * With Any note ([tuning] null) the watch names any note, but is worn by a player with a guitar, so its smoother knows
  * the strings of standard tuning as the phone's does in guitar mode: the next string plucked over the last one still
@@ -83,7 +84,7 @@ fun interface WatchA4Source {
  * reader is on (Wear OS's TalkBack plays with the phone's usage: checked on the Galaxy Watch 5, 2026-11-07).
  *
  * With the vibration guide on ([guideOn], Phase 85), [guideVibrator] taps the wrist while a note is shown: once to
- * tighten, twice to loosen, quicker as it nears the note, quiet within its last 5 cents, one long buzz on coming in tune
+ * tighten, twice to loosen, quicker as it nears the note, quiet within its last 2 cents, one long buzz on coming in tune
  * ([VibrationGuide] with the watch's [GuideTiming.WATCH], fed what the watch shows each frame, so the taps, the word and
  * the colour agree); the buzz then takes the place of the screen's in-tune tap. The microphone hears every pulse, so the
  * pipeline looks away for each as for the tap ([guideFrames]: the pulse's length plus the tap's margins and one window),
@@ -235,7 +236,7 @@ class WatchPitchPipeline(
                         // A new note or string (or none) has to earn "in tune" again, as on the phone; the same note
                         // back after a dropout keeps it.
                         if (midi != shownMidi || string != shownString) inTune.reset()
-                        val isInTune = midi != NO_NOTE && inTune.update(exactCents, frameSeconds)
+                        val isInTune = midi != NO_NOTE && inTune.update(exactCents, frameSeconds, chain.isSettling)
                         if (midi != shownMidi || string != shownString || cents != shownCents || isInTune != shownInTune) {
                             // The screen taps as the note comes in tune, unless the guide's buzz says so instead.
                             if (isInTune && !shownInTune && !guided) tapFrames = analysis.tapFrames

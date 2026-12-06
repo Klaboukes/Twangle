@@ -31,8 +31,8 @@ interface MeterReading {
 
     /**
      * The in-tune window: how close to the note, in cents each way, counts as in tune, as the
-     * tuner decides it ([meterInTuneWindow]: [IN_TUNE_WINDOW_CENTS], or 2 with the Precise
-     * setting). A look that shows the window (Pointers' tall tick at its edge) reads it here, in
+     * tuner decides it ([meterInTuneWindow]: [IN_TUNE_WINDOW_CENTS], or 5 with *Relaxed
+     * tuning* on). A look that shows the window (Pointers' tall tick at its edge) reads it here, in
      * a draw phase or a drawWithCache block, so a change of setting redraws it; it changes only
      * with the setting, never per frame.
      */
@@ -71,13 +71,13 @@ const val METER_ASPECT_RATIO = 2f
 /** Range shown on each side of the meter, the same for every look. */
 const val METER_RANGE_CENTS = DIAL_RANGE_CENTS
 
-/** The in-tune window with the Relaxed setting (the default): 5 cents each way, as the tuner's [InTuneDetector]. */
+/** The in-tune window everyone has (Phase 97): 2 cents each way, as the tuner's [InTuneDetector]. */
 const val IN_TUNE_WINDOW_CENTS = InTuneDetector.DEFAULT_ENTER_CENTS
 
-/** The in-tune window, in cents each way, with [precision]: 5 Relaxed, 2 Precise (the tuner's [InTuneDetector] windows). */
+/** The in-tune window, in cents each way, with [precision]: 2, or 5 with Relaxed (the tuner's [InTuneDetector] windows). */
 fun meterInTuneWindow(precision: InTunePrecision): Float = when (precision) {
-    InTunePrecision.RELAXED -> IN_TUNE_WINDOW_CENTS
-    InTunePrecision.PRECISE -> InTuneDetector.PRECISE_ENTER_CENTS
+    InTunePrecision.PRECISE -> IN_TUNE_WINDOW_CENTS
+    InTunePrecision.RELAXED -> InTuneDetector.RELAXED_ENTER_CENTS
 }
 
 /** Where the marker points for [cents]: pinned to the meter's edge beyond it, centre when there is no reading (NaN). */

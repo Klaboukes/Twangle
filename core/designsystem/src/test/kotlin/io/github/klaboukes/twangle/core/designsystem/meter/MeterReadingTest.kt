@@ -37,11 +37,12 @@ class MeterReadingTest {
     }
 
     @Test
-    fun `the in-tune window is the tuner's own, 5 cents each way or 2 with Precise`() {
-        assertEquals(InTuneDetector.DEFAULT_ENTER_CENTS, meterInTuneWindow(InTunePrecision.RELAXED))
-        assertEquals(InTuneDetector.PRECISE_ENTER_CENTS, meterInTuneWindow(InTunePrecision.PRECISE))
-        assertEquals(5f, meterInTuneWindow(InTunePrecision.DEFAULT))
-        assertEquals(2f, meterInTuneWindow(InTunePrecision.PRECISE))
+    fun `the in-tune window is the tuner's own, 2 cents each way or 5 with Relaxed`() {
+        assertEquals(InTuneDetector.DEFAULT_ENTER_CENTS, meterInTuneWindow(InTunePrecision.PRECISE))
+        assertEquals(InTuneDetector.RELAXED_ENTER_CENTS, meterInTuneWindow(InTunePrecision.RELAXED))
+        assertEquals(2f, meterInTuneWindow(InTunePrecision.DEFAULT))
+        assertEquals(2f, IN_TUNE_WINDOW_CENTS)
+        assertEquals(5f, meterInTuneWindow(InTunePrecision.RELAXED))
     }
 
     @Test

@@ -63,7 +63,7 @@ sealed interface TunerUiState {
         /** How note names (strings, hint) are written; [noteName] already uses it. */
         val notation: Notation = Notation.DEFAULT,
         /**
-         * Within 5 cents of the target (2 in the Precise setting) for at least 300 ms, see
+         * Within 2 cents of the target (5 with *Relaxed tuning* on) for at least 300 ms, see
          * [InTuneDetector]; the same as [hint] being [TunerHint.IN_TUNE].
          */
         val inTune: Boolean,

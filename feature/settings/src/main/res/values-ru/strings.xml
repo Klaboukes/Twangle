@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">Понизить A4 на 1\u00A0Гц</string>
     <string name="settings_a4_raise">Повысить A4 на 1\u00A0Гц</string>
     <string name="settings_a4_reset">Сбросить на %1$d\u00A0Гц</string>
-    <string name="settings_precise_title">Точная настройка</string>
-    <string name="settings_precise_summary">Настроено в пределах 2 центов, а не 5</string>
 
     <string name="settings_notation_title">Названия нот</string>
     <string name="settings_notation_sharps">Диезы: C, C♯, D …</string>

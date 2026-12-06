@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">Αύξηση A4 κατά 1 Hz</string>
     <string name="settings_a4_reset">Επαναφορά στα %1$d Hz</string>
 
-    <string name="settings_precise_title">Ακριβές κούρδισμα</string>
-    <string name="settings_precise_summary">Κουρδισμένη εντός 2 σεντ αντί για 5</string>
     <string name="settings_notation_title">Ονόματα νοτών</string>
     <string name="settings_notation_sharps">Διέσεις: C, C♯, D …</string>
     <string name="settings_notation_flats">Υφέσεις: C, D♭, D …</string>

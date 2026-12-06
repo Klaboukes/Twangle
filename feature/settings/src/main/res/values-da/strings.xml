@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">Sænk A4 med 1 Hz</string>
     <string name="settings_a4_raise">Hæv A4 med 1 Hz</string>
     <string name="settings_a4_reset">Nulstil til %1$d Hz</string>
-    <string name="settings_precise_title">Præcis stemning</string>
-    <string name="settings_precise_summary">Stemt inden for 2 cent i stedet for 5</string>
 
     <string name="settings_notation_title">Tonenavne</string>
     <string name="settings_notation_sharps">Med kryds: C, C♯, D …</string>

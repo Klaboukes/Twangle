@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">اخفض A4 هرتزًا واحدًا</string>
     <string name="settings_a4_raise">ارفع A4 هرتزًا واحدًا</string>
     <string name="settings_a4_reset">أعِد إلى %1$d\u00A0هرتز</string>
-    <string name="settings_precise_title">الضبط الدقيق</string>
-    <string name="settings_precise_summary">مضبوط ضمن سنتين بدلًا من ٥</string>
 
     <string name="settings_notation_title">أسماء النغمات</string>
     <string name="settings_notation_sharps">دييز: C، C♯، D …</string>

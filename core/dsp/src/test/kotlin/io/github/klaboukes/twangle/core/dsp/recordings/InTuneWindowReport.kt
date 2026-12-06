@@ -3,7 +3,8 @@ package io.github.klaboukes.twangle.core.dsp.recordings
 import org.junit.Test
 
 /**
- * Phase 97's *The in-tune window*, measured for the owner's choice between 2, 3 and 5 cents: the
+ * Phase 97's *The in-tune window*, measured for the owner's choice between 2, 3 and 5 cents (2026-12-06:
+ * 2 for everyone, 5 kept as a choice; [theWindowAsBuilt] is what was built with it): the
  * real plucks of the fixtures, each heard with the guitar detuned from −10 to +10 cents, through
  * the tuner as it is and its in-tune rule at each window ([DetunedPluck] says how, and what counts
  * as the truth). How soon and how steadily a string in tune by a strobe shows *in tune*, whether
@@ -96,14 +97,36 @@ internal class InTuneWindowReport {
         table("plucked again", heard(RealPlucks.quietRoom.map { it.pluckedAgain() }), bands)
     }
 
-    /** Not one of the three windows asked for: what Precise's release, 1 cent past its edge, costs and buys, for the build after the choice. */
+    /**
+     * The window as built after the owner's choice, beside what it was built from: 2 cents let go past 3 (the
+     * Precise setting until then), let go past 4, and past 4 with a new pluck's sharp start allowed for (past 7
+     * for half a second after the attack of a string plucked again while in tune): what each step buys and costs.
+     */
     @Test
-    fun aWiderRelease() {
-        println("=== 2 cents as Precise has it (out past 3) beside 2 cents with a wider release (out past 4), on the phone: the first")
-        println("    pluck, then each take plucked again 1.5 s on.")
-        val windows = listOf(InTuneWindow.TWO, InTuneWindow("out at 4", 2f, 4f))
-        table("first pluck", heard(RealPlucks.quietRoom, windows), bands, windows = windows)
-        table("plucked again", heard(RealPlucks.quietRoom.map { it.pluckedAgain() }, windows), bands, windows = windows)
+    fun theWindowAsBuilt() {
+        println("=== 2 cents: let go past 3 (Precise before Phase 97), past 4, and past 4 with 7 for 0.5 s after a new pluck's attack (as")
+        println("    built), on the phone and by the rule alone (the watch): the first pluck, then each take plucked again 1.5 s on.")
+        val windows = listOf(InTuneWindow.TWO_OUT_AT_THREE, InTuneWindow.TWO_NO_PLUCK_EDGE, InTuneWindow.TWO)
+        val first = heard(RealPlucks.quietRoom, windows)
+        val again = heard(RealPlucks.quietRoom.map { it.pluckedAgain() }, windows)
+        for (by in ShownBy.entries) {
+            println()
+            println("--- ${if (by == ShownBy.PHONE) "On the phone" else "By the rule alone (the watch)"}")
+            table("first pluck", first, bands + TrueBand.PARTS_OF_OFF, by, windows)
+            table("plucked again", again, bands, by, windows)
+        }
+        println()
+        println("Each take with its string on its target by the strobe, plucked again: the frames from 0.3 s before the second pluck to 1 s")
+        println("after it, as built, on the phone (# in tune, - a reading that is not, . nothing shown), and every fourth frame's reading")
+        for (pluck in RealPlucks.quietRoom) {
+            val take = DetunedPluck(pluck.pluckedAgain())
+            val heard = take.heard(take.strobeCents, windows)
+            val on = heard.on(InTuneWindow.TWO)
+            val at = take.seconds.indices.filter { take.seconds[it] in -0.3f..1f }
+            val line = at.joinToString("") { if (on[it]) "#" else if (heard.cents[it].isNaN()) "." else "-" }
+            val cents = at.filterIndexed { n, _ -> n % 4 == 0 }.joinToString(" ") { if (heard.cents[it].isNaN()) "-" else "%.0f".format(heard.cents[it]) }
+            println("  %-12s %s  %s".format(pluck.name.removePrefix("guitar-"), line, cents))
+        }
     }
 
     @Test

@@ -23,12 +23,28 @@ class InTunePrecisionDetectorTest {
     }
 
     @Test
-    fun `relaxed is the default window`() {
+    fun `precise is the window everyone has, the detector's own`() {
+        val precise = InTuneDetector.forPrecision(InTunePrecision.PRECISE)
+        assertEquals(2f, precise.enterCents)
+        assertEquals(4f, precise.exitCents)
+        assertEquals(0.3f, precise.holdSeconds)
+        assertEquals(InTunePrecision.PRECISE, InTunePrecision.DEFAULT)
+        val own = InTuneDetector()
+        assertEquals(own.enterCents, precise.enterCents)
+        assertEquals(own.exitCents, precise.exitCents)
+        assertEquals(own.pluckExitCents, precise.pluckExitCents)
+        assertEquals(2f, InTuneDetector.enterCentsFor(InTunePrecision.DEFAULT))
+        assertEquals(4f, InTuneDetector.exitCentsFor(InTunePrecision.DEFAULT))
+    }
+
+    @Test
+    fun `relaxed is the choice, 5 cents let go past 7`() {
         val relaxed = InTuneDetector.forPrecision(InTunePrecision.RELAXED)
         assertEquals(5f, relaxed.enterCents)
         assertEquals(7f, relaxed.exitCents)
         assertEquals(0.3f, relaxed.holdSeconds)
-        assertEquals(InTunePrecision.RELAXED, InTunePrecision.DEFAULT)
+        assertEquals(5f, InTuneDetector.enterCentsFor(InTunePrecision.RELAXED))
+        assertEquals(7f, InTuneDetector.exitCentsFor(InTunePrecision.RELAXED))
     }
 
     @Test
@@ -53,18 +69,18 @@ class InTunePrecisionDetectorTest {
     }
 
     @Test
-    fun `precise holds between 2 and 3 cents once reached`() {
+    fun `precise holds between 2 and 4 cents once reached`() {
         detector = InTuneDetector.forPrecision(InTunePrecision.PRECISE)
         hold(0f, 0.4f)
         assertTrue(hold(2.5f, 1f))
-        assertTrue(hold(-3f, 1f))
+        assertTrue(hold(-4f, 1f))
     }
 
     @Test
-    fun `precise drifting past 3 cents ends it, and it has to be earned again`() {
+    fun `precise drifting past 4 cents ends it, and it has to be earned again`() {
         detector = InTuneDetector.forPrecision(InTunePrecision.PRECISE)
         hold(0f, 0.4f)
-        assertFalse(detector.update(3.2f, frame))
+        assertFalse(detector.update(4.2f, frame))
         assertFalse(hold(1f, 0.2f))
         assertTrue(hold(1f, 0.15f))
     }

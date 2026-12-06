@@ -718,7 +718,7 @@ class TunerViewModelTest {
 
     @Test
     fun `the in-tune precision applies while listening, and the hint follows it`() = runTest(dispatcher) {
-        // 110 Hz is 3.9 cents flat of A2 once A4 is 441 Hz: in tune when relaxed, not when precise.
+        // 110 Hz is 3.9 cents flat of A2 once A4 is 441 Hz: not in tune within everyone's 2 cents, in tune with Relaxed tuning.
         settings.setA4(441f)
         val recorder = a2Recorder()
         val vm = viewModel(recorder)
@@ -726,14 +726,14 @@ class TunerViewModelTest {
         backgroundScope.launch { vm.state.collect {} }
         advanceTimeBy(1_000)
         assertEquals(-3.9f, vm.detected().cents, 0.5f)
-        assertTrue(vm.detected().inTune)
-        assertEquals(TunerHint.IN_TUNE, vm.detected().hint)
-
-        settings.setInTunePrecision(InTunePrecision.PRECISE)
-        advanceTimeBy(1_000)
-
         assertFalse(vm.detected().inTune)
         assertEquals(TunerHint.TUNE_UP, vm.detected().hint)
+
+        settings.setInTunePrecision(InTunePrecision.RELAXED)
+        advanceTimeBy(1_000)
+
+        assertTrue(vm.detected().inTune)
+        assertEquals(TunerHint.IN_TUNE, vm.detected().hint)
         assertEquals(1, recorder.startCount)
     }
 
@@ -750,15 +750,15 @@ class TunerViewModelTest {
     }
 
     @Test
-    fun `inTunePrecision follows the setting, Relaxed by default, for the meter's in-tune window`() = runTest(dispatcher) {
+    fun `inTunePrecision follows the setting, 2 cents by default, for the meter's in-tune window`() = runTest(dispatcher) {
         val vm = viewModel(a2Recorder())
         backgroundScope.launch { vm.inTunePrecision.collect {} }
         runCurrent()
-        assertEquals(InTunePrecision.RELAXED, vm.inTunePrecision.value)
-
-        settings.setInTunePrecision(InTunePrecision.PRECISE)
-        runCurrent()
         assertEquals(InTunePrecision.PRECISE, vm.inTunePrecision.value)
+
+        settings.setInTunePrecision(InTunePrecision.RELAXED)
+        runCurrent()
+        assertEquals(InTunePrecision.RELAXED, vm.inTunePrecision.value)
     }
 
     @Test

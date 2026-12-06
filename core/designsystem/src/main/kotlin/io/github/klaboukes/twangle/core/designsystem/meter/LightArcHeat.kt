@@ -84,9 +84,10 @@ internal fun lightArcMarkRay(cents: Float): Int =
 /**
  * The fan's marks with the in-tune window [window] cents each way ([MeterReading.inTuneWindow]), by
  * rays out from the middle, the same on both sides: a strong one on the rays nearest 5 cents and the
- * window's edge (so with Precise on the first ray too), a light one on the ray nearest 10 and a faint
- * one on the ray nearest 20. They sit on the rays, as on the mock-up, so each says which ray it belongs
- * to: Relaxed marks the third ray (reached at 5.9 cents), the fifth (11.1) and the eighth (22.2).
+ * window's edge (so at the 2 cents everyone has on the first ray too), a light one on the ray nearest
+ * 10 and a faint one on the ray nearest 20. They sit on the rays, as on the mock-up, so each says which
+ * ray it belongs to: *Relaxed tuning* marks the third ray (reached at 5.9 cents), the fifth (11.1) and
+ * the eighth (22.2).
  */
 internal fun lightArcMarks(window: Float): Map<Int, ArcMark> =
     sortedMapOf(lightArcMarkRay(20f) to ArcMark.FAINT, lightArcMarkRay(10f) to ArcMark.LIGHT).apply {

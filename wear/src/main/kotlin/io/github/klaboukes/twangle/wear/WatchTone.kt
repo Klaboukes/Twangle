@@ -7,7 +7,7 @@ import kotlin.math.abs
 
 /**
  * The reading's tone, the phone's (`readingToneShare` in `:core:designsystem`'s `lens/LensTone.kt`, with the
- * phone's default in-tune window), copied as [WatchColors] are: the needle and the word go from the amber of a note
+ * in-tune window everyone has, 2 cents), copied as [WatchColors] are: the needle and the word go from the amber of a note
  * far off ([WatchColors.farOff]) toward green as the note nears the in-tune window, up to [NEAR_SHARE] of the way,
  * and the rest of the way while the watch says in tune ([tuned], eased 0..1), the more the nearer 0 ([depth]),
  * letting go as the reading leaves.
@@ -35,7 +35,7 @@ object WatchTone {
     /** The tone's colour for [share]. */
     fun colour(share: Float): Color = lerp(WatchColors.farOff, WatchColors.inTune, share)
 
-    /** The phone's Relaxed window, which the watch's `InTuneDetector` uses: in at 5 cents, out past 7. */
+    /** The window everyone has (Phase 97), which the watch's `InTuneDetector` uses: in at 2 cents, out past 4. The watch has no *Relaxed tuning*. */
     const val WINDOW = InTuneDetector.DEFAULT_ENTER_CENTS
     const val EXIT = InTuneDetector.DEFAULT_EXIT_CENTS
 

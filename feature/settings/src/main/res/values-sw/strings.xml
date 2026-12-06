@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">Pandisha A4 kwa 1 Hz</string>
     <string name="settings_a4_reset">Rudisha hadi %1$d Hz</string>
 
-    <string name="settings_precise_title">Usahihi wa juu</string>
-    <string name="settings_precise_summary">Sauti sawa ndani ya senti 2 badala ya 5</string>
     <string name="settings_notation_title">Majina ya noti</string>
     <string name="settings_notation_sharps">Shapu: C, C♯, D …</string>
     <string name="settings_notation_flats">Flati: C, D♭, D …</string>

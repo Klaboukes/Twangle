@@ -99,12 +99,53 @@ class WatchPitchPipelineTest {
     }
 
     @Test
-    fun `in tune only after 300 ms within 5 cents`() = runTest {
-        val states = statesFor(TestSignals.sine(440f * 1.002f, length = 48_000)) // +3.5 cents
+    fun `in tune only after 300 ms within 2 cents`() = runTest {
+        val states = statesFor(TestSignals.sine(440f * 1.00087f, length = 48_000)) // +1.5 cents
         val readings = states.filterIsInstance<WatchTunerState.Detected>()
 
         assertFalse("not in tune at once", readings.first().inTune)
         assertTrue(readings.last().inTune)
+    }
+
+    @Test
+    fun `a note 3 and a half cents off is not in tune, as it was before Phase 97`() = runTest {
+        val states = statesFor(TestSignals.sine(440f * 1.002f, length = 48_000)) // +3.5 cents
+
+        assertTrue(states.filterIsInstance<WatchTunerState.Detected>().none { it.inTune })
+    }
+
+    /**
+     * Phase 97's in-tune window on the watch, where no real recording was made: its own chain at the 16 kHz it records
+     * at (and at 48 kHz), every string of a guitar's standard tuning and, in the low range, of a 5-string bass, each a
+     * plucked string dying away over 2 s after a moment of quiet. A string 1.4 cents off either way shows in tune and
+     * keeps it while it rings; one 3.2 cents off never does. So the 2 cents can be reached and held on the watch and
+     * down to a bass's low B, with the cent of error the synthetic tests allow on neither side of the edge.
+     */
+    @Test
+    fun `two cents is reached and held on the watch, at 16 kHz and in the low range`() = runTest {
+        for (rate in intArrayOf(16_000, 48_000)) {
+            for (tuning in listOf(Tunings.STANDARD, Instruments.BASS_5.defaultTuning)) {
+                for ((index, string) in tuning.strings.withIndex()) {
+                    for (off in floatArrayOf(-1.4f, 1.4f, -3.2f, 3.2f)) {
+                        val hz = 440f * 2f.pow((string.midi - 69) / 12f + off / 1200f)
+                        val pluck = TestSignals.pluck(hz, length = rate * 3, sampleRate = rate, decaySeconds = 2.0)
+                        val signal = FloatArray(rate * 3 / 10) + pluck
+                        val readings = statesFor(signal, AudioConfig.forSampleRate(rate), tuning).filterIsInstance<WatchTunerState.Detected>()
+                        val at = "${tuning.strings[index]} $off cents at $rate Hz"
+                        assertTrue("$at: nothing read", readings.isNotEmpty())
+                        assertTrue("$at: read as string ${readings.last().string}", readings.all { it.string == index })
+                        assertTrue("$at: read ${readings.last().cents}", abs(readings.last().cents - off) <= 1f)
+                        if (abs(off) < 2f) {
+                            val first = readings.indexOfFirst { it.inTune }
+                            assertTrue("$at: never in tune", first >= 0)
+                            assertTrue("$at: in tune went again", readings.drop(first).all { it.inTune })
+                        } else {
+                            assertTrue("$at: shown in tune", readings.none { it.inTune })
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @Test
@@ -453,11 +494,11 @@ class WatchPitchPipelineTest {
 
     @Test
     fun `the wrist tap leaves a note a few cents off where it was`() {
-        // +3.5 cents earns "in tune" (within 5); the tap must not push it out (past 7).
-        val signal = TestSignals.sawtooth(196f * 1.002f, length = 72_000)
+        // +1.5 cents earns "in tune" (within 2); the tap must not push it out (past 4).
+        val signal = TestSignals.sawtooth(196f * 1.00087f, length = 72_000)
         var clean = 0
         runTest { clean = statesFor(signal).lastDetected().cents }
-        assertSteadyAcrossTheTap("G3 +3.5 cents", signal, motorBuzz(175f, level = 0.5f, notePeak = 0.5f), latencyMillis = 15, cleanCents = clean)
+        assertSteadyAcrossTheTap("G3 +1.5 cents", signal, motorBuzz(175f, level = 0.5f, notePeak = 0.5f), latencyMillis = 15, cleanCents = clean)
     }
 
     @Test

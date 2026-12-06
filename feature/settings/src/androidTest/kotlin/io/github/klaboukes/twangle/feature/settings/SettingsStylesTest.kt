@@ -154,8 +154,8 @@ class SettingsStylesTest {
             R.string.settings_a4_title,
             // Note names is one row, its list in a dialog (2026-11-05); the picked one shows under its title.
             R.string.settings_notation_title,
-            R.string.settings_precise_title,
-            R.string.settings_precise_summary,
+            R.string.settings_relaxed_title,
+            R.string.settings_relaxed_summary,
             R.string.settings_group_while_tuning,
             R.string.settings_under_meter_title,
             R.string.settings_under_meter_words,

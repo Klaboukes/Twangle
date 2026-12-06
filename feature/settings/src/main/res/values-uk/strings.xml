@@ -10,8 +10,6 @@
     <string name="settings_a4_lower">Знизити A4 на 1\u00A0Гц</string>
     <string name="settings_a4_raise">Підвищити A4 на 1\u00A0Гц</string>
     <string name="settings_a4_reset">Скинути до %1$d\u00A0Гц</string>
-    <string name="settings_precise_title">Точне налаштування</string>
-    <string name="settings_precise_summary">Налаштовано в межах 2 центів, а не 5</string>
     <string name="settings_notation_title">Назви нот</string>
     <string name="settings_notation_sharps">Дієзи: C, C♯, D …</string>
     <string name="settings_notation_flats">Бемолі: C, D♭, D …</string>

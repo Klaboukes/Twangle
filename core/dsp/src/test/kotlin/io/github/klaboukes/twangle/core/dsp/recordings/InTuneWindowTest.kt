@@ -15,9 +15,19 @@ import kotlin.math.pow
  * quarter-cent steps (1,944 plucks: at whole cents a take has two plucks within a cent of its
  * target, too few to say anything per string), through the tuner as it is and its in-tune rule at
  * each window ([DetunedPluck]; `InTuneWindowReport` prints every figure). Held here at what was
- * measured, so the build after the choice tightens the chosen window's figures instead of
- * claiming them. They are figures of these recordings (the owner's guitar through the Xiaomi
- * 12X), never constants in the tuner.
+ * measured. They are figures of these recordings (the owner's guitar through the Xiaomi 12X),
+ * never constants in the tuner.
+ *
+ * **The choice (the owner, 2026-12-06): 2 cents for everyone, 5 kept as a choice.** Built as
+ * [InTuneWindow.TWO]: let go past 4 cents where the Precise setting let go past 3
+ * ([InTuneWindow.TWO_OUT_AT_THREE]), and a string plucked again while in tune past 7 for half a
+ * second after its attack. With it, on the phone and by the rule (the watch): a string within 1
+ * cent of its target shows *in tune* on every pluck and never drops out (7 of 192 plucks did at
+ * 2, out at 3); plucked again it blinks on 28 of 192 (72; 24 at 5 cents, where the reading itself
+ * goes for a moment on three takes); a string 3 cents or more off shows it on 100 of 1,368 plucks
+ * (96; 637 at 5 cents), 14 of the 384 that are 5 to 7 off (224 at 5 cents), none further off.
+ * The price of the wider release: where such a string shows it, it stays 1.0 s (the median)
+ * instead of 0.6.
  *
  * What it found, on the phone. **A string within 1 cent of its target by the strobe** shows *in
  * tune* on every pluck at every window; half of them 0.52 to 0.54 s after the pluck (the first
@@ -130,7 +140,7 @@ internal class InTuneWindowTest {
         assertEquals(PhoneWord.Word.IN_TUNE, then.single().second)
         assertEquals(0.5f - 0.1f - 0.34f, then.single().first, 2 * hop)
         // Past the exit: in tune goes, and Tighten shows after its 0.2 s (in tune has stood long enough).
-        val out = word.feed(-3.5f, 0.6f)
+        val out = word.feed(-4.5f, 0.6f)
         assertEquals(PhoneWord.Word.TIGHTEN, out.single().second)
         assertEquals(0.2f, out.single().first, hop)
     }
@@ -140,12 +150,55 @@ internal class InTuneWindowTest {
         val word = PhoneWord(InTuneWindow.TWO)
         word.feed(0f, 0.5f)
         assertEquals(PhoneWord.Word.IN_TUNE, word.shown)
-        assertTrue(word.feed(2.8f, 1f).isEmpty())
+        assertTrue(word.feed(3.8f, 1f).isEmpty())
         word.reset()
         // Flat, then within the window on the sharp side but not held yet: still Tighten.
         word.feed(-5f, 0.4f)
         word.feed(1.5f, 0.2f)
         assertEquals(PhoneWord.Word.TIGHTEN, word.shown)
+    }
+
+    /** Feeds [frames] frames of [cents] in a new pluck's attack ([settling]) or after it, and returns whether in tune shows. */
+    private fun PhoneWord.frames(cents: Float, frames: Int, settling: Boolean = false): Boolean {
+        repeat(frames) { update(cents, hop, settling = settling) }
+        return shown == PhoneWord.Word.IN_TUNE
+    }
+
+    @Test
+    fun `a string plucked again while in tune keeps it through its sharp start, for half a second and up to seven cents`() {
+        val word = PhoneWord(InTuneWindow.TWO)
+        word.feed(0.5f, 0.6f)
+        assertEquals(PhoneWord.Word.IN_TUNE, word.shown)
+        // The attack of the new pluck: the reading holds. Then the string's sharp start, 6 cents, falling back.
+        assertTrue(word.frames(0.5f, 9, settling = true))
+        assertTrue("6 cents sharp just after the attack", word.frames(6f, 10))
+        assertTrue("and back inside the release before the half second is over", word.frames(3.5f, 60))
+        // Without a new pluck 6 cents is out at once, and so it is once the half second has passed.
+        word.frames(6f, 1)
+        assertFalse(word.ruleInTune)
+        word.reset()
+        word.feed(0.5f, 0.6f)
+        word.frames(0.5f, 9, settling = true)
+        assertTrue(word.frames(6f, 20))
+        assertTrue("still the wider edge 0.45 s after the attack", word.ruleInTune)
+        word.frames(6f, 5)
+        assertFalse("half a second after the attack 6 cents is out", word.ruleInTune)
+        // Past 7 cents it goes at once, new pluck or not.
+        word.reset()
+        word.feed(0.5f, 0.6f)
+        word.frames(0.5f, 9, settling = true)
+        word.frames(7.5f, 1)
+        assertFalse(word.ruleInTune)
+        // A string that was not in tune at its pluck earns it the usual way: 3 cents never shows.
+        word.reset()
+        word.frames(3f, 9, settling = true)
+        assertFalse(word.frames(3f, 100))
+        // The window before Phase 97's build has no such edge.
+        val before = PhoneWord(InTuneWindow.TWO_OUT_AT_THREE)
+        before.feed(0.5f, 0.6f)
+        before.frames(0.5f, 9, settling = true)
+        before.frames(3.5f, 1)
+        assertFalse(before.ruleInTune)
     }
 
     // ---- The whole measuring, on a string whose pitch is known.
@@ -238,14 +291,43 @@ internal class InTuneWindowTest {
     }
 
     @Test
-    fun `once shown it stays at three and five cents, and drops out on few plucks at two`() {
+    fun `once shown it stays at every window, where two cents let go past three dropped out on few plucks`() {
         val inTune = quiet.filter { it in TrueBand.IN_TUNE }
-        assertEquals(0, InTuneFigures(inTune, InTuneWindow.FIVE).withDropOut)
-        assertEquals(0, InTuneFigures(inTune, InTuneWindow.THREE).withDropOut)
-        // Measured at 2 cents: 7 of the 192 plucks (8 by the rule), on 99 % of the time from its first showing.
-        val two = InTuneFigures(inTune, InTuneWindow.TWO)
-        assertTrue("${two.withDropOut} plucks with a drop-out at 2 cents", two.withDropOut in 1..9)
-        assertTrue("on ${two.meanShareOn} of the time at 2 cents", two.meanShareOn >= 0.98f)
+        for (window in InTuneWindow.ALL) for (by in ShownBy.entries) {
+            assertEquals("$window, $by", 0, InTuneFigures(inTune, window, by).withDropOut)
+        }
+        // The Precise setting before Phase 97, let go past 3: 7 of the 192 plucks (8 by the rule), the finger-plucked low E and B.
+        val before = InTuneFigures(inTune, InTuneWindow.TWO_OUT_AT_THREE)
+        assertTrue("${before.withDropOut} plucks with a drop-out at 2 cents, out at 3", before.withDropOut in 5..9)
+        // A string 1 to 2 cents off drops out on 7 plucks (8 by the rule) where it did on 36 (39).
+        val nearEdge = quiet.filter { it in TrueBand.ONE_TO_TWO }
+        assertTrue(InTuneFigures(nearEdge, InTuneWindow.TWO).withDropOut <= 8)
+        assertTrue(InTuneFigures(nearEdge, InTuneWindow.TWO, ShownBy.RULE).withDropOut <= 9)
+        assertTrue(InTuneFigures(nearEdge, InTuneWindow.TWO_OUT_AT_THREE).withDropOut >= 30)
+    }
+
+    @Test
+    fun `plucked again a string in tune keeps in tune, but where its reading goes for a moment`() {
+        val inTune = again.filter { it in TrueBand.IN_TUNE }
+        assertEquals(192, inTune.size)
+        fun blinks(window: InTuneWindow, by: ShownBy = ShownBy.PHONE) = InTuneFigures(inTune, window, by).withDropOut
+        // Measured: 28 of 192 as built (on the phone and by the rule); 45 let go past 4 without the wider edge after
+        // a pluck; 72 as the Precise setting was; 24 at 5 cents. Those 24 are three takes (both finger-plucked D's and
+        // a finger-plucked high E) whose reading itself goes for a tenth of a second at the second pluck, at every window.
+        assertTrue("${blinks(InTuneWindow.TWO)} blink as built", blinks(InTuneWindow.TWO) <= 30)
+        assertTrue("${blinks(InTuneWindow.TWO, ShownBy.RULE)} blink by the rule", blinks(InTuneWindow.TWO, ShownBy.RULE) <= 30)
+        assertTrue(blinks(InTuneWindow.TWO_NO_PLUCK_EDGE) in 40..50)
+        assertTrue(blinks(InTuneWindow.TWO_OUT_AT_THREE) >= 65)
+        assertEquals(24, blinks(InTuneWindow.FIVE))
+        // Every one comes back.
+        val built = InTuneFigures(inTune, InTuneWindow.TWO)
+        assertEquals(built.dropOuts, built.returns)
+        // The wider edge lets no string in: one 3 cents or more off shows in tune after its second pluck on as many
+        // plucks with it as without (97 of 1,368), and half of them stay 1.24 s where it was 1.22.
+        val off = again.filter { it in TrueBand.OFF }
+        assertEquals(InTuneFigures(off, InTuneWindow.TWO_NO_PLUCK_EDGE).showing, InTuneFigures(off, InTuneWindow.TWO).showing)
+        assertTrue(InTuneFigures(off, InTuneWindow.TWO).showing <= 100)
+        assertTrue(InTuneFigures(off, InTuneWindow.TWO).medianSecondsOn <= InTuneFigures(off, InTuneWindow.TWO_NO_PLUCK_EDGE).medianSecondsOn + 0.05f)
     }
 
     @Test
@@ -269,14 +351,21 @@ internal class InTuneWindowTest {
         assertTrue(shown(InTuneWindow.FIVE, fiveToSeven) >= 200)
         // At 3 cents: 259; 153 of 192 from 3 to 4 off, 71 from 4 to 5, 33 from 5 to 7, 2 further.
         assertTrue("${shown(InTuneWindow.THREE)} at 3 cents", shown(InTuneWindow.THREE) in 230..275)
-        // At 2 cents: 96; 66 from 3 to 4 off, 17 from 4 to 5, 13 from 5 to 7, none further.
-        assertTrue("${shown(InTuneWindow.TWO)} at 2 cents", shown(InTuneWindow.TWO) in 80..105)
+        // At 2 cents, as built: 100; 69 from 3 to 4 off, 17 from 4 to 5, 14 of 384 from 5 to 7, none further
+        // (let go past 3, as Precise was: 96; 66, 17, 13, none). By the rule, the watch: 100 too.
+        assertTrue("${shown(InTuneWindow.TWO)} at 2 cents", shown(InTuneWindow.TWO) in 80..103)
         assertTrue(shown(InTuneWindow.TWO, threeToFour) <= 72)
+        assertTrue(shown(InTuneWindow.TWO, fourToFive) <= 18)
+        assertTrue(shown(InTuneWindow.TWO, fiveToSeven) <= 15)
         assertEquals(0, shown(InTuneWindow.TWO, further))
-        // And for how long: half of them under 0.61 s at 2 cents, 0.98 at 3, 1.77 at 5.
-        assertTrue(InTuneFigures(off, InTuneWindow.TWO).medianSecondsOn <= 0.7f)
+        assertTrue(InTuneFigures(off, InTuneWindow.TWO, ShownBy.RULE).showing <= 103)
+        assertTrue(shown(InTuneWindow.TWO_OUT_AT_THREE) in 80..100)
+        // And for how long: half of them under 1.00 s at 2 cents (0.61 let go past 3: the wider release's price),
+        // 0.98 at 3, 1.77 at 5.
+        assertTrue(InTuneFigures(off, InTuneWindow.TWO).medianSecondsOn <= 1.05f)
+        assertTrue(InTuneFigures(off, InTuneWindow.TWO_OUT_AT_THREE).medianSecondsOn <= 0.7f)
         assertTrue(InTuneFigures(off, InTuneWindow.FIVE).medianSecondsOn >= 1.5f)
-        // At 2 cents two in three (67 of 96) are a string that itself came within 2 cents at that moment, by the strobe.
+        // At 2 cents two in three (67 of 100) are a string that itself came within 2 cents at that moment, by the strobe.
         val two = InTuneFigures(off, InTuneWindow.TWO)
         assertTrue("${two.stringPassedThrough} of ${two.showing} passed through", two.stringPassedThrough * 3 >= two.showing * 2 - 3)
     }
@@ -311,10 +400,18 @@ internal class InTuneWindowTest {
         const val STEP_CENTS = 0.25f
 
         /** Per window (2, 3, 5 cents): the frames with *in tune* on and the sum of each pluck's first such frame, as `SpokenPluckTest` holds them too. */
-        val WORD_LINE_COUNTS = listOf(12_008 to 17_083, 18_459 to 21_321, 30_563 to 28_727)
+        val WORD_LINE_COUNTS = listOf(13_200 to 17_216, 18_459 to 21_321, 30_563 to 28_727)
 
         private val takes: List<DetunedPluck> by lazy { RealPlucks.quietRoom.map { DetunedPluck(it) } }
 
-        private val quiet: List<DetunedPluck.Heard> by lazy { takes.flatMap { take -> DetunedPluck.offsets(STEP_CENTS).map { take.heard(it) } } }
+        /** The windows held: the three measured for the choice, and the two the built one is compared with. */
+        private val HELD = InTuneWindow.ALL + InTuneWindow.TWO_OUT_AT_THREE + InTuneWindow.TWO_NO_PLUCK_EDGE
+
+        private val quiet: List<DetunedPluck.Heard> by lazy { takes.flatMap { take -> DetunedPluck.offsets(STEP_CENTS).map { take.heard(it, HELD) } } }
+
+        /** Each quiet-room take plucked again 1.5 s after its pluck, as a player tuning does; times count from the second pluck. */
+        private val again: List<DetunedPluck.Heard> by lazy {
+            RealPlucks.quietRoom.map { DetunedPluck(it.pluckedAgain()) }.flatMap { take -> DetunedPluck.offsets(STEP_CENTS).map { take.heard(it, HELD) } }
+        }
     }
 }

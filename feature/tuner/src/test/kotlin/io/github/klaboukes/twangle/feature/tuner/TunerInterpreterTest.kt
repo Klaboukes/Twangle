@@ -149,7 +149,7 @@ class TunerInterpreterTest {
 
     @Test
     fun `a steady note close to the string becomes in tune after 300 ms`() {
-        val reading = pitched(hz(40.03f)) // E2, 3 cents sharp
+        val reading = pitched(hz(40.015f)) // E2, 1.5 cents sharp
         // The reading starts on the onset's last frame, and the 300 ms count with it.
         assertTrue(play(reading, frames = ONSET - 1) is TunerUiState.Listening)
         assertFalse(play(reading, frames = 14).detected().inTune) // 14 × 21.3 ms ≈ 299 ms
@@ -233,7 +233,7 @@ class TunerInterpreterTest {
     }
 
     @Test
-    fun `relaxed counts 4 cents sharp as in tune, with no hint`() {
+    fun `relaxed tuning counts 4 cents sharp as in tune, with no hint`() {
         val state = playWith(InTunePrecision.RELAXED, hz(45.04f))
         assertEquals(4f, state.cents, 0.3f)
         assertTrue(state.inTune)
@@ -241,21 +241,23 @@ class TunerInterpreterTest {
     }
 
     @Test
-    fun `precise keeps 4 cents sharp out of tune, and the hint says tune down`() {
-        val state = playWith(InTunePrecision.PRECISE, hz(45.04f))
+    fun `everyone's window keeps 4 cents sharp out of tune, and the hint says tune down`() {
+        val state = playWith(InTunePrecision.DEFAULT, hz(45.04f))
         assertFalse(state.inTune)
         assertEquals(TunerHint.TUNE_DOWN, state.hint)
+        // Three cents is past the 2 too: the 4 is only where in tune, once shown, is left.
+        assertFalse(playWith(InTunePrecision.DEFAULT, hz(45.03f)).inTune)
     }
 
     @Test
-    fun `precise counts 1 cent flat as in tune, with no hint`() {
-        val state = playWith(InTunePrecision.PRECISE, hz(44.99f))
+    fun `everyone's window counts 1 cent flat as in tune, with no hint`() {
+        val state = playWith(InTunePrecision.DEFAULT, hz(44.99f))
         assertTrue(state.inTune)
         assertEquals(TunerHint.IN_TUNE, state.hint)
     }
 
     @Test
-    fun `switching to precise while a note plays applies the new window`() {
+    fun `switching relaxed tuning off while a note plays applies the new window`() {
         assertTrue(playWith(InTunePrecision.RELAXED, hz(45.04f)).inTune)
         assertFalse(playWith(InTunePrecision.PRECISE, hz(45.04f)).inTune)
         // Back to relaxed, the note earns "in tune" again.

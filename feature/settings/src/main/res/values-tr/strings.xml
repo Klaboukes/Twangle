@@ -12,8 +12,6 @@
     <string name="settings_a4_lower">A4\'ü 1\u00A0Hz düşür</string>
     <string name="settings_a4_raise">A4\'ü 1\u00A0Hz yükselt</string>
     <string name="settings_a4_reset">%1$d\u00A0Hz\'e sıfırla</string>
-    <string name="settings_precise_title">Hassas akort</string>
-    <string name="settings_precise_summary">5 yerine 2 sent içinde akortlu</string>
 
     <string name="settings_notation_title">Nota adları</string>
     <string name="settings_notation_sharps">Diyezler: C, C♯, D …</string>

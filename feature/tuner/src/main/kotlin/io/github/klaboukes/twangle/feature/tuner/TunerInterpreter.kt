@@ -26,7 +26,9 @@ import io.github.klaboukes.twangle.core.settings.TunerMode
  * direction's wait counts the frames of the attack that had a pitch, so the word comes with the first
  * reading or a frame or two after it and not 0.2 s later still: the first reading is a calm one
  * already. "In tune" is not helped along: its 300 ms count from the first reading (Phase 97;
- * `SpokenPluckTest` holds what it does to TalkBack's first word).
+ * `SpokenPluckTest` holds what it does to TalkBack's first word). A string plucked again while it
+ * shows in tune keeps it through the new pluck's sharp start: the cue is told of the attack
+ * ([InTuneDetector], *A string plucked again*).
  *
  * How well the note is heard ([TunerUiState.Detected.reception]) comes from a [ReceptionTracker] fed
  * with every pitched frame's level, SNR and clarity; it starts afresh with each note. [reception]
@@ -98,7 +100,7 @@ class TunerInterpreter(
         val midi = smoother.midi
         val frequencyHz = noteMapper.frequencyOf(midi)
         return when (mode) {
-            TunerMode.CHROMATIC -> detected(options, smoother.note, frequencyHz, smoother.cents, null, tip)
+            TunerMode.CHROMATIC -> detected(options, smoother.note, frequencyHz, smoother.cents, null, tip, reading.settling)
             TunerMode.AUTO -> {
                 val locked = lockedString(options)
                 val string = if (locked != null) {
@@ -110,7 +112,7 @@ class TunerInterpreter(
                 }
                 // A string read an octave off, or a 12-string's octave string, reads on its string.
                 val onString = StringTracker.onString(midi, tuning.strings[string].midi)
-                detected(options, tuning.strings[string], noteMapper.frequencyOf(onString), tuning.centsFromString(onString, string), string, tip)
+                detected(options, tuning.strings[string], noteMapper.frequencyOf(onString), tuning.centsFromString(onString, string), string, tip, reading.settling)
             }
         }
     }
@@ -136,6 +138,7 @@ class TunerInterpreter(
         cents: Float,
         targetString: Int?,
         tip: ReceptionTip?,
+        settling: Boolean,
     ): TunerUiState.Detected {
         // A new target has to earn "in tune" on its own, even if it starts right on pitch.
         if (target.midi != targetMidi) {
@@ -145,7 +148,7 @@ class TunerInterpreter(
         // A pluck's reading starts once its attack has passed: the direction has waited that long already.
         val heard = attackSeconds
         attackSeconds = 0f
-        val hint = hintLine.update(tuningCue.update(cents, frameSeconds), frameSeconds + heard)
+        val hint = hintLine.update(tuningCue.update(cents, frameSeconds, settling), frameSeconds + heard)
         return TunerUiState.Detected(
             mode = options.mode,
             tuning = options.tuning,

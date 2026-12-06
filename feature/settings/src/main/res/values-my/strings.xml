@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">A4 ကို ၁ Hz တိုးရန်</string>
     <string name="settings_a4_reset">%1$d Hz သို့ ပြန်ထားရန်</string>
 
-    <string name="settings_precise_title">တိကျသော ညှိခြင်း</string>
-    <string name="settings_precise_summary">၅ ဆင့်အစား ၂ ဆင့်အတွင်းဆိုမှ အသံမှန်</string>
     <string name="settings_notation_title">နုတ် အမည်များ</string>
     <string name="settings_notation_sharps">ရှပ်: C, C♯, D …</string>
     <string name="settings_notation_flats">ဖလက်: C, D♭, D …</string>

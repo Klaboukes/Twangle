@@ -13,8 +13,6 @@
     <string name="settings_a4_raise">A4 növelése 1 Hz-cel</string>
     <string name="settings_a4_reset">Vissza %1$d Hz-re</string>
 
-    <string name="settings_precise_title">Pontos hangolás</string>
-    <string name="settings_precise_summary">Tiszta 5 helyett 2 centen belül</string>
     <string name="settings_notation_title">Hangnevek</string>
     <string name="settings_notation_sharps">Keresztek: C, C♯, D …</string>
     <string name="settings_notation_flats">Bék: C, D♭, D …</string>

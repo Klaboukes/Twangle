@@ -14,24 +14,37 @@ import kotlin.math.roundToInt
 
 /**
  * An in-tune window as [InTuneDetector] has it: in tune once the reading has stayed within
- * [enterCents] of the target for 0.3 s, out again once it is past [exitCents].
+ * [enterCents] of the target for 0.3 s, out again once it is past [exitCents]; a string plucked
+ * again while in tune is let go only past [pluckExitCents] for [InTuneDetector.DEFAULT_PLUCK_SECONDS]
+ * after its attack ([exitCents] itself: no such edge).
  */
-internal class InTuneWindow(val name: String, val enterCents: Float, val exitCents: Float) {
-    fun detector() = InTuneDetector(enterCents, exitCents)
+internal class InTuneWindow(
+    val name: String,
+    val enterCents: Float,
+    val exitCents: Float,
+    val pluckExitCents: Float = exitCents + InTuneDetector.PLUCK_EXTRA_CENTS,
+) {
+    fun detector() = InTuneDetector(enterCents, exitCents, pluckExitCents = pluckExitCents)
 
     override fun toString() = name
 
     companion object {
-        /** The phone's Precise setting. */
-        val TWO = InTuneWindow("2 cents", InTuneDetector.PRECISE_ENTER_CENTS, InTuneDetector.PRECISE_EXIT_CENTS)
+        /** What everyone has since Phase 97, the phone and the watch: 2 cents, let go past 4 (7 just after a new pluck). */
+        val TWO = InTuneWindow("2 cents", InTuneDetector.DEFAULT_ENTER_CENTS, InTuneDetector.DEFAULT_EXIT_CENTS)
 
-        /** No setting has it: 3 cents, released half as far again, as Precise is. */
+        /** No setting has it: 3 cents, let go half as far again. */
         val THREE = InTuneWindow("3 cents", 3f, 4.5f)
 
-        /** The default (the phone's Relaxed setting, and the watch). */
-        val FIVE = InTuneWindow("5 cents", InTuneDetector.DEFAULT_ENTER_CENTS, InTuneDetector.DEFAULT_EXIT_CENTS)
+        /** The phone's *Relaxed tuning* (Relaxed), what everyone had before Phase 97. */
+        val FIVE = InTuneWindow("5 cents", InTuneDetector.RELAXED_ENTER_CENTS, InTuneDetector.RELAXED_EXIT_CENTS)
 
         val ALL = listOf(TWO, THREE, FIVE)
+
+        /** 2 cents as the Precise setting had it before Phase 97: let go past 3, a new pluck's sharp start not allowed for. */
+        val TWO_OUT_AT_THREE = InTuneWindow("2, out at 3", 2f, 3f, pluckExitCents = 3f)
+
+        /** [TWO] without the wider edge after a new pluck. */
+        val TWO_NO_PLUCK_EDGE = InTuneWindow("2, no pluck edge", 2f, 4f, pluckExitCents = 4f)
     }
 }
 
@@ -84,11 +97,12 @@ internal class PhoneWord(private val window: InTuneWindow) {
     /**
      * One frame's reading, [cents] from its string. [heardSeconds] is the attack already heard
      * before a pluck's first reading: the word's own wait counts it, the in-tune hold does not.
+     * [settling]: the frame is in the attack of a string plucked again, the reading held.
      */
-    fun update(cents: Float, frameSeconds: Float, heardSeconds: Float = 0f): Word? {
+    fun update(cents: Float, frameSeconds: Float, heardSeconds: Float = 0f, settling: Boolean = false): Word? {
         // TuningCue: what the reading asks for.
         val wanted = when {
-            detector.update(cents, frameSeconds) -> Word.IN_TUNE
+            detector.update(cents, frameSeconds, settling) -> Word.IN_TUNE
             abs(cents) <= window.enterCents -> direction
             cents.roundToInt() < 0 -> Word.TIGHTEN
             cents.roundToInt() > 0 -> Word.LOOSEN
@@ -207,8 +221,8 @@ internal class InTuneShowing(seconds: FloatArray, inTune: BooleanArray, hopSecon
  * mode with the standard tuning: [PitchSmoother] on the notes of an A4 moved by the detuning (which
  * moves every string's target, as `SpokenPluckTest` does), the string by [StringTracker], its
  * cents from that string, and *in tune* by an [InTuneDetector] that starts over when nothing is
- * shown or the string changes ([ShownBy.RULE], the watch's moment), on the phone through its word
- * line ([ShownBy.PHONE], [PhoneWord]).
+ * shown or the string changes and is told of a new pluck's attack ([ShownBy.RULE], the watch's
+ * moment), on the phone through its word line ([ShownBy.PHONE], [PhoneWord]).
  *
  * **The truth is the strobe's figure for the stretch, one per pluck** ([strobeCents]:
  * [SimulatedStrobe] from [FROM_SECONDS] after the pluck to [InTuneShowing.WITHIN_SECONDS] or the
@@ -283,7 +297,7 @@ internal class DetunedPluck(val pluck: RealPluck, private val frames: List<Tuner
             cents[i] = tuning.centsFromString(StringTracker.onString(smoother.midi, stringMidi), string)
             val counted = seconds[i] >= 0f && seconds[i] <= reachSeconds
             for ((w, word) in words.withIndex()) {
-                val shown = word.update(cents[i], hopSeconds, attackSeconds)
+                val shown = word.update(cents[i], hopSeconds, attackSeconds, frame.settling)
                 rule[w][i] = word.ruleInTune
                 phone[w][i] = shown == PhoneWord.Word.IN_TUNE
                 if (counted && phone[w][i]) inTuneSeen[w] = true

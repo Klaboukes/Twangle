@@ -323,8 +323,6 @@ feature/settings settings_notation_sample 481fe2f7
 feature/settings settings_notation_sharps 965cd489
 feature/settings settings_notation_solfege 86108139
 feature/settings settings_notation_title dab557ae
-feature/settings settings_precise_summary cdda877b
-feature/settings settings_precise_title 3e2f8bc4
 feature/settings settings_sound_guide_summary 4bc35668
 feature/settings settings_sound_guide_title f0324057
 feature/settings settings_string_tick_off_summary f5894e6f

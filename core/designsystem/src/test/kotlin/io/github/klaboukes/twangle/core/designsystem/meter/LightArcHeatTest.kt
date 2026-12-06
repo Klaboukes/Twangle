@@ -100,8 +100,8 @@ class LightArcHeatTest {
 
     @Test
     fun `dots mark 5, 10 and 20 cents on the rays nearest them, strong, light and faint`() {
-        // Relaxed: 5 cents (and the window's edge) on the third ray out (5.9), 10 on the fifth (11.1), 20 on the eighth (22.2).
-        assertEquals(mapOf(3 to ArcMark.STRONG, 5 to ArcMark.LIGHT, 8 to ArcMark.FAINT), lightArcMarks(IN_TUNE_WINDOW_CENTS))
+        // Relaxed tuning: 5 cents (and the window's edge) on the third ray out (5.9), 10 on the fifth (11.1), 20 on the eighth (22.2).
+        assertEquals(mapOf(3 to ArcMark.STRONG, 5 to ArcMark.LIGHT, 8 to ArcMark.FAINT), lightArcMarks(5f))
         assertEquals(5f, reachedAt(lightArcMarkRay(5f)), 1f)
         assertEquals(10f, reachedAt(lightArcMarkRay(10f)), 1.5f)
         assertEquals(20f, reachedAt(lightArcMarkRay(20f)), 2.5f)
@@ -114,8 +114,8 @@ class LightArcHeatTest {
     }
 
     @Test
-    fun `with Precise the window's edge is marked on the first ray as well`() {
-        assertEquals(mapOf(1 to ArcMark.STRONG, 3 to ArcMark.STRONG, 5 to ArcMark.LIGHT, 8 to ArcMark.FAINT), lightArcMarks(2f))
+    fun `at the 2 cents everyone has the window's edge is marked on the first ray as well`() {
+        assertEquals(mapOf(1 to ArcMark.STRONG, 3 to ArcMark.STRONG, 5 to ArcMark.LIGHT, 8 to ArcMark.FAINT), lightArcMarks(IN_TUNE_WINDOW_CENTS))
         // A mark never sits on the middle ray, however narrow the window.
         assertEquals(1, lightArcMarkRay(0.1f))
     }

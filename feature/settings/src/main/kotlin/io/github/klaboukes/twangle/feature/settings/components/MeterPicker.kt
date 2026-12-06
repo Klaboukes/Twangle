@@ -232,7 +232,7 @@ internal const val METER_DEMO_STILL_SECONDS = 4.4f
 private const val DEMO_FLAT_CENTS = -18f
 private const val DEMO_SHARP_CENTS = 14f
 
-/** The cards turn the "in tune" colours this close to the note, as the tuner does when set to Precise. */
+/** The cards turn the "in tune" colours this close to the note, as the tuner does (its 2-cent window). */
 private const val DEMO_IN_TUNE_CENTS = 2f
 
 /** How quickly the reading follows the loop (per second): a soft lag, like a needle. */

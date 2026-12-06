@@ -79,6 +79,17 @@ class TunerHintTest {
         play(1f) { -12f }
         assertEquals(TunerHint.TUNE_UP, shownHints.last())
         val from = shownHints.lastIndex
+        play(3f, wobble(centre = 0f, depth = 1.5f, hz = 4f))
+        assertTrue("changed ${changesFrom(from)} times", changesFrom(from) <= 1)
+        assertEquals(TunerHint.IN_TUNE, shownHints.last())
+    }
+
+    @Test
+    fun `relaxed, a reading wobbling wider across the target changes the hint at most once`() {
+        cue = TuningCue(InTuneDetector.forPrecision(InTunePrecision.RELAXED))
+        play(1f) { -12f }
+        assertEquals(TunerHint.TUNE_UP, shownHints.last())
+        val from = shownHints.lastIndex
         play(3f, wobble(centre = 0f, depth = 3f, hz = 4f))
         assertTrue("changed ${changesFrom(from)} times", changesFrom(from) <= 1)
         assertEquals(TunerHint.IN_TUNE, shownHints.last())
@@ -103,6 +114,17 @@ class TunerHintTest {
 
     @Test
     fun `a reading wobbling around the in-tune exit changes the hint at most once`() {
+        play(1f) { 0f }
+        assertEquals(TunerHint.IN_TUNE, shownHints.last())
+        val from = shownHints.lastIndex
+        play(3f, wobble(centre = 4f, depth = 1.5f, hz = 5f))
+        assertTrue("changed ${changesFrom(from)} times", changesFrom(from) <= 1)
+        assertEquals(TunerHint.TUNE_DOWN, shownHints.last())
+    }
+
+    @Test
+    fun `relaxed, a reading wobbling around its exit at 7 cents changes the hint at most once`() {
+        cue = TuningCue(InTuneDetector.forPrecision(InTunePrecision.RELAXED))
         play(1f) { 0f }
         assertEquals(TunerHint.IN_TUNE, shownHints.last())
         val from = shownHints.lastIndex
@@ -136,9 +158,9 @@ class TunerHintTest {
 
     @Test
     fun `a note that starts inside the window shows nothing until it is in tune`() {
-        play(0.29f) { 3f }
+        play(0.29f) { 1.5f }
         assertTrue(shownHints.all { it == null })
-        play(0.05f) { 3f }
+        play(0.05f) { 1.5f }
         assertEquals(TunerHint.IN_TUNE, shownHints.last())
     }
 
