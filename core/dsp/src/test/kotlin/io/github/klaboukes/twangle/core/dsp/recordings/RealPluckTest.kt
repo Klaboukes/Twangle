@@ -1,7 +1,6 @@
 package io.github.klaboukes.twangle.core.dsp.recordings
 
 import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
-import io.github.klaboukes.twangle.core.dsp.music.centsBetween
 import io.github.klaboukes.twangle.core.dsp.music.nearestNote
 import io.github.klaboukes.twangle.core.dsp.smoothing.PitchSmoother
 import org.junit.Assert.assertEquals
@@ -20,8 +19,9 @@ import kotlin.math.abs
  * ([RealPluckReport] prints them, and `StrobeCompareReport`'s `theLead` beside the detector's own
  * reading); they are bounds on this guitar through this phone, never constants in the detector.
  *
- * This test holds the reading against **itself** (the one at 2 s). Whether that reading is right is
- * `StrobeYardstickTest`'s, against a strobe tuner. Since Phase 97 the string's fundamental leads the
+ * Whether the reading is right is `StrobeYardstickTest`'s, against a strobe tuner. This test holds
+ * how the reading gets to where it settles (the one at 2 s): how soon, and from half a second on
+ * moving no further than the string itself does. Since Phase 97 the string's fundamental leads the
  * reading once the note rings, so it settles on what a strobe shows and moves as the fundamental
  * does: less than before on the wound strings, whose partials glided, a little more on the G, B and
  * high E, whose fundamentals move 2 to 4 cents in their first two seconds where their partials held
@@ -105,31 +105,33 @@ internal class RealPluckTest {
     }
 
     @Test
-    fun `in a quiet room the reading half a second in is within a few cents of the settled one, and only settles from there`() {
-        // The roadmap's 2 cents hold with a finger on the D, G and high E. The rest is the string:
-        // the reading is its fundamental's now (Phase 97), and a strobe tuner's own figure moves as
-        // much between 0.5 and 2 s on these takes: 3.6 to 4.1 cents on the low E, 2 to 5 on the A,
-        // 2.3 to 2.7 on the picked D, and on the G, B and high E, whose fundamentals beat, 1 to 4
-        // by the stretch and more by the moment (`StrobeCompareReport`, `theLead`). Until Phase 97
-        // the reading weighed partials 1 to 3 and settled with those: further on the picked A and D
-        // (6.5 and 3.5 cents), less on the picked G, B and high E (1.3, 2.9 and 1.4), and 3 to 6
-        // cents sharp of the strobe on the wound strings all the while. See
-        // docs/architecture/signal-pipeline.md, *Accuracy target* and *Edge cases*.
+    fun `in a quiet room the reading moves with the string from half a second on, and no further`() {
+        // Until 2026-12-06 this held the reading against itself: within 2 to 6 cents of the one at
+        // 2 s from half a second on. But the reading is the string's fundamental now (Phase 97), and
+        // the string moves: a strobe tuner's own figure is 3.1 to 4.8 cents from its figure at 2 s
+        // on the low E at the moment the reading is furthest, 2.2 to 7.4 on the A, 1.8 to 2 on the
+        // picked D, 8 to 10 on the picked G, whose fundamental beats, 3.9 to 4.2 on the picked B and
+        // 2.3 to 2.6 on the picked high E (`StrobeCompareReport`, `theLead`). So what is held is the
+        // tuner's own part: how far the reading is from the settled one beyond what the strobe's
+        // figure moved between that moment and 2 s (`StrobeYardstick.beyondString`). Following the
+        // string, wholly or partly, is none; moving further than it, or the other way, is. Measured:
+        // 1.04 cents or less on every take but three of the low E's (picked 2.13 and 1.07, with a
+        // finger 1.26). The first picked take's is in its first 0.2 s from half a second: the
+        // fundamental's reading arrived 0.44 s after the pluck and the needle is still on its way
+        // there (Phase 97's *A first pluck's correction*). The rest is mostly the look's lag: its
+        // middle lies a quarter of a second back, so while a string glides down the reading is up
+        // to a cent sharp of the strobe's in its first second and no longer after.
         for (pluck in RealPlucks.quietRoom) {
             val frames = pluck.frames()
-            val settled = pluck.settled(frames)
-            assertNotNull("${pluck.name}: no settled reading", settled)
+            assertNotNull("${pluck.name}: no settled reading", pluck.settled(frames))
             val half = pluck.shownAt(frames, 0.5f)
             assertTrue("${pluck.name}: nothing shown 0.5 s in", half != null && half.isShown)
-            val limit = SETTLE_CENTS.getValue(pluck.string.toString() to pluck.touch)
-            val fromHalf = frames.filter { it.isShown && pluck.secondsOf(it) >= 0.5f && it.endSample <= settled!!.endSample }
-            for (frame in fromHalf) {
-                val delta = NoteMapper.centsBetween(frame.shownHz, settled!!.shownHz)
-                assertTrue(
-                    "${pluck.name} at ${"%.2f".format(pluck.secondsOf(frame))} s: $delta cents from the settled reading (limit $limit)",
-                    abs(delta) <= limit,
-                )
-            }
+            val figures = StrobeYardstick(pluck, frames)
+            val limit = BEYOND_STRING_CENTS.getValue(pluck.string.toString() to pluck.touch)
+            assertTrue(
+                "${pluck.name}: the reading strays ${figures.beyondString} cents from the settled one beyond the string's own movement (limit $limit); furthest ${figures.drift}, the string ${figures.driftOfString}",
+                abs(figures.beyondString) <= limit,
+            )
         }
     }
 
@@ -147,44 +149,51 @@ internal class RealPluckTest {
          * By when the reading stays within [SETTLE_WITHIN_CENTS] of the settled one, per open string
          * and touch: the measured worst of the two takes (2026-12-06, the fundamental leading;
          * `StrobeCompareReport`'s `theLead`) plus a margin. E2 pick 1.23, finger 1.51; A2 pick 1.79,
-         * finger 1.11; D3 pick 0.94, finger 0.41; G3 pick 0.76, finger 0.26; B3 pick 0.67, finger
-         * 0.77; E4 pick 0.66, finger 0.16. By the detector's own reading (2026-10-29): E2 pick 1.40,
+         * finger 1.11; D3 pick 0.94, finger 0.41; G3 pick 0.54, finger 0.24; B3 pick 0.67, finger
+         * 1.02; E4 pick 0.68, finger 0.16. By the detector's own reading (2026-10-29): E2 pick 1.40,
          * finger 1.43; A2 pick 1.60, finger 1.05; D3 pick 0.93, finger 0.20; G3 pick 0.38, finger
          * 0.24; B3 pick 0.65, finger 0.64; E4 pick 0.43, finger 0.16. So three limits went up with
          * Phase 97 (the D with a finger from 0.3, the picked G from 0.5, the picked high E from
          * 0.55): the reading now settles on the fundamental, which arrives 0.3 to 0.4 s after a first
          * pluck (the D, which sat 4 cents sharp of the strobe from its first reading on) and on the
          * G and high E glides down for its first 0.7 s where the partials held still. The picked
-         * low E's came down.
+         * low E's came down. **The finger-plucked B's went up once more** (0.8 to 1.1, the same day):
+         * on its second take the fundamental glides 4 cents down in its first second and a half, and
+         * the reading now follows it from 0.4 s (it was the detector's own until 1.07 s, 0.6 flat of
+         * the strobe), so it comes within 2 cents of where it ends at 1.02 s where it was 0.77; the
+         * picked G's came down with the same change (0.76 to 0.54, the limit 0.85 to 0.65).
          */
         val SETTLE_SECONDS: Map<Pair<String, Touch>, Float> = mapOf(
             ("E2" to Touch.PICK) to 1.4f, ("E2" to Touch.FINGER) to 1.6f,
             ("A2" to Touch.PICK) to 1.8f, ("A2" to Touch.FINGER) to 1.25f,
             ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.5f,
-            ("G3" to Touch.PICK) to 0.85f, ("G3" to Touch.FINGER) to 0.35f,
-            ("B3" to Touch.PICK) to 0.8f, ("B3" to Touch.FINGER) to 0.8f,
+            ("G3" to Touch.PICK) to 0.65f, ("G3" to Touch.FINGER) to 0.35f,
+            ("B3" to Touch.PICK) to 0.8f, ("B3" to Touch.FINGER) to 1.1f,
             ("E4" to Touch.PICK) to 0.75f, ("E4" to Touch.FINGER) to 0.25f,
         )
 
         /**
-         * How far the reading may stray from the settled one from 0.5 s on, per open string and
-         * touch: 2 cents where the roadmap's figure holds, else the measured worst on the owner's
-         * guitar (2026-12-06, the fundamental leading; `StrobeCompareReport`'s `theLead`) plus a
-         * margin: E2 pick 5.6, finger 4.0; A2 pick 4.6, finger 4.2; D3 pick 2.2; G3 pick 2.7; B3
-         * pick 4.0, finger 3.1; E4 pick 2.5. Within 2: D3 finger 0.4, G3 finger 1.4, E4 finger 1.1.
-         * By the detector's own reading (2026-10-29): E2 pick 4.4, finger 4.7; A2 pick 6.5, finger
-         * 4.0; D3 pick 3.5; B3 pick 2.9, finger 2.6, the rest within 2. So four limits went up with
-         * Phase 97 (the picked low E from 5, G from 2, B from 3.5 and high E from 2) and four came
-         * down (the low E with a finger from 5.5, the A from 7.5 and 5, the picked D from 4.5): the
-         * reading follows the fundamental, as a strobe's does (see the test).
+         * How far the reading may be from the settled one beyond the string's own movement, from
+         * 0.5 s on, per open string and touch: the measured worse of the two takes (2026-12-06;
+         * `StrobeCompareReport`'s `theLead`) plus a margin. E2 pick 2.13, finger 1.26; A2 pick 0.76,
+         * finger 0.72; D3 pick 0.79, finger 0.40; G3 pick 0.49, finger 0.41; B3 pick 0.96, finger
+         * 0.98; E4 pick 0.98, finger 1.04. By the detector's own reading: E2 pick 1.55, finger 1.48;
+         * A2 pick 1.76, finger 0.58; D3 pick 1.54, finger 0.97; G3 pick 0.85, finger 0.42; B3 pick
+         * 1.03, finger 0.35; E4 pick 0.23, finger 0.45; the takes' mean 0.77, with the lead 0.71.
+         *
+         * These replace the limits on the reading's distance from the settled one itself, which
+         * were, per string, pick and finger: E2 6 and 4.5, A2 5 and 4.6, D3 2.6 and 2, G3 3.2 and
+         * 2, B3 4.4 and 3.5, E4 3 and 2. Measured now: E2 5.6 and 4.0, A2 4.6 and 4.2, D3 2.2 and
+         * 0.4, G3 2.2 and 1.1, B3 4.0 and 3.6, E4 2.5 and 1.1, of which the string's own movement
+         * is all or nearly all but on the picked low E.
          */
-        val SETTLE_CENTS: Map<Pair<String, Touch>, Float> = mapOf(
-            ("E2" to Touch.PICK) to 6f, ("E2" to Touch.FINGER) to 4.5f,
-            ("A2" to Touch.PICK) to 5f, ("A2" to Touch.FINGER) to 4.6f,
-            ("D3" to Touch.PICK) to 2.6f, ("D3" to Touch.FINGER) to 2f,
-            ("G3" to Touch.PICK) to 3.2f, ("G3" to Touch.FINGER) to 2f,
-            ("B3" to Touch.PICK) to 4.4f, ("B3" to Touch.FINGER) to 3.5f,
-            ("E4" to Touch.PICK) to 3f, ("E4" to Touch.FINGER) to 2f,
+        val BEYOND_STRING_CENTS: Map<Pair<String, Touch>, Float> = mapOf(
+            ("E2" to Touch.PICK) to 2.5f, ("E2" to Touch.FINGER) to 1.6f,
+            ("A2" to Touch.PICK) to 1.1f, ("A2" to Touch.FINGER) to 1f,
+            ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.7f,
+            ("G3" to Touch.PICK) to 0.8f, ("G3" to Touch.FINGER) to 0.7f,
+            ("B3" to Touch.PICK) to 1.3f, ("B3" to Touch.FINGER) to 1.3f,
+            ("E4" to Touch.PICK) to 1.3f, ("E4" to Touch.FINGER) to 1.4f,
         )
     }
 }

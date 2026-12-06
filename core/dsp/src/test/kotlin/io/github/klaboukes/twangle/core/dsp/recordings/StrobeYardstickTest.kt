@@ -19,7 +19,8 @@ import kotlin.math.abs
  * detector's own reading was up to 6.15. The second is the next step's: the first reading shown is
  * still the detector's own, so on a string's first pluck the correction arrives inside the first
  * half second and the sweep grew by it on the wound strings (the D from 1.6 to 5.3 cents). A string
- * plucked again starts on the corrected reading and sweeps no more than it did.
+ * plucked again starts on the corrected reading and sweeps no more than it did. From half a second
+ * on the needle is calmer than it was on most takes and within 0.05 cents rms of it on the rest.
  */
 internal class StrobeYardstickTest {
 
@@ -78,17 +79,23 @@ internal class StrobeYardstickTest {
     @Test
     fun `once the note rings the needle is about as calm as it was`() {
         // The roadmap asked that no take wobble more than with the detector's own reading. Measured
-        // (2026-12-06): the mean over the takes fell from 0.155 to 0.127 cents rms and the liveliest
-        // take's from 0.54 to 0.31, but 10 of the 24 wobble a little more, by 0.01 to 0.13 cents: a
-        // picked B (0.31, was 0.18), whose fundamental dips 6 cents and comes back, and the changes
-        // between the two readings. Held here: none by more than 0.15, none over 0.35, the mean lower.
+        // (2026-12-06, the glide taken out at both ends too, see StrobeYardstick): the mean over the
+        // takes fell from 0.119 to 0.066 cents rms and the liveliest take's from 0.55 to 0.22. Nine
+        // of the 24 still wobble more, by 0.001 to 0.05 cents: both finger-plucked D's in their last
+        // third of a second, where the string is damped and its fundamental and partials part ways
+        // (0.16, were 0.15 and 0.11), a picked D (0.08, was 0.04) and a finger-plucked A (0.05, was
+        // 0.03) at a change between the two readings, which lie some tenths of a cent apart while a
+        // string glides (the look runs a quarter of a second behind, the detector's reading doesn't),
+        // and five by 0.012 or less. Slower changes and a look without its lag were measured and
+        // cost more than that elsewhere (signal-pipeline.md, *Edge cases*). Held here: none by more
+        // than 0.06, none over 0.25, the mean lower by 0.04.
         for ((take, was) in takes.zip(own)) {
             assertTrue("${take.pluck.name}: wobbles ${take.wobble} cents rms, the detector's own reading ${was.wobble}", take.wobble <= was.wobble + WOBBLE_MARGIN_CENTS)
             assertTrue("${take.pluck.name}: wobbles ${take.wobble} cents rms", take.wobble <= WOBBLE_CENTS)
         }
         val mean = takes.map { it.wobble }.average()
         val meanWas = own.map { it.wobble }.average()
-        assertTrue("the takes wobble $mean cents rms on average, the detector's own reading $meanWas", mean <= meanWas - 0.02)
+        assertTrue("the takes wobble $mean cents rms on average, the detector's own reading $meanWas", mean <= meanWas - 0.04)
     }
 
     @Test
@@ -121,9 +128,9 @@ internal class StrobeYardstickTest {
         /**
          * How far the median reading of a stretch may be from the strobe's figure for it, per open
          * string and touch: the measured furthest of the two takes' stretches (2026-12-06, the
-         * fundamental leading) plus a margin, all within the goal. Measured: E2 pick +1.32, finger
-         * +1.02; A2 pick +1.44, finger +0.92; D3 pick −0.54, finger −0.38; G3 pick +1.00, finger
-         * +0.67; B3 pick +1.18, finger +0.72; E4 pick −0.92, finger +0.45. Most of what is left is
+         * fundamental leading) plus a margin, all within the goal. Measured: E2 pick +1.39, finger
+         * +1.02; A2 pick −1.21, finger +0.92; D3 pick −0.66, finger +0.48; G3 pick +1.00, finger
+         * +0.67; B3 pick +1.18, finger −0.63; E4 pick −0.96, finger +0.45. Most of what is left is
          * sharp and in the first second: the look is half a second long, so while a string's
          * fundamental still glides down the reading runs up to a cent behind it. By the detector's
          * own reading (2026-12-05): E2 pick +6.15, finger +2.24; D3 pick +3.02, finger +4.06; G3 pick
@@ -131,7 +138,7 @@ internal class StrobeYardstickTest {
          */
         val SHARP_OF_STROBE_CENTS: Map<Pair<String, Touch>, Float> = mapOf(
             ("E2" to Touch.PICK) to 1.7f, ("E2" to Touch.FINGER) to 1.4f,
-            ("A2" to Touch.PICK) to 1.8f, ("A2" to Touch.FINGER) to 1.3f,
+            ("A2" to Touch.PICK) to 1.6f, ("A2" to Touch.FINGER) to 1.3f,
             ("D3" to Touch.PICK) to 0.9f, ("D3" to Touch.FINGER) to 0.8f,
             ("G3" to Touch.PICK) to 1.4f, ("G3" to Touch.FINGER) to 1.1f,
             ("B3" to Touch.PICK) to 1.6f, ("B3" to Touch.FINGER) to 1.1f,
@@ -163,11 +170,11 @@ internal class StrobeYardstickTest {
             ("E4" to Touch.PICK) to GOAL_SWEEP_CENTS, ("E4" to Touch.FINGER) to GOAL_SWEEP_CENTS,
         )
 
-        /** How much more than with the detector's own reading a take may wobble from half a second on (measured: 0.13 at most). */
-        const val WOBBLE_MARGIN_CENTS = 0.15f
+        /** How much more than with the detector's own reading a take may wobble from half a second on (measured: 0.05 at most, a finger-plucked D). */
+        const val WOBBLE_MARGIN_CENTS = 0.06f
 
-        /** The liveliest take's wobble from half a second on (measured: 0.31, a picked B). */
-        const val WOBBLE_CENTS = 0.35f
+        /** The liveliest take's wobble from half a second on (measured: 0.22, a finger-plucked low E, 0.55 by the detector's own reading). */
+        const val WOBBLE_CENTS = 0.25f
 
         /** How much wider than with the detector's own reading a second pluck may sweep (measured: 0.4 at most). */
         const val AGAIN_SWEEP_MARGIN_CENTS = 0.5f

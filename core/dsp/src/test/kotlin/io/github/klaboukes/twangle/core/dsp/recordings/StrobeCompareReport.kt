@@ -75,13 +75,17 @@ internal class StrobeCompareReport {
         var worst = 0f
         var over = 0
         val wobbles = FloatArray(2)
+        val livelier = mutableListOf<String>()
         for (pluck in RealPlucks.quietRoom) {
             val line = StringBuilder("%-18s".format(pluck.name.removePrefix("guitar-")))
             var led = Float.NaN
+            var ownWobble = Float.NaN
             for ((i, lead) in listOf(false, true).withIndex()) {
                 val figures = StrobeYardstick(pluck, pluck.frames(leadWithFundamental = lead))
                 line.append(" | %5.1f %s  %5.2f".format(figures.sweep, StrobeYardstick.STRETCHES.joinToString(" ") { stretch -> "%6s".format(figures.stretches.firstOrNull { it.from == stretch.start }?.let { fmt(it.sharp, 2) } ?: "-") }, figures.wobble))
                 wobbles[i] += figures.wobble / RealPlucks.quietRoom.size
+                if (!lead) ownWobble = figures.wobble
+                if (lead && figures.wobble > ownWobble) livelier += "%s %.3f (%.3f)".format(pluck.name.removePrefix("guitar-"), figures.wobble, ownWobble)
                 if (lead) {
                     led = figures.ledShare
                     worst = maxOf(worst, abs(figures.furthest.sharp))
@@ -91,6 +95,7 @@ internal class StrobeCompareReport {
             println(line.append(" | %3.0f %%".format(100 * led)))
         }
         println("  led: takes with a stretch over 2 cents from the strobe: $over, the worst %.2f; mean wobble %.3f, the detector's own %.3f".format(worst, wobbles[1], wobbles[0]))
+        println("  takes that wobble more led than by the detector's own (in brackets): ${livelier.size}: ${livelier.joinToString(", ")}")
         println()
         println("Frame by frame from the pluck to 3 s, every take: L the fundamental leads, h the detector's reading moved by the usual offset,")
         println("- the detector's reading as it is (before the fundamental has led), . no pitch")
@@ -110,19 +115,22 @@ internal class StrobeCompareReport {
         }
         println()
         println("What RealPluckTest holds, the detector's own and led: when the first reading shows (s after the pluck), from when the")
-        println("reading stays within 2 cents of the one at 2 s (s), and the furthest it is from that one from 0.5 s on (cents); last, the")
-        println("furthest the strobe's own figure (over the last 0.2 s) is from its figure at 2 s, from 0.5 s on: the string's own glide and beat")
+        println("reading stays within 2 cents of the one at 2 s (s); then the drift: the furthest the reading is from that one from 0.5 s")
+        println("on (cents), in brackets how far the strobe's own figure (over the 0.3 s before) was from its figure at 2 s at that moment,")
+        println("the string's own movement, and after 'beyond' the furthest the reading went past the string's movement at any moment")
+        val beyond = FloatArray(4)
         for (pluck in RealPlucks.quietRoom) {
             val line = StringBuilder("  %-18s".format(pluck.name.removePrefix("guitar-")))
-            for (lead in listOf(false, true)) {
+            for ((i, lead) in listOf(false, true).withIndex()) {
                 val frames = pluck.frames(leadWithFundamental = lead)
-                val settled = pluck.settled(frames)!!
-                val worst = frames.filter { it.isShown && pluck.secondsOf(it) >= 0.5f && it.endSample <= settled.endSample }.map { NoteMapper.centsBetween(it.shownHz, settled.shownHz) }.maxBy { abs(it) }
-                line.append(" | %s first %.2f settles %.2f worst %s".format(if (lead) "led" else "own", pluck.secondsOf(pluck.firstShown(frames)!!), pluck.settleSeconds(frames, 2f), fmt(worst, 2)))
+                val figures = StrobeYardstick(pluck, frames)
+                line.append(" | %s first %.2f settles %.2f drift %s (string %s) beyond %s".format(if (lead) "led" else "own", pluck.secondsOf(pluck.firstShown(frames)!!), pluck.settleSeconds(frames, 2f), fmt(figures.drift, 2), fmt(figures.driftOfString, 2), fmt(figures.beyondString, 2)))
+                beyond[2 * i] += abs(figures.beyondString) / RealPlucks.quietRoom.size
+                beyond[2 * i + 1] = maxOf(beyond[2 * i + 1], abs(figures.beyondString))
             }
-            val series = pluck.strobe.series(MOVE_FROM_SECONDS, 2f)
-            println(line.append(" | strobe %s".format(if (series.isEmpty()) "-" else fmt(series.map { it.second - series.last().second }.maxBy { abs(it) }, 2))))
+            println(line)
         }
+        println("  beyond the string's movement: mean %.2f own, %.2f led; furthest %.2f own, %.2f led".format(beyond[0], beyond[2], beyond[1], beyond[3]))
         println()
         println("Moment by moment from 0.5 s to 3 s: the reading shown minus the strobe's figure over the 0.3 s before it (the needle's")
         println("own window and smoothing), rms and furthest, the detector's own and led")
