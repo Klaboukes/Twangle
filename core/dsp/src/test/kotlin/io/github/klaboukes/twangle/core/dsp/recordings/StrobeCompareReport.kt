@@ -163,6 +163,72 @@ internal class StrobeCompareReport {
         }
     }
 
+    /** Phase 97's third step: a pluck's first half second with the calm start against the tuner before it, take by take. */
+    @Test
+    fun theCalmStart() {
+        println("=== The calm start (FundamentalLead's attack, settling and opening look; the smoother holding through an attack)")
+        println("    against the tuner before it (the fundamental leading, the first reading the detector's own), cents and seconds.")
+        println("    Per take, before then with it: when the first reading shows, the sweep from it to 0.5 s, from when the reading")
+        println("    stays within 2 cents of the one at 2 s, the furthest it goes beyond the string's own movement from 0.5 s on.")
+        println("    Then the take plucked again after 1.5 s: its sweep before and with it, and in brackets how far the string")
+        println("    itself is, by the strobe, from where it was before the second pluck (the 0.3 s before it) to the 0.1 s before")
+        println("    the first reading after it.")
+        println()
+        val worst = LinkedHashMap<String, Array<FloatArray>>()
+        for (pluck in RealPlucks.quietRoom) {
+            val line = StringBuilder("  %-18s".format(pluck.name.removePrefix("guitar-")))
+            val again = pluck.pluckedAgain()
+            val sweeps = FloatArray(2)
+            var first = 0f
+            for ((i, calm) in listOf(false, true).withIndex()) {
+                val frames = pluck.frames(calmStart = calm)
+                val figures = StrobeYardstick(pluck, frames)
+                first = pluck.secondsOf(pluck.firstShown(frames)!!)
+                val settles = pluck.settleSeconds(frames, 2f)
+                line.append(" | %s first %.2f sweep %5.1f settles %.2f beyond %s".format(if (calm) "calm" else "before", first, figures.sweep, settles, fmt(figures.beyondString, 2)))
+                sweeps[i] = StrobeYardstick(again, again.frames(calmStart = calm)).sweep
+                val a = worst.getOrPut("${pluck.string} ${pluck.touch.label}") { Array(2) { FloatArray(6) } }[i]
+                a[0] = maxOf(a[0], first); a[1] = maxOf(a[1], figures.sweep); a[2] = maxOf(a[2], settles)
+                a[3] = maxOf(a[3], abs(figures.beyondString)); a[4] = maxOf(a[4], abs(figures.furthest.sharp)); a[5] = maxOf(a[5], sweeps[i])
+            }
+            val string = pluck.strobe.cents(first - 0.1f, first) - pluck.strobe.cents(1.2f, 1.5f)
+            println(line.append(" | again sweep %4.1f → %4.1f (string %s)".format(sweeps[0], sweeps[1], fmt(string))))
+        }
+        println()
+        println("Per string and touch, the worse of its two takes, before → with the calm start")
+        for ((group, both) in worst) {
+            val (b, c) = both
+            println("  %-10s first %.2f → %.2f  sweep %5.1f → %4.1f  settles %.2f → %.2f  beyond %.2f → %.2f  furthest from the strobe %.2f → %.2f  again sweep %4.1f → %4.1f".format(group, b[0], c[0], b[1], c[1], b[2], c[2], b[3], c[3], b[4], c[4], b[5], c[5]))
+        }
+        println()
+        println("The noisy-room takes, before → with the calm start: when the first reading shows, and the readings shown from the pluck on,")
+        println("lowest to highest, cents from the string's note")
+        for (pluck in RealPlucks.all.filter { !it.touch.quietRoom }) {
+            val line = StringBuilder("  %-22s".format(pluck.name.removePrefix("guitar-")))
+            for (calm in listOf(false, true)) {
+                val frames = pluck.frames(calmStart = calm)
+                val cents = frames.filter { it.isShown && pluck.secondsOf(it) >= 0f }.map { NoteMapper.centsBetween(it.shownHz, RealPlucks.nominalHz(pluck.string)) }
+                line.append(" | %s first %.2f, %5.1f to %5.1f".format(if (calm) "calm" else "before", pluck.secondsOf(pluck.firstShown(frames)!!), cents.min(), cents.max()))
+            }
+            println(line)
+        }
+        println()
+        println("Frame by frame, the first 0.6 s of every take: seconds after the pluck, the frame's level (dBFS), the detector's reading,")
+        println("the chain's (s: settling, O or L: the fundamental's own, h: the detector's moved by the usual offset, -: the detector's),")
+        println("the reading shown, and the strobe's figure over the 0.1 s before; cents from the string's note")
+        for (pluck in RealPlucks.all) {
+            val nominal = RealPlucks.nominalHz(pluck.string)
+            println("  ${pluck.name}")
+            fun cents(hz: Float) = if (hz > 0f) "%+6.1f".format(NoteMapper.centsBetween(hz, nominal)) else "     ."
+            for (frame in pluck.frames()) {
+                val t = pluck.secondsOf(frame)
+                if (t < 0f || t > 0.6f) continue
+                val mark = if (frame.rawHz <= 0f) "." else if (frame.settling) "s" else if (frame.led) "L" else if (frame.rawHz != frame.detectedHz) "h" else "-"
+                println("    %4.2f %6.1f  detector %s  chain %s %s  shown %s  strobe %s".format(t, frame.levelDbfs, cents(frame.detectedHz), cents(frame.rawHz), mark, cents(frame.shownHz), fmt(pluck.strobe.cents(t - 0.1f, t))))
+            }
+        }
+    }
+
     @Test
     fun theReference() {
         println("=== How sure the strobe figure is, quiet-room takes, cents from the nominal note, 1 s to 3 s after the pluck (or")

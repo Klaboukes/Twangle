@@ -31,6 +31,93 @@ class PitchSmootherTest {
     }
 
     @Test
+    fun `a pluck's attack starts no reading, and the first frame after it starts one at its own value`() {
+        // Nine frames of attack (settling), 25 to 15 cents sharp as a low E reads there: nothing shows,
+        // however well they agree. The first settled frame is the reading, and not the median of the
+        // attack's frames with it.
+        repeat(9) { i ->
+            assertTrue(smoother.update(E2 + 0.25f - 0.01f * i, settling = true))
+            assertFalse(smoother.hasReading)
+        }
+        assertTrue(smoother.update(E2 + 0.03f))
+        assertTrue(smoother.hasReading)
+        assertEquals(3f, smoother.cents, 0.01f)
+        // From there on it is smoothed as ever: the attack's frames are not in the median.
+        smoother.update(E2 + 0.02f)
+        assertEquals(2.7f, smoother.cents, 0.5f)
+    }
+
+    @Test
+    fun `an attack shorter than the onset still waits for three agreeing frames`() {
+        assertTrue(smoother.update(E2 + 0.25f, settling = true))
+        assertTrue(smoother.update(E2 + 0.03f))
+        assertFalse(smoother.hasReading)
+        assertTrue(smoother.update(E2 + 0.04f))
+        assertTrue(smoother.hasReading)
+        assertEquals(4f, smoother.cents, 0.01f)
+        // And an attack's frames that disagree with what follows count for nothing.
+        val other = PitchSmoother()
+        repeat(4) { other.update(E2 + 7f, settling = true) }
+        other.update(E2 + 0.03f)
+        assertFalse(other.hasReading)
+        other.update(E2 + 0.03f)
+        other.update(E2 + 0.03f)
+        assertTrue(other.hasReading)
+        assertEquals(3f, other.cents, 0.01f)
+    }
+
+    @Test
+    fun `the same string plucked again holds its reading through the attack`() {
+        repeat(20) { smoother.update(E2 - 0.03f, levelDbfs = -40f) }
+        assertEquals(-3f, smoother.cents, 0.01f)
+        // The new attack reads 20 cents sharp for nine frames: the needle stays where it was.
+        repeat(9) {
+            assertTrue(smoother.update(E2 + 0.20f, levelDbfs = -25f, settling = true))
+            assertEquals(-3f, smoother.cents, 0.01f)
+        }
+        // Then it goes on from the held reading, smoothed: no jump to the attack's reading, which
+        // never entered the median.
+        smoother.update(E2 + 0.01f, levelDbfs = -26f)
+        assertEquals(-3f, smoother.cents, 0.01f)
+        repeat(20) { smoother.update(E2 + 0.01f, levelDbfs = -26f) }
+        assertEquals(1f, smoother.cents, 0.05f)
+    }
+
+    @Test
+    fun `another string plucked over the ringing one shows at the first frame after its attack`() {
+        // The A over the ringing low E, a fourth up: its attack's frames hold the low E, and the first
+        // settled frame shows the A at once, without waiting for the median to turn.
+        repeat(20) { smoother.update(E2, levelDbfs = -40f) }
+        repeat(6) {
+            smoother.update(A2 + 0.15f, levelDbfs = -25f, settling = true)
+            assertEquals(Note(40), smoother.note)
+        }
+        smoother.update(A2 + 0.02f, levelDbfs = -26f)
+        assertEquals(Note(45), smoother.note)
+        assertEquals(2f, smoother.cents, 0.01f)
+        // One stray frame of an attack is no other note.
+        val other = PitchSmoother()
+        repeat(20) { other.update(E2, levelDbfs = -40f) }
+        other.update(A2, levelDbfs = -25f, settling = true)
+        other.update(E2 + 0.1f, levelDbfs = -25f, settling = true)
+        other.update(E2 + 0.02f, levelDbfs = -26f)
+        assertEquals(Note(40), other.note)
+    }
+
+    @Test
+    fun `a jump of an octave that comes with an attack is followed at the first frame after it`() {
+        repeat(20) { smoother.update(E2, levelDbfs = -40f) }
+        // E3 plucked over it, 15 dB louder: three frames confirm the jump, but the attack lasts six.
+        repeat(6) {
+            assertFalse(smoother.update(E3 + 0.2f, levelDbfs = -25f, settling = true))
+            assertEquals(Note(40), smoother.note)
+        }
+        smoother.update(E3 + 0.02f, levelDbfs = -26f)
+        assertEquals(Note(52), smoother.note)
+        assertEquals(2f, smoother.cents, 0.01f)
+    }
+
+    @Test
     fun `one or two readings on their own, like a tick, show nothing`() {
         repeat(5) {
             repeat(2) { smoother.update(E4 + 7f) }
@@ -505,6 +592,7 @@ class PitchSmootherTest {
         const val E2 = 40f
         const val G2 = 43f
         const val A2 = 45f
+        const val E3 = 52f
         const val E4 = 64f
 
         /** Three periods: 12 · log2(3) semitones. */

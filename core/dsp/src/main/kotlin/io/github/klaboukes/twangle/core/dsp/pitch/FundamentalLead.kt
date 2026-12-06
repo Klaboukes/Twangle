@@ -63,8 +63,41 @@ import kotlin.math.sqrt
  *   [REJOIN_CENTS] of the usual offset, so not at the far end of a beat.
  *
  * A change between the two readings fades in ([FADE_KEEP] of the step left each frame) instead of
- * stepping, and so does the offset where it comes in before the look leads; only a note's very
- * first change steps when it is the look's, into the smoother's median.
+ * stepping, and so does the offset where it comes in before the look leads; only the very first
+ * change of a note whose attack was not heard steps when it is the look's, into the smoother's median.
+ *
+ * **A pluck's first reading** (the calm start, 2026-12-06). Until then the first reading shown was
+ * the detector's own of the attack, and the fundamental's came 0.3 s after the pluck: the needle
+ * swept by what the detector was wrong by, 5 to 24 cents on fourteen of the 24 quiet-room takes.
+ * - **The attack** is heard in every frame's level, pitched or not: a frame [ATTACK_DB] over the
+ *   quietest of the [ATTACK_LOOKBACK_FRAMES] before it and [CLIMB_DB] over the last one (the
+ *   smoother's own measure of an attack, and the climb so the frames after it, which still see the
+ *   quiet before it, are not a second one). It starts the look over as a new pluck does. After
+ *   quiet the attack began in that frame; over a note still ringing the level needs a few frames
+ *   to rise that far, and the attack began where it began to climb (another string plucked 10 dB
+ *   louder than the ringing one showed 0.29 s after its pluck without this, 0.21 to 0.24 with it).
+ *   A pluck that rises less than [ATTACK_DB] over the ringing string is no attack here: its first
+ *   frames move the reading as they did (a low E plucked again 3 dB louder, 9 cents for 0.3 s).
+ * - For [SETTLE_FRAMES] frames from the attack the reading is **settling** ([isSettling]): the
+ *   detector reads the whole waveform of a string that is not periodic yet (the low E 15 to 25 cents
+ *   sharp until 0.26 s), and a smoother starts no reading there and holds one it shows.
+ * - Pairs count from the frame whose two windows are clear of the attack ([CLEAR_EXTRA_FRAMES]
+ *   after the first such frame), by the attack's own time and no longer by [SKIP_PAIRS].
+ * - At the first settled frame the reading is the **opening look**: the power-weighted mean of
+ *   every pair since, [OPEN_MIN_PAIRS] at least, however much they scatter. One early pair is
+ *   anywhere (the low E's swing 20 to 30 cents about every fifth frame for a quarter second, its
+ *   body's air resonance beating with the string), but their mean is within 4 cents of where the
+ *   string is at half a second. It stays the reading, growing by each pair, until the look proper
+ *   leads, the usual offset comes in, or [OPEN_MAX_PAIRS]; each of those changes fades.
+ * - Where the fundamental is most of the sound (a share of [OPEN_OWN_SHARE_DB] or more: the A, G
+ *   and B plucked with a finger) the detector reads it already, and its reading without one
+ *   frame's slip (the median of [RECENT_FRAMES]) is the first reading: there the fundamental
+ *   itself still swings in its first quarter second, and a mean over it lags. The same where the
+ *   fundamental stands less than [OPEN_OVER_ROOM_DB] over the room (a wound string with a TV on):
+ *   its pairs are the room's as much as the string's.
+ * - A note that comes without an attack (the microphone opened on a ringing string, a note swelling
+ *   in) is read as before, and so is one in the low range, whose long window is clear of the
+ *   attack only after the reading has settled: its first reading is the detector's median.
  *
  * **Plucked again.** More than [MAX_MISSED] frames without a pitch are a new pluck of the string (an
  * attack leaves 5 to 7 on the recordings): the look starts over, and the usual offset stays, so
@@ -84,6 +117,8 @@ class FundamentalLead(
     private val sampleRate: Int,
     private val windowSize: Int,
     private val hopSize: Int,
+    /** False: no attack is heard, so no reading settles and none opens with the look; tests turn it off to compare. */
+    private val calmStart: Boolean = true,
 ) {
 
     init {
@@ -96,6 +131,17 @@ class FundamentalLead(
     /** Whether the last frame's reading was the fundamental's own; false where the detector's stood. */
     var isLeading: Boolean = false
         private set
+
+    /**
+     * Whether the last frame's reading is still the attack's: a pluck was heard no more than
+     * [SETTLE_FRAMES] frames ago. A smoother starts no reading on such a frame and moves none by it
+     * (`PitchSmoother.update`'s `settling`). Always false for a frame without a pitch.
+     */
+    var isSettling: Boolean = false
+        private set
+
+    // Frames after an attack's first from which a pair's two windows are clear of it.
+    private val clearFrames = (frameSize + hopSize - 1) / hopSize + CLEAR_EXTRA_FRAMES
 
     // Hann, so the partials next to the fundamental stay out of its sum (Harris 1978, "On the use of windows for harmonic analysis").
     private val window = FloatArray(windowSize) { (0.5 - 0.5 * cos(2 * PI * it / (windowSize - 1))).toFloat() }
@@ -140,13 +186,44 @@ class FundamentalLead(
     private var fade = 0.0
     private var lastCalm = Double.NaN
 
+    // The attack: the last frames' levels (a ring), the last one, how many frames ago the last attack
+    // began (far back when none was heard), and the room's level before it.
+    private val recentLevels = FloatArray(ATTACK_LOOKBACK_FRAMES)
+    private var levelCount = 0
+    private var levelNext = 0
+    private var lastLevel = Float.NaN
+    private var sinceAttack = NO_ATTACK
+    private var roomDbfs = Float.NaN
+
+    // How many frames in a row, the last one included, each stood CLIMB_DB over the one before.
+    private var climbed = 0
+
+    // This pluck: whether its first pitched frame is in, whether its first pairs are skipped by count
+    // (no attack was heard before it), whether its reading has settled, and whether the opening look
+    // is the reading.
+    private var started = false
+    private var skipsByCount = true
+    private var settled = false
+    private var openLed = false
+
     // The pair of the last frame (set by measure()).
     private var pairCents = 0.0
     private var pairPower = 0.0
     private var shareDb = 0.0
 
-    /** Forgets the note: the next frame starts as a first one. */
+    /** Forgets the note and the attack before it: the next frame starts as a first one. */
     fun reset() {
+        forgetNote()
+        levelCount = 0
+        levelNext = 0
+        lastLevel = Float.NaN
+        sinceAttack = NO_ATTACK
+        roomDbfs = Float.NaN
+        climbed = 0
+    }
+
+    // Another note, or a long pause: everything about the note is forgotten, the attack's time is not.
+    private fun forgetNote() {
         next = 0
         carriedNext = 0
         carried = 0
@@ -161,8 +238,12 @@ class FundamentalLead(
     // The same string plucked again: the look starts over with the new attack, the usual offset stays.
     private fun pluckedAgain() {
         isLeading = false
+        isSettling = false
         leading = false
         ledThisPluck = false
+        started = false
+        settled = false
+        openLed = false
         count = 0
         trusted = false
         run = 0
@@ -174,20 +255,50 @@ class FundamentalLead(
     }
 
     /**
-     * A frame without a pitch. More than [MAX_MISSED] in a row and the next pitch is a new pluck; more
-     * than [MAX_PAUSE] and the note is over.
+     * A frame without a pitch, at [levelDbfs] (its level tells an attack; NaN when the caller has
+     * none). More than [MAX_MISSED] in a row and the next pitch is a new pluck; more than [MAX_PAUSE]
+     * and the note is over.
      */
-    fun noPitch() {
+    fun noPitch(levelDbfs: Float = Float.NaN) {
+        hear(levelDbfs)
         isLeading = false
+        isSettling = false
         if (missed > MAX_PAUSE) return
         missed++
         if (missed == MAX_MISSED + 1) {
             pluckedAgain()
         } else if (missed > MAX_PAUSE) {
-            reset()
+            forgetNote()
             // Stays here until a pitch comes, so silence costs nothing.
             missed = MAX_PAUSE + 1
         }
+    }
+
+    // Every frame's level, pitched or not: hears a pluck's attack and counts the frames since. An
+    // attack is a level ATTACK_DB over the quietest of the last ATTACK_LOOKBACK_FRAMES frames that
+    // also climbs CLIMB_DB over the last frame's; for as many frames after it no other is heard (they
+    // still see the quiet before it). It starts the look over as a new pluck does.
+    private fun hear(levelDbfs: Float) {
+        if (!calmStart || levelDbfs.isNaN()) return
+        var lowest = Float.MAX_VALUE
+        for (i in 0 until levelCount) lowest = minOf(lowest, recentLevels[i])
+        val climbs = !lastLevel.isNaN() && levelDbfs >= lastLevel + CLIMB_DB
+        climbed = if (climbs) climbed + 1 else 0
+        if (sinceAttack < NO_ATTACK) sinceAttack++
+        if (climbs && levelDbfs - lowest >= ATTACK_DB && sinceAttack > ATTACK_LOOKBACK_FRAMES) {
+            // Over a note still ringing the level takes a few frames to rise that far: the attack
+            // began where it began to climb. After quiet it is this frame (a hand on the string
+            // climbs too, a frame or two before the pluck).
+            val ringing = !lastCents.isNaN() && missed <= MAX_MISSED
+            sinceAttack = if (ringing) climbed - 1 else 0
+            // The quiet before a note's first attack is the room; a pluck over the ringing string keeps it.
+            roomDbfs = if (lastCents.isNaN() || roomDbfs.isNaN()) lowest else minOf(roomDbfs, lowest)
+            pluckedAgain()
+        }
+        recentLevels[levelNext] = levelDbfs
+        levelNext = (levelNext + 1) % ATTACK_LOOKBACK_FRAMES
+        if (levelCount < ATTACK_LOOKBACK_FRAMES) levelCount++
+        lastLevel = levelDbfs
     }
 
     /**
@@ -199,27 +310,44 @@ class FundamentalLead(
     fun lead(samples: FloatArray, detected: PitchResult, levelDbfs: Float): PitchResult {
         require(samples.size >= frameSize) { "samples must hold $frameSize, was ${samples.size}" }
         if (!detected.isPitched) {
-            noPitch()
+            noPitch(levelDbfs)
             return detected
         }
+        hear(levelDbfs)
         missed = 0
         val cents = centsOf(detected.frequencyHz.toDouble())
         if (!lastCents.isNaN() && abs(cents - lastCents) > NOTE_CENTS) {
             if (++offNote < NOTE_FRAMES) {
                 isLeading = false
+                isSettling = !settled && sinceAttack < SETTLE_FRAMES
                 return detected
             }
-            reset()
+            forgetNote()
         }
         offNote = 0
         lastCents = cents
         // The detector's reading without one frame's slip, to measure the fundamental against.
         val now = recent.add(cents.toFloat()).toDouble()
 
-        if (!measure(samples, detected.frequencyHz.toDouble(), levelDbfs)) return detectors(detected, cents, now)
-        if (skipped < SKIP_PAIRS) {
-            skipped++
-            return detectors(detected, cents, now)
+        if (!started) {
+            started = true
+            // An attack still in the windows is waited out by its own time; without one, by count.
+            skipsByCount = sinceAttack >= clearFrames
+        }
+        val nowSettled = !settled && sinceAttack >= SETTLE_FRAMES
+        if (nowSettled) settled = true
+        isSettling = !settled
+        // The first frame after the attack's frames, where a smoother starts its reading.
+        val firstSettled = nowSettled && !skipsByCount
+
+        if (!measure(samples, detected.frequencyHz.toDouble(), levelDbfs)) return detectors(detected, cents, now, calm = firstSettled)
+        if (skipsByCount) {
+            if (skipped < SKIP_PAIRS) {
+                skipped++
+                return detectors(detected, cents, now, calm = firstSettled)
+            }
+        } else if (sinceAttack < clearFrames) {
+            return detectors(detected, cents, now, calm = firstSettled)
         }
         peakShareDb = maxOf(shareDb, peakShareDb - SHARE_LEAK_DB_PER_SECOND * hopSeconds)
         pairs[next] = pairCents
@@ -266,29 +394,56 @@ class FundamentalLead(
         if (!leads) {
             // All it takes to lead but stillness, a quarter of a second into the pluck: the offset may come in.
             val offsetKnown = sure && carries && run >= EARLY_PAIRS && carried > 0 && abs(offset) <= MAX_OFFSET_CENTS
-            return detectors(detected, cents, now, offsetKnown)
+            // The opening look: every pair since the attack left the windows. It opens at the first
+            // settled frame unless the fundamental is most of the sound, and ends where the offset comes in.
+            val opens = openLed || (firstSettled && shareDb < OPEN_OWN_SHARE_DB && shareDb + levelDbfs >= roomDbfs + OPEN_OVER_ROOM_DB)
+            if (opens && run in OPEN_MIN_PAIRS..OPEN_MAX_PAIRS && !(offsetKnown && !corrects)) {
+                look(run)
+                if (shareDb >= OPEN_SHARE_FLOOR_DB && abs(mean - now) <= MAX_OFFSET_CENTS) {
+                    if (!openLed) fade = 0.0
+                    openLed = true
+                    leading = false
+                    isLeading = true
+                    return faded(mean, mean, detected)
+                }
+            }
+            return detectors(detected, cents, now, offsetKnown, calm = firstSettled)
         }
-        if (corrects && !leading && !lastCalm.isNaN()) fade = lastCalm - mean
+        // After a heard attack a reading stands already (the opening look or the detector's), so the first lead fades in too.
+        if ((corrects || openLed || !skipsByCount) && !leading && !lastCalm.isNaN()) fade = lastCalm - mean
         leading = true
+        openLed = false
         isLeading = true
         corrects = true
         ledThisPluck = true
         return faded(mean, mean, detected)
     }
 
-    // The detector's reading: as it is until the fundamental has led or its offset is known ([offsetKnown]), then moved by the usual offset.
-    private fun detectors(detected: PitchResult, cents: Double, now: Double, offsetKnown: Boolean = false): PitchResult {
+    // The detector's reading: as it is until the fundamental has led or its offset is known ([offsetKnown]),
+    // then moved by the usual offset. [calm]: its median instead, a pluck's first settled frame.
+    private fun detectors(detected: PitchResult, cents: Double, now: Double, offsetKnown: Boolean = false, calm: Boolean = false): PitchResult {
         isLeading = false
-        if (!corrects) {
-            if (!offsetKnown) return detected
+        val wasLook = leading || openLed
+        if (!corrects && offsetKnown) {
             // The look is sure of the fundamental but can't lead while it glides: the offset comes
             // in, fading, from the detector's own reading.
             corrects = true
-            fade = -usual
+            if (!wasLook) fade = -usual
         }
-        if (leading) fade = lastCalm - (now + usual)
+        val move = if (corrects) usual else 0.0
+        if (wasLook) fade = lastCalm - (now + move)
         leading = false
-        return faded(cents + usual, now + usual, detected)
+        openLed = false
+        // A pluck's first reading is the detector's without one frame's slip.
+        if (calm) {
+            fade = 0.0
+            return faded(now + move, now + move, detected)
+        }
+        if (!corrects && fade == 0.0) {
+            lastCalm = now
+            return detected
+        }
+        return faded(cents + move, now + move, detected)
     }
 
     // [cents] with what the last change between the two readings left over, fading. [calm] is the same
@@ -497,6 +652,71 @@ class FundamentalLead(
 
         /** More frames without a pitch than this (half a second) end the note: its usual offset is forgotten. */
         const val MAX_PAUSE = 24
+
+        /** A level this far over the quietest of the last [ATTACK_LOOKBACK_FRAMES] frames is a pluck's attack (the smoother's own figure, `PitchSmoother.ATTACK_DB`). */
+        const val ATTACK_DB = 10f
+
+        /** How far back the quiet before an attack is looked for, and for how long after one no other is heard: 0.21 s. */
+        const val ATTACK_LOOKBACK_FRAMES = 10
+
+        /**
+         * An attack's frame is also this much louder than the frame before it. Without it the frame
+         * [ATTACK_LOOKBACK_FRAMES] + 1 after a pluck, falling but still 10 dB over the quiet before
+         * it, was a second attack, and the reading started over a quarter second into the note.
+         */
+        const val CLIMB_DB = 1f
+
+        /**
+         * This many frames from the attack's first (0.19 s) the reading is settling. Measured on the
+         * 24 quiet-room takes: with 9 the first reading shows 0.21 to 0.24 s after the pluck (the
+         * attack's first frame ends up to a hop and a half after it) and sweeps 2.8 cents at most to
+         * half a second; with 8 the picked low E sweeps 6.0, the detector still reading its attack;
+         * with 10 the first reading shows up to 0.26 s after the pluck.
+         */
+        const val SETTLE_FRAMES = 9
+
+        /**
+         * Pairs count from this many frames after the first whose two windows hold nothing from
+         * before the attack. That first one still holds the attack itself at its start, where the
+         * Hann window is near nothing but a pick's click is not: with 0 the low E swept 8.3 cents,
+         * with 1 it sweeps 1.7. With 2 one pair fewer is in the opening look and the low E swept 7.2:
+         * its pairs swing, so which ones are in matters, and one frame either way is that much.
+         */
+        const val CLEAR_EXTRA_FRAMES = 1
+
+        /** The opening look needs this many pairs; with fewer the detector's median is the first reading. */
+        const val OPEN_MIN_PAIRS = 3
+
+        /** The opening look ends with this many pairs (half a second) at the latest; the look proper or the offset mostly ends it within a quarter second. */
+        const val OPEN_MAX_PAIRS = 24
+
+        /**
+         * A fundamental with this share of the frame's power or more is what the detector reads: no
+         * opening look. Measured: a finger-plucked G (−1.6 dB) swept 3.2 cents and settled in 0.46 s
+         * with the look, 1.1 and 0.25 without; at −6 dB instead of −3 the takes read the same.
+         */
+        const val OPEN_OWN_SHARE_DB = -3.0
+
+        /**
+         * The opening look reads a fundamental down to this share, lower than [SHARE_FLOOR_DB]: a
+         * picked D's is at −19 dB in its first quarter second, and with the look's floor its first
+         * reading was the detector's, 4 cents sharp.
+         */
+        const val OPEN_SHARE_FLOOR_DB = -24.0
+
+        /**
+         * The opening look reads only a fundamental this far over the room, the quietest frame before
+         * the note's first attack (a pluck over the ringing string keeps that figure). Its pairs have
+         * no scatter to be judged by, since a clean low E's swing as a noisy one's do, so the room's
+         * level decides. Measured: with a TV on, the low E's fundamental stood 1 dB over the room and
+         * its opening look read 15 cents under the detector for half a second, the D's 6 dB and 7
+         * cents; there the detector's median is the first reading now. The picked G, B and high E
+         * stood 13 to 19 dB over that room and kept the look; in the quiet room every string stands
+         * 20 to 40 dB over it.
+         */
+        const val OPEN_OVER_ROOM_DB = 10.0
+
+        private const val NO_ATTACK = 1_000_000
 
         private const val RECENT_FRAMES = 5
         private const val FADE_DONE_CENTS = 1e-3

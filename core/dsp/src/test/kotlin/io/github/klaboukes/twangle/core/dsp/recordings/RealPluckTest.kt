@@ -65,19 +65,22 @@ internal class RealPluckTest {
 
     @Test
     fun `the needle catches each string quickly and settles within the measured time`() {
-        // The first reading comes 0.10–0.20 s after the pluck in the quiet room, the one after a
-        // first frame or two with no pitch (the pick's noise, the low strings' first periods), then
-        // the three agreeing frames the onset asks for; in the noisy room the picked A took 0.30 s
-        // (the TV through its attack). Settling is the string's: a hard pick on a low string glides
-        // down for over a second (docs/architecture/signal-pipeline.md, *Accuracy target*), a finger
-        // on the D, G or high E settles within half a second, on the fundamental's reading, which
-        // arrives 0.3 to 0.4 s after a first pluck (Phase 97).
+        // The first reading comes 0.21–0.24 s after the pluck, in the quiet room and the noisy one:
+        // the frame after the attack's nine (`FundamentalLead.SETTLE_FRAMES`, the calm start,
+        // 2026-12-06; the attack's first frame ends up to a hop and a half after the pluck). Until
+        // then it came 0.10–0.20 s after it, the attack's own reading. In the noisy room the picked
+        // A takes 0.30 s as it did: the TV through its attack, which the detector reads only then.
+        // Settling is the string's: a hard pick on a low string glides down for over a second
+        // (docs/architecture/signal-pipeline.md, *Accuracy target*), a finger on the D, G or high E
+        // has settled with its first reading.
         for (pluck in RealPlucks.all) {
             val frames = pluck.frames()
             val first = pluck.firstShown(frames)
             assertNotNull("${pluck.name}: nothing shown", first)
             val firstLimit = if (pluck.touch.quietRoom) FIRST_READING_SECONDS else FIRST_READING_NOISY_SECONDS
             assertTrue("${pluck.name}: first shown ${pluck.secondsOf(first!!)} s after the pluck (limit $firstLimit)", pluck.secondsOf(first) <= firstLimit)
+            // Never the attack's own reading: nothing shows while the chain says it is settling.
+            assertTrue("${pluck.name}: first shown ${pluck.secondsOf(first)} s after the pluck, in its attack", pluck.secondsOf(first) >= FIRST_READING_AT_LEAST_SECONDS && !first.settling)
             if (!pluck.touch.quietRoom) continue
             val settle = pluck.settleSeconds(frames, SETTLE_WITHIN_CENTS)
             val limit = SETTLE_SECONDS.getValue(pluck.string.toString() to pluck.touch)
@@ -115,12 +118,12 @@ internal class RealPluckTest {
         // tuner's own part: how far the reading is from the settled one beyond what the strobe's
         // figure moved between that moment and 2 s (`StrobeYardstick.beyondString`). Following the
         // string, wholly or partly, is none; moving further than it, or the other way, is. Measured:
-        // 1.04 cents or less on every take but three of the low E's (picked 2.13 and 1.07, with a
-        // finger 1.26). The first picked take's is in its first 0.2 s from half a second: the
-        // fundamental's reading arrived 0.44 s after the pluck and the needle is still on its way
-        // there (Phase 97's *A first pluck's correction*). The rest is mostly the look's lag: its
-        // middle lies a quarter of a second back, so while a string glides down the reading is up
-        // to a cent sharp of the strobe's in its first second and no longer after.
+        // 1.05 cents or less on every take but a finger-plucked low E's (1.26). The picked low E's
+        // came down from 2.13 with the calm start: the fundamental's reading arrived 0.44 s after
+        // the pluck and the needle was still on its way there at half a second; now it is the first
+        // reading. The rest is mostly the look's lag: its middle lies a quarter of a second back, so
+        // while a string glides down the reading is up to a cent sharp of the strobe's in its first
+        // second and no longer after.
         for (pluck in RealPlucks.quietRoom) {
             val frames = pluck.frames()
             assertNotNull("${pluck.name}: no settled reading", pluck.settled(frames))
@@ -136,21 +139,34 @@ internal class RealPluckTest {
     }
 
     private companion object {
-        /** Measured 0.10–0.20 s on the quiet takes (the low E 0.10–0.15, the D 0.16–0.20). */
+        /** Measured 0.21–0.24 s on the quiet takes (0.10–0.20 before the calm start): Phase 97's bound for the first reading. */
         const val FIRST_READING_SECONDS = 0.25f
 
-        /** Measured 0.11–0.16 s on the noisy takes but the picked A, 0.30 s. */
+        /** Measured 0.21–0.24 s on the noisy takes but the picked A, 0.30 s (0.11–0.16 and 0.30 before the calm start). */
         const val FIRST_READING_NOISY_SECONDS = 0.35f
+
+        /** No reading shows sooner than this after a pluck: nine frames of attack from a frame that ends just after it. */
+        const val FIRST_READING_AT_LEAST_SECONDS = 0.19f
 
         /** The Precise in-tune window: the needle has settled once it stays this close to where it ends up. */
         const val SETTLE_WITHIN_CENTS = 2f
 
         /**
          * By when the reading stays within [SETTLE_WITHIN_CENTS] of the settled one, per open string
-         * and touch: the measured worst of the two takes (2026-12-06, the fundamental leading;
-         * `StrobeCompareReport`'s `theLead`) plus a margin. E2 pick 1.23, finger 1.51; A2 pick 1.74,
-         * finger 1.11; D3 pick 0.94, finger 0.41; G3 pick 0.54, finger 0.24; B3 pick 0.67, finger
-         * 1.02; E4 pick 0.68, finger 0.16. By the detector's own reading (2026-10-29): E2 pick 1.40,
+         * and touch: the measured worst of the two takes (2026-12-06, with the calm start;
+         * `StrobeCompareReport`'s `theCalmStart`) plus a margin. E2 pick 1.23, finger 1.51; A2 pick
+         * 1.74, finger 1.11; D3 pick 0.94, finger 0.24; G3 pick 0.59, finger 0.25; B3 pick 0.70,
+         * finger 1.02; E4 pick 0.66, finger 0.23. Before the calm start (the fundamental leading,
+         * `theLead`): D3 finger 0.41; G3 pick 0.54, finger 0.24; B3 pick 0.67; E4 pick 0.68, finger
+         * 0.16, the rest the same. **With the calm start the D with a finger came back down** (its
+         * limit from 0.5 to 0.3, where it was before the lead): its first reading is the
+         * fundamental's. A finger on the G or high E has settled with its first reading, which is
+         * what their 0.22 to 0.25 s are. **The picked G's and B's went up 0.05 and 0.03 s within
+         * their limits**, by the first reading's own delay, and they, the picked high E and the
+         * finger-plucked B stay over what they were by the detector's own reading (0.38, 0.65, 0.43
+         * and 0.64 s): the reading follows the fundamental, which on these strings is still on its
+         * way down then, and goes no further than it (`BEYOND_STRING_CENTS`: under a cent).
+         * By the detector's own reading (2026-10-29): E2 pick 1.40,
          * finger 1.43; A2 pick 1.60, finger 1.05; D3 pick 0.93, finger 0.20; G3 pick 0.38, finger
          * 0.24; B3 pick 0.65, finger 0.64; E4 pick 0.43, finger 0.16. So three limits went up with
          * Phase 97 (the D with a finger from 0.3, the picked G from 0.5, the picked high E from
@@ -166,18 +182,19 @@ internal class RealPluckTest {
         val SETTLE_SECONDS: Map<Pair<String, Touch>, Float> = mapOf(
             ("E2" to Touch.PICK) to 1.4f, ("E2" to Touch.FINGER) to 1.6f,
             ("A2" to Touch.PICK) to 1.8f, ("A2" to Touch.FINGER) to 1.25f,
-            ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.5f,
-            ("G3" to Touch.PICK) to 0.65f, ("G3" to Touch.FINGER) to 0.35f,
+            ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.3f,
+            ("G3" to Touch.PICK) to 0.65f, ("G3" to Touch.FINGER) to 0.3f,
             ("B3" to Touch.PICK) to 0.8f, ("B3" to Touch.FINGER) to 1.1f,
-            ("E4" to Touch.PICK) to 0.75f, ("E4" to Touch.FINGER) to 0.25f,
+            ("E4" to Touch.PICK) to 0.72f, ("E4" to Touch.FINGER) to 0.25f,
         )
 
         /**
          * How far the reading may be from the settled one beyond the string's own movement, from
-         * 0.5 s on, per open string and touch: the measured worse of the two takes (2026-12-06;
-         * `StrobeCompareReport`'s `theLead`) plus a margin. E2 pick 2.13, finger 1.26; A2 pick 0.76,
-         * finger 0.72; D3 pick 0.79, finger 0.40; G3 pick 0.49, finger 0.41; B3 pick 0.96, finger
-         * 0.98; E4 pick 0.98, finger 1.04. By the detector's own reading: E2 pick 1.55, finger 1.48;
+         * 0.5 s on, per open string and touch: the measured worse of the two takes (2026-12-06, with
+         * the calm start; `StrobeCompareReport`'s `theCalmStart`) plus a margin. E2 pick 0.66 (2.13
+         * before the calm start, the limit 2.5), finger 1.26; A2 pick 0.76, finger 0.67; D3 pick
+         * 0.79, finger 0.30; G3 pick 0.49, finger 0.41; B3 pick 0.96, finger 0.98; E4 pick 0.96,
+         * finger 1.05. By the detector's own reading: E2 pick 1.55, finger 1.48;
          * A2 pick 1.76, finger 0.58; D3 pick 1.54, finger 0.97; G3 pick 0.85, finger 0.42; B3 pick
          * 1.03, finger 0.35; E4 pick 0.23, finger 0.45; the takes' mean 0.77, with the lead 0.71.
          *
@@ -188,9 +205,9 @@ internal class RealPluckTest {
          * is all or nearly all but on the picked low E.
          */
         val BEYOND_STRING_CENTS: Map<Pair<String, Touch>, Float> = mapOf(
-            ("E2" to Touch.PICK) to 2.5f, ("E2" to Touch.FINGER) to 1.6f,
+            ("E2" to Touch.PICK) to 1f, ("E2" to Touch.FINGER) to 1.6f,
             ("A2" to Touch.PICK) to 1.1f, ("A2" to Touch.FINGER) to 1f,
-            ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.7f,
+            ("D3" to Touch.PICK) to 1.1f, ("D3" to Touch.FINGER) to 0.6f,
             ("G3" to Touch.PICK) to 0.8f, ("G3" to Touch.FINGER) to 0.7f,
             ("B3" to Touch.PICK) to 1.3f, ("B3" to Touch.FINGER) to 1.3f,
             ("E4" to Touch.PICK) to 1.3f, ("E4" to Touch.FINGER) to 1.4f,

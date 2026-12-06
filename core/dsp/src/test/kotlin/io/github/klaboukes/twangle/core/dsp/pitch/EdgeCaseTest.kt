@@ -242,7 +242,8 @@ class EdgeCaseTest {
                 val frames = TunerChain().run(stream)
                 val at = "$f Hz (decay $decay s) into $murmur"
                 val first = frames.first { it.isShown }
-                assertTrue("$at: first shown ${(first.endSample - lead) / rate.toFloat()} s after the pluck", first.endSample - lead <= 0.15f * rate)
+                // After the attack's nine frames (FundamentalLead.SETTLE_FRAMES; 0.15 s until 2026-12-06).
+                assertTrue("$at: first shown ${(first.endSample - lead) / rate.toFloat()} s after the pluck", first.endSample - lead <= 0.25f * rate)
                 assertShownWithin(at, f, frames, 20f)
                 val last = frames.last { it.isShown }
                 assertTrue("$at: shown again after the needle went blank", frames.none { it.isShown && it.endSample > last.endSample })
@@ -286,15 +287,21 @@ class EdgeCaseTest {
     }
 
     @Test
-    fun `a plucked string still shows within 0 point 15 s of its first sample`() {
+    fun `a plucked string shows within a quarter second of its first sample, and not before its attack has passed`() {
         for (f in GUITAR_RANGE) {
             val silence = TestSignals.noise(RATE / 2, rms = 0.0003f, seed = 8)
             val frames = TunerChain().run(silence + pluckOver(f, noiseDbfs = -70f, seconds = 2))
             val first = frames.first { it.isShown }
             val delaySeconds = (first.endSample - silence.size) / RATE.toFloat()
-            // One hop to reach the window, three agreeing frames: ≈ 64 ms plus the frame's slack.
-            assertTrue("$f Hz shown after $delaySeconds s", delaySeconds < 0.15f)
-            assertShownWithin("$f Hz first readings", f, frames.filter { it.endSample < silence.size + RATE / 4 }, 3f)
+            // Nine frames from the attack's first (FundamentalLead.SETTLE_FRAMES, 0.19 s), which ends
+            // up to a hop and a half after the pluck. Until 2026-12-06 it showed within 0.15 s: one
+            // hop to reach the window and three agreeing frames, the attack's own.
+            assertTrue("$f Hz shown after $delaySeconds s", delaySeconds < 0.25f)
+            assertTrue("$f Hz shown after $delaySeconds s", delaySeconds > 0.17f)
+            assertShownWithin("$f Hz first readings", f, frames.filter { it.endSample < silence.size + 2 * RATE / 5 }, 3f)
+            // Without the calm start, as it was.
+            val before = TunerChain(calmStart = false).run(silence + pluckOver(f, noiseDbfs = -70f, seconds = 2)).first { it.isShown }
+            assertTrue("$f Hz, without the calm start", (before.endSample - silence.size) / RATE.toFloat() < 0.15f)
         }
     }
 

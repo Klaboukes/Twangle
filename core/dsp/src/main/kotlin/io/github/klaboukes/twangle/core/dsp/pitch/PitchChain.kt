@@ -9,7 +9,8 @@ import io.github.klaboukes.twangle.core.dsp.level.NoiseFloorTracker
  * whole recordings through the tuner (`TunerChain`). Audio in chunks of any size → [FrameAssembler]
  * (in the low range through the [MainsHumCanceller]) → [SignalGate] → [SustainCheck] → the pitch
  * detector (YIN, [AnalysisSettings.newPitchDetector]) → [FundamentalLead] (the string's fundamental
- * leads the reading once the note rings) → [NoiseFloorTracker], one frame per hop
+ * leads the reading once the note rings, and a pluck's first reading waits for its attack to pass,
+ * [isSettling]) → [NoiseFloorTracker], one frame per hop
  * (docs/architecture/signal-pipeline.md). A fix to any of these steps lands here once.
  *
  * [range] may change at any hop: both ranges share one ring buffer, which keeps the low range's long
@@ -31,8 +32,8 @@ import io.github.klaboukes.twangle.core.dsp.level.NoiseFloorTracker
  * ```
  * After construction nothing allocates but the low range's buffers, once. One caller at a time.
  *
- * [refineOnLowestPartials], [cancelHum] and [leadWithFundamental] are on for the app; tests turn them
- * off to compare.
+ * [refineOnLowestPartials], [cancelHum], [leadWithFundamental] and [calmStart] are on for the app;
+ * tests turn them off to compare.
  */
 class PitchChain(
     /** The microphone's rate, in [AnalysisSettings.MIN_SAMPLE_RATE]..[AnalysisSettings.MAX_SAMPLE_RATE]. */
@@ -42,6 +43,8 @@ class PitchChain(
     private val cancelHum: Boolean = true,
     /** False: no [FundamentalLead], so [pitch] is the detector's own reading ([detected]). */
     private val leadWithFundamental: Boolean = true,
+    /** False: no pluck's attack is heard ([FundamentalLead]'s `calmStart`), so [isSettling] stays false: the tuner as it was until 2026-12-06. */
+    private val calmStart: Boolean = true,
 ) {
 
     private val standard = Window(AnalysisSettings.forSampleRate(sampleRate, PitchRange.STANDARD))
@@ -82,6 +85,13 @@ class PitchChain(
 
     /** Whether [pitch] is the fundamental's own reading ([FundamentalLead.isLeading]); false where the detector's stands. */
     val isLed: Boolean get() = current.lead?.isLeading == true
+
+    /**
+     * Whether [pitch] is still a pluck's attack ([FundamentalLead.isSettling]): every listener hands
+     * it to its smoother, which starts no reading on such a frame and moves none by it
+     * (`PitchSmoother.update`'s `settling`). False without a pitch.
+     */
+    val isSettling: Boolean get() = current.lead?.isSettling == true
 
     /** False when the last frame's sound had died away by its end ([SustainCheck]: a tick that has passed). */
     var sustained: Boolean = true
@@ -146,7 +156,7 @@ class PitchChain(
     private fun led(window: Window, note: PitchResult): PitchResult {
         val lead = window.lead ?: return note
         if (!note.isPitched) {
-            lead.noPitch()
+            lead.noPitch(gate.levelDbfs)
             return note
         }
         // The first frame after the start has no window a hop before it yet.
@@ -183,7 +193,7 @@ class PitchChain(
         val sustain = settings.newSustainCheck()
         val detector = settings.newPitchDetector(refineOnLowestPartials)
         val humCanceller: MainsHumCanceller? = if (cancelHum) settings.newHumCanceller() else null
-        val lead: FundamentalLead? = if (leadWithFundamental) FundamentalLead(settings.sampleRate, size, settings.hopSize) else null
+        val lead: FundamentalLead? = if (leadWithFundamental) FundamentalLead(settings.sampleRate, size, settings.hopSize, calmStart) else null
         val leadFrame = FloatArray(lead?.frameSize ?: 0)
     }
 }

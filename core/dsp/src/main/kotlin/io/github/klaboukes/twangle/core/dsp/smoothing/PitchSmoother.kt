@@ -18,6 +18,14 @@ import kotlin.math.roundToInt
  *    at a pitch gives one or two such frames before `SustainCheck` sees it has died away; a string
  *    gives one every frame. The first reading shown is then already the median of those frames,
  *    rather than the attack's single estimate.
+ *    **A pluck's attack** (`settling`, from `PitchChain.isSettling`: the first 0.19 s after a
+ *    pluck was heard) counts towards the onset but is no reading: the reading starts on the first
+ *    frame after it, at that frame's own value, which the chain has made calm already (the
+ *    fundamental's opening look, or the detector's median). While a reading is shown, an attack's
+ *    frames leave it where it is: the same string plucked again holds its reading through the new
+ *    attack. A jump of a whole number of periods (stage 1) that came with the attack is followed at
+ *    the first frame after it, and another note heard through the attack ([onsetFrames] − 1 of its
+ *    frames agreeing) starts there at once instead of after the median has turned.
  * 1. **Octave-jump rejection.** A reading a whole number of periods from the recent median, an
  *    octave or more or a twelfth, up or down (±[octaveToleranceCents]), is dropped. That is the
  *    classic detector glitch on decaying or weak-fundamental notes, and what a string reads as
@@ -105,6 +113,12 @@ class PitchSmoother(
     private var onsetCount = 0
     private var lastOnsetMidi = 0f
 
+    // Whether one of the onset's frames was an attack's (settling), and, while a reading is held
+    // through an attack, how many of its frames in a row agreed and the last of them.
+    private var onsetSettling = false
+    private var heldCount = 0
+    private var lastHeldMidi = 0f
+
     /**
      * The tuning whose strings a jump of a whole number of periods may land on as a string change
      * (stage 1), in guitar mode; null in any-note mode or with a string locked, where every such jump
@@ -132,12 +146,13 @@ class PitchSmoother(
      * the phone it also kept the gate open for a laptop speaker ringing on after a tick.
      * [levelDbfs] is the frame's level, which tells a new note's attack from a note sinking into the
      * room (stage 1); NaN when the caller has none, and then an octave is followed as if it came
-     * with an attack.
+     * with an attack. [settling] says the frame is still a pluck's attack (`PitchChain.isSettling`,
+     * stage 0): it starts no reading and moves none.
      *
      * @return false if it was rejected as an octave glitch or too quiet to start a reading, true if
      * it was used (which, before a reading starts, may only count towards [onsetFrames]).
      */
-    fun update(midi: Float, confidence: Float = 1f, loudEnough: Boolean = true, levelDbfs: Float = Float.NaN): Boolean {
+    fun update(midi: Float, confidence: Float = 1f, loudEnough: Boolean = true, levelDbfs: Float = Float.NaN, settling: Boolean = false): Boolean {
         require(midi.isFinite()) { "midi must be finite, was $midi" }
         val rise = riseDb(levelDbfs)
         val attack = rise >= ATTACK_DB
@@ -149,9 +164,10 @@ class PitchSmoother(
             if (!loudEnough || isRemainsOfLostNote(midi)) {
                 medianFilter.reset()
                 onsetCount = 0
+                onsetSettling = false
                 return false
             }
-            confirmOnset(midi)
+            confirmOnset(midi, settling)
             return true
         }
         if (medianFilter.count > 0 && isPeriodMultipleJump(midi - medianFilter.median)) {
@@ -174,15 +190,32 @@ class PitchSmoother(
             // period (the same recordings, a TV on: G2 for the G string, A2 for the high E), unless
             // it goes on for about a second.
             if (pendingOctaveFrames < (if (pendingAttack || stringChange) octaveConfirmFrames else octaveHoldFrames)) return false
+            // Followed only once the new note's attack is over: until then the reading holds.
+            if (settling) return false
             // The jump persisted, so the player really did move by an octave: start over there.
             medianFilter.reset()
             ema.reset()
             hasNote = false
         }
         clearPendingJump()
+        if (settling) {
+            // An attack's frame: the reading holds still. The frames are counted, so another note
+            // (a string plucked over this one) starts at its first settled frame.
+            if (heldCount > 0 && CENTS_PER_SEMITONE * abs(midi - lastHeldMidi) > snapCents) heldCount = 0
+            lastHeldMidi = midi
+            if (heldCount < onsetFrames) heldCount++
+            return true
+        }
+        val current = ema.value
+        if (heldCount >= onsetFrames - 1 && !current.isNaN() && CENTS_PER_SEMITONE * abs(midi - current) > snapCents &&
+            CENTS_PER_SEMITONE * abs(midi - lastHeldMidi) <= snapCents
+        ) {
+            // Another note, heard through its attack: no need to wait for the median to turn.
+            medianFilter.reset()
+        }
+        heldCount = 0
 
         val median = medianFilter.add(midi)
-        val current = ema.value
         if (current.isNaN() || CENTS_PER_SEMITONE * abs(median - current) > snapCents) {
             ema.snapTo(median)
         } else {
@@ -207,6 +240,7 @@ class PitchSmoother(
             if (lostFrames < octaveHoldFrames) lostFrames++
             medianFilter.reset()
             onsetCount = 0
+            onsetSettling = false
             return
         }
         if (!sustained) return
@@ -241,6 +275,8 @@ class PitchSmoother(
         clearPendingJump()
         missedFrames = 0
         onsetCount = 0
+        onsetSettling = false
+        heldCount = 0
     }
 
     private fun clearPendingJump() {
@@ -258,19 +294,29 @@ class PitchSmoother(
 
     // Stage 0: collects agreeing readings in the median filter and starts the reading once there
     // are onsetFrames of them in a row. One that disagrees with the last starts the count afresh.
-    private fun confirmOnset(midi: Float) {
+    private fun confirmOnset(midi: Float, settling: Boolean) {
         if (onsetCount > 0 && CENTS_PER_SEMITONE * abs(midi - lastOnsetMidi) > snapCents) {
             medianFilter.reset()
             onsetCount = 0
+            onsetSettling = false
         }
         lastOnsetMidi = midi
-        val median = medianFilter.add(midi)
-        if (++onsetCount < onsetFrames) return
+        if (settling) onsetSettling = true
+        var first = medianFilter.add(midi)
+        if (onsetCount < onsetFrames) onsetCount++
+        // An attack's frames count towards the onset but can't be its reading: it starts on the
+        // first settled frame, at that frame's own value.
+        if (onsetCount < onsetFrames || settling) return
+        if (onsetSettling) {
+            medianFilter.reset()
+            first = medianFilter.add(midi)
+        }
         onsetCount = 0
+        onsetSettling = false
         clearPendingJump()
         lostMidi = Float.NaN
-        ema.snapTo(median)
-        updateNote(median)
+        ema.snapTo(first)
+        updateNote(first)
     }
 
     // 1 at CONFIDENT and above, falling linearly to MIN_WEIGHT at UNSURE and below. A clean tone

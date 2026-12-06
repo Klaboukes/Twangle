@@ -22,6 +22,8 @@ internal class TunerChain(
     private val refineOnLowestPartials: Boolean = true,
     /** The fundamental's lead ([FundamentalLead]), as the tuner has it; false to compare (the detector's own reading, the tuner until Phase 97). */
     private val leadWithFundamental: Boolean = true,
+    /** The calm start ([FundamentalLead]'s `calmStart`: a pluck's attack heard, its reading settling), as the tuner has it; false to compare (the tuner until 2026-12-06). */
+    private val calmStart: Boolean = true,
     /**
      * The smoother, as the tuner has it in guitar mode with the standard tuning; another to compare
      * (any-note mode's, without strings, or one that follows an octave without an attack).
@@ -51,13 +53,15 @@ internal class TunerChain(
         val detectedHz: Float,
         /** Whether [rawHz] is the fundamental's own reading ([FundamentalLead.isLeading]). */
         val led: Boolean,
+        /** Whether the frame was still a pluck's attack ([FundamentalLead.isSettling]). */
+        val settling: Boolean,
     ) {
         val isShown: Boolean get() = shownHz > 0f
     }
 
     /** Feeds [stream] in chunks of [chunkSize] samples and returns one [Frame] per hop. */
     fun run(stream: FloatArray, chunkSize: Int = settings.hopSize): List<Frame> {
-        val chain = PitchChain(settings.sampleRate, refineOnLowestPartials, cancelHum = humCanceller() != null, leadWithFundamental = leadWithFundamental)
+        val chain = PitchChain(settings.sampleRate, refineOnLowestPartials, cancelHum = humCanceller() != null, leadWithFundamental = leadWithFundamental, calmStart = calmStart)
         chain.range = settings.range
         val smoother = smoother()
         val frames = ArrayList<Frame>()
@@ -73,7 +77,7 @@ internal class TunerChain(
                 if (!chain.analyse()) continue
                 val pitch = chain.pitch
                 if (pitch.isPitched) {
-                    smoother.update(mapper.midiOf(pitch.frequencyHz), pitch.confidence, chain.isAboveThreshold, chain.levelDbfs)
+                    smoother.update(mapper.midiOf(pitch.frequencyHz), pitch.confidence, chain.isAboveThreshold, chain.levelDbfs, chain.isSettling)
                 } else {
                     smoother.noReading(chain.sustained, chain.levelDbfs)
                 }
@@ -81,7 +85,7 @@ internal class TunerChain(
                 frames += Frame(
                     position, chain.gateOpen, chain.levelDbfs, pitch.frequencyHz, pitch.confidence, shown,
                     chain.noiseFloorDbfs, chain.snrDb, Clarity.of(pitch.confidence), chain.sustained,
-                    chain.detected.frequencyHz, chain.isLed,
+                    chain.detected.frequencyHz, chain.isLed, chain.isSettling,
                 )
             }
             start = end
