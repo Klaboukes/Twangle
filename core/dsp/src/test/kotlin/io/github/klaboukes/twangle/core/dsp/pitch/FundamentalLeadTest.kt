@@ -50,8 +50,9 @@ internal class FundamentalLeadTest {
 
     @Test
     fun `a string whose partials are sharp of its fundamental reads the fundamental once it rings`() {
-        // The guitar's wound strings and the G, the partials 6 cents sharp, at the phone's two rates.
-        for (rate in listOf(48_000, 44_100)) for (note in listOf(82.41, 110.0, 146.83, 196.0)) {
+        // The guitar's wound strings and the G, the partials 6 cents sharp, at the phone's two rates and
+        // at 16 kHz, where many watch microphones record.
+        for (rate in listOf(48_000, 44_100, 16_000)) for (note in listOf(82.41, 110.0, 146.83, 196.0)) {
             val signal = string(note, partialsSharpCents = 6.0, seconds = 3f, rate = rate)
             val settings = AnalysisSettings.forSampleRate(rate)
             val own = TunerChain(settings, leadWithFundamental = false).run(signal).filter { it.isShown && it.seconds(rate) >= 0.5f }
