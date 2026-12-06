@@ -123,6 +123,7 @@ Rules:
 core/dsp/src/main/kotlin/io/github/klaboukes/twangle/core/dsp/
     pitch/      PitchDetector (interface), PitchResult, YinPitchDetector, UpsamplingPitchDetector,
                 AnalysisSettings, PitchRange, PitchChain (the frame chain every listener shares),
+                FundamentalLead (the fundamental leads the reading once a note rings),
                 LowPassFilter, SignalGate, SustainCheck, FftDifference,
                 Fft, Clarity
     level/      NoiseFloorTracker, ReceptionTracker
