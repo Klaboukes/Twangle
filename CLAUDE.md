@@ -67,7 +67,7 @@ scripts/publish-privacy.sh [--dry-run]  # publish PRIVACY.md and PRIVACY.nl.md a
 scripts/store-graphics.sh [locale…]     # the Play Store's icon and every language's feature graphic, drawn on the phone (committed; docs/store-listing.md)
 scripts/style-screens.sh                # pictures of the tuner in Ink, light and dark, for the owner (~1 min)
 scripts/strum-check.sh [bass]           # plays synthetic strums from the PC's speaker to the phone (strum-and-metronome.md, *Phone check*)
-scripts/record-plucks.sh                # records plucked strings on the phone into core/dsp's test fixtures, the phone guiding the player (~15 min; --test: one 2 s check, no playing; testing.md, *Real recordings*)
+scripts/record-plucks.sh                # records plucked strings on the phone into core/dsp's test fixtures, the phone guiding the player (~15 min; --set <name>: another guitar or phone, a set of its own; --test: one 2 s check, no playing; testing.md, *Real recordings*)
 python -I scripts/launcher-icon.py      # draws the launcher icon, themed icon and watch mark (phone and watch) from the harmonics; edit it, not the drawables (ARCHITECTURE.md, *Name, app ID and icon*)
 python -I scripts/wordmark.py           # traces the name "Twangle" (Comfortaa Bold, spaced) into the vector beside the icon and the website's top-bar SVG; needs fontTools (python -I -m pip install fonttools)
 ```

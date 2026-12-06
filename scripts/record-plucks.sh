@@ -10,11 +10,21 @@
 # guitar-<string>-<pick|finger|pick-noisy>-<n>.wav: 16-bit mono WAV at the rate the tuner records
 # at, with the phone, the input and the rate noted inside (the INFO comment).
 #
+# That folder holds the first session (2026-10-29: the owner's steel-string guitar on the Xiaomi 12X),
+# which the tuner's limits were measured on. Every other guitar or phone is a set of its own, in
+# fixtures/sets/<name>/ (--set), so the sessions sit side by side (testing.md, *More guitars and phones*).
+#
 #   scripts/record-plucks.sh             the whole session: every open string hard with a pick, then
 #                                        softly with a finger (a quiet room), then with a pick in a
 #                                        noisy room (a TV on, people talking)
 #   scripts/record-plucks.sh --test      one 2 s recording, no tap and no playing needed: checks the
 #                                        recorder end to end on the phone, then deletes the file
+#   --set NAME     another guitar or phone: record into fixtures/sets/NAME/ (lower-case words and
+#                  digits with hyphens: steel-s26, nylon-xiaomi, ukulele-xcover). Name the guitar and
+#                  the phone; the same name later carries on with that set
+#   --instrument I guitar (default) or ukulele (G4 C4 E4 A4); a ukulele needs --set
+#   --quiet-only   leave the noisy room out (enough for an extra guitar)
+#   --dry-run      say what would be recorded and where, and stop (no phone needed)
 #   --takes N      plucks per string and way of playing in the quiet room (default 2; noisy room 1)
 #   --seconds S    length of each recording in seconds (default 4)
 #   --redo         record again what is already in the fixtures folder
@@ -38,14 +48,18 @@ LOG=build/ui-tests-core-testing.log
 RUNLOG=build/record-plucks.log
 TEST_PACKAGE=io.github.klaboukes.twangle.core.testing.test
 
-takes=2 noisy_takes=1 seconds=4 redo=0 test=0
+takes=2 noisy_takes=1 seconds=4 redo=0 test=0 set="" instrument=guitar quiet_only=0 dry=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --test) test=1 ;;
         --takes) takes="$2"; shift ;;
         --seconds) seconds="$2"; shift ;;
         --redo) redo=1 ;;
-        -h | --help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --set) set="${2:-}"; shift ;;
+        --instrument) instrument="${2:-}"; shift ;;
+        --quiet-only) quiet_only=1 ;;
+        --dry-run) dry=1 ;;
+        -h | --help) sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown argument: $1 (see --help)" >&2; exit 2 ;;
     esac
     shift
@@ -53,20 +67,55 @@ done
 [[ "$takes" =~ ^[1-9][0-9]?$ ]] || { echo "--takes needs a number from 1 to 99" >&2; exit 2; }
 [[ "$seconds" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "--seconds needs a number" >&2; exit 2; }
 
-# The open strings of a guitar in standard tuning: file name part | what the phone calls it.
-STRINGS=(
-    "E2|6th string, low E (E2)"
-    "A2|5th string, A (A2)"
-    "D3|4th string, D (D3)"
-    "G3|3rd string, G (G3)"
-    "B3|2nd string, B (B3)"
-    "E4|1st string, high E (E4)"
-)
+if [ -n "$set" ]; then
+    [[ "$set" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || {
+        echo "--set needs a name of lower-case words and digits with hyphens, like steel-s26 or nylon-xiaomi" >&2; exit 2; }
+    DEST="$FIXTURES/sets/$set"
+else
+    DEST="$FIXTURES"
+fi
+
+# The open strings in standard tuning, in the order they are strung: file name part | what the phone calls it.
+case "$instrument" in
+    guitar)
+        STRINGS=(
+            "E2|6th string, low E (E2)"
+            "A2|5th string, A (A2)"
+            "D3|4th string, D (D3)"
+            "G3|3rd string, G (G3)"
+            "B3|2nd string, B (B3)"
+            "E4|1st string, high E (E4)"
+        )
+        firmly="hard, with a pick" firmly_noisy="with a pick, in a noisy room"
+        ;;
+    ukulele)
+        [ -n "$set" ] || { echo "A ukulele is a set of its own: add --set <name>, like --set ukulele-xiaomi" >&2; exit 2; }
+        STRINGS=(
+            "G4|4th string, G, the one nearest your face (G4)"
+            "C4|3rd string, C (C4)"
+            "E4|2nd string, E (E4)"
+            "A4|1st string, A (A4)"
+        )
+        # Few play a ukulele with a pick: a thumbnail does as well. The files keep the guitar's names.
+        firmly="firmly, with a pick or your thumbnail" firmly_noisy="firmly, in a noisy room"
+        ;;
+    *) echo "--instrument is guitar or ukulele, not '$instrument'" >&2; exit 2 ;;
+esac
+# A set holds one instrument: its files say which.
+if [ -n "$set" ] && [ $test = 0 ]; then
+    for other in "$DEST"/*.wav; do
+        [ -e "$other" ] || continue
+        case "$(basename "$other")" in
+            "$instrument"-*) ;;
+            *) echo "The set $set holds another instrument already ($(basename "$other")): give this one a name of its own." >&2; exit 2 ;;
+        esac
+    done
+fi
 
 # Whether every take of a group is in the fixtures folder already.
 recorded() {
     local n
-    for ((n = 1; n <= $2; n++)); do [ -f "$FIXTURES/$1-$n.wav" ] || return 1; done
+    for ((n = 1; n <= $2; n++)); do [ -f "$DEST/$1-$n.wav" ] || return 1; done
 }
 
 # The plan for PluckRecorder: name|label|takes|note, separated by ";". The note goes with the first
@@ -75,7 +124,7 @@ plan="" groups=0 files=0
 add_groups() {
     local way="$1" label="$2" count="$3" note="$4" entry name
     for entry in "${STRINGS[@]}"; do
-        name="guitar-${entry%%|*}-$way"
+        name="$instrument-${entry%%|*}-$way"
         if [ $redo = 0 ] && recorded "$name" "$count"; then continue; fi
         plan="$plan${plan:+;}$name|${entry#*|}: $label|$count|$note"
         note=""
@@ -87,26 +136,44 @@ if [ $test = 1 ]; then
     seconds=2
     plan="test-recording|A test recording: no need to play|1|"
     groups=1 files=1
-    use_device phone tablet
-else
-    add_groups pick "hard, with a pick" "$takes" \
-        "A quiet room. Put the phone about 30 cm from the guitar, its bottom edge (the microphone) toward the sound hole."
-    add_groups finger "softly, with a finger" "$takes" "Now softly with a finger, no pick. The phone stays where it is."
-    add_groups pick-noisy "with a pick, in a noisy room" "$noisy_takes" \
-        "Now make the room noisy: a TV or radio on, or people talking. The phone stays where it is."
-    if [ $groups = 0 ]; then
-        echo "Every pluck is in $FIXTURES already. To record them again: --redo."
+    if [ $dry = 1 ]; then
+        echo "Would record one 2 s test recording on the phone, check it arrived and delete it."
         exit 0
     fi
     use_device phone tablet
+else
+    add_groups pick "$firmly" "$takes" \
+        "A quiet room. Put the phone about 30 cm from the $instrument, its bottom edge (the microphone) toward the sound hole."
+    add_groups finger "softly, with a finger" "$takes" "Now softly with the pad of a finger. The phone stays where it is."
+    [ $quiet_only = 1 ] || add_groups pick-noisy "$firmly_noisy" "$noisy_takes" \
+        "Now make the room noisy: a TV or radio on, or people talking. The phone stays where it is."
+    if [ $groups = 0 ]; then
+        echo "Every pluck is in $DEST already. To record them again: --redo."
+        exit 0
+    fi
+    if [ $dry = 1 ]; then
+        echo "Would record $files plucks of $seconds s each, in $groups steps, into $DEST:"
+        tr ';' '\n' <<< "$plan" | awk -F'|' '{ printf "  %s-%s.wav  %s\n", $1, ($3 > 1 ? "1.." $3 : "1"), $2 }'
+        exit 0
+    fi
+    use_device phone tablet
+    # Which phone: a set is one guitar on one phone, and with two phones connected the first one is picked.
+    echo "Recording on the $(device_name "$ANDROID_SERIAL")${set:+, into the set $set}."
+    if [ -n "$set" ] && [ "$(ready_devices | wc -l)" -gt 1 ]; then
+        echo "More than one device is connected. If that is not the phone this set is for, press Ctrl+C,"
+        echo "then pick the phone: export ANDROID_SERIAL=<serial> (docs/devices.md lists them)."
+    fi
+    noisy_line="  - A quiet room first; near the end the phone asks for a noisy one (a TV on, people talking)."
+    [ $quiet_only = 1 ] && noisy_line="  - A quiet room, for the whole session."
     cat <<EOF
 Recording plucked strings for Twangle's tests: $files plucks of $seconds s each, in $groups steps.
 
 Before you start:
-  - Tune the guitar (with Twangle, say), then close Twangle.
-  - Unlock the phone and put it on a table or stand, about 30 cm (a foot) from the guitar,
-    its bottom edge (the microphone) toward the sound hole. Leave it there for the whole session.
-  - A quiet room first; near the end the phone asks for a noisy one (a TV on, people talking).
+  - Tune the $instrument (with Twangle, say), then close Twangle.
+  - Unlock the phone and put it on a table or stand, about 30 cm (a foot) from the $instrument,
+    its bottom edge (the microphone) toward the sound hole (an electric guitar, unplugged: toward
+    the strings over the body). Leave it there for the whole session.
+$noisy_line
 
 How it goes: the phone shows which string and how to play it. Tap its screen when you are ready.
 For each pluck it turns green and says "Pluck now": pluck the open string once and let it ring
@@ -187,18 +254,18 @@ if [ $test = 1 ]; then
     exit $status
 fi
 
-mkdir -p "$FIXTURES"
+mkdir -p "$DEST"
 moved=()
 for wav in "${wavs[@]}"; do
-    mv -f "$wav" "$FIXTURES/" && moved+=("$FIXTURES/$(basename "$wav")")
+    mv -f "$wav" "$DEST/" && moved+=("$DEST/$(basename "$wav")")
 done
-echo "Saved ${#moved[@]} recordings in $FIXTURES:"
+echo "Saved ${#moved[@]} recordings in $DEST:"
 describe "${moved[@]}"
 left=0
 [ $status = 0 ] || left=1
 if [ $left = 1 ]; then
     echo
-    echo "Not every pluck was recorded. Run scripts/record-plucks.sh again to carry on where it stopped."
+    echo "Not every pluck was recorded. Run it again, with the same options, to carry on where it stopped."
 else
     echo
     echo "All done. Tell Claude the recordings are in: it checks them and adds them to the tests."

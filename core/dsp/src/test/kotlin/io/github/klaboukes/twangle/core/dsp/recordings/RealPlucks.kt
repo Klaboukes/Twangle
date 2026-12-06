@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.core.dsp.recordings
 
+import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
@@ -252,16 +253,87 @@ internal object RealPlucks {
         val folder = File(requireNotNull(RealPlucks::class.java.getResource("/fixtures")) { "no fixtures folder on the class path" }.toURI())
         val files = folder.listFiles { file -> file.name.startsWith("guitar-") && file.name.endsWith(".wav") }.orEmpty()
         val plucks = files.map { file ->
-            val match = requireNotNull(NAME.matchEntire(file.name)) { "unexpected fixture name ${file.name}" }
-            val (stringName, touchName, take) = match.destructured
-            val string = requireNotNull(strings.firstOrNull { it.toString() == stringName }) { "$stringName is no open string" }
-            val touch = requireNotNull(Touch.entries.firstOrNull { it.fileName == touchName }) { "unknown touch $touchName" }
-            RealPluck(file.name.removeSuffix(".wav"), string, touch, take.toInt(), WavFile.read(file.inputStream()))
+            val name = requireNotNull(PluckName.of(file.name)) { "unexpected fixture name ${file.name}" }
+            require(name.string in strings) { "${name.string} is no open string" }
+            RealPluck(file.name.removeSuffix(".wav"), name.string, name.touch, name.take, WavFile.read(file.inputStream()))
         }
         return plucks.sortedWith(compareBy({ it.string.midi }, { it.touch }, { it.take }))
     }
+}
 
-    private val NAME = Regex("""guitar-([A-G]#?\d)-(pick|finger|pick-noisy)-(\d+)\.wav""")
+/**
+ * What a recording's file name says, as `scripts/record-plucks.sh` writes it:
+ * `<instrument>-<string>-<pick|finger|pick-noisy>-<take>.wav`.
+ */
+internal class PluckName(val instrument: String, val string: Note, val touch: Touch, val take: Int) {
+    companion object {
+        /** The instruments the script records, with their open strings in the order it asks for them. */
+        val INSTRUMENTS: Map<String, List<Note>> = mapOf(
+            "guitar" to Tunings.STANDARD.strings,
+            "ukulele" to Instruments.UKULELE.tunings.first().strings,
+        )
+
+        /** [fileName] read, or null when it is no recording's name. */
+        fun of(fileName: String): PluckName? {
+            val (instrument, stringName, touchName, take) = NAME.matchEntire(fileName)?.destructured ?: return null
+            val strings = INSTRUMENTS[instrument] ?: return null
+            val string = strings.firstOrNull { it.toString() == stringName } ?: return null
+            val touch = Touch.entries.first { it.fileName == touchName }
+            return PluckName(instrument, string, touch, take.toInt())
+        }
+
+        private val NAME = Regex("""([a-z]+)-([A-G]#?\d)-(pick|finger|pick-noisy)-([1-9]\d?)\.wav""")
+    }
+}
+
+/**
+ * One more recording session beside the first: another guitar, another phone or both
+ * (`scripts/record-plucks.sh --set <name>`), in `src/test/resources/fixtures/sets/<name>/`. The first
+ * session's takes ([RealPlucks]) are what the tuner's limits were measured on; a set is sound the
+ * tuner was never tuned to (docs/architecture/testing.md, *More guitars and phones*).
+ */
+internal class RecordingSet(val name: String, val instrument: String, val plucks: List<RealPluck>) {
+    /** The quiet-room takes, what the strobe's figures are for. */
+    val quietRoom: List<RealPluck> get() = plucks.filter { it.touch.quietRoom }
+
+    /** The phones the recorder noted in the takes ("Xiaomi 2112123AG, Android 13"): one, unless a session was carried on on another. */
+    val phones: List<String> get() = plucks.map { phoneOf(it.wav.comment) }.distinct()
+
+    override fun toString(): String = name
+
+    companion object {
+        /** The phone and Android version in a recording's comment: the part just before "; input", or "" without it. */
+        fun phoneOf(comment: String): String = if ("; input" in comment) comment.substringBefore("; input").substringAfterLast("; ") else ""
+    }
+}
+
+/** Every [RecordingSet] in the fixtures, by name; none until a second session is recorded. */
+internal object RecordingSets {
+
+    val all: List<RecordingSet> by lazy { load() }
+
+    /** A set's folder name: lower-case words and digits with hyphens between, as the script takes it. */
+    val SET_NAME = Regex("""[a-z0-9]+(-[a-z0-9]+)*""")
+
+    private fun load(): List<RecordingSet> {
+        val folder = RealPlucks::class.java.getResource("/fixtures/sets")?.let { File(it.toURI()) } ?: return emptyList()
+        return folder.listFiles { file -> file.isDirectory }.orEmpty().sortedBy { it.name }.map { read(it) }
+    }
+
+    /** The set in [folder], its takes in the order the session asks for them (a ukulele's G before its C). */
+    fun read(folder: File): RecordingSet {
+        require(SET_NAME.matches(folder.name)) { "unexpected set name ${folder.name}" }
+        val names = folder.listFiles().orEmpty().map { file ->
+            file to requireNotNull(PluckName.of(file.name)) { "unexpected name ${file.name} in the set ${folder.name}" }
+        }
+        val instruments = names.map { it.second.instrument }.distinct()
+        require(instruments.size == 1) { "the set ${folder.name} holds ${instruments.size} instruments: $instruments" }
+        val strings = PluckName.INSTRUMENTS.getValue(instruments.single())
+        val plucks = names.map { (file, name) ->
+            RealPluck("${folder.name}/${file.name.removeSuffix(".wav")}", name.string, name.touch, name.take, WavFile.read(file.inputStream()))
+        }
+        return RecordingSet(folder.name, instruments.single(), plucks.sortedWith(compareBy({ strings.indexOf(it.string) }, { it.touch }, { it.take })))
+    }
 }
 
 /** RMS level of [length] samples from [from] in dBFS, as [SignalGate.rmsDbfs] measures it. */
