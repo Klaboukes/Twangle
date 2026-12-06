@@ -487,6 +487,47 @@ class TunerInterpreterTest {
         assertEquals("E♭", nameOf(TunerMode.CHROMATIC, Notation.FLATS))
     }
 
+    @Test
+    fun `a pluck's reading starts after its attack, and the direction with it`() {
+        // E2 20 cents flat. Its attack's frames (`PitchReading.settling`) show nothing; the reading
+        // starts on the first frame after them, and the direction, which waits 0.2 s (ten frames),
+        // has waited through the attack's eight already: it shows on the second frame of the reading.
+        fun firstHintFrame(tuner: TunerInterpreter): Int {
+            val flat = pitched(hz(39.8f))
+            val options = TunerOptions(TunerMode.AUTO, standard)
+            repeat(8) { assertTrue(tuner.interpret(flat.copy(settling = true), options) is TunerUiState.Listening) }
+            for (i in 0 until 20) {
+                val state = tuner.interpret(flat, options).detected()
+                assertEquals(-20f, state.cents, 0.5f)
+                if (state.hint != null) {
+                    assertEquals(TunerHint.TUNE_UP, state.hint)
+                    return i
+                }
+            }
+            error("no hint")
+        }
+        assertEquals(1, firstHintFrame(TunerInterpreter(frameSeconds)))
+        // Without the attack counted the word waits its 0.2 s from the first reading on.
+        assertEquals(9, firstHintFrame(TunerInterpreter(frameSeconds, countAttack = false)))
+    }
+
+    @Test
+    fun `a string plucked again holds its reading and its word through the attack`() {
+        val options = TunerOptions(TunerMode.AUTO, standard)
+        val flat = pitched(hz(39.8f))
+        repeat(40) { interpreter.interpret(flat, options) }
+        // The new attack reads 15 cents sharper for nine frames: nothing moves.
+        repeat(9) {
+            val state = interpreter.interpret(pitched(hz(39.95f)).copy(settling = true), options).detected()
+            assertEquals(-20f, state.cents, 0.5f)
+            assertEquals(TunerHint.TUNE_UP, state.hint)
+        }
+        var state = interpreter.interpret(flat, options).detected()
+        repeat(5) { state = interpreter.interpret(flat, options).detected() }
+        assertEquals(-20f, state.cents, 0.5f)
+        assertEquals(TunerHint.TUNE_UP, state.hint)
+    }
+
     private companion object {
         /** Frames before a new note shows. */
         const val ONSET = PitchSmoother.DEFAULT_ONSET_FRAMES

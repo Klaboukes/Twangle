@@ -27,6 +27,7 @@ class TunerPitchListener(recorder: AudioRecorder) : PitchListener {
             confidence = reading.confidence,
             loudEnough = reading.levelDbfs >= SignalGate.DEFAULT_THRESHOLD_DBFS,
             sustained = reading.sustained,
+            settling = reading.settling,
         )
     }
 }
