@@ -148,7 +148,7 @@ internal class RealPluckTest {
         /**
          * By when the reading stays within [SETTLE_WITHIN_CENTS] of the settled one, per open string
          * and touch: the measured worst of the two takes (2026-12-06, the fundamental leading;
-         * `StrobeCompareReport`'s `theLead`) plus a margin. E2 pick 1.23, finger 1.51; A2 pick 1.79,
+         * `StrobeCompareReport`'s `theLead`) plus a margin. E2 pick 1.23, finger 1.51; A2 pick 1.74,
          * finger 1.11; D3 pick 0.94, finger 0.41; G3 pick 0.54, finger 0.24; B3 pick 0.67, finger
          * 1.02; E4 pick 0.68, finger 0.16. By the detector's own reading (2026-10-29): E2 pick 1.40,
          * finger 1.43; A2 pick 1.60, finger 1.05; D3 pick 0.93, finger 0.20; G3 pick 0.38, finger
