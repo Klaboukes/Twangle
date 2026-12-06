@@ -192,7 +192,7 @@ class FundamentalLead(
 
     /**
      * The reading for a frame the detector read as [detected] (a pitch): the fundamental's where it
-     * leads, else the detector's, moved by the usual offset once the fundamental has led.
+     * leads, else the detector's, moved by the usual offset once that is known.
      * [samples] holds the newest [frameSize] samples, oldest first, the frame's window last;
      * [levelDbfs] is that window's RMS level. The confidence stays the detector's.
      */
