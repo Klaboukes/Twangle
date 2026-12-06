@@ -49,16 +49,22 @@ import kotlin.math.sqrt
  *   [SHARE_FLOOR_DB] of the frame's power, no more than [SHARE_DIP_DB] under its best share so far,
  *   and not growing (a plucked string's fundamental only fades, so one [RISE_DB] louder than within
  *   the last [RISE_FRAMES] pairs is coming out of a beat's dip, where its frequency is anywhere).
- * - Otherwise the **detector's reading** stands: as it is until the look has led once, and from then
- *   on moved by the *usual offset*, where the fundamental sat from the detector's reading over the
- *   last second (each pair by the fundamental's share of the sound, the yardstick's own weighing).
- *   That is the reading where a fundamental beats (a G or B string's two polarisations move it up to
- *   11 cents inside half a second, and its share dips as it does) and while a peg turns.
+ * - Otherwise the **detector's reading** stands, moved by the *usual offset*: where the fundamental
+ *   sat from the detector's reading over the last second of pairs in which it carried (a share of
+ *   at least [SHARE_FLOOR_DB], no more than [USUAL_DIP_DB] under its best; each pair by the
+ *   fundamental's share of the sound, the yardstick's own weighing). Pairs from a beat's dip or a
+ *   dying string teach it nothing, so it stays where it was through them. That is the reading where
+ *   a fundamental beats (a G or B string's two polarisations move it up to 11 cents inside half a
+ *   second, and its share dips as it does) and while a peg turns.
+ * - The offset comes in once the look has led, or, [EARLY_PAIRS] pairs into the pluck, once the
+ *   look is sure and the fundamental carries though it is not still (a fundamental that glides is
+ *   sure long before it is still). Until then the detector's reading stands as it is.
  * - After the detector's reading the look leads again once it is sure and still and sits within
  *   [REJOIN_CENTS] of the usual offset, so not at the far end of a beat.
  *
  * A change between the two readings fades in ([FADE_KEEP] of the step left each frame) instead of
- * stepping; only a note's very first change steps, into the smoother's median.
+ * stepping, and so does the offset where it comes in before the look leads; only a note's very
+ * first change steps when it is the look's, into the smoother's median.
  *
  * **Plucked again.** More than [MAX_MISSED] frames without a pitch are a new pluck of the string (an
  * attack leaves 5 to 7 on the recordings): the look starts over, and the usual offset stays, so
@@ -96,14 +102,18 @@ class FundamentalLead(
     private val windowSum = window.sumOf { it.toDouble() }
     private val hopSeconds = hopSize.toDouble() / sampleRate
 
-    // The last MEMORY_FRAMES pairs, newest at next - 1: cents, power, cents from the detector's reading, the fundamental's share of the sound's power.
+    // The last MEMORY_FRAMES pairs, newest at next - 1: cents, power, the fundamental's level.
     private val pairs = DoubleArray(MEMORY_FRAMES)
     private val powers = DoubleArray(MEMORY_FRAMES)
-    private val offsets = DoubleArray(MEMORY_FRAMES)
-    private val shares = DoubleArray(MEMORY_FRAMES)
     private val levels = DoubleArray(MEMORY_FRAMES)
     private var next = 0
-    private var stored = 0
+
+    // The last MEMORY_FRAMES pairs in which the fundamental carried, for the usual offset: cents from the
+    // detector's reading and the fundamental's share of the sound's power. A ring; their order doesn't matter.
+    private val carriedOffsets = DoubleArray(MEMORY_FRAMES)
+    private val carriedShares = DoubleArray(MEMORY_FRAMES)
+    private var carriedNext = 0
+    private var carried = 0
 
     // The look: its length in pairs, whether it has been sure since it started, its mean and scatter (set by look()).
     private var count = 0
@@ -118,8 +128,9 @@ class FundamentalLead(
     private var skipped = 0
     private var leading = false
 
-    // Whether the fundamental has led this note (the usual offset is known), and this pluck of it.
-    private var hasLed = false
+    // Whether the detector's reading is moved by the usual offset (the fundamental has led this note, or
+    // its look was sure of it while it glided), and whether the fundamental has led this pluck of it.
+    private var corrects = false
     private var ledThisPluck = false
     private var usual = 0.0
 
@@ -137,11 +148,12 @@ class FundamentalLead(
     /** Forgets the note: the next frame starts as a first one. */
     fun reset() {
         next = 0
-        stored = 0
+        carriedNext = 0
+        carried = 0
         lastCents = Double.NaN
         offNote = 0
         missed = 0
-        hasLed = false
+        corrects = false
         usual = 0.0
         pluckedAgain()
     }
@@ -180,7 +192,7 @@ class FundamentalLead(
 
     /**
      * The reading for a frame the detector read as [detected] (a pitch): the fundamental's where it
-     * leads, else the detector's, moved by the usual offset once the fundamental has led.
+     * leads, else the detector's, moved by the usual offset once that is known.
      * [samples] holds the newest [frameSize] samples, oldest first, the frame's window last;
      * [levelDbfs] is that window's RMS level. The confidence stays the detector's.
      */
@@ -212,13 +224,18 @@ class FundamentalLead(
         peakShareDb = maxOf(shareDb, peakShareDb - SHARE_LEAK_DB_PER_SECOND * hopSeconds)
         pairs[next] = pairCents
         powers[next] = pairPower
-        offsets[next] = pairCents - now
-        // A pair far from the detector's reading is not this note's fundamental: nothing for the usual offset.
-        shares[next] = if (abs(pairCents - now) <= MAX_OFFSET_CENTS) 10.0.pow(shareDb / 10) else 0.0
         levels[next] = shareDb + levelDbfs
         next = (next + 1) % MEMORY_FRAMES
-        if (stored < MEMORY_FRAMES) stored++
         if (run < MEMORY_FRAMES) run++
+        // The usual offset learns only where the fundamental carries its part of the sound; a pair far
+        // from the detector's reading is not this note's fundamental.
+        if (abs(pairCents - now) <= MAX_OFFSET_CENTS && shareDb >= SHARE_FLOOR_DB && shareDb >= peakShareDb - USUAL_DIP_DB) {
+            carriedOffsets[carriedNext] = pairCents - now
+            carriedShares[carriedNext] = 10.0.pow(shareDb / 10)
+            carriedNext = (carriedNext + 1) % MEMORY_FRAMES
+            if (carried < MEMORY_FRAMES) carried++
+            updateUsual()
+        }
         if (count < LOOK_FRAMES) count++
 
         look(count)
@@ -242,24 +259,33 @@ class FundamentalLead(
         val sure = count >= MIN_PAIRS && scatter <= (if (trusted) TRUSTED_CENTS else sureCents)
         if (sure) trusted = true
         val offset = mean - now
-        updateUsual()
         val carries = shareDb >= SHARE_FLOOR_DB && shareDb >= peakShareDb - SHARE_DIP_DB && !rises()
         val leads = sure && still && carries && abs(offset) <= MAX_OFFSET_CENTS &&
             // Back from the detector's reading only where the fundamental usually sits: not at the far end of a beat.
             (leading || !ledThisPluck || abs(offset - usual) <= REJOIN_CENTS)
-        if (!leads) return detectors(detected, cents, now)
-        if (hasLed && !leading && !lastCalm.isNaN()) fade = lastCalm - mean
+        if (!leads) {
+            // All it takes to lead but stillness, a quarter of a second into the pluck: the offset may come in.
+            val offsetKnown = sure && carries && run >= EARLY_PAIRS && carried > 0 && abs(offset) <= MAX_OFFSET_CENTS
+            return detectors(detected, cents, now, offsetKnown)
+        }
+        if (corrects && !leading && !lastCalm.isNaN()) fade = lastCalm - mean
         leading = true
         isLeading = true
-        hasLed = true
+        corrects = true
         ledThisPluck = true
         return faded(mean, mean, detected)
     }
 
-    // The detector's reading: as it is until the fundamental has led, then moved by the usual offset.
-    private fun detectors(detected: PitchResult, cents: Double, now: Double): PitchResult {
+    // The detector's reading: as it is until the fundamental has led or its offset is known ([offsetKnown]), then moved by the usual offset.
+    private fun detectors(detected: PitchResult, cents: Double, now: Double, offsetKnown: Boolean = false): PitchResult {
         isLeading = false
-        if (!hasLed) return detected
+        if (!corrects) {
+            if (!offsetKnown) return detected
+            // The look is sure of the fundamental but can't lead while it glides: the offset comes
+            // in, fading, from the detector's own reading.
+            corrects = true
+            fade = -usual
+        }
         if (leading) fade = lastCalm - (now + usual)
         leading = false
         return faded(cents + usual, now + usual, detected)
@@ -363,14 +389,13 @@ class FundamentalLead(
         return levels[newest] - lowest > RISE_DB
     }
 
-    // Where the fundamental sat from the detector's reading over the last second, each pair by its share of the sound.
+    // Where the fundamental sat from the detector's reading over the last second of pairs in which it carried, each by its share of the sound.
     private fun updateUsual() {
         var sumShare = 0.0
         var sum = 0.0
-        for (k in 1..stored) {
-            val i = (next - k + MEMORY_FRAMES) % MEMORY_FRAMES
-            sumShare += shares[i]
-            sum += shares[i] * offsets[i]
+        for (i in 0 until carried) {
+            sumShare += carriedShares[i]
+            sum += carriedShares[i] * carriedOffsets[i]
         }
         if (sumShare > 0.0) usual = sum / sumShare
     }
@@ -385,8 +410,31 @@ class FundamentalLead(
         /** The shortest look that can lead, 0.13 s. */
         const val MIN_PAIRS = 6
 
-        /** The memory for the usual offset: one second. */
+        /** The memory for the usual offset: one second of pairs. */
         const val MEMORY_FRAMES = 47
+
+        /**
+         * The usual offset learns from pairs whose share is no more than this under the best so far.
+         * Wider than [SHARE_DIP_DB], so it keeps learning where the look just stops leading, and
+         * narrow enough to stay out of a beat's dip and a dying string, where a pair is anywhere:
+         * with every pair counted, the offset moved half a cent in a D string's last third of a second.
+         * Its price: a beat's pairs near its top alone lie a little to the weaker line's side of the
+         * two lines' power-weighted mean, which a strobe shows (a G beating 1 Hz, the upper line at
+         * half the lower: 0.87 cents from the strobe's figure at most, 0.77 with every pair counted).
+         */
+        const val USUAL_DIP_DB = 4.0
+
+        /**
+         * This many pairs into a pluck (a quarter of a second after the first pair), a look that is
+         * sure of a fundamental that carries moves the detector's reading by the usual offset already,
+         * though it is not still and so cannot lead. On a finger-plucked B the fundamental glided 5
+         * cents a second for a second: never still, so the first lead came 1.07 s after the pluck
+         * and stepped 1.5 cents. Sure and carrying, not merely sure once: where a fundamental beats
+         * (with its own other plane, with mains hum 4 Hz from it) a look is sure for a moment in the
+         * beat's calm part, and the offset of that moment is not the note's (a G beating 1 Hz read
+         * 2.8 cents from a strobe's figure with it, 0.9 without).
+         */
+        const val EARLY_PAIRS = 12
 
         /** A note's first pairs are the attack's: passed by. */
         const val SKIP_PAIRS = 3

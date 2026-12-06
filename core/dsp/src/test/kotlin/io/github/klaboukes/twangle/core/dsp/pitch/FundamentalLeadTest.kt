@@ -160,12 +160,13 @@ internal class FundamentalLeadTest {
         // rises, and a look that started there would lead 2.9 cents flat: a plucked string's fundamental
         // only fades, so a rising one leads nothing (RISE_DB).
         val lower = 196.0
+        fun meanOf(apart: Double) = (lower + 0.25 * (lower + apart)) / 1.25
+        val mean = meanOf(1.0)
         val upper = lower + 1.0
-        val mean = (lower + 0.25 * upper) / 1.25
         // Partials 2 and 3 steady, so the detector's own reading hardly moves: the lead must not add much.
-        val steady = FloatArray(4 * RATE) { n ->
+        fun steady(apart: Double) = FloatArray(5 * RATE) { n ->
             val t = n.toDouble() / RATE
-            (0.1 * sin(2 * PI * lower * t) + 0.05 * sin(2 * PI * upper * t + 0.7) + 0.2 * sin(2 * PI * 2 * mean * t) + 0.14 * sin(2 * PI * 3 * mean * t)).toFloat()
+            (0.1 * sin(2 * PI * lower * t) + 0.05 * sin(2 * PI * (lower + apart) * t + 0.7) + 0.2 * sin(2 * PI * 2 * meanOf(apart) * t) + 0.14 * sin(2 * PI * 3 * meanOf(apart) * t)).toFloat()
         }
         // Every partial two lines, as a string's two planes of vibration give: the detector's own reading swings 5 cents.
         val both = FloatArray(4 * RATE) { n ->
@@ -174,12 +175,58 @@ internal class FundamentalLeadTest {
             for ((k, level) in listOf(1 to 0.1, 2 to 0.2, 3 to 0.14)) sum += level * sin(2 * PI * k * lower * t) + 0.5 * level * sin(2 * PI * k * upper * t + 0.7 * k)
             sum.toFloat()
         }
-        fun furthest(signal: FloatArray, lead: Boolean): Double =
-            TunerChain(leadWithFundamental = lead).run(signal).filter { it.isShown && it.seconds() >= 0.5f }.maxOf { abs(cents(it.shownHz, mean)) }
-        // Measured 0.77 cents from the strobe's at most, the detector's own 0.14.
-        assertTrue("partials steady: the reading strays ${furthest(steady, true)} cents from the strobe's", furthest(steady, true) <= 1.0)
+        fun furthest(signal: FloatArray, lead: Boolean, strobe: Double = mean): Double =
+            TunerChain(leadWithFundamental = lead).run(signal).filter { it.isShown && it.seconds() >= 0.5f }.maxOf { abs(cents(it.shownHz, strobe)) }
+        // The lines 1, 1.3, 1.6 and 2.2 Hz apart. Measured 0.87, 0.78, 1.09 and 1.34 cents from the
+        // strobe's at most (the detector's own 0.14 to 0.28: its partials are steady here). The usual
+        // offset learns from the pairs near a beat's top alone (USUAL_DIP_DB), which lie 0.4 to 0.8
+        // cents to the weaker line's side of the strobe's figure. With every pair counted, as until
+        // 2026-12-06, the reading swung through the beat instead where a second does not hold a whole
+        // number of beats: 0.77, 1.02, 1.21 and 1.47 from the strobe's, and half as calm at 1.3 Hz.
+        for ((apart, limit) in listOf(1.0 to 1.0, 1.3 to 1.0, 1.6 to 1.2, 2.2 to 1.5)) {
+            val strays = furthest(steady(apart), true, meanOf(apart))
+            assertTrue("partials steady, the lines $apart Hz apart: the reading strays $strays cents from the strobe's", strays <= limit)
+        }
         // Measured 4.21, the detector's own 4.38: no worse than it was.
         assertTrue("every partial beating: the reading strays ${furthest(both, true)} cents, the detector's own ${furthest(both, false)}", furthest(both, true) <= furthest(both, false))
+    }
+
+    @Test
+    fun `a fundamental that glides gets its offset before the look can lead`() {
+        // A D string whose fundamental swells for its first half second (a rising fundamental leads
+        // nothing, RISE_DB) and whose pitch falls 10 cents a second for a second and a half: by the
+        // time it could lead, the look is half a second long, sure of the fundamental, and never
+        // still. The owner's finger-plucked B did that, and read the detector's own for its first
+        // 1.07 s. Now the usual offset comes in once the look is sure and the fundamental carries,
+        // here from 0.62 s, and the look leads from 1.75 s. Measured against the fundamental at the
+        // window's middle: 0.89 cents sharp at 0.98 s and 0.55 at 1.4 s, of which the smoother's lag
+        // on the glide is 0.75 (the detector's own reads 6.75 sharp of a fundamental 6 flat of its
+        // partials); until 2026-12-06 the reading was the detector's own until the glide ended.
+        val note = 146.83
+        val levels = TestSignals.WEAK_FUNDAMENTAL_HARMONICS
+        fun glided(t: Double) = 10.0 * maxOf(0.0, 1.5 - t)
+        var phase = 0.0
+        val signal = FloatArray(3 * RATE) { n ->
+            val t = n.toDouble() / RATE
+            phase += 2 * PI * note * 2.0.pow(glided(t) / 1200) / RATE
+            var sum = levels[0] * (1 - 0.7 * exp(-t / 0.2)) * sin(phase)
+            for (k in 2..levels.size) sum += levels[k - 1] * exp(-t * (k - 1) / 4.0) * sin(k * phase * 2.0.pow(6.0 / 1200))
+            (0.15 * sum).toFloat()
+        }
+        val own = TunerChain(leadWithFundamental = false).run(signal)
+        val led = TunerChain().run(signal)
+        for ((a, b) in own.zip(led)) {
+            if (!b.isShown) continue
+            val t = b.seconds().toDouble()
+            val fundamental = note * 2.0.pow(glided(t - 2048.0 / RATE) / 1200)
+            if (t < 1.5) assertFalse("$t s: the look led while the fundamental glided", b.led)
+            if (t in 0.98..1.5) {
+                assertTrue("$t s: the detector's own reading is ${cents(a.shownHz, fundamental)} cents sharp", cents(a.shownHz, fundamental) > 5.0)
+                assertTrue("$t s: ${cents(b.shownHz, fundamental)} cents from the gliding fundamental", abs(cents(b.shownHz, fundamental)) <= 1.0)
+            }
+            if (t >= 1.7) assertEquals("$t s, the glide over", 0.0, cents(b.shownHz, note), 0.5)
+        }
+        assertTrue("the look never led", led.any { it.led })
     }
 
     @Test
