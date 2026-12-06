@@ -1,6 +1,6 @@
 <!--
 title: Help · Twangle
-description: Short answers to what players run into with Twangle: the microphone, tuning a sax, a voice or anything else that plays a note, a reading that won't settle, a low string an octave off, the metronome stopping, the watch, and how to start Twangle afresh.
+description: Short answers to what players run into with Twangle: the microphone, tuning a sax, a voice or anything else that plays a note, a reading that won't settle, another tuner that disagrees, a low string an octave off, the metronome stopping, the watch, and how to start Twangle afresh.
 nav: help
 -->
   <div class="help">
@@ -58,6 +58,16 @@ nav: help
     <details>
       <summary>Twangle shows the wrong string</summary>
       <p id="wrong-string">Check that the instrument and tuning in the name at the top of the tuner match yours. If a string is far out of tune, Twangle may take it for its neighbour: tap the string you are tuning, and Twangle says <i>Play the A2 string</i> and listens only for that one. Tap it again to let Twangle choose.</p>
+    </details>
+    <details>
+      <summary>Twangle and my other tuner don't agree</summary>
+      <p id="other-tuner">A few cents between two tuners is common, and most of it is the string. After a pluck a string starts a few cents sharp and settles while it rings, so two tuners that look at different moments show different numbers. Pluck gently, let the string ring for a second, and read both then.</p>
+      <ul>
+        <li>Twangle hears through the phone's microphone. A clip-on tuner or one on a cable hears only the instrument, which is easier in a noisy room. Hold the phone close and keep the room quiet.</li>
+        <li><i>In tune</i> means within 2 cents in Twangle (within 5 with <i>Settings → Relaxed tuning</i>). Another tuner may be stricter or looser, so one can say in tune where the other doesn't. Compare the cents, not the word.</li>
+        <li>Check that both are set to the same reference pitch (A4, 440 Hz unless you changed it).</li>
+      </ul>
+      <p>What has been measured: on recordings of one steel-string guitar through one phone, Twangle's reading stayed within 2 cents of a strobe tuner simulated on the same recordings, from half a second after the pluck. <a href="tuner.html">The tuner's page</a> says how, under <i>For the curious</i>. Other guitars and phones are still to be measured, so if yours are further apart than that, write to <a href="mailto:twangle.tuner@proton.me">twangle.tuner@proton.me</a> with your phone, your instrument and the string.</p>
     </details>
     <details>
       <summary>My band or orchestra tunes to 442 Hz</summary>

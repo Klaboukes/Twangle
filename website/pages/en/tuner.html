@@ -50,7 +50,9 @@ group: tuning
       <details class="curious">
         <summary>For the curious: how Twangle hears a note</summary>
         <p>A plucked string repeats the same wave many times a second. About 47 times a second, Twangle takes the latest sound from the microphone (the last 85 milliseconds, twice that for low strings such as a bass's) and looks for how long it takes the wave to repeat, with the YIN method of Alain de Cheveigné and Hideki Kawahara (2002). That time gives the frequency, and the frequency gives the note and how many cents it is off. Twangle's own tests hold it to within one cent on test tones.</p>
-        <p>A new note shows once a few readings agree, and the reading is smoothed so it doesn't jitter, without lagging behind your peg.</p>
+        <p>A real string is less tidy than a test tone. Its overtones ring a little sharp of the string's own note, and through a phone's small microphone a low string's overtones are louder than that note. So once the string rings, Twangle reads the string's own note, its lowest tone, over the last half second; a strobe tuner goes by that tone too. A pluck also starts rough and sharp, so the needle waits just under a quarter of a second for that to pass before it shows the note.</p>
+        <p>How close is that? Measured on recordings of one steel-string guitar through one phone, 24 plucks in a quiet room, against a strobe tuner simulated on the same recordings: from half a second after the pluck, Twangle's reading stayed within 2 cents of the strobe's on every one. Other guitars and phones are still to be measured.</p>
+        <p>The string itself moves too: after a pluck it starts a few cents sharp and settles while it rings, and the needle goes with it. So let the string ring a moment before you go by the reading. The reading is smoothed so it doesn't jitter, without lagging behind your peg.</p>
       </details>
       <details class="curious">
         <summary>For the curious: why Twangle asks for the unprocessed microphone</summary>
