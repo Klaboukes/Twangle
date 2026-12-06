@@ -1,0 +1,280 @@
+package io.github.klaboukes.twangle.core.dsp.pitch
+
+import io.github.klaboukes.twangle.core.dsp.allocatedBytes
+import io.github.klaboukes.twangle.core.dsp.testsignals.TestSignals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.log2
+import kotlin.math.pow
+import kotlin.math.sin
+
+/**
+ * A wound string as a phone hears it, plucked at sample 0: the fundamental at [fundamentalHz] and
+ * weaker than partials 2 and 3 ([TestSignals.WEAK_FUNDAMENTAL_HARMONICS]), every partial above it
+ * [partialsSharpCents] sharp of a whole multiple of it (on the owner's low E the body pulls partial 1
+ * some 5 to 8 cents under where partials 2 and up point), dying away as [TestSignals.pluck] does.
+ */
+internal fun flatFundamentalString(fundamentalHz: Double, partialsSharpCents: Double, seconds: Float, rate: Int = TestSignals.SAMPLE_RATE, decaySeconds: Double = 2.0): FloatArray {
+    val sharp = 2.0.pow(partialsSharpCents / 1200)
+    val levels = TestSignals.WEAK_FUNDAMENTAL_HARMONICS
+    return FloatArray((seconds * rate).toInt()) { n ->
+        val t = n.toDouble() / rate
+        var sum = 0.0
+        for (k in 1..levels.size) {
+            val hz = if (k == 1) fundamentalHz else k * fundamentalHz * sharp
+            if (hz < rate / 2.0) sum += levels[k - 1] * exp(-t * (1 + (k - 1) / 2.0) / decaySeconds) * sin(2 * PI * hz * t)
+        }
+        (0.15 * sum).toFloat()
+    }
+}
+
+/**
+ * [FundamentalLead] through the tuner's whole chain ([TunerChain]), on synthetic strings whose
+ * fundamental is known: where the fundamental can be read it is the reading, within a cent, and
+ * where it cannot (it beats, the pitch moves, noise, a headset that cuts it off) the reading is no
+ * worse than the detector's own. The real strings are `StrobeYardstickTest`'s.
+ */
+internal class FundamentalLeadTest {
+
+    private fun cents(hz: Float, of: Double): Double = 1200 * log2(hz / of)
+
+    private fun string(fundamentalHz: Double, partialsSharpCents: Double, seconds: Float, rate: Int = RATE): FloatArray =
+        flatFundamentalString(fundamentalHz, partialsSharpCents, seconds, rate)
+
+    private fun TunerChain.Frame.seconds(rate: Int = RATE): Float = endSample / rate.toFloat()
+
+    @Test
+    fun `a string whose partials are sharp of its fundamental reads the fundamental once it rings`() {
+        // The guitar's wound strings and the G, the partials 6 cents sharp, at the phone's two rates and
+        // at 16 kHz, where many watch microphones record.
+        for (rate in listOf(48_000, 44_100, 16_000)) for (note in listOf(82.41, 110.0, 146.83, 196.0)) {
+            val signal = string(note, partialsSharpCents = 6.0, seconds = 3f, rate = rate)
+            val settings = AnalysisSettings.forSampleRate(rate)
+            val own = TunerChain(settings, leadWithFundamental = false).run(signal).filter { it.isShown && it.seconds(rate) >= 0.5f }
+            val led = TunerChain(settings).run(signal).filter { it.isShown && it.seconds(rate) >= 0.5f }
+            // Without the lead the reading sits with the partials: what the lead is for.
+            assertTrue("$note Hz at $rate Hz: the detector's own reading is ${own.minOf { cents(it.shownHz, note) }} cents sharp at least", own.all { cents(it.shownHz, note) > 2.0 })
+            for (frame in led) {
+                assertTrue("$note Hz at $rate Hz, ${frame.seconds(rate)} s: ${cents(frame.shownHz, note)} cents from the fundamental", abs(cents(frame.shownHz, note)) <= 1.0)
+            }
+            assertTrue("$note Hz at $rate Hz: led on ${led.count { it.led }} of ${led.size} frames", led.count { it.led } >= led.size * 9 / 10)
+        }
+    }
+
+    @Test
+    fun `the low range's strings read their fundamental too`() {
+        // A 5-string bass's low B, the bass's E and A, the cello's C, through the low range's long window,
+        // whose first frame comes 0.17 s in. The low B leads later: its 2nd partial, 10 dB louder, lies
+        // 5.3 bins of the window from it, and what leaks of it scatters each pair by up to 4 cents (a
+        // cent is 0.018 Hz there) until it has died down a little; their mean it leaves alone.
+        val settings = AnalysisSettings.forSampleRate(RATE, PitchRange.LOW)
+        for ((note, from) in listOf(30.87 to 1.1f, 41.2 to 0.6f, 55.0 to 0.6f, 65.41 to 0.6f)) {
+            val signal = string(note, partialsSharpCents = 6.0, seconds = 3f)
+            val led = TunerChain(settings).run(signal).filter { it.isShown && it.seconds() >= from }
+            for (frame in led) {
+                assertTrue("$note Hz, ${frame.seconds()} s: ${cents(frame.shownHz, note)} cents from the fundamental", abs(cents(frame.shownHz, note)) <= 1.0)
+            }
+            assertTrue("$note Hz: led on ${led.count { it.led }} of ${led.size} frames", led.count { it.led } >= led.size * 9 / 10)
+        }
+    }
+
+    @Test
+    fun `a string in tune with its partials reads as it did`() {
+        // Nothing to correct: the lead changes nothing a player could see.
+        for (note in listOf(82.41, 196.0, 329.63, 659.26)) {
+            val signal = TestSignals.pluck(note.toFloat(), length = 2 * RATE, decaySeconds = 2.0)
+            val own = TunerChain(leadWithFundamental = false).run(signal)
+            val led = TunerChain().run(signal)
+            for ((a, b) in own.zip(led)) {
+                assertEquals(a.isShown, b.isShown)
+                if (a.isShown) assertTrue("$note Hz, ${a.seconds()} s: ${cents(b.shownHz, a.shownHz.toDouble())} cents apart", abs(cents(b.shownHz, a.shownHz.toDouble())) <= 0.3)
+            }
+        }
+    }
+
+    @Test
+    fun `a string plucked again starts on the corrected reading`() {
+        val note = 82.41
+        val once = string(note, partialsSharpCents = 6.0, seconds = 1.5f)
+        val frames = TunerChain().run(once + once)
+        val first = frames.first { it.isShown }
+        val again = frames.first { it.isShown && it.seconds() >= 1.5f + first.seconds() - 0.03f }
+        // The first pluck's first reading is the detector's own, the second pluck's already the fundamental's.
+        assertTrue("the first pluck's first reading is ${cents(first.shownHz, note)} cents sharp", cents(first.shownHz, note) > 3.0)
+        for (frame in frames.filter { it.isShown && it.endSample >= again.endSample }) {
+            assertTrue("plucked again, ${frame.seconds()} s: ${cents(frame.shownHz, note)} cents from the fundamental", abs(cents(frame.shownHz, note)) <= 1.5)
+        }
+    }
+
+    @Test
+    fun `another note starts without the last one's offset`() {
+        val a = string(110.0, partialsSharpCents = 6.0, seconds = 1.5f)
+        val d = TestSignals.pluck(146.83f, length = 2 * RATE, decaySeconds = 2.0)
+        val frames = TunerChain().run(a + d).filter { it.endSample > a.size + 4096 && it.rawHz > 0f }
+        assertTrue(frames.size > 60)
+        for (frame in frames) {
+            assertTrue("the D after the A, ${frame.seconds()} s: ${cents(frame.rawHz, 146.83)} cents off", abs(cents(frame.rawHz, 146.83f.toDouble())) <= 1.0)
+        }
+    }
+
+    @Test
+    fun `a peg being turned is followed, not held back by the look`() {
+        // A string rising 10 and 30 cents a second to 20 cents sharp, then held. Half a second of
+        // pairs would lag 2.5 and 7.5 cents: the look stops leading once its newest pairs leave its
+        // mean. Held against the detector's own reading, which has the smoother's lag too. Measured:
+        // 1.3 and 1.8 cents behind at most, in the turn's first half second, and 0.4 and 0.9 ahead
+        // after it (the usual offset has learnt the smoother's lag), for a third of a second.
+        val note = 110.0
+        val levels = TestSignals.WEAK_FUNDAMENTAL_HARMONICS
+        for ((speed, behind, ahead) in listOf(Triple(10.0, 1.5, 0.6), Triple(30.0, 2.0, 1.1))) {
+            var phase = 0.0
+            val signal = FloatArray(4 * RATE) { n ->
+                val hz = note * 2.0.pow(minOf(20.0, speed * n / RATE) / 1200)
+                phase += 2 * PI * hz / RATE
+                var sum = 0.0
+                for (k in 1..levels.size) sum += levels[k - 1] * sin(k * phase)
+                (0.15 * sum).toFloat()
+            }
+            val own = TunerChain(leadWithFundamental = false).run(signal)
+            val led = TunerChain().run(signal)
+            val held = (20.0 / speed + 0.6).toFloat()
+            for ((a, b) in own.zip(led)) {
+                if (!b.isShown) continue
+                val apart = cents(b.shownHz, a.shownHz.toDouble())
+                assertTrue("$speed cents a second, ${b.seconds()} s: $apart cents from the detector's own reading", apart >= -behind && apart <= ahead)
+                if (b.seconds() >= held) assertEquals("$speed cents a second, held, ${b.seconds()} s", 20.0, cents(b.shownHz, note), 0.5)
+            }
+        }
+    }
+
+    @Test
+    fun `where the fundamental beats the reading does not follow it into the dip`() {
+        // A G string's fundamental as two lines 1 Hz (9 cents) apart, the upper at half the lower: every
+        // second its level dips 9.5 dB and its frequency swings 5 cents under the lower line's and back.
+        // A strobe shows the lines' power-weighted mean. Out of the first dip the fundamental's level
+        // rises, and a look that started there would lead 2.9 cents flat: a plucked string's fundamental
+        // only fades, so a rising one leads nothing (RISE_DB).
+        val lower = 196.0
+        val upper = lower + 1.0
+        val mean = (lower + 0.25 * upper) / 1.25
+        // Partials 2 and 3 steady, so the detector's own reading hardly moves: the lead must not add much.
+        val steady = FloatArray(4 * RATE) { n ->
+            val t = n.toDouble() / RATE
+            (0.1 * sin(2 * PI * lower * t) + 0.05 * sin(2 * PI * upper * t + 0.7) + 0.2 * sin(2 * PI * 2 * mean * t) + 0.14 * sin(2 * PI * 3 * mean * t)).toFloat()
+        }
+        // Every partial two lines, as a string's two planes of vibration give: the detector's own reading swings 5 cents.
+        val both = FloatArray(4 * RATE) { n ->
+            val t = n.toDouble() / RATE
+            var sum = 0.0
+            for ((k, level) in listOf(1 to 0.1, 2 to 0.2, 3 to 0.14)) sum += level * sin(2 * PI * k * lower * t) + 0.5 * level * sin(2 * PI * k * upper * t + 0.7 * k)
+            sum.toFloat()
+        }
+        fun furthest(signal: FloatArray, lead: Boolean): Double =
+            TunerChain(leadWithFundamental = lead).run(signal).filter { it.isShown && it.seconds() >= 0.5f }.maxOf { abs(cents(it.shownHz, mean)) }
+        // Measured 0.77 cents from the strobe's at most, the detector's own 0.14.
+        assertTrue("partials steady: the reading strays ${furthest(steady, true)} cents from the strobe's", furthest(steady, true) <= 1.0)
+        // Measured 4.21, the detector's own 4.38: no worse than it was.
+        assertTrue("every partial beating: the reading strays ${furthest(both, true)} cents, the detector's own ${furthest(both, false)}", furthest(both, true) <= furthest(both, false))
+    }
+
+    @Test
+    fun `a note in white noise reads as it did, whatever the noise`() {
+        // EdgeCaseTest's notes in noise with other seeds than its own: its limits, 2 cents at 6 dB and 1 at 10.
+        for ((snr, limit) in listOf(6f to 2.0, 10f to 1.0)) for (seed in 1L..4L) for (note in listOf(73.42f, 82.41f, 110f, 196f)) {
+            val signal = TestSignals.withNoise(TestSignals.weakFundamental(note, length = 3 * RATE), snr, seed = seed)
+            for (frame in TunerChain().run(signal).filter { it.isShown && it.seconds() >= 0.5f }) {
+                assertTrue("$note Hz at $snr dB, seed $seed, ${frame.seconds()} s: ${cents(frame.shownHz, note.toDouble())} cents off", abs(cents(frame.shownHz, note.toDouble())) <= limit)
+            }
+        }
+    }
+
+    @Test
+    fun `a note without its fundamental leads nothing`() {
+        // What a small speaker or a headset's band leaves of a low A: partials 2 to 8 and the room.
+        val signal = TestSignals.withNoise(TestSignals.harmonics(110f, floatArrayOf(0f, 1f, 0.7f, 0.5f, 0.4f, 0.3f, 0.2f, 0.1f), length = 3 * RATE), 30f, seed = 3)
+        val frames = TunerChain().run(signal).filter { it.rawHz > 0f }
+        assertTrue(frames.size > 100)
+        for (frame in frames) {
+            assertFalse("${frame.seconds()} s: led", frame.led)
+            assertEquals("${frame.seconds()} s", frame.detectedHz, frame.rawHz)
+            assertEquals("${frame.seconds()} s", 0.0, cents(frame.rawHz, 110.0), 1.0)
+        }
+    }
+
+    @Test
+    fun `a few frames without a pitch are a new pluck, half a second of them ends the note`() {
+        val lead = FundamentalLead(RATE, 4096, 1024)
+        assertEquals(5120, lead.frameSize)
+        val note = 110.0
+        val signal = string(note, partialsSharpCents = 6.0, seconds = 2f)
+        val detected = PitchResult.of((note * 2.0.pow(5.0 / 1200)).toFloat(), 0.9f)
+        val frame = FloatArray(lead.frameSize)
+        fun feed(from: Int, frames: Int): PitchResult {
+            var last = PitchResult.NONE
+            for (i in 0 until frames) {
+                signal.copyInto(frame, 0, from + i * 1024, from + i * 1024 + lead.frameSize)
+                last = lead.lead(frame, detected, SignalGate.rmsDbfs(frame.copyOfRange(1024, frame.size)))
+            }
+            return last
+        }
+        // Told 5 cents sharp of the fundamental, the lead finds it; until then the reading is the detector's.
+        assertEquals(detected, feed(4800, 1))
+        val led = feed(5824, 40)
+        assertTrue(lead.isLeading)
+        assertEquals(0.0, cents(led.frequencyHz, note), 0.3)
+        assertEquals(0.9f, led.confidence)
+        // A buzz, a few frames without a pitch: the note goes on.
+        repeat(FundamentalLead.MAX_MISSED) { lead.noPitch() }
+        assertFalse(lead.isLeading)
+        assertEquals(0.0, cents(feed(48_000, 1).frequencyHz, note), 0.5)
+        assertTrue(lead.isLeading)
+        // More of them, as a new pluck's attack gives: the look starts over, and until it is sure
+        // the detector's reading is moved by the offset the last pluck found.
+        repeat(FundamentalLead.MAX_MISSED + 1) { lead.noPitch() }
+        assertEquals(0.0, cents(feed(48_000, 1).frequencyHz, note), 0.5)
+        assertFalse(lead.isLeading)
+        feed(49_024, 20)
+        assertTrue(lead.isLeading)
+        // Half a second of them: the note is over, and the next reading is the detector's own again.
+        repeat(FundamentalLead.MAX_PAUSE + 1) { lead.noPitch() }
+        assertEquals(detected, feed(48_000, 1))
+        assertFalse(lead.isLeading)
+        feed(49_024, 20)
+        assertTrue(lead.isLeading)
+        lead.reset()
+        assertFalse(lead.isLeading)
+        assertEquals(detected, feed(48_000, 1))
+        assertEquals(PitchResult.NONE, lead.lead(frame, PitchResult.NONE, -20f))
+    }
+
+    @Test
+    fun `leading allocates nothing`() {
+        val lead = FundamentalLead(RATE, 4096, 1024)
+        val signal = string(110.0, partialsSharpCents = 6.0, seconds = 2f)
+        val frame = FloatArray(lead.frameSize)
+        var hz = 0f
+        fun run() {
+            lead.reset()
+            var from = 0
+            while (from + lead.frameSize <= signal.size) {
+                signal.copyInto(frame, 0, from, from + lead.frameSize)
+                // Every tenth frame without a pitch, every seventh another note: all of its paths.
+                val frames = from / 1024
+                if (frames % 10 == 9) lead.noPitch() else hz += lead.lead(frame, PitchResult.of(if (frames % 7 == 6) 165f else 110.3f, 0.9f), -20f).frequencyHz
+                from += 1024
+            }
+        }
+        repeat(3) { run() }
+        assertEquals(0L, allocatedBytes { run() })
+        assertTrue(hz > 0f)
+    }
+
+    private companion object {
+        const val RATE = TestSignals.SAMPLE_RATE
+    }
+}

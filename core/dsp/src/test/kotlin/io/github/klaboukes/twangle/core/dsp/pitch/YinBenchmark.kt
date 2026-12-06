@@ -100,9 +100,10 @@ class YinBenchmark {
     @Test
     fun `the shared frame chain takes under 2 ms per hop in either range`() {
         // PitchChain as the phone's tuner, Ear training and the watch run it: one hop pushed, one frame analysed.
+        // Without the fundamental's lead too (Phase 97), to see what it costs.
         val stream = TestSignals.withNoise(TestSignals.pluck(41.2f, 48_000, decaySeconds = 2.0), snrDb = 30f)
-        for (range in PitchRange.entries) {
-            val chain = PitchChain(48_000).also { it.range = range }
+        for (range in PitchRange.entries) for (lead in listOf(true, false)) {
+            val chain = PitchChain(48_000, leadWithFundamental = lead).also { it.range = range }
             val hop = FrameAssembler.DEFAULT_HOP_SIZE
             var pos = 0
             val stats = time {
@@ -111,7 +112,7 @@ class YinBenchmark {
                 pos += hop
                 chain.analyse() && chain.pitch.isPitched
             }
-            report("PitchChain hop, $range", stats)
+            report("PitchChain hop, $range" + if (lead) "" else ", without the fundamental's lead", stats)
             assertTrue("median ${stats.medianMs} ms", stats.medianMs < BUDGET_MS)
         }
     }

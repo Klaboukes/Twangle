@@ -239,6 +239,8 @@ class LowPitchRangeTest {
         // 200 Hz notches) read up to 0.15 cents off, and the refinement on them counts in full
         // for a steady note (0.1 before 2026-10-29, when it dropped out at random, with the
         // window's halves' alignment to the cycle, and hid that in the whole waveform's reading).
+        // Within 0.25 since Phase 97: the fundamental leads the reading now, and of the G2's partials
+        // it lies nearest its notch, so the reading moves with it alone: 0.20.
         for (f in listOf(30.87f, 41.2f, 49f, 58.27f, 61.74f, 82.41f, 98f, 110f, 123.47f)) {
             for ((name, note) in listOf(
                 "sine" to TestSignals.sine(f, 2 * RATE),
@@ -251,7 +253,7 @@ class LowPitchRangeTest {
                     assertEquals("$message: shown", without[i].isShown, with[i].isShown)
                     if (!with[i].isShown) continue
                     val moved = abs(NoteMapper.centsBetween(with[i].shownHz, without[i].shownHz))
-                    assertTrue("$message: moved $moved cents", moved <= 0.2f)
+                    assertTrue("$message: moved $moved cents", moved <= 0.25f)
                 }
             }
         }

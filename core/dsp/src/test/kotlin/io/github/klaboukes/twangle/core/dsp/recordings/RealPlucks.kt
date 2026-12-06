@@ -59,11 +59,12 @@ internal class RealPluck(
     private val settings: AnalysisSettings get() = AnalysisSettings.forSampleRate(sampleRate)
 
     /**
-     * The whole chain's frames, at the file's own rate, the standard range; without the
-     * refinement on the lowest partials to compare (what the whole waveform reads).
+     * The whole chain's frames, at the file's own rate, the standard range; to compare, without the
+     * refinement on the lowest partials (what the whole waveform reads) or without the fundamental's
+     * lead (the detector's own reading, the tuner until Phase 97).
      */
-    fun frames(refineOnLowestPartials: Boolean = true): List<TunerChain.Frame> =
-        TunerChain(settings, refineOnLowestPartials = refineOnLowestPartials).run(samples)
+    fun frames(refineOnLowestPartials: Boolean = true, leadWithFundamental: Boolean = true): List<TunerChain.Frame> =
+        TunerChain(settings, refineOnLowestPartials = refineOnLowestPartials, leadWithFundamental = leadWithFundamental).run(samples)
 
     /**
      * What the tuner shows [seconds] after the pluck: the first frame whose window ends then or
@@ -133,6 +134,19 @@ internal class RealPluck(
     private val fundamentalOnly: FloatArray by lazy {
         val cutoff = 1.3f * RealPlucks.nominalHz(string)
         TestSignals.bandLimit(TestSignals.bandLimit(samples, sampleRate, lowHz = 0f, highHz = cutoff), sampleRate, lowHz = 0f, highHz = cutoff)
+    }
+
+    /**
+     * This take plucked again [afterSeconds] after its pluck, as a player does while tuning: the
+     * take up to there, then the take once more from just before its pluck. The onset is the second
+     * pluck's, so times, [strobe] and `StrobeYardstick` count from it.
+     */
+    fun pluckedAgain(afterSeconds: Float = 1.5f): RealPluck {
+        val cut = onsetSample + (afterSeconds * sampleRate).roundToInt()
+        val before = sampleRate / 20
+        require(cut < samples.size && onsetSample >= before) { "$name is too short to pluck again after $afterSeconds s" }
+        val twice = samples.copyOfRange(0, cut) + samples.copyOfRange(onsetSample - before, samples.size)
+        return RealPluck("$name-again", string, touch, take, WavFile(sampleRate, twice, wav.comment), cut + before)
     }
 
     /**
