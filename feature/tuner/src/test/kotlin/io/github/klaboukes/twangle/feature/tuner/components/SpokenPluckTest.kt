@@ -4,19 +4,23 @@ import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.dsp.pitch.Clarity
 import io.github.klaboukes.twangle.core.dsp.pitch.PitchChain
 import io.github.klaboukes.twangle.core.dsp.recordings.WavFile
+import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneDetector
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingKey
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingThrottle
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenSide
+import io.github.klaboukes.twangle.core.settings.InTunePrecision
 import io.github.klaboukes.twangle.feature.tuner.PitchReading
 import io.github.klaboukes.twangle.feature.tuner.TuneWord
 import io.github.klaboukes.twangle.feature.tuner.TunerInterpreter
 import io.github.klaboukes.twangle.feature.tuner.TunerOptions
 import io.github.klaboukes.twangle.feature.tuner.TunerUiState
+import io.github.klaboukes.twangle.feature.tuner.TuningCue
 import io.github.klaboukes.twangle.feature.tuner.tuneWordFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -33,6 +37,9 @@ import kotlin.math.roundToInt
  * the pluck's first wobble (the attack's word, then the settled one, two readings in its first second), and never the
  * note and cents alone a moment before the word. And it holds what Phase 97's calm start did to the first word: no
  * later, and the settled one twice as often.
+ *
+ * For Phase 97's *The in-tune window* it says the same plucks at windows of 2, 3 and 5 cents ([Window]), and holds
+ * the word line's *in tune* against the copy `:core:dsp`'s `InTuneWindowTest` measures with.
  */
 class SpokenPluckTest {
 
@@ -154,6 +161,82 @@ class SpokenPluckTest {
         assertTrue("two readings by the same moment after the pluck: $twiceBySameMoment", twiceBySameMoment <= twiceNow)
     }
 
+    /**
+     * Phase 97's *The in-tune window*, for TalkBack: the same 1,530 plucks said at windows of 2, 3 and 5 cents. The
+     * window's width hardly matters to what is said: two readings in the first second on 81 plucks at 5 cents, 85 at
+     * 3 and 86 at 2 (of the 210 plucks within 3 cents of the tuning: 29, 33 and 32); the first word is not the one
+     * the pluck settles on on 129, 129 and 127; and it comes a little sooner at a narrower window (418, 399 and 390
+     * ms after the first reading), since fewer plucks wait for *in tune*'s 0.3 s. A second reading is a string that
+     * starts outside the window and comes inside it within the second, and a picked string starts 2 to 6 cents sharp
+     * of where it rings whatever the window is.
+     *
+     * And whether the 300 ms pacing should move with the window: no. A shorter or longer wait moves the count by the
+     * same handful at every window (2 cents: 91 at 250 ms, 89 at 275, 86 at 300, 82 at 350, 75 at 400; 5 cents: 92,
+     * 90, 81, 78, 71).
+     */
+    @Test
+    fun `the in-tune window's width hardly changes what is said in the first second`() {
+        val twice = LinkedHashMap<String, Int>()
+        for (window in WINDOWS) {
+            val said = sayAll(takes, ::phone, window = window)
+            val line = StringBuilder("The in-tune window at ${window.name} on ${said.size} plucks: two readings in the first second ${said.count { it.twoInFirstSecond }}")
+            line.append(" (${said.count { it.twoInFirstSecond && abs(it.offsetCents) <= NEAR_CENTS }} of the ${said.count { abs(it.offsetCents) <= NEAR_CENTS }} within $NEAR_CENTS cents of the tuning)")
+            line.append(", a first word that was not the settled one ${said.count { it.firstWordWrong }}, the first word ${meanFirstWordMs(said).roundToInt()} ms after the first reading")
+            line.append("; two readings at a pacing of")
+            for (millis in listOf(250L, 275L, 350L, 400L)) {
+                line.append(" $millis ms: ${sayAll(takes, { SpokenReadingThrottle(readingSettleMillis = millis) }, window = window).count { it.twoInFirstSecond }}")
+            }
+            println(line)
+            twice[window.name] = said.count { it.twoInFirstSecond }
+            assertTrue("${window.name}: no reading is said before its word", said.none { it.wordless })
+            assertTrue("${window.name}: a first word that was not the settled one on ${said.count { it.firstWordWrong }}", said.count { it.firstWordWrong } <= WRONG_FIRST_WORDS)
+        }
+        val (two, three, five) = twice.values.toList()
+        assertTrue("two readings in the first second: $twice", five <= TWO_READINGS && three <= TWO_READINGS_AT_THREE && two <= TWO_READINGS_AT_TWO)
+    }
+
+    /**
+     * `:core:dsp` measures the in-tune window on these recordings against a strobe (`InTuneWindowTest`), and can't
+     * see `TunerInterpreter`, so it runs a copy of the word line (`PhoneWord`). This holds the copy to the original:
+     * all 30 recordings, each detuned −10 to +10 cents, every frame; per window the frames with *in tune* on and the
+     * sum of each pluck's first such frame are the numbers that test holds for its copy.
+     */
+    @Test
+    fun `the word line shows in tune as core dsp's copy of it counts`() {
+        val counted = WINDOWS.map { window ->
+            var framesOn = 0
+            var firstFrames = 0
+            for (take in takes) for (offset in -10..10) {
+                val on = inTuneFrames(take, offset, window)
+                framesOn += on.count { it }
+                firstFrames += maxOf(0, on.indexOfFirst { it })
+            }
+            framesOn to firstFrames
+        }
+        assertEquals("the frames in tune and the sum of the first ones, at 2, 3 and 5 cents (InTuneWindowTest.WORD_LINE_COUNTS)", WORD_LINE_COUNTS, counted)
+    }
+
+    /** Whether the tuner shows *in tune*, per frame of [take] heard [offsetCents] flat at [window]. */
+    private fun inTuneFrames(take: Take, offsetCents: Int, window: Window): BooleanArray {
+        val options = options(offsetCents, window)
+        val interpreter = interpreter(take, window)
+        return BooleanArray(take.readings.size) { (interpreter.interpret(take.readings[it], options) as? TunerUiState.Detected)?.inTune == true }
+    }
+
+    /** A4 that many cents higher: every string's target too, so the guitar sounds that much flat. */
+    private fun options(offsetCents: Int, window: Window) =
+        TunerOptions(a4Hz = NoteMapper.DEFAULT_A4_HZ * 2f.pow(offsetCents / 1200f), inTunePrecision = window.precision)
+
+    /** The tuner for [take] at [window]; a window no setting has is put into its word line by hand. */
+    private fun interpreter(take: Take, window: Window, countAttack: Boolean = true): TunerInterpreter {
+        val interpreter = TunerInterpreter(take.hopSeconds, countAttack = countAttack)
+        if (window.custom != null) {
+            // Nothing in the app makes such a window, and the measurement must not add a way: the field is set from outside.
+            TunerInterpreter::class.java.getDeclaredField("tuningCue").apply { isAccessible = true }.set(interpreter, TuningCue(window.custom.invoke()))
+        }
+        return interpreter
+    }
+
     /** As the phone paces its readings (`PacedSpeech`). */
     private fun phone() = SpokenReadingThrottle(readingSettleMillis = SpokenReadingThrottle.HELD_WORD_SETTLE_MILLIS)
 
@@ -166,13 +249,12 @@ class SpokenPluckTest {
     private fun sayAll(throttle: () -> SpokenReadingThrottle): List<Said> = sayAll(takes, throttle)
 
     /** The same for [takes]; [countAttack] false to compare (`TunerInterpreter`'s). */
-    private fun sayAll(takes: List<Take>, throttle: () -> SpokenReadingThrottle, countAttack: Boolean = true): List<Said> =
-        takes.flatMap { take -> OFFSETS.map { say(take, it, throttle(), countAttack) } }
+    private fun sayAll(takes: List<Take>, throttle: () -> SpokenReadingThrottle, countAttack: Boolean = true, window: Window = FIVE_CENTS): List<Said> =
+        takes.flatMap { take -> OFFSETS.map { say(take, it, throttle(), countAttack, window) } }
 
-    private fun say(take: Take, offsetCents: Int, throttle: SpokenReadingThrottle, countAttack: Boolean): Said {
-        // A4 that many cents higher: every string's target too, so the guitar sounds that much flat.
-        val options = TunerOptions(a4Hz = NoteMapper.DEFAULT_A4_HZ * 2f.pow(offsetCents / 1200f))
-        val interpreter = TunerInterpreter(take.hopSeconds, countAttack = countAttack)
+    private fun say(take: Take, offsetCents: Int, throttle: SpokenReadingThrottle, countAttack: Boolean, window: Window): Said {
+        val options = options(offsetCents, window)
+        val interpreter = interpreter(take, window, countAttack)
         var held = TuneWord.PLAY
         val said = mutableListOf<Pair<Long, SpokenReadingKey>>()
         var firstReadingMs = -1L
@@ -210,6 +292,12 @@ class SpokenPluckTest {
 
     private class Frame(val atMs: Long, val text: String, val key: SpokenReadingKey?)
 
+    /**
+     * An in-tune window to say the plucks at: a setting's ([precision]: Relaxed is 5 cents, Precise 2), or with
+     * [custom] one no setting has.
+     */
+    private class Window(val name: String, val precision: InTunePrecision, val custom: (() -> InTuneDetector)? = null)
+
     private companion object {
         val OFFSETS = -25..25
         const val FIRST_SECOND_MS = 1_000L
@@ -222,6 +310,22 @@ class SpokenPluckTest {
 
         /** Of the 1,530 plucks, those that may say two readings in their first second (measured: 81; 41 before the calm start, see the test). */
         const val TWO_READINGS = 85
+
+        /** The same at 3 and at 2 cents (measured: 85 and 86). */
+        const val TWO_READINGS_AT_THREE = 90
+        const val TWO_READINGS_AT_TWO = 90
+
+        /** The detunings where the window's width matters most: the guitar this near its tuning. */
+        const val NEAR_CENTS = 3
+
+        /** Today's default, the Relaxed setting. */
+        val FIVE_CENTS = Window("5 cents", InTunePrecision.RELAXED)
+
+        /** The windows Phase 97 measured, as `:core:dsp`'s `InTuneWindow` has them: 2 (Precise), 3 (released past 4.5, no setting) and 5. */
+        val WINDOWS = listOf(Window("2 cents", InTunePrecision.PRECISE), Window("3 cents", InTunePrecision.RELAXED) { InTuneDetector(3f, 4.5f) }, FIVE_CENTS)
+
+        /** Per window: the frames with *in tune* on and the sum of each pluck's first such frame, `InTuneWindowTest.WORD_LINE_COUNTS` in `:core:dsp`. */
+        val WORD_LINE_COUNTS = listOf(12_008 to 17_083, 18_459 to 21_321, 30_563 to 28_727)
 
         /** The fixtures of `:core:dsp` (Gradle runs unit tests in the module's folder; an input of this task). */
         val takes: List<Take> by lazy { takes(calmStart = true) }
