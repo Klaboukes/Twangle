@@ -53,7 +53,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
@@ -64,6 +63,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.LocalContentColor
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
@@ -595,6 +595,20 @@ object WatchDial {
     const val WORD_WIDTH = 0.5f
     const val WORD_Y = 0.215f
 
+    /**
+     * A message's text and button: between these margins, so a round screen of any size holds them whole (at 17 % from
+     * the top, under the time, it is 75 % wide; the button's round ends clear its bottom).
+     */
+    const val MESSAGE_TAG = "watchMessage"
+    const val MESSAGE_ACTION_TAG = "watchMessageAction"
+    const val MESSAGE_SIDE = 0.15f
+    const val MESSAGE_TOP = 0.17f
+    const val MESSAGE_BOTTOM = 0.13f
+    const val MESSAGE_GAP = 0.04f
+
+    /** The smallest its words may be set, as a share of their size at the watch's usual font setting. */
+    const val MESSAGE_SMALLEST = 0.55f
+
     /** The in-tune green eases in and out over this long: calm, never a flash. */
     const val GLOW_MILLIS = 700
     const val FADE_MILLIS = 400
@@ -682,24 +696,60 @@ object WatchDial {
 }
 
 /**
- * A short text centred on the round screen, with an optional button under it. A [live] text is a
+ * A short text centred on the round screen, with an optional button under it, both whole on any round watch, in any
+ * language and font size (the room [WatchDial.MESSAGE_SIDE] and its like leave, the words smaller where they need
+ * more). A [live] text is a
  * polite live region, so TalkBack says it as it comes (the microphone lost while tuning).
  */
 @Composable
-private fun Message(text: String, action: String? = null, onAction: () -> Unit = {}, live: Boolean = false) {
-    Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
+internal fun Message(text: String, action: String? = null, onAction: () -> Unit = {}, live: Boolean = false) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val dial = min(maxWidth, maxHeight)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(
+                    start = dial * WatchDial.MESSAGE_SIDE,
+                    top = dial * WatchDial.MESSAGE_TOP,
+                    end = dial * WatchDial.MESSAGE_SIDE,
+                    bottom = dial * WatchDial.MESSAGE_BOTTOM,
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(dial * WatchDial.MESSAGE_GAP, Alignment.CenterVertically),
+        ) {
+            MessageText(
                 text,
-                modifier = if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyLarge,
+                MaterialTheme.typography.bodyLarge,
+                // The room the button leaves, at most.
+                Modifier
+                    .weight(1f, fill = false)
+                    .testTag(WatchDial.MESSAGE_TAG)
+                    .then(if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
             )
             if (action != null) {
-                Button(onClick = onAction) { Text(action) }
+                Button(onClick = onAction, modifier = Modifier.testTag(WatchDial.MESSAGE_ACTION_TAG)) {
+                    MessageText(action, MaterialTheme.typography.labelMedium, maxLines = 2)
+                }
             }
         }
     }
+}
+
+/** A [Message]'s words, centred, in the colour round them; set smaller where a language's, or a large font's, don't fit. */
+@Composable
+private fun MessageText(text: String, style: TextStyle, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
+    val colour = LocalContentColor.current
+    // The smallest the same at every font setting, so a larger one never pushes words off the screen.
+    val smallest = style.fontSize * (WatchDial.MESSAGE_SMALLEST / LocalDensity.current.fontScale)
+    BasicText(
+        text,
+        modifier = modifier,
+        // Its line height in proportion, so smaller words bring their lines closer too.
+        style = style.copy(textAlign = TextAlign.Center, lineHeight = (style.lineHeight.value / style.fontSize.value).em),
+        color = ColorProducer { colour },
+        maxLines = maxLines,
+        autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
 }
 
 /** How the watch writes a note: its name in a notation (A♯, La♯, H), the octave apart. */

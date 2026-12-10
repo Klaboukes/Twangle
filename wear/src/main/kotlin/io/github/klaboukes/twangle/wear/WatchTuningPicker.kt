@@ -53,12 +53,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Dialog
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.ListSubHeader
 import androidx.wear.compose.material3.LocalContentColor
 import androidx.wear.compose.material3.MaterialTheme
@@ -230,7 +233,14 @@ internal fun TuningList(
                     modifier = Modifier.testTag(WatchDial.LIST_TAG),
                 ) {
                     item {
-                        ListHeader(Modifier.fillMaxWidth().transformedHeight(this, spec), transformation = SurfaceTransformation(spec)) {
+                        ListHeader(
+                            Modifier
+                                .fillMaxWidth()
+                                .transformedHeight(this, spec)
+                                // Scrolled to the top, low enough for a round screen to hold the title's width.
+                                .minimumVerticalContentPadding(top = ListHeaderDefaults.minimumTopListContentPadding, bottom = 0.dp),
+                            transformation = SurfaceTransformation(spec),
+                        ) {
                             Text(stringResource(R.string.wear_tuning_title), textAlign = TextAlign.Center)
                         }
                     }
@@ -261,7 +271,7 @@ internal fun TuningList(
                             } else {
                                 null
                             },
-                            label = { Text(name, maxLines = 1) },
+                            label = { Text(name, maxLines = 2) },
                         )
                     }
                     item {
@@ -269,7 +279,9 @@ internal fun TuningList(
                         ListSubHeader(
                             Modifier.fillMaxWidth().transformedHeight(this, spec),
                             transformation = SurfaceTransformation(spec),
-                            label = { Text(stringResource(R.string.wear_settings_header)) },
+                            // Centred: at the list's end it stands where the round screen is narrower than the list, and a
+                            // line from the left would lose its first letter.
+                            label = { Text(stringResource(R.string.wear_settings_header), Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
                         )
                     }
                     item {
@@ -292,6 +304,9 @@ internal fun TuningList(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .transformedHeight(this, spec)
+                                // At the list's end, high enough for a round screen to hold the whole button: Play turned
+                                // 2.4.0 away because its corners were cut off.
+                                .minimumVerticalContentPadding(top = 0.dp, bottom = ButtonDefaults.minimumVerticalListContentPadding)
                                 .testTag(WatchDial.GUIDE_TAG)
                                 .semantics { role = Role.Switch },
                             transformation = SurfaceTransformation(spec),

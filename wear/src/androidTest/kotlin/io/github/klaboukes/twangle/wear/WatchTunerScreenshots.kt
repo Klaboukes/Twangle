@@ -7,13 +7,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
@@ -78,7 +82,39 @@ class WatchTunerScreenshots {
         compose.onNodeWithTag(WatchDial.PICKER_TAG).performClick()
         compose.waitForIdle()
         compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.GUIDE_TAG))
+        // On to the very end, past the last row to its margin.
+        compose.onNodeWithTag(WatchDial.LIST_TAG).performTouchInput { swipeUp() }
         screen("watch-list-end")
+    }
+
+    /** The start of the list: its title, then Any note. */
+    @Test
+    fun listTop() {
+        show(WatchTunerState.Listening, Tunings.STANDARD)
+        compose.onNodeWithTag(WatchDial.PICKER_TAG).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToIndex(0)
+        screen("watch-list-top")
+    }
+
+    /** The first screen a new player sees once the microphone was refused, and the one after that. */
+    @Test
+    fun microphoneNeeded() = message("watch-mic-needed", R.string.wear_mic_needed, R.string.wear_allow_mic)
+
+    @Test
+    fun microphoneInSettings() = message("watch-mic-settings", R.string.wear_mic_needed, R.string.wear_open_settings)
+
+    /** A failure's message, with its button. */
+    @Test
+    fun microphoneBusy() = message("watch-mic-busy", R.string.wear_mic_busy, R.string.wear_try_again)
+
+    private fun message(name: String, text: Int, action: Int) {
+        compose.setContent {
+            WatchTheme {
+                Box(Modifier.fillMaxSize().background(Color.Black)) { Message(stringResource(text), stringResource(action)) }
+            }
+        }
+        screen(name)
     }
 
     /** Phase 95: the pitch of A's picker, at 442 Hz. */
