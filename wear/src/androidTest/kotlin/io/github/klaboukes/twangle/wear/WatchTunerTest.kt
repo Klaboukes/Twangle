@@ -5,17 +5,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -35,12 +38,19 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewConfigurationCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.wear.compose.foundation.LocalReduceMotion
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Note
@@ -49,6 +59,7 @@ import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingThrottle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -64,6 +75,7 @@ class WatchTunerTest {
 
     private var state by mutableStateOf<WatchTunerState>(WatchTunerState.Listening)
     private var dial by mutableStateOf(225.dp)
+    private var language by mutableStateOf<String?>(null)
     private var retries = 0
     private var guideOn by mutableStateOf(false)
     private val guideFlips = mutableListOf<Boolean>()
@@ -76,12 +88,13 @@ class WatchTunerTest {
     /** The tuner's pacing of what TalkBack hears, kept here so a wait on the test's clock can read it. */
     private val speech = WatchPacedSpeech()
 
-    private fun show(first: WatchTunerState, language: String? = null) {
+    private fun show(first: WatchTunerState, language: String? = null, reduceMotion: Boolean = false, fontScale: Float? = null) {
         state = first
+        this.language = language
         compose.setContent {
             val tuner = @Composable {
                 WatchTheme {
-                    Box(Modifier.size(dial).background(Color.Black)) {
+                    Box(Modifier.size(dial).background(Color.Black).testTag(SCREEN_TAG)) {
                         WatchTuner(
                             state,
                             onRetry = { retries++ },
@@ -100,10 +113,11 @@ class WatchTunerTest {
                     }
                 }
             }
-            if (language == null) {
-                tuner()
-            } else {
-                DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(language))) { tuner() }
+            val said = this.language
+            val locale = if (said == null) DeviceConfigurationOverride { it() } else DeviceConfigurationOverride.Locales(LocaleList(said))
+            val font = if (fontScale == null) DeviceConfigurationOverride { it() } else DeviceConfigurationOverride.FontScale(fontScale)
+            CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+                DeviceConfigurationOverride(locale then font) { tuner() }
             }
         }
     }
@@ -266,6 +280,41 @@ class WatchTunerTest {
         compose.onNodeWithText("Another app is using the microphone.").assertIsDisplayed().assert(polite)
         compose.onNodeWithText("Try again").performClick()
         assertTrue(retries == 1)
+    }
+
+    /**
+     * The messages, the first thing a new player sees, lie wholly on round screens from small to large, every line of the
+     * text and the button, in languages with long words for them and at a watch's largest text too.
+     */
+    @Test
+    fun theMessagesFitOnRoundScreens() = messagesFit(fontScale = 1f)
+
+    @Test
+    fun theMessagesFitOnRoundScreensAtTheLargestText() = messagesFit(fontScale = 1.24f)
+
+    private fun messagesFit(fontScale: Float) {
+        show(WatchTunerState.Failed(WatchTunerError.PERMISSION_MISSING), fontScale = fontScale)
+        for (said in listOf("en", "nl", "de", "fr", "el", "ru", "ta", "my", "km")) {
+            language = said
+            for (size in listOf(192.dp, 225.dp)) {
+                dial = size
+                compose.waitForIdle()
+                val screen = compose.onNodeWithTag(SCREEN_TAG).fetchSemanticsNode().boundsInRoot
+                val text = compose.onNodeWithTag(WatchDial.MESSAGE_TAG)
+                val at = text.fetchSemanticsNode().boundsInRoot
+                val layout = mutableListOf<TextLayoutResult>().also { found ->
+                    text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(found) }
+                }.single()
+                assertFalse("$said at $size: the text doesn't fit its room", layout.hasVisualOverflow)
+                for (line in 0 until layout.lineCount) {
+                    val bounds = Rect(layout.getLineLeft(line), layout.getLineTop(line), layout.getLineRight(line), layout.getLineBottom(line))
+                    assertOnRoundScreen(bounds.translate(at.topLeft), screen, 0f, "$said at $size, line ${line + 1}")
+                }
+                val button = compose.onNodeWithTag(WatchDial.MESSAGE_ACTION_TAG).fetchSemanticsNode().boundsInRoot
+                assertOnRoundScreen(button, screen, corner(button), "$said at $size, the button")
+                assertTrue("$said at $size: the button lies over the text", at.bottom <= button.top + 0.5f)
+            }
+        }
     }
 
     /**
@@ -434,6 +483,44 @@ class WatchTunerTest {
         row.assert(hasText("A = 442\u00A0Hz"))
     }
 
+    /**
+     * Scrolled to its end, the list's settings are whole on the round screen, and at its start the title: Google turned
+     * the watch app of 2.4.0 away because the vibration guide's corners were cut off (its picture of it had no edge
+     * scaling: the watch's reduced motion).
+     */
+    @Test
+    fun theListsEndsAreWholeOnTheRoundScreen() = listsEndsAreWhole(reduceMotion = false)
+
+    @Test
+    fun theListsEndsAreWholeOnTheRoundScreenWithReducedMotion() = listsEndsAreWhole(reduceMotion = true)
+
+    private fun listsEndsAreWhole(reduceMotion: Boolean) {
+        show(WatchTunerState.Listening, reduceMotion = reduceMotion)
+        openListAt(WatchDial.GUIDE_TAG)
+        val list = compose.onNodeWithTag(WatchDial.LIST_TAG)
+        list.performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        // The list fills its window, the whole screen.
+        val screen = list.fetchSemanticsNode().boundsInRoot
+        for (tag in listOf(WatchDial.A4_TAG, WatchDial.GUIDE_TAG)) {
+            val row = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+            assertOnRoundScreen(row, screen, corner(row), tag)
+        }
+
+        list.performScrollToIndex(0)
+        list.performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        val title = compose.onNodeWithText("What are you tuning?", useUnmergedTree = true)
+        val at = title.fetchSemanticsNode().boundsInRoot
+        val layout = mutableListOf<TextLayoutResult>().also { found ->
+            title.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(found) }
+        }.single()
+        for (line in 0 until layout.lineCount) {
+            val bounds = Rect(layout.getLineLeft(line), layout.getLineTop(line), layout.getLineRight(line), layout.getLineBottom(line))
+            assertOnRoundScreen(bounds.translate(at.topLeft), screen, 0f, "the title's line ${line + 1}")
+        }
+    }
+
     /** The pitch of A's picker: one adjustable value for TalkBack, + and − a hertz each, and the crown 1 Hz a click. */
     @OptIn(ExperimentalTestApi::class)
     @Test
@@ -535,6 +622,20 @@ class WatchTunerTest {
         }
     }
 
+    /** The radius of a Wear button's corners (its large shape, 26 dp), in px, at most half its height. */
+    private fun corner(button: Rect): Float = minOf(with(compose.density) { 26.dp.toPx() }, button.height / 2f)
+
+    /** The whole of [bounds], its corners rounded by [corner] px, lies on the round [screen]. */
+    private fun assertOnRoundScreen(bounds: Rect, screen: Rect, corner: Float, what: String) {
+        val c = screen.center
+        val inner = bounds.deflate(corner)
+        for (p in listOf(inner.topLeft, inner.topRight, inner.bottomLeft, inner.bottomRight)) {
+            val distance = hypot(p.x - c.x, p.y - c.y) + corner
+            val radius = screen.minDimension / 2f
+            assertTrue("$what: $bounds reaches ${distance}px from the middle of a round screen of ${radius}px", distance <= radius + 0.5f)
+        }
+    }
+
     /** Steps the test's clock until the pacing has given TalkBack [text], at most [millis] of it. */
     private fun awaitSpoken(millis: Long, text: String) {
         compose.mainClock.advanceTimeUntil(millis) { speech.spoken == text }
@@ -577,5 +678,10 @@ class WatchTunerTest {
             val inOpening = dy > 0 && kotlin.math.abs(dx) < dy * opening
             assertTrue("at $size: corner $corner runs into the scale", inOpening || distance <= inner)
         }
+    }
+
+    private companion object {
+        /** The box the test shows the tuner in, as a round screen of its size. */
+        const val SCREEN_TAG = "screen"
     }
 }
