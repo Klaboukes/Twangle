@@ -264,7 +264,7 @@ fun TunerContent(
     val gauge = @Composable { TunerGauge(state, strumPanel, look, onIntonationCheckChange, onStrumCheckClose) }
     // The word under the lens (Phase 71), the tuner's one speaking item: what to do, the cents under it, or what to play.
     val word = @Composable { compact: Boolean, start: Boolean ->
-        TunerWord(state, mode, look, ticks, soundingString, strumShown, strumCheck, contentState, compact = compact, start = start)
+        TunerWord(state, mode, look, ticks, stringTickOff, soundingString, strumShown, strumCheck, contentState, compact = compact, start = start)
     }
     // Under the lens the word; under a tool's panel the tool's own lines.
     val status = @Composable { compact: Boolean ->

@@ -113,7 +113,9 @@ class DataStoreSettingsRepositoryTest {
         assertEquals("the vibration guide was never set: it follows the screen reader", null, settings.vibrationGuide)
         assertEquals("the sound guide is off until the player turns it on", false, settings.soundGuide)
         assertEquals("the in-tune bell is short to start with", InTuneSoundLength.SHORT, settings.inTuneSoundLength)
-        assertEquals("the string tick-off is off on a fresh install", false, settings.stringTickOff)
+        assertEquals("the string tick-off is unset on a fresh install", null, settings.stringTickOff)
+        assertFalse("so off without a screen reader", settings.stringTickOffOn(screenReaderOn = false))
+        assertTrue("and on with one", settings.stringTickOffOn(screenReaderOn = true))
         assertEquals("the word under the meter on a fresh install", UnderMeter.WORDS, settings.underMeter)
         assertEquals("a fresh install's meter shows the Classic needle", LensLook.CLASSIC, settings.lensLook)
         assertEquals("the metronome starts at 120 BPM", 120, settings.metronomeBpm)
@@ -868,7 +870,7 @@ class DataStoreSettingsRepositoryTest {
         // While tuning
         assertFalse(settings.keepScreenOn)
         assertFalse(settings.vibrateInTune)
-        assertFalse("1.1's Show tuning help on gives no tick-off", settings.stringTickOff)
+        assertFalse("1.1's Show tuning help on gives no tick-off", settings.stringTickOffOn(screenReaderOn = false))
         assertEquals("and the word under the meter", UnderMeter.WORDS, settings.underMeter)
         // Look: Retro, Bold and the Loupe go; the strobe wave under the Loupe makes the lens the strobe
         assertEquals(ThemeMode.DARK, settings.theme)
@@ -1164,7 +1166,7 @@ class DataStoreSettingsRepositoryTest {
         val repo = repository(store)
         for (shown in listOf(true, false)) {
             store.edit { it[booleanPreferencesKey("show_tune_hint")] = shown }
-            assertEquals("show_tune_hint = $shown", false, repo.settings.first().stringTickOff)
+            assertEquals("show_tune_hint = $shown", null, repo.settings.first().stringTickOff)
         }
         repo.setStringTickOff(true)
         assertEquals("the old key stays as it lay", false, store.data.first()[booleanPreferencesKey("show_tune_hint")])
@@ -1487,7 +1489,7 @@ class DataStoreSettingsRepositoryTest {
             "setVibrationGuide" to { repo.setVibrationGuide(true) },
             "setSoundGuide" to { repo.setSoundGuide(!before.soundGuide) },
             "setInTuneSoundLength" to { repo.setInTuneSoundLength(InTuneSoundLength.entries.last()) },
-            "setStringTickOff" to { repo.setStringTickOff(!before.stringTickOff) },
+            "setStringTickOff" to { repo.setStringTickOff(before.stringTickOff != true) },
             "setUnderMeter" to { repo.setUnderMeter(UnderMeter.CENTS) },
             "setLensLook" to { repo.setLensLook(LensLook.entries.last()) },
             // 1.1's focus mode switch is there (below), so the read once tries to remove it.

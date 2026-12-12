@@ -202,13 +202,18 @@ class TunerViewModel(
      */
     private val front = ScreenFront()
 
+    /** The string tick-off's state: the player's choice, else on while a screen reader is ([AppSettings.stringTickOffOn]). */
+    private val tickOffOn = combine(loaded, screenReaderSpeech.screenReaderOn) { settings, screenReader ->
+        settings.stringTickOffOn(screenReader)
+    }.distinctUntilChanged()
+
     /**
-     * Whether the pegs tick off the strings tuned and "In tune. Play." shows once all are (the string tick-off, a saved
-     * setting, off by default; 2.0, Phase 71).
+     * Whether the pegs tick off the strings tuned, "In tune. Play." shows once all are and TalkBack's "In tune" says how
+     * many are done (the string tick-off, a saved setting; 2.0, Phase 71): never set, it follows the screen reader
+     * (Phase 98, [AppSettings.stringTickOffOn]).
      */
-    val stringTickOff: StateFlow<Boolean> = loaded
-        .map { it.stringTickOff }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.stringTickOff)
+    val stringTickOff: StateFlow<Boolean> = tickOffOn
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.stringTickOff == true)
 
     /** What goes under the meter: the word with the cents small, or the cents big in its place (a saved setting; 2.0, Phase 78). */
     val underMeter: StateFlow<UnderMeter> = loaded
@@ -328,14 +333,14 @@ class TunerViewModel(
     /**
      * The strings ticked off on their buttons (Phase 65): in tune since the tuner started listening,
      * and not played clearly out of tune since; null while none is, and always null while the string
-     * tick-off setting ([AppSettings.stringTickOff], off by default; 2.0, Phase 71) is off. Kept by
+     * tick-off ([AppSettings.stringTickOffOn]; 2.0, Phase 71) is off. Kept by
      * [AllStringsInTune] on the DSP thread, so it follows the tuner's own in-tune and out-of-tune
      * rules, in guitar mode only; a new tuning or A4 starts it afresh, and it goes when listening
      * stops (the tuner left for more than 5 s, the app in the background, the microphone lost). The
      * screen shows it only for the [TunedStrings.tuning] it shows.
      */
     val tunedStrings: StateFlow<TunedStrings?> =
-        combine(tunedNow, loaded.map { it.stringTickOff }.distinctUntilChanged()) { tuned, shown ->
+        combine(tunedNow, tickOffOn) { tuned, shown ->
             tuned.takeIf { shown }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 

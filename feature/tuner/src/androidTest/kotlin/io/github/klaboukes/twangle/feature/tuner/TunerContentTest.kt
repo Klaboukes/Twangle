@@ -1562,6 +1562,35 @@ class TunerContentTest {
         assertSpokenSoon("Tighten, E 2, 12 cents flat")
     }
 
+    /** Phase 98: with the tick-off on, "In tune" says how many strings are done, this one counted at once. */
+    @Test
+    fun inTuneSaysHowManyStringsAreDone() {
+        show(detected(-0.5f, inTune = true), stringTickOff = true)
+        assertSpokenSoon("In tune, E 2, 1 of 6 tuned")
+        shownState.value = listening
+        shownTuned.value = TunedStrings(Tunings.STANDARD, 0b000001L)
+        assertSpokenSoon(context.getString(R.string.tuner_hint_play_string))
+        shownState.value = detected(0.5f, targetString = 1, inTune = true, noteName = "A")
+        assertSpokenSoon("In tune, A 2, 2 of 6 tuned")
+        shownState.value = listening
+        shownTuned.value = TunedStrings(Tunings.STANDARD, 0b011111L)
+        shownState.value = detected(0.2f, targetString = 5, inTune = true, noteName = "E")
+        assertSpokenSoon("In tune, E 2, all strings in tune")
+    }
+
+    /** Without the tick-off "In tune" says no count. */
+    @Test
+    fun inTuneSaysNoCountWithoutTheTickOff() {
+        show(detected(-0.5f, inTune = true))
+        assertSpokenSoon("In tune, E 2")
+    }
+
+    @Test
+    fun inTuneSaysHowManyStringsAreDoneInDutch() {
+        show(detected(-0.5f, inTune = true), stringTickOff = true, locale = "nl")
+        assertSpokenSoon("Zuiver, e 2, 1 van 6 gestemd")
+    }
+
     @Test
     fun theSameStringAgainIsSaidShorterInDutch() {
         show(detected(-12.3f), locale = "nl")

@@ -211,10 +211,13 @@ data class AppSettings(
     val inTuneSoundLength: InTuneSoundLength = InTuneSoundLength.DEFAULT,
     /**
      * The string tick-off (2.0, Phase 71), a beginner's help: each peg gets a check once its string is in tune, and
-     * "In tune. Play." shows once all have one. Off by default and when missing, so a 1.1 player (who had the ticks
-     * under "Show tuning help", `show_tune_hint`, which 2.0 no longer reads) starts without them.
+     * "In tune. Play." shows once all have one; with it TalkBack's "In tune" says how many strings are done (Phase 98).
+     * null while the player has never set it: it then follows the screen reader, as [vibrationGuide] does
+     * ([stringTickOffOn]), since a player who can't see the pegs has no other way to know which strings are done;
+     * off otherwise, so a 1.1 player (who had the ticks under "Show tuning help", `show_tune_hint`, which 2.0 no longer
+     * reads) starts without them. Once they flip it, their choice holds.
      */
-    val stringTickOff: Boolean = false,
+    val stringTickOff: Boolean? = null,
     /**
      * What goes under the meter (2.0, Phase 78): Words by default. While none was picked, 1.1's "Show tune up/down
      * hint" (`show_tune_hint`) decides: a player who had turned it off gets [UnderMeter.CENTS].
@@ -302,6 +305,9 @@ data class AppSettings(
 
     /** Whether the vibration guide is on: the player's choice ([vibrationGuide]), else on while a [screenReaderOn]. */
     fun vibrationGuideOn(screenReaderOn: Boolean): Boolean = vibrationGuide ?: screenReaderOn
+
+    /** Whether the string tick-off is on: the player's choice ([stringTickOff]), else on while a [screenReaderOn]. */
+    fun stringTickOffOn(screenReaderOn: Boolean): Boolean = stringTickOff ?: screenReaderOn
 
     /** Whether the high-contrast look is on: the player's choice ([highContrast]), else on while the [phoneHighContrast]. */
     fun highContrastOn(phoneHighContrast: Boolean): Boolean = highContrast ?: phoneHighContrast
