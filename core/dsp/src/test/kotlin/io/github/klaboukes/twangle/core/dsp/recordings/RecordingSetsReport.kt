@@ -5,6 +5,7 @@ import io.github.klaboukes.twangle.core.dsp.music.nearestNote
 import io.github.klaboukes.twangle.core.dsp.pitch.TunerChain
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.pow
 
 /**
  * The tuner on every recording session, side by side: the first one (the guitar and phone its limits
@@ -53,6 +54,7 @@ internal class RecordingSetsReport {
         println("=== Per stretch (0.5–1, 1–2, 2–3 s after the pluck), cents: where the simulated strobe shows the string against")
         println("    its note (a string tuned by a real strobe reads 0 here when the simulated one is right), then how far the")
         println("    reading is from it now, and before Phase 97 (no fundamental's lead, no calm start). wrong: after the pluck.")
+        println("    Always three figures, one per stretch: - where a take has none (it ended, or too few readings were shown).")
         for (session in RecordingSets.all) {
             println()
             println("--- ${session.name}")
@@ -63,9 +65,7 @@ internal class RecordingSetsReport {
                 val wrong = frames.count { it.isShown && pluck.secondsOf(it) >= 0f && mapper.nearestNote(it.shownHz) != pluck.string }
                 println(
                     "%-34s strobe %-22s now %-22s before %-22s pluck at %.1f s, wrong %d".format(
-                        pluck.name, now.stretches.joinToString(" ") { number(it.strobe, 2, signed = true) },
-                        now.stretches.joinToString(" ") { number(it.sharp, 2, signed = true) },
-                        before.stretches.joinToString(" ") { number(it.sharp, 2, signed = true) }, pluck.onsetSeconds, wrong,
+                        pluck.name, byStretch(now) { it.strobe }, byStretch(now) { it.sharp }, byStretch(before) { it.sharp }, pluck.onsetSeconds, wrong,
                     ),
                 )
             }
@@ -119,6 +119,89 @@ internal class RecordingSetsReport {
             }
         }
     }
+
+    /**
+     * Phase 97 against the tuner as it was before it (2.3.0's reading, frame for frame: no lead, no
+     * calm start) on the clip-tuned takes, take by take against the clip's zero: per stretch, how far
+     * each reads from it on average (|cents|), how many takes each reads nearer by more than a quarter
+     * of a cent, and a sign test on those. The same take read both ways, so what the take itself
+     * brings (the string a little off the clip, a body that pulls its fundamental) is in both and
+     * drops out of the difference; it is not out of the distances themselves, which say more about
+     * how well the clip tuned the string than about either reading (the same string plucked twice the
+     * same way reads within about half a cent of itself, its takes' mean about 2 cents from the
+     * clip's zero, 2026-12-12). Takes of one string are not independent, so read a group's p with care.
+     */
+    @Test
+    fun pairedAgainstTheClip() {
+        val rows = mutableListOf<Paired>()
+        for (set in RecordingSets.all.filter { it.name in CLIP_TUNED }) {
+            for (pluck in set.quietRoom.filter { it.hasPluck && !(set.name.startsWith("ukulele") && noteOf(it) == "G4") }) {
+                val now = StrobeYardstick(pluck, pluck.frames()).stretches
+                val before = StrobeYardstick(pluck, pluck.frames(leadWithFundamental = false, calmStart = false)).stretches
+                for ((index, range) in StrobeYardstick.STRETCHES.withIndex()) {
+                    val a = now.firstOrNull { it.from == range.start } ?: continue
+                    val b = before.firstOrNull { it.from == range.start } ?: continue
+                    rows += Paired(kindOf(set.name), noteOf(pluck), pluck.touch, index, a.shown, b.shown)
+                }
+            }
+        }
+        println("=== Phase 97 (now) against the tuner before it (2.3.0), take by take against the Peterson clip-on's zero")
+        println("    (${CLIP_TUNED.joinToString()}; the ukulele's dead G left out). |now|, |before|: mean distance from the clip's")
+        println("    zero, cents; diff: their mean difference (negative: now nearer); nearer: takes now reads nearer / further by")
+        println("    more than $NEARER_CENTS cent; p: a two-sided sign test on those; signed: the mean reading, now / before.")
+        val header = "%-22s %4s %7s %7s %7s %9s %7s %15s".format("", "n", "|now|", "|before|", "diff", "nearer", "p", "signed")
+        for ((index, range) in StrobeYardstick.STRETCHES.withIndex()) {
+            println()
+            println("--- ${range.start}-${range.endInclusive} s after the pluck")
+            println(header)
+            val stretch = rows.filter { it.stretch == index }
+            pairedLine("all", stretch)
+            for (kind in KINDS) pairedLine(kind.value, stretch.filter { it.kind == kind.key })
+            for (touch in listOf(Touch.PICK, Touch.FINGER)) pairedLine(touch.label, stretch.filter { it.touch == touch })
+        }
+        println()
+        println("--- 0.5-2 s, where a player reads the needle (both stretches together), per string")
+        println(header)
+        val early = rows.filter { it.stretch <= 1 }
+        pairedLine("all", early)
+        for (note in early.map { it.kind + " " + it.note }.distinct().sortedBy { NOTE_ORDER.indexOf(it.substringAfter(' ')) + 10 * KINDS.keys.indexOf(it.substringBefore(' ')) }) {
+            pairedLine(note, early.filter { it.kind + " " + it.note == note })
+        }
+    }
+
+    private class Paired(val kind: String, val note: String, val touch: Touch, val stretch: Int, val now: Float, val before: Float)
+
+    private fun pairedLine(label: String, rows: List<Paired>) {
+        if (rows.isEmpty()) return
+        val nearer = rows.count { abs(it.now) < abs(it.before) - NEARER_CENTS }
+        val further = rows.count { abs(it.now) > abs(it.before) + NEARER_CENTS }
+        println(
+            "%-22s %4d %7.2f %7.2f %+7.2f %4d / %-3d %7.3f %+7.2f/%+.2f".format(
+                label, rows.size, rows.map { abs(it.now) }.average(), rows.map { abs(it.before) }.average(),
+                rows.map { abs(it.now) - abs(it.before) }.average(), nearer, further, signTest(nearer, further),
+                rows.map { it.now }.average(), rows.map { it.before }.average(),
+            ),
+        )
+    }
+
+    // A two-sided sign test: the chance of a split at least this uneven if either were as likely.
+    private fun signTest(a: Int, b: Int): Double {
+        val n = a + b
+        if (n == 0) return 1.0
+        var tail = 0.0
+        var term = 0.5.pow(n) // C(n, 0) / 2^n
+        for (i in 0..minOf(a, b)) {
+            tail += term
+            term = term * (n - i) / (i + 1)
+        }
+        return minOf(1.0, 2 * tail)
+    }
+
+    private fun kindOf(set: String): String = if (set.startsWith("electric")) "el" else if (set.startsWith("ukulele")) "uk" else "ac"
+
+    // A stretch's figure, or - where the take has none, so every line has one per stretch in order.
+    private fun byStretch(yardstick: StrobeYardstick, figure: (StrobeYardstick.Stretch) -> Float): String =
+        StrobeYardstick.STRETCHES.joinToString(" ") { range -> number(yardstick.stretches.firstOrNull { it.from == range.start }?.let(figure), 2, signed = true) }
 
     // The string's note as the file names it: "D3".
     private fun noteOf(pluck: RealPluck): String = Regex("-([A-G][0-9])-").find(pluck.name)?.groupValues?.get(1) ?: "?"
@@ -177,7 +260,18 @@ internal class RecordingSetsReport {
 
         const val SETTLE_WITHIN_CENTS = 2f
 
-        /** The sets whose strings the owner tuned by the Peterson clip-on just before playing them (2026-12-10 to 12). */
+        /** A take counts as read nearer the clip only by more than this, cents. */
+        const val NEARER_CENTS = 0.25f
+
+        val KINDS = linkedMapOf("ac" to "acoustics", "el" to "electric", "uk" to "ukulele")
+
+        val NOTE_ORDER = listOf("E2", "A2", "D3", "G3", "B3", "E4", "C4", "A4")
+
+        /**
+         * The sets whose strings the owner tuned by the Peterson clip-on just before playing them (2026-12-10 to 12).
+         * Not `steel-s26-peterson`: tuned once before that session, not string by string, so its strings had
+         * minutes to drift (adding it changes no conclusion, 2026-12-12).
+         */
         val CLIP_TUNED = listOf("steel-s26-peterson2", "nylon-xiaomi", "electric-xiaomi", "electric-cable-xiaomi", "steel-pickup-xiaomi", "ukulele-xiaomi")
     }
 }
