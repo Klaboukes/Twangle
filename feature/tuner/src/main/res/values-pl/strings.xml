@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Zablokowana</string>
     <string name="tuner_string_play">Zagraj %1$s</string>
     <string name="tuner_string_stop_tone">Zatrzymaj dźwięk</string>
-    <string name="tuner_string_sounding">Brzmi</string>
-    <string name="tuner_string_locked_sounding">Zablokowana, brzmi</string>
     <string name="tuner_string_tuned">Nastrojona</string>
     <string name="tuner_string_locked_tuned">Zablokowana, nastrojona</string>
     <string name="tuner_string_locked_mark">Zablokowana, %1$s</string>

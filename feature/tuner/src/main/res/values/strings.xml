@@ -166,10 +166,6 @@
     <string name="tuner_string_play">Play %1$s</string>
     <!-- TalkBack: what tapping a string does while a reference tone sounds. -->
     <string name="tuner_string_stop_tone">Stop the tone</string>
-    <!-- TalkBack: the state of the string whose reference tone sounds now. -->
-    <string name="tuner_string_sounding">Playing</string>
-    <!-- TalkBack: the state of the locked string button while its reference tone sounds. -->
-    <string name="tuner_string_locked_sounding">Locked, playing</string>
     <!-- TalkBack: the state of a string button whose string has been in tune since the tuner opened (it shows a small check mark), so the player knows it is done. Only with the Tick off tuned strings setting on. -->
     <string name="tuner_string_tuned">Tuned</string>
     <!-- TalkBack: the state of the locked string button when that string has also been in tune since the tuner opened. -->

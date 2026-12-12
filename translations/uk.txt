@@ -449,10 +449,8 @@ feature/tuner tuner_spoken_wavering 46769cb3
 feature/tuner tuner_string_lock c0cdfc34
 feature/tuner tuner_string_locked a424e33d
 feature/tuner tuner_string_locked_mark 04d796f5
-feature/tuner tuner_string_locked_sounding ca042a92
 feature/tuner tuner_string_locked_tuned 29970a87
 feature/tuner tuner_string_play 1f512491
-feature/tuner tuner_string_sounding deaf6f9d
 feature/tuner tuner_string_stop_tone 5338e77a
 feature/tuner tuner_string_tuned 443b0946
 feature/tuner tuner_string_unlock ac78bbaf

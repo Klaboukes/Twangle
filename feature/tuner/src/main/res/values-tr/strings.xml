@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Sabitlendi</string>
     <string name="tuner_string_play">%1$s çal</string>
     <string name="tuner_string_stop_tone">Sesi durdur</string>
-    <string name="tuner_string_sounding">Çalıyor</string>
-    <string name="tuner_string_locked_sounding">Sabitlendi, çalıyor</string>
     <string name="tuner_string_tuned">Akortlandı</string>
     <string name="tuner_string_locked_tuned">Sabitlendi, akortlandı</string>
     <string name="tuner_string_locked_mark">Sabitlendi, %1$s</string>

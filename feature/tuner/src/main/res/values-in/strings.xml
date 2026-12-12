@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Terkunci</string>
     <string name="tuner_string_play">Putar %1$s</string>
     <string name="tuner_string_stop_tone">Hentikan nada</string>
-    <string name="tuner_string_sounding">Sedang diputar</string>
-    <string name="tuner_string_locked_sounding">Terkunci, sedang diputar</string>
     <string name="tuner_string_tuned">Sudah pas</string>
     <string name="tuner_string_locked_tuned">Terkunci, sudah pas</string>
     <string name="tuner_string_locked_mark">Terkunci, %1$s</string>

@@ -88,8 +88,6 @@
     <string name="tuner_string_locked">Vastgezet</string>
     <string name="tuner_string_play">%1$s laten horen</string>
     <string name="tuner_string_stop_tone">Toon stoppen</string>
-    <string name="tuner_string_sounding">Klinkt</string>
-    <string name="tuner_string_locked_sounding">Vastgezet, klinkt</string>
     <string name="tuner_string_tuned">Gestemd</string>
     <string name="tuner_string_locked_tuned">Vastgezet, gestemd</string>
     <string name="tuner_string_locked_mark">Vastgezet, %1$s</string>

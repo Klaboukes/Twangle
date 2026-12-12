@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Fixată</string>
     <string name="tuner_string_play">Redați %1$s</string>
     <string name="tuner_string_stop_tone">Opriți sunetul</string>
-    <string name="tuner_string_sounding">Sună</string>
-    <string name="tuner_string_locked_sounding">Fixată, sună</string>
     <string name="tuner_string_tuned">Acordată</string>
     <string name="tuner_string_locked_tuned">Fixată, acordată</string>
     <string name="tuner_string_locked_mark">Fixată, %1$s</string>

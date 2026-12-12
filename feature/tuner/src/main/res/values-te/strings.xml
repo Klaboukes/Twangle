@@ -83,8 +83,6 @@
     <string name="tuner_string_locked">లాక్ అయింది</string>
     <string name="tuner_string_play">%1$s వాయించడం</string>
     <string name="tuner_string_stop_tone">టోన్ ఆపడం</string>
-    <string name="tuner_string_sounding">వినిపిస్తోంది</string>
-    <string name="tuner_string_locked_sounding">లాక్ అయింది, వినిపిస్తోంది</string>
     <string name="tuner_string_tuned">ట్యూన్ అయింది</string>
     <string name="tuner_string_locked_tuned">లాక్ అయింది, ట్యూన్ అయింది</string>
     <string name="tuner_string_locked_mark">లాక్ అయింది, %1$s</string>

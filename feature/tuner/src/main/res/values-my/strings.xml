@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">လော့ခ်ချထားသည်</string>
     <string name="tuner_string_play">%1$s ဖွင့်ရန်</string>
     <string name="tuner_string_stop_tone">အသံ ရပ်ရန်</string>
-    <string name="tuner_string_sounding">ဖွင့်နေသည်</string>
-    <string name="tuner_string_locked_sounding">လော့ခ်ချထားသည်, ဖွင့်နေသည်</string>
     <string name="tuner_string_tuned">ညှိပြီး</string>
     <string name="tuner_string_locked_tuned">လော့ခ်ချထားသည်, ညှိပြီး</string>
     <string name="tuner_string_locked_mark">လော့ခ်ချထားသည်, %1$s</string>

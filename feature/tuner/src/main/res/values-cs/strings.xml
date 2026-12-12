@@ -84,8 +84,6 @@
     <string name="tuner_string_locked">Zamčeno</string>
     <string name="tuner_string_play">Zahrát %1$s</string>
     <string name="tuner_string_stop_tone">Zastavit tón</string>
-    <string name="tuner_string_sounding">Hraje</string>
-    <string name="tuner_string_locked_sounding">Zamčeno, hraje</string>
     <string name="tuner_string_tuned">Naladěno</string>
     <string name="tuner_string_locked_tuned">Zamčeno, naladěno</string>
     <string name="tuner_string_locked_mark">Zamčeno, %1$s</string>

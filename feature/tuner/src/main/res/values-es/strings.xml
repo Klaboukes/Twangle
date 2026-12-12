@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Fijada</string>
     <string name="tuner_string_play">Reproducir %1$s</string>
     <string name="tuner_string_stop_tone">Detener el tono</string>
-    <string name="tuner_string_sounding">Sonando</string>
-    <string name="tuner_string_locked_sounding">Fijada, sonando</string>
     <string name="tuner_string_tuned">Afinada</string>
     <string name="tuner_string_locked_tuned">Fijada, afinada</string>
     <string name="tuner_string_locked_mark">Fijada, %1$s</string>

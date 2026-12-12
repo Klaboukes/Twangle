@@ -79,8 +79,6 @@
     <string name="tuner_string_locked">បាន\u200Bចាក់\u200Bសោ</string>
     <string name="tuner_string_play">លេង %1$s</string>
     <string name="tuner_string_stop_tone">បញ្ឈប់\u200Bសំឡេង</string>
-    <string name="tuner_string_sounding">កំពុង\u200Bលេង</string>
-    <string name="tuner_string_locked_sounding">បាន\u200Bចាក់\u200Bសោ, កំពុង\u200Bលេង</string>
     <string name="tuner_string_tuned">បាន\u200Bតម្រូវ\u200Bរួច</string>
     <string name="tuner_string_locked_tuned">បាន\u200Bចាក់\u200Bសោ, បាន\u200Bតម្រូវ\u200Bរួច</string>
     <string name="tuner_string_locked_mark">បាន\u200Bចាក់\u200Bសោ, %1$s</string>

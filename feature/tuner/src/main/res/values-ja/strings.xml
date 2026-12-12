@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">固定中</string>
     <string name="tuner_string_play">%1$s を鳴らす</string>
     <string name="tuner_string_stop_tone">音を止める</string>
-    <string name="tuner_string_sounding">再生中</string>
-    <string name="tuner_string_locked_sounding">固定中、再生中</string>
     <string name="tuner_string_tuned">チューニング済み</string>
     <string name="tuner_string_locked_tuned">固定中、チューニング済み</string>
     <string name="tuner_string_locked_mark">固定中、%1$s</string>

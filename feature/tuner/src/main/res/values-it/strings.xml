@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Bloccata</string>
     <string name="tuner_string_play">Riprodurre %1$s</string>
     <string name="tuner_string_stop_tone">Fermare il suono</string>
-    <string name="tuner_string_sounding">In riproduzione</string>
-    <string name="tuner_string_locked_sounding">Bloccata, in riproduzione</string>
     <string name="tuner_string_tuned">Intonata</string>
     <string name="tuner_string_locked_tuned">Bloccata, intonata</string>
     <string name="tuner_string_locked_mark">Bloccata, %1$s</string>

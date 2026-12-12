@@ -83,8 +83,6 @@
     <string name="tuner_string_locked">Κλειδωμένη</string>
     <string name="tuner_string_play">Αναπαραγωγή %1$s</string>
     <string name="tuner_string_stop_tone">Διακοπή του ήχου</string>
-    <string name="tuner_string_sounding">Ακούγεται</string>
-    <string name="tuner_string_locked_sounding">Κλειδωμένη, ακούγεται</string>
     <string name="tuner_string_tuned">Κουρδισμένη</string>
     <string name="tuner_string_locked_tuned">Κλειδωμένη, κουρδισμένη</string>
     <string name="tuner_string_locked_mark">Κλειδωμένη, %1$s</string>

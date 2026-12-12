@@ -83,8 +83,6 @@
     <string name="tuner_string_locked">Rögzítve</string>
     <string name="tuner_string_play">%1$s megszólaltatása</string>
     <string name="tuner_string_stop_tone">A hang leállítása</string>
-    <string name="tuner_string_sounding">Szól</string>
-    <string name="tuner_string_locked_sounding">Rögzítve, szól</string>
     <string name="tuner_string_tuned">Behangolva</string>
     <string name="tuner_string_locked_tuned">Rögzítve, behangolva</string>
     <string name="tuner_string_locked_mark">Rögzítve, %1$s</string>

@@ -90,6 +90,8 @@ internal fun TunerWord(
         tone = look.tone,
         // Settings' Under the meter (Phase 78): the signed cents big in the word's place.
         centsBig = look.underMeter == UnderMeter.CENTS,
+        // A reference tone sounding: "Playing D 3" is not announced over its pluck.
+        hushed = soundingString != null,
         compact = compact,
         start = start,
         speech = contentState.speech,
