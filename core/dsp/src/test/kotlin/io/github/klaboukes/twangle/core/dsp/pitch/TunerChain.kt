@@ -24,6 +24,8 @@ internal class TunerChain(
     private val leadWithFundamental: Boolean = true,
     /** The calm start ([FundamentalLead]'s `calmStart`: a pluck's attack heard, its reading settling), as the tuner has it; false to compare (the tuner until 2026-12-06). */
     private val calmStart: Boolean = true,
+    /** Which partials the lead reads ([PitchChain]'s `leadPartials`); 1..1, the fundamental, as the tuner has it. */
+    private val leadPartials: IntRange = 1..1,
     /**
      * The smoother, as the tuner has it in guitar mode with the standard tuning; another to compare
      * (any-note mode's, without strings, or one that follows an octave without an attack).
@@ -61,7 +63,7 @@ internal class TunerChain(
 
     /** Feeds [stream] in chunks of [chunkSize] samples and returns one [Frame] per hop. */
     fun run(stream: FloatArray, chunkSize: Int = settings.hopSize): List<Frame> {
-        val chain = PitchChain(settings.sampleRate, refineOnLowestPartials, cancelHum = humCanceller() != null, leadWithFundamental = leadWithFundamental, calmStart = calmStart)
+        val chain = PitchChain(settings.sampleRate, refineOnLowestPartials, cancelHum = humCanceller() != null, leadWithFundamental = leadWithFundamental, calmStart = calmStart, leadPartials = leadPartials)
         chain.range = settings.range
         val smoother = smoother()
         val frames = ArrayList<Frame>()

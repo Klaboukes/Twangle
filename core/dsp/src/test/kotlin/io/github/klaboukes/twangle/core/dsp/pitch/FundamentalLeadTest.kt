@@ -67,6 +67,20 @@ internal class FundamentalLeadTest {
     }
 
     @Test
+    fun `led by the low overtones the reading sits with them`() {
+        // The experiment of 2026-12-12 (the lead's partials): partials 2 to 4, each over its number, in
+        // place of the fundamental. Their pairs read the partials, 6 cents sharp, within a cent.
+        for (note in listOf(82.41, 146.83, 196.0, 329.63)) {
+            val signal = string(note, partialsSharpCents = 6.0, seconds = 3f)
+            val led = TunerChain(leadPartials = 2..4).run(signal).filter { it.isShown && it.seconds() >= 0.5f }
+            assertTrue("$note Hz: no reading", led.isNotEmpty())
+            for (frame in led) {
+                assertTrue("$note Hz, ${frame.seconds()} s: ${cents(frame.shownHz, note)} cents from the fundamental", abs(cents(frame.shownHz, note) - 6.0) <= 1.0)
+            }
+        }
+    }
+
+    @Test
     fun `the low range's strings read their fundamental too`() {
         // A 5-string bass's low B, the bass's E and A, the cello's C, through the low range's long window,
         // whose first frame comes 0.17 s in. The low B leads later: its 2nd partial, 10 dB louder, lies

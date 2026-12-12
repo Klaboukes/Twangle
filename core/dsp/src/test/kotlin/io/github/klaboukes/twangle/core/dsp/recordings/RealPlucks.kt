@@ -68,8 +68,8 @@ internal class RealPluck(
      * lead (the detector's own reading, the tuner until Phase 97) or without the calm start (the
      * first reading the detector's own of the attack, the tuner until 2026-12-06).
      */
-    fun frames(refineOnLowestPartials: Boolean = true, leadWithFundamental: Boolean = true, calmStart: Boolean = true): List<TunerChain.Frame> =
-        TunerChain(settings, refineOnLowestPartials = refineOnLowestPartials, leadWithFundamental = leadWithFundamental, calmStart = calmStart).run(samples)
+    fun frames(refineOnLowestPartials: Boolean = true, leadWithFundamental: Boolean = true, calmStart: Boolean = true, leadPartials: IntRange = 1..1): List<TunerChain.Frame> =
+        TunerChain(settings, refineOnLowestPartials = refineOnLowestPartials, leadWithFundamental = leadWithFundamental, calmStart = calmStart, leadPartials = leadPartials).run(samples)
 
     /**
      * What the tuner shows [seconds] after the pluck: the first frame whose window ends then or
