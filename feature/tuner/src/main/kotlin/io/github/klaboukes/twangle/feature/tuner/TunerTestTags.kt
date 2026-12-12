@@ -28,6 +28,9 @@ object TunerTestTags {
      */
     const val WORD = "tuner_word"
     const val WORD_TEXT = "tuner_word_text"
+
+    /** Each string's button (peg), whichever note it names. */
+    const val PEG = "tuner_peg"
     const val WORD_CENTS = "tuner_word_cents"
 
     /** The high-contrast look's in-tune mark before "In tune" (Phase 86). */

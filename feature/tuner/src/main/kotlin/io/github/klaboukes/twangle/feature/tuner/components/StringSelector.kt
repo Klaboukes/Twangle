@@ -453,9 +453,12 @@ private fun StringChip(
             // An edge 3:1 against the background, as the round buttons' (Phase 65); the heard ring lies over it.
             .border(if (highContrast) HIGH_CONTRAST_EDGE else 1.dp, controlOutline(colors), shape)
             .indication(press, PressIndication(shape))
+            .testTag(TunerTestTags.PEG)
             .semantics(mergeDescendants = true) {
                 contentDescription = spokenName
-                selected = highlighted
+                // Only the string heard is marked: "Selected" on it alone, as false on every other string had TalkBack
+                // say "Not selected" six times over a swipe across the pegs (a blind guitarist's walk, Phase 98).
+                if (highlighted) selected = true
                 if (state != null) stateDescription = state
                 if (small) hideFromAccessibility()
             },

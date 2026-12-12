@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -226,7 +227,7 @@ class WideLayoutTest {
 
     /** Every peg, low to high: the buttons that can be picked (a peg is selected while its string is the target). */
     private fun allPegs(): List<DpRect> {
-        val matcher = hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)
+        val matcher = hasTestTag(TunerTestTags.PEG)
         val count = compose.onAllNodes(matcher).fetchSemanticsNodes().size
         return (0 until count).map { compose.onAllNodes(matcher)[it].assertIsDisplayed().getBoundsInRoot() }
     }
