@@ -40,7 +40,8 @@ internal fun TunerStatus(
  * one, "In tune. Play." while nothing is heard. While no string is heard (and no reference tone, [soundingString],
  * says which plays), the count of the strum [strumShown] stands in the word's place (Phase 74), or with the strum
  * check's button on ([strumCheck]) and no strum read yet, what to do. [compact] sets it smaller, [start] at the
- * line's start (the wide layout); [contentState] keeps TalkBack's pacing across layouts.
+ * line's start (the wide layout); [contentState] keeps TalkBack's pacing across layouts. With the tick-off on
+ * ([tickOff]) TalkBack's "In tune" says how many strings are done ([stringsDoneSpeech], Phase 98).
  */
 @Composable
 internal fun TunerWord(
@@ -48,6 +49,7 @@ internal fun TunerWord(
     mode: TunerMode,
     look: ReadingLook,
     ticks: TunedStrings?,
+    tickOff: Boolean,
     soundingString: Int?,
     strumShown: TunerUiState.StrumCheck?,
     strumCheck: Boolean,
@@ -60,6 +62,9 @@ internal fun TunerWord(
     val listening = state as? TunerUiState.Listening
     // Every string ticked off (the string tick-off on): "In tune. Play." while nothing is heard.
     val allTuned = mode != TunerMode.CHROMATIC && listening != null && ticks.coversAll(listening.tuning)
+    // TalkBack's "In tune" says how many strings are done (Phase 98): a player who can't see the pegs' ticks has no
+    // other way to know.
+    val progress = detected?.takeIf { tickOff && it.inTune && mode != TunerMode.CHROMATIC }?.let { stringsDoneSpeech(it, ticks) }
     // While no string is heard (and no reference tone says which plays) the strum's count stands in the word's
     // place (Phase 74).
     val noteSpeech = rememberNoteNameSpeech()
@@ -87,6 +92,7 @@ internal fun TunerWord(
         // While a reference tone sounds its line says which, not a tip about the mic.
         // Nor while a strum's count stands there: a strum's many notes read as noise to the tuner.
         tip = detected?.tip ?: listening?.tip?.takeIf { soundingString == null && heardQuiet == null },
+        progress = progress,
         tone = look.tone,
         // Settings' Under the meter (Phase 78): the signed cents big in the word's place.
         centsBig = look.underMeter == UnderMeter.CENTS,
@@ -135,3 +141,20 @@ private fun stringName(state: TunerUiState.Listening, string: Note, speech: Note
         val spokenName = speech.name(state.notation.nameIn(state.tuning, string.pitchClass))
         stringResource(R.string.tuner_spoken_string, spokenName, string.octave)
     }
+
+/**
+ * How many strings of [detected]'s tuning are done, for TalkBack's "In tune" (Phase 98): "4 of 6 tuned", or "all strings
+ * in tune" with the last. The strings ticked off ([ticks], null while none is) and the one in tune now: its tick may
+ * come a frame after the reading, and the count must be right the first time "In tune" is said.
+ */
+@Composable
+private fun stringsDoneSpeech(detected: TunerUiState.Detected, ticks: TunedStrings?): String {
+    val count = detected.tuning.stringCount
+    val target = detected.targetString
+    val done = (0 until count).count { string -> string == target || (ticks != null && ticks.tuning == detected.tuning && string in ticks) }
+    return if (done >= count) {
+        stringResource(R.string.tuner_spoken_all_strings_tuned)
+    } else {
+        stringResource(R.string.tuner_spoken_strings_tuned, done, count)
+    }
+}

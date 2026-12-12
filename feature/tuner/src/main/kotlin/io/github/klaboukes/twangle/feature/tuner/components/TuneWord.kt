@@ -96,7 +96,8 @@ data class NoteReadout(
  *
  * For TalkBack it is the tuner's one speaking item (the lens and the ruler are silent): a polite live region that
  * says "Tighten, E 2, 12 cents flat", "In tune, E 2", "Too high, A 3, 8 cents sharp" (what to do first, Phase 94;
- * the [tip] in the word's place, the trail's [motion] last: "Tighten, …, wavering"), shorter for the note said last
+ * the [tip] in the word's place, the trail's [motion] last: "Tighten, …, wavering"; in tune, [progress], how many strings
+ * are done: "In tune, A 2, 4 of 6 tuned", Phase 98), shorter for the note said last
  * ("Tighten, 12 cents", "In tune": [shortSpokenReading]), or [spokenQuiet] without a note, paced by [speech] so it
  * doesn't talk over itself (pass the screen's one [PacedSpeech]): a reading once its note has settled, then again
  * only for in tune, Tighten ↔ Loosen or another note, never while only its cents move ([spokenReadingKey]). Each line keeps its height whatever it says, and
@@ -121,6 +122,7 @@ fun TuneWordLine(
     quietSmall: String? = null,
     tip: ReceptionTip? = null,
     motion: String? = null,
+    progress: String? = null,
     tone: LiveTone? = null,
     quietInTune: Boolean = false,
     compact: Boolean = false,
@@ -159,11 +161,14 @@ fun TuneWordLine(
         centsInPlace -> ""
         else -> centsText(readout.cents)
     }
+    // Said after the reading: the trail's motion, then how many strings are done (Phase 98).
+    val separator = stringResource(R.string.tuner_spoken_separator)
+    val after = listOfNotNull(motion, progress).takeIf { it.isNotEmpty() }?.joinToString(separator)
     val spoken = pacedSpeech(
-        text = if (readout != null) spokenReading(readout, directionText, tipText, motion) else tipText ?: spokenQuiet,
-        key = readout?.let { spokenReadingKey(it, word, tipText, motion) },
+        text = if (readout != null) spokenReading(readout, directionText, tipText, after) else tipText ?: spokenQuiet,
+        key = readout?.let { spokenReadingKey(it, word, tipText, after) },
         speech = speech,
-        short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, motion) else null,
+        short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after) else null,
     )
     val colors = MaterialTheme.colorScheme
     val tokens = MaterialTheme.styleTokens
