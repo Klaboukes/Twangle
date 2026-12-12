@@ -119,11 +119,22 @@ class FundamentalLead(
     private val hopSize: Int,
     /** False: no attack is heard, so no reading settles and none opens with the look; tests turn it off to compare. */
     private val calmStart: Boolean = true,
+    /**
+     * Which partials the pairs read, each divided by its number (an experiment, 2026-12-12): 1..1
+     * the fundamental alone, as the tuner has it; 2..4 the low overtones, which a Peterson clip-on
+     * and the ear follow where a guitar's body pulls the fundamental (signal-pipeline.md, *Scored
+     * against the clip's zero*). Their pairs' frequencies are averaged by power.
+     */
+    private val partials: IntRange = 1..1,
 ) {
 
     init {
         require(hopSize in 1 until windowSize) { "hopSize must be in 1 until windowSize $windowSize, was $hopSize" }
+        require(partials.first >= 1 && partials.last >= partials.first) { "partials must be a range from 1 up, was $partials" }
     }
+
+    private val firstPartial = partials.first
+    private val lastPartial = partials.last
 
     /** Samples [lead] reads: the newest window and the one a hop before it. */
     val frameSize: Int = windowSize + hopSize
@@ -457,9 +468,36 @@ class FundamentalLead(
 
     /**
      * The fundamental in the newest window (B) and the one a hop before it (A), at [hz]: sets
-     * [pairCents], [pairPower] and [shareDb]. False when there is nothing at [hz] to read.
+     * [pairCents], [pairPower] and [shareDb]. False when there is nothing at [hz] to read. With
+     * [partials] other than 1..1, each partial k at k·[hz] the same way, its frequency over k, by power.
      */
     private fun measure(samples: FloatArray, hz: Double, levelDbfs: Float): Boolean {
+        var sumPower = 0.0
+        var sumCents = 0.0
+        var sumSquares = 0.0
+        for (k in firstPartial..lastPartial) {
+            val partialHz = hz * k
+            if (partialHz >= sampleRate / 2.0) break
+            if (!measureOne(samples, partialHz)) continue
+            val power = oneA * oneB
+            sumPower += power
+            sumCents += power * centsOf(oneHz / k)
+            sumSquares += oneB * oneB
+        }
+        if (sumPower <= 0.0) return false
+        pairCents = sumCents / sumPower
+        pairPower = sumPower
+        // The partials' RMS level, each amplitude 2|B| / Σw, against the frame's.
+        shareDb = 10 * log10(2 * sumSquares / (windowSum * windowSum)) - levelDbfs
+        return true
+    }
+
+    // One partial at [hz] in both windows: sets [oneA], [oneB] (its magnitudes) and [oneHz] (its frequency over the hop).
+    private var oneA = 0.0
+    private var oneB = 0.0
+    private var oneHz = 0.0
+
+    private fun measureOne(samples: FloatArray, hz: Double): Boolean {
         // e^(-iωn) by rotation, one multiplication a sample; over a frame its rounding stays under 1e-12.
         val omega = 2 * PI * hz / sampleRate
         val stepRe = cos(omega)
@@ -504,18 +542,13 @@ class FundamentalLead(
             re = turned
             j++
         }
-        val a = sqrt(aRe * aRe + aIm * aIm)
-        val b = sqrt(bRe * bRe + bIm * bIm)
-        if (a <= 0.0 || b <= 0.0) return false
+        oneA = sqrt(aRe * aRe + aIm * aIm)
+        oneB = sqrt(bRe * bRe + bIm * bIm)
+        if (oneA <= 0.0 || oneB <= 0.0) return false
         // arg(B · conj(A)): both sums count their phase from the same sample, so f's own turn is already out.
         val advance = atan2(bIm * aRe - bRe * aIm, bRe * aRe + bIm * aIm)
-        val pairHz = hz + advance * sampleRate / (2 * PI * hopSize)
-        if (pairHz <= 0.0) return false
-        pairCents = centsOf(pairHz)
-        pairPower = a * b
-        // The fundamental's RMS level, amplitude 2|B| / Σw, against the frame's.
-        shareDb = 20 * log10(SQRT_2 * b / windowSum) - levelDbfs
-        return true
+        oneHz = hz + advance * sampleRate / (2 * PI * hopSize)
+        return oneHz > 0.0
     }
 
     // The power-weighted mean and scatter of the newest [n] pairs.

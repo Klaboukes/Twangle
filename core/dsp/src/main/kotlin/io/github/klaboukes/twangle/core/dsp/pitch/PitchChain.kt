@@ -45,6 +45,8 @@ class PitchChain(
     private val leadWithFundamental: Boolean = true,
     /** False: no pluck's attack is heard ([FundamentalLead]'s `calmStart`), so [isSettling] stays false: the tuner as it was until 2026-12-06. */
     private val calmStart: Boolean = true,
+    /** Which partials [FundamentalLead] reads (its `partials`): 1..1, the fundamental, for the app. */
+    private val leadPartials: IntRange = 1..1,
 ) {
 
     private val standard = Window(AnalysisSettings.forSampleRate(sampleRate, PitchRange.STANDARD))
@@ -193,7 +195,7 @@ class PitchChain(
         val sustain = settings.newSustainCheck()
         val detector = settings.newPitchDetector(refineOnLowestPartials)
         val humCanceller: MainsHumCanceller? = if (cancelHum) settings.newHumCanceller() else null
-        val lead: FundamentalLead? = if (leadWithFundamental) FundamentalLead(settings.sampleRate, size, settings.hopSize, calmStart) else null
+        val lead: FundamentalLead? = if (leadWithFundamental) FundamentalLead(settings.sampleRate, size, settings.hopSize, calmStart, leadPartials) else null
         val leadFrame = FloatArray(lead?.frameSize ?: 0)
     }
 }

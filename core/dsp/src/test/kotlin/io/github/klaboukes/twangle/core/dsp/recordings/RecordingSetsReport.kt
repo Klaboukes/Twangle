@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.core.dsp.recordings
 
 import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.dsp.music.nearestNote
+import io.github.klaboukes.twangle.core.dsp.pitch.TunerChain
 import org.junit.Test
 import kotlin.math.abs
 
@@ -71,6 +72,57 @@ internal class RecordingSetsReport {
         }
     }
 
+    /**
+     * Every take tuned by the Peterson clip-on just before it was played, against the clip's zero
+     * (the note at 440 Hz): the reading as the tuner has it (the fundamental leads), led by other
+     * partials instead (the lead's `partials`), and without the lead and calm start, per stretch. The
+     * clip's zero is itself loose by a cent or so; the ukulele's dead G is left out.
+     */
+    @Test
+    fun againstTheClip() {
+        val variants = linkedMapOf<String, (RealPluck) -> List<TunerChain.Frame>>(
+            "fundamental (now)" to { it.frames() },
+            "partials 2-4" to { it.frames(leadPartials = 2..4) },
+            "partials 2-3" to { it.frames(leadPartials = 2..3) },
+            "partials 1-4" to { it.frames(leadPartials = 1..4) },
+            "before Phase 97" to { it.frames(leadWithFundamental = false, calmStart = false) },
+        )
+        val takes = RecordingSets.all.filter { it.name in CLIP_TUNED }
+            .flatMap { set -> set.quietRoom.filter { it.hasPluck && !(set.name.startsWith("ukulele") && noteOf(it) == "G4") }.map { set.name to it } }
+        // variant -> stretch -> string -> readings, cents from the note
+        val shown = variants.keys.associateWith { Array(StrobeYardstick.STRETCHES.size) { linkedMapOf<String, MutableList<Float>>() } }
+        for ((set, pluck) in takes) {
+            val group = (if (set.startsWith("electric")) "el " else if (set.startsWith("ukulele")) "uk " else "ac ") + noteOf(pluck)
+            for ((name, frames) in variants) {
+                for (stretch in StrobeYardstick(pluck, frames(pluck)).stretches) {
+                    val index = StrobeYardstick.STRETCHES.indexOfFirst { it.start == stretch.from }
+                    if (index >= 0) shown.getValue(name)[index].getOrPut(group) { mutableListOf() }.add(stretch.shown)
+                }
+            }
+        }
+        println("=== Against the Peterson clip-on's zero: ${takes.size} takes from ${CLIP_TUNED.joinToString()}.")
+        println("    Per stretch and string (ac: the acoustics, el: the electric, uk: the ukulele): mean distance in cents, and takes within 2.")
+        for ((index, range) in StrobeYardstick.STRETCHES.withIndex()) {
+            println()
+            println("--- ${range.start}-${range.endInclusive} s after the pluck")
+            val groups = shown.values.flatMap { it[index].keys }.distinct().sorted()
+            println("%-20s".format("") + groups.joinToString("") { "%14s".format(it) } + "%16s".format("all"))
+            for ((name, byStretch) in shown) {
+                val row = StringBuilder("%-20s".format(name))
+                for (group in groups) {
+                    val v = byStretch[index][group].orEmpty()
+                    row.append(if (v.isEmpty()) "%14s".format("-") else "%7.2f %2d/%-3d".format(v.map { abs(it) }.average(), v.count { abs(it) <= 2f }, v.size))
+                }
+                val all = byStretch[index].values.flatten()
+                row.append("%9.2f %3d/%-3d".format(all.map { abs(it) }.average(), all.count { abs(it) <= 2f }, all.size))
+                println(row)
+            }
+        }
+    }
+
+    // The string's note as the file names it: "D3".
+    private fun noteOf(pluck: RealPluck): String = Regex("-([A-G][0-9])-").find(pluck.name)?.groupValues?.get(1) ?: "?"
+
     private fun take(session: RecordingSet) {
         println()
         println("--- ${session.name} (${session.instrument}; ${session.phones.joinToString(" / ")}), ${session.plucks.size} takes")
@@ -124,5 +176,8 @@ internal class RecordingSetsReport {
         const val GOAL_CENTS = 2f
 
         const val SETTLE_WITHIN_CENTS = 2f
+
+        /** The sets whose strings the owner tuned by the Peterson clip-on just before playing them (2026-12-10 to 12). */
+        val CLIP_TUNED = listOf("steel-s26-peterson2", "nylon-xiaomi", "electric-xiaomi", "electric-cable-xiaomi", "steel-pickup-xiaomi", "ukulele-xiaomi")
     }
 }
