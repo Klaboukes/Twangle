@@ -53,3 +53,4 @@
 #127 none   vibration attributes only; nothing on screen changes
 #128 none   the word line fills its slot (it shows where it did) and the mic input changes only with a screen reader on
 #129 none   TalkBack text and a default that changes only with a screen reader on; nothing on screen changes
+#130 none   TalkBack semantics only: the picker's handle is drawn the same, in the sheet's content
