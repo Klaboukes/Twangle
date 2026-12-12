@@ -9,6 +9,7 @@ import android.media.AudioRecord
 import android.media.AudioRecordingConfiguration
 import android.os.Build
 import android.util.Log
+import android.view.accessibility.AccessibilityManager
 import androidx.annotation.RequiresApi
 import androidx.annotation.RequiresPermission
 import androidx.core.content.ContextCompat
@@ -74,9 +75,14 @@ class AndroidAudioRecorder internal constructor(
         private set
 
     // Asked on the read thread too, the first time the microphone opens.
-    private val allInputs: List<AudioInput> by lazy {
-        AudioSourceSelector.candidates(AudioSourceSelector.supportsUnprocessed(audioManager))
-    }
+    private val unprocessedOffered: Boolean by lazy { AudioSourceSelector.supportsUnprocessed(audioManager) }
+    private val accessibilityManager: AccessibilityManager = appContext.getSystemService(AccessibilityManager::class.java)
+
+    // Each time the microphone opens, as a screen reader may have been turned on or off meanwhile
+    // (AudioSourceSelector.candidates says why it counts). A screen reader is on while touch exploration is,
+    // as AndroidScreenReaderSpeech takes it.
+    private val allInputs: List<AudioInput>
+        get() = AudioSourceSelector.candidates(unprocessedOffered, accessibilityManager.isTouchExplorationEnabled)
 
     private val readDispatcher = audioThreadDispatcher(READ_THREAD_NAME)
 
