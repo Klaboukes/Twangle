@@ -46,11 +46,40 @@ internal class RecordingSetsReport {
         }
     }
 
+    /** Every set's quiet-room takes stretch by stretch: the strobe's own figure, and the reading now and as it was before Phase 97. */
+    @Test
+    fun everyStretch() {
+        println("=== Per stretch (0.5–1, 1–2, 2–3 s after the pluck), cents: where the simulated strobe shows the string against")
+        println("    its note (a string tuned by a real strobe reads 0 here when the simulated one is right), then how far the")
+        println("    reading is from it now, and before Phase 97 (no fundamental's lead, no calm start). wrong: after the pluck.")
+        for (session in RecordingSets.all) {
+            println()
+            println("--- ${session.name}")
+            for (pluck in session.quietRoom.filter { it.hasPluck }) {
+                val frames = pluck.frames()
+                val now = StrobeYardstick(pluck, frames)
+                val before = StrobeYardstick(pluck, pluck.frames(leadWithFundamental = false, calmStart = false))
+                val wrong = frames.count { it.isShown && pluck.secondsOf(it) >= 0f && mapper.nearestNote(it.shownHz) != pluck.string }
+                println(
+                    "%-34s strobe %-22s now %-22s before %-22s pluck at %.1f s, wrong %d".format(
+                        pluck.name, now.stretches.joinToString(" ") { number(it.strobe, 2, signed = true) },
+                        now.stretches.joinToString(" ") { number(it.sharp, 2, signed = true) },
+                        before.stretches.joinToString(" ") { number(it.sharp, 2, signed = true) }, pluck.onsetSeconds, wrong,
+                    ),
+                )
+            }
+        }
+    }
+
     private fun take(session: RecordingSet) {
         println()
         println("--- ${session.name} (${session.instrument}; ${session.phones.joinToString(" / ")}), ${session.plucks.size} takes")
         println("%-44s %6s %6s %7s %7s %7s %8s %6s %7s %6s".format("take", "peak", "first", "sharp", "sweep", "wobble", "settles", "led", "fund.", "wrong"))
         for (pluck in session.plucks) {
+            if (!pluck.hasPluck) {
+                println("%-44s no pluck found: record it again".format(pluck.name))
+                continue
+            }
             val frames = pluck.frames()
             val yardstick = StrobeYardstick(pluck, frames)
             val first = pluck.firstShown(frames)?.let { pluck.secondsOf(it) }
@@ -67,7 +96,7 @@ internal class RecordingSetsReport {
     }
 
     private fun summary(session: RecordingSet) {
-        val measured = session.quietRoom.map { pluck ->
+        val measured = session.quietRoom.filter { it.hasPluck }.map { pluck ->
             val frames = pluck.frames()
             Measured(StrobeYardstick(pluck, frames), pluck.firstShown(frames)?.let { pluck.secondsOf(it) }, frames.count { it.isShown && mapper.nearestNote(it.shownHz) != pluck.string })
         }

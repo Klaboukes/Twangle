@@ -45,6 +45,9 @@ internal class RealPluck(
      */
     val onsetSample: Int by lazy { knownOnset ?: RealPlucks.onsetOf(samples, sampleRate) }
 
+    /** Whether there is a pluck to find: a string already ringing as the recording starts has none. */
+    val hasPluck: Boolean by lazy { runCatching { onsetSample }.isSuccess }
+
     val onsetSeconds: Float get() = onsetSample / sampleRate.toFloat()
 
     /** The loudest sample, in dBFS. */
@@ -243,8 +246,8 @@ internal object RealPlucks {
     /** A rise of this much in 10 ms is an attack. */
     private const val ATTACK_RISE_DB = 12f
 
-    /** An attack counts only within this of the file's loudest 10 ms. */
-    private const val LOUD_DB = 10f
+    /** An attack counts only within this of the file's loudest 10 ms: a thick string rises a while after its first 10 ms (14 dB on the S26's low E). */
+    private const val LOUD_DB = 15f
 
     /** A pluck rings until its level has fallen this far under its peak. */
     private const val RINGING_DB = 25f
@@ -314,7 +317,7 @@ internal class RecordingSet(val name: String, val instrument: String, val plucks
             if (pluck.sampleRate != 44_100 && pluck.sampleRate != 48_000) found += "${pluck.name}: rate ${pluck.sampleRate}"
             if (pluck.wav.seconds < 3f) found += "${pluck.name}: only ${pluck.wav.seconds} s"
             if ("input " !in pluck.wav.comment || "${pluck.sampleRate} Hz" !in pluck.wav.comment) found += "${pluck.name}: comment '${pluck.wav.comment}'"
-            val onset = runCatching { pluck.onsetSeconds }.getOrNull()
+            val onset = if (pluck.hasPluck) pluck.onsetSeconds else null
             if (onset == null) found += "${pluck.name}: no pluck found"
             else if (onset < 0.05f || onset > pluck.wav.seconds - 1.5f) found += "${pluck.name}: pluck at $onset s of ${pluck.wav.seconds}"
         }
