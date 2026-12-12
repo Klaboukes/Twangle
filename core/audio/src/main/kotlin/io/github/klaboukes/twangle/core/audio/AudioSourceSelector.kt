@@ -22,10 +22,17 @@ object AudioSourceSelector {
     /**
      * Inputs to try in order: [AudioInput.UNPROCESSED] when the device reports support for it,
      * then [AudioInput.VOICE_RECOGNITION] as the fallback. The recorder moves on to the next one if
-     * an input fails to open.
+     * an input fails to open, or records only zeros ([FallbackReader]).
+     *
+     * While a screen reader is on ([screenReaderOn]) unprocessed is tried first even where the device
+     * doesn't report it: TalkBack keeps quiet about changes on screen (a live region, the tuner's reading)
+     * while another app records with `VOICE_RECOGNITION` into the room, so a dictating player isn't talked
+     * over, and the tuner's reading was never said (an Accessible Android review, found on the Galaxy S26,
+     * Android 17, 2026-12-12). The S26 doesn't report unprocessed, yet records it as loud as voice
+     * recognition; a device where it fails or records only zeros falls back as before.
      */
-    fun candidates(supportsUnprocessed: Boolean): List<AudioInput> =
-        if (supportsUnprocessed) {
+    fun candidates(supportsUnprocessed: Boolean, screenReaderOn: Boolean = false): List<AudioInput> =
+        if (supportsUnprocessed || screenReaderOn) {
             listOf(AudioInput.UNPROCESSED, AudioInput.VOICE_RECOGNITION)
         } else {
             listOf(AudioInput.VOICE_RECOGNITION)

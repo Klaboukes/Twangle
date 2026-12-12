@@ -51,3 +51,4 @@
 #116 none   TalkBack texts only; nothing on screen changes
 #126 none   TalkBack texts and vibration attributes only; nothing on screen changes
 #127 none   vibration attributes only; nothing on screen changes
+#128 none   the word line fills its slot (it shows where it did) and the mic input changes only with a screen reader on

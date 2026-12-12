@@ -3,6 +3,7 @@ package io.github.klaboukes.twangle.feature.tuner.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -214,7 +215,16 @@ fun TuneWordLine(
     // semantics of its own: a tagged box round the layer was a second node of the same size with nothing to say,
     // and TalkBack landed on it, swiping back from the Settings gear, as "Unlabeled" (Phase 94). Before the first
     // words are passed on it is hidden, so it is never a stop with nothing to say either.
-    Box(modifier, contentAlignment = if (start) Alignment.CenterStart else Alignment.Center, propagateMinConstraints = true) {
+    // The line fills the width it is given, so the layer's bounds never change with what the line shows: Android
+    // reports a live region's new bounds as a change, and TalkBack read it again. On the Galaxy S26 (Android 17,
+    // 2026-12-12) "Play a string" was said again the moment a pluck turned the word into "Tighten", before the
+    // reading's own words were due, and the tuner, deaf while TalkBack spoke, never got to the reading. Every layout
+    // centres the line or sets it at its start, so it shows where it did.
+    Box(
+        modifier.fillMaxWidth(),
+        contentAlignment = if (start) Alignment.CenterStart else Alignment.Center,
+        propagateMinConstraints = true,
+    ) {
         Box(
             Modifier
                 .matchParentSize()

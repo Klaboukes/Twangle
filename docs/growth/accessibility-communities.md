@@ -118,9 +118,15 @@ goes into [IDEAS.md](../../IDEAS.md).
   sound guide. **What it changed** (2026-12-12, for the next release): the guide's taps and the in-tune buzz are media
   vibrations, no longer touch feedback, which the phone weakens or silences; the tuner keeps listening while TalkBack
   speaks into earbuds or headphones; the same string read again is said shorter ("Tighten, 6 cents", "In tune").
-  **Not reproduced:** TalkBack speaking only after a focus change. On the Xiaomi (Android 13, TalkBack 17.2) it spoke
-  every reading by itself; Android 17's speech reporting was checked on the emulator; the live region itself wasn't
-  checked on Android 17 (the emulator's microphone heard nothing and TalkBack can't be driven by script there).
+  **TalkBack speaking only after a focus change: found and fixed** (2026-12-12, on the owner's Galaxy S26, Android 17,
+  Google's TalkBack 17.2, the reviewer's own TalkBack): TalkBack keeps quiet about changes on screen while an app
+  records with Android's voice-recognition input, so a dictating user isn't talked over. Phones that don't offer the
+  plain unprocessed input (the S26, very likely the reviewer's Pixel) gave the tuner voice recognition, and the reading
+  was never announced, only read when the focus moved onto it; the Xiaomi offers unprocessed, which is why it spoke
+  there. With a screen reader on, the tuner now asks for unprocessed first even where the phone doesn't offer it (the
+  S26 records it as loud), and the reading's TalkBack line keeps one size, since its change of size made TalkBack say
+  "Play a string" again after each pluck. Checked on the S26 and the Xiaomi. A phone that refuses unprocessed outright
+  still keeps TalkBack quiet; the guides work there.
   **The directory entry** (the owner's own, "Published 17 November 2026") still says 2.2.0 and gives the reading as
   "E 2, 12 cents flat, tighten" with a 0.4 s wait: update it with the release.
 - **Tell them** (Phase 94, drafted 2026-12-03, once 2.3.0 was on Play for everyone): a note to the
@@ -154,10 +160,11 @@ goes into [IDEAS.md](../../IDEAS.md).
   > In case it is useful: Twangle is also on Wear OS watches. The watch tunes on its own, without the
   > phone, speaks with TalkBack and taps the vibration guide on your wrist.
   >
-  > [Once the next release is out, add: the taps are now media vibrations, so they work with touch feedback off;
-  > with earbuds the tuner keeps listening while TalkBack talks; the same string again is said shorter. And ask:
-  > which Twangle version (Settings, About, at the bottom); where TalkBack's focus was when it stayed quiet; whether
-  > moving it back read a note or "Play a string".]
+  > [Once the next release is out, add: TalkBack now says the reading by itself on phones like yours (it stayed
+  > quiet because Android's voice-recognition microphone, which your phone gave Twangle, silences TalkBack's
+  > announcements; found on a Galaxy with Android 17); the taps are now media vibrations, so they work with touch
+  > feedback off; with earbuds the tuner keeps listening while TalkBack talks; the same string again is said shorter.
+  > And ask whether it speaks by itself now.]
   >
   > The sounds to choose from: https://klaboukes.github.io/sound-guide.html
   > Tuning without looking, in the help: https://klaboukes.github.io/help.html#without-looking
