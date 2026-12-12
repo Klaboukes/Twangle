@@ -464,7 +464,7 @@ private fun SettingsGroups(
                 SwitchSetting(
                     title = stringResource(R.string.settings_string_tick_off_title),
                     summary = stringResource(R.string.settings_string_tick_off_summary),
-                    checked = settings.stringTickOff,
+                    checked = settings.stringTickOffOn(screenReaderOn),
                     onCheckedChange = onStringTickOffChange,
                 )
             }

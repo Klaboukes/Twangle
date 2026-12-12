@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -49,6 +50,27 @@ class ScreenReaderSpeechTunerTest {
         ).also { it.onPermissionChanged(true) }
 
     private fun TunerViewModel.shows(): TunerUiState = state.value
+
+    @Test
+    fun `the string tick-off follows the screen reader until the player sets it`() = runTest(dispatcher) {
+        // Phase 98: a player who can't see the pegs has no other way to know which strings are done.
+        val speech = FakeScreenReaderSpeech(on = true)
+        val settings = FakeSettingsRepository()
+        val vm = TunerViewModel(
+            a2Recorder(), settings, FakeTonePlayer(), StandardTestDispatcher(testScheduler),
+            screenReaderSpeech = speech,
+        )
+        backgroundScope.launch { vm.stringTickOff.collect {} }
+        runCurrent()
+        assertTrue("on while TalkBack is", vm.stringTickOff.value)
+        speech.isOn = false
+        runCurrent()
+        assertFalse("off without it", vm.stringTickOff.value)
+        speech.isOn = true
+        settings.setStringTickOff(false)
+        runCurrent()
+        assertFalse("the player's choice holds", vm.stringTickOff.value)
+    }
 
     @Test
     fun `while the voice speaks the tuner keeps the mic open but shows no reading, then reads again after the tail`() =

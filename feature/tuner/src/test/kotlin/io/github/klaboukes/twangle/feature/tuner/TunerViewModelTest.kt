@@ -592,7 +592,7 @@ class TunerViewModelTest {
     fun `the options start as the settings read at start, never the defaults for a frame`() = runTest(dispatcher) {
         val saved = AppSettings(
             inTunePrecision = InTunePrecision.entries.first { it != InTunePrecision.DEFAULT },
-            stringTickOff = !AppSettings().stringTickOff,
+            stringTickOff = true,
             underMeter = UnderMeter.CENTS,
             keepScreenOn = !AppSettings().keepScreenOn,
             vibrateInTune = !AppSettings().vibrateInTune,
@@ -601,7 +601,7 @@ class TunerViewModelTest {
 
         // Before anything has been read or collected: what the screen shows on its first frame.
         assertEquals(saved.inTunePrecision, vm.inTunePrecision.value)
-        assertEquals(saved.stringTickOff, vm.stringTickOff.value)
+        assertEquals(true, vm.stringTickOff.value)
         assertEquals(saved.underMeter, vm.underMeter.value)
         assertEquals(saved.keepScreenOn, vm.keepScreenOn.value)
         assertEquals(saved.vibrateInTune, vm.vibrateInTune.value)
