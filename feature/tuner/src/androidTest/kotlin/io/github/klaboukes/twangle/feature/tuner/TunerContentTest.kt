@@ -1565,7 +1565,7 @@ class TunerContentTest {
     @Test
     fun theSameStringAgainIsSaidShorterInDutch() {
         show(detected(-12.3f), locale = "nl")
-        assertSpokenSoon("Strakker, E 2, 12 cent te laag")
+        assertSpokenSoon("Strakker, e 2, 12 cent te laag")
         shownState.value = detected(-1f, inTune = true)
         assertSpokenSoon("Zuiver")
         shownState.value = detected(-6f)
