@@ -50,3 +50,4 @@
 #87 none     free-form and pop-up windows only (the bars' room they lie under, which Android doesn't report); every picture has the whole screen
 #116 none   TalkBack texts only; nothing on screen changes
 #126 none   TalkBack texts and vibration attributes only; nothing on screen changes
+#127 none   vibration attributes only; nothing on screen changes
