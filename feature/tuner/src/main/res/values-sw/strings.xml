@@ -83,8 +83,6 @@
     <string name="tuner_string_locked">Imefungwa</string>
     <string name="tuner_string_play">Kucheza %1$s</string>
     <string name="tuner_string_stop_tone">Kusimamisha sauti</string>
-    <string name="tuner_string_sounding">Inacheza</string>
-    <string name="tuner_string_locked_sounding">Imefungwa, inacheza</string>
     <string name="tuner_string_tuned">Umerekebishwa</string>
     <string name="tuner_string_locked_tuned">Imefungwa, umerekebishwa</string>
     <string name="tuner_string_locked_mark">Imefungwa, %1$s</string>

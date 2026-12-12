@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Låst</string>
     <string name="tuner_string_play">Spela %1$s</string>
     <string name="tuner_string_stop_tone">Stoppa tonen</string>
-    <string name="tuner_string_sounding">Spelar</string>
-    <string name="tuner_string_locked_sounding">Låst, spelar</string>
     <string name="tuner_string_tuned">Stämd</string>
     <string name="tuner_string_locked_tuned">Låst, stämd</string>
     <string name="tuner_string_locked_mark">Låst, %1$s</string>

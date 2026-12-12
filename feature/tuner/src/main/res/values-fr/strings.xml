@@ -83,8 +83,6 @@
     <string name="tuner_string_locked">Verrouillée</string>
     <string name="tuner_string_play">Jouer %1$s</string>
     <string name="tuner_string_stop_tone">Arrêter le son</string>
-    <string name="tuner_string_sounding">Son en cours</string>
-    <string name="tuner_string_locked_sounding">Verrouillée, son en cours</string>
     <string name="tuner_string_tuned">Accordée</string>
     <string name="tuner_string_locked_tuned">Verrouillée, accordée</string>
     <string name="tuner_string_locked_mark">Verrouillée, %1$s</string>

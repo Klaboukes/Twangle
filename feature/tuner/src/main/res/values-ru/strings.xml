@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Закреплена</string>
     <string name="tuner_string_play">Сыграть %1$s</string>
     <string name="tuner_string_stop_tone">Остановить звук</string>
-    <string name="tuner_string_sounding">Звучит</string>
-    <string name="tuner_string_locked_sounding">Закреплена, звучит</string>
     <string name="tuner_string_tuned">Настроена</string>
     <string name="tuner_string_locked_tuned">Закреплена, настроена</string>
     <string name="tuner_string_locked_mark">Закреплена, %1$s</string>

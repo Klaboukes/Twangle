@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">已锁定</string>
     <string name="tuner_string_play">播放 %1$s</string>
     <string name="tuner_string_stop_tone">停止参考音</string>
-    <string name="tuner_string_sounding">正在播放</string>
-    <string name="tuner_string_locked_sounding">已锁定，正在播放</string>
     <string name="tuner_string_tuned">已调准</string>
     <string name="tuner_string_locked_tuned">已锁定，已调准</string>
     <string name="tuner_string_locked_mark">已锁定，%1$s</string>

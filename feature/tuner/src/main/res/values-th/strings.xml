@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">ล็อกอยู่</string>
     <string name="tuner_string_play">เล่น %1$s</string>
     <string name="tuner_string_stop_tone">หยุดเสียง</string>
-    <string name="tuner_string_sounding">กำลังเล่น</string>
-    <string name="tuner_string_locked_sounding">ล็อกอยู่ กำลังเล่น</string>
     <string name="tuner_string_tuned">จูนแล้ว</string>
     <string name="tuner_string_locked_tuned">ล็อกอยู่ จูนแล้ว</string>
     <string name="tuner_string_locked_mark">ล็อกอยู่ %1$s</string>

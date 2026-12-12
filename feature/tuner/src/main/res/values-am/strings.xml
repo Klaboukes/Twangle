@@ -83,8 +83,6 @@
     <string name="tuner_string_locked">ተቆልፏል</string>
     <string name="tuner_string_play">%1$s መጫወት</string>
     <string name="tuner_string_stop_tone">ድምፁን ማቆም</string>
-    <string name="tuner_string_sounding">በመጫወት ላይ</string>
-    <string name="tuner_string_locked_sounding">ተቆልፏል፣ በመጫወት ላይ</string>
     <string name="tuner_string_tuned">ተቃኝቷል</string>
     <string name="tuner_string_locked_tuned">ተቆልፏል፣ ተቃኝቷል</string>
     <string name="tuner_string_locked_mark">ተቆልፏል፣ %1$s</string>

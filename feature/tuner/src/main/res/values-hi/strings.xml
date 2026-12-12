@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">लॉक है</string>
     <string name="tuner_string_play">%1$s बजाएँ</string>
     <string name="tuner_string_stop_tone">टोन रोकें</string>
-    <string name="tuner_string_sounding">बज रहा है</string>
-    <string name="tuner_string_locked_sounding">लॉक है, बज रहा है</string>
     <string name="tuner_string_tuned">ट्यून हो गया</string>
     <string name="tuner_string_locked_tuned">लॉक है, ट्यून हो गया</string>
     <string name="tuner_string_locked_mark">लॉक है, %1$s</string>

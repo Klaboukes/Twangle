@@ -827,14 +827,15 @@ class TunerContentTest {
         assertEquals(listOf(1), stringLongClicks)
     }
 
+    /** No "Playing" on the sounding string: said as the tone starts, it covered the pluck (2026-12-12). */
     @Test
-    fun aSoundingStringSaysSoAndATapOnAnyStringStopsIt() {
+    fun aSoundingStringStaysQuietAndATapOnAnyStringStopsIt() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD, lockedString = 3))
         shownSounding.value = 1
         compose.waitForIdle()
         val stop = context.getString(R.string.tuner_string_stop_tone)
         compose.onNode(hasContentDescription("A 2"))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.tuner_string_sounding)))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
         compose.onNode(hasContentDescription("G 3"))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.tuner_string_locked)))
         compose.onNode(hasContentDescription("E 2"))
@@ -843,9 +844,9 @@ class TunerContentTest {
         assertEquals(listOf(0), stringClicks)
     }
 
-    /** In Dutch: "a 2 laten horen" on the long-press, "Klinkt" while it sounds, "Toon stoppen" on every tap. */
+    /** In Dutch: "a 2 laten horen" on the long-press, nothing said while it sounds, "Toon stoppen" on every tap. */
     @Test
-    fun dutchTalkBackCanPlayAStringAndHearsItSound() {
+    fun dutchTalkBackCanPlayAStringAndStopIt() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), locale = "nl")
         val play = dutch.getString(R.string.tuner_string_play, "a 2")
         compose.onNode(hasContentDescription("a 2"))
@@ -857,7 +858,7 @@ class TunerContentTest {
         compose.waitForIdle()
         val stop = dutch.getString(R.string.tuner_string_stop_tone)
         compose.onNode(hasContentDescription("a 2"))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, dutch.getString(R.string.tuner_string_sounding)))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
         compose.onNode(hasContentDescription("e 2"))
             .assert(SemanticsMatcher("click label is \"$stop\"") { it.config.getOrNull(SemanticsActions.OnClick)?.label == stop })
     }
@@ -1049,6 +1050,8 @@ class TunerContentTest {
         compose.waitForIdle()
         compose.onNodeWithText(context.getString(R.string.tuner_hint_playing, "D3")).assertIsDisplayed()
         assertSpokenSoon(context.getString(R.string.tuner_hint_playing, "D 3"))
+        // There for TalkBack's finger, but not announced over the tone's pluck (2026-12-12).
+        compose.onNodeWithTag(TunerTestTags.WORD).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
         compose.onNodeWithText(context.getString(R.string.tuner_hint_play_locked_string, "A2")).assertDoesNotExist()
         shownSounding.value = null
         compose.waitForIdle()

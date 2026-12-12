@@ -163,8 +163,6 @@ fun StringSelector(
     val unlockLabel = stringResource(R.string.tuner_string_unlock)
     val stopLabel = stringResource(R.string.tuner_string_stop_tone)
     val lockedState = stringResource(R.string.tuner_string_locked)
-    val soundingState = stringResource(R.string.tuner_string_sounding)
-    val lockedSoundingState = stringResource(R.string.tuner_string_locked_sounding)
     val tunedState = stringResource(R.string.tuner_string_tuned)
     val lockedTunedState = stringResource(R.string.tuner_string_locked_tuned)
     val lockedMarkState = stringResource(R.string.tuner_string_locked_mark)
@@ -224,12 +222,12 @@ fun StringSelector(
                         },
                         onLongClick = onStringLongClick?.let { play -> { play(index) } },
                         longClickLabel = playLabel.format(spokenName),
+                        // No "Playing" while its tone sounds: said on the focused button just as the tone starts, it
+                        // talked over the pluck's attack, the part to hear (2026-12-12). The tap's action says it instead.
                         state = when {
-                            locked && sounding -> lockedSoundingState
                             locked && strumLabel != null -> lockedMarkState.format(strumLabel)
                             locked && ticked -> lockedTunedState
                             locked -> lockedState
-                            sounding -> soundingState
                             mark != null -> markLabels.getValue(mark)
                             strumLabel != null -> strumLabel
                             ticked -> tunedState

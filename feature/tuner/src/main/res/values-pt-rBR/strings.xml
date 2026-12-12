@@ -83,8 +83,6 @@
     <string name="tuner_string_locked">Travada</string>
     <string name="tuner_string_play">Tocar %1$s</string>
     <string name="tuner_string_stop_tone">Parar o som</string>
-    <string name="tuner_string_sounding">Tocando</string>
-    <string name="tuner_string_locked_sounding">Travada, tocando</string>
     <string name="tuner_string_tuned">Afinada</string>
     <string name="tuner_string_locked_tuned">Travada, afinada</string>
     <string name="tuner_string_locked_mark">Travada, %1$s</string>

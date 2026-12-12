@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">பூட்டப்பட்டது</string>
     <string name="tuner_string_play">%1$s-ஐ ஒலிக்கச் செய்ய</string>
     <string name="tuner_string_stop_tone">ஒலியை நிறுத்த</string>
-    <string name="tuner_string_sounding">ஒலிக்கிறது</string>
-    <string name="tuner_string_locked_sounding">பூட்டப்பட்டது, ஒலிக்கிறது</string>
     <string name="tuner_string_tuned">ட்யூன் ஆனது</string>
     <string name="tuner_string_locked_tuned">பூட்டப்பட்டது, ட்யூன் ஆனது</string>
     <string name="tuner_string_locked_mark">பூட்டப்பட்டது, %1$s</string>

@@ -78,8 +78,6 @@
     <string name="tuner_string_locked">লক করা</string>
     <string name="tuner_string_play">%1$s বাজান</string>
     <string name="tuner_string_stop_tone">টোন থামান</string>
-    <string name="tuner_string_sounding">বাজছে</string>
-    <string name="tuner_string_locked_sounding">লক করা, বাজছে</string>
     <string name="tuner_string_tuned">টিউন হয়েছে</string>
     <string name="tuner_string_locked_tuned">লক করা, টিউন হয়েছে</string>
     <string name="tuner_string_locked_mark">লক করা, %1$s</string>

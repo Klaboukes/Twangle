@@ -104,6 +104,9 @@ data class NoteReadout(
  * With [centsBig] (Settings' *Under the meter: Cents*, Phase 78) a direction's word gives its place to the signed cents
  * ([signedCentsText], "−12", "+8"), in the same tone and size, and the small line under it stays empty (a tip still
  * takes it); "In tune" and the quiet text read as with the words, and TalkBack still says the direction.
+ *
+ * While [hushed] the line still says what it shows to TalkBack's finger, but announces no change: a reference tone
+ * sounds, and "Playing D 3" spoken over its pluck covered the part to hear (2026-12-12).
  */
 @Composable
 fun TuneWordLine(
@@ -121,6 +124,7 @@ fun TuneWordLine(
     compact: Boolean = false,
     start: Boolean = false,
     centsBig: Boolean = false,
+    hushed: Boolean = false,
     speech: PacedSpeech = rememberPacedSpeech(),
 ) {
     val held = remember { HeldWord() }
@@ -218,8 +222,9 @@ fun TuneWordLine(
                         hideFromAccessibility()
                     } else {
                         contentDescription = spoken
-                        // Not for "Play a string" said again after a pluck dies away (PacedSpeech.announced).
-                        if (speech.announced) liveRegion = LiveRegionMode.Polite
+                        // Not for "Play a string" said again after a pluck dies away (PacedSpeech.announced), nor
+                        // while [hushed] (a reference tone sounds: its start is the part to hear).
+                        if (speech.announced && !hushed) liveRegion = LiveRegionMode.Polite
                     }
                 },
         )

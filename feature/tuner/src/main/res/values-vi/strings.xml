@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Đã khóa</string>
     <string name="tuner_string_play">Phát %1$s</string>
     <string name="tuner_string_stop_tone">Dừng âm mẫu</string>
-    <string name="tuner_string_sounding">Đang phát</string>
-    <string name="tuner_string_locked_sounding">Đã khóa, đang phát</string>
     <string name="tuner_string_tuned">Đã chuẩn</string>
     <string name="tuner_string_locked_tuned">Đã khóa, đã chuẩn</string>
     <string name="tuner_string_locked_mark">Đã khóa, %1$s</string>

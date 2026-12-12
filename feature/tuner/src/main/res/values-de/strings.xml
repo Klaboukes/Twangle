@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">Festgelegt</string>
     <string name="tuner_string_play">%1$s abspielen</string>
     <string name="tuner_string_stop_tone">Ton stoppen</string>
-    <string name="tuner_string_sounding">Spielt</string>
-    <string name="tuner_string_locked_sounding">Festgelegt, spielt</string>
     <string name="tuner_string_tuned">Gestimmt</string>
     <string name="tuner_string_locked_tuned">Festgelegt, gestimmt</string>
     <string name="tuner_string_locked_mark">Festgelegt, %1$s</string>

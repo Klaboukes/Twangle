@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">고정됨</string>
     <string name="tuner_string_play">%1$s 재생</string>
     <string name="tuner_string_stop_tone">소리 멈추기</string>
-    <string name="tuner_string_sounding">재생 중</string>
-    <string name="tuner_string_locked_sounding">고정됨, 재생 중</string>
     <string name="tuner_string_tuned">튜닝됨</string>
     <string name="tuner_string_locked_tuned">고정됨, 튜닝됨</string>
     <string name="tuner_string_locked_mark">고정됨, %1$s</string>

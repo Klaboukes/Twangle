@@ -82,8 +82,6 @@
     <string name="tuner_string_locked">مثبّت</string>
     <string name="tuner_string_play">شغّل %1$s</string>
     <string name="tuner_string_stop_tone">أوقف النغمة</string>
-    <string name="tuner_string_sounding">قيد التشغيل</string>
-    <string name="tuner_string_locked_sounding">مثبّت، قيد التشغيل</string>
     <string name="tuner_string_tuned">مضبوط</string>
     <string name="tuner_string_locked_tuned">مثبّت، مضبوط</string>
     <string name="tuner_string_locked_mark">مثبّت، %1$s</string>
