@@ -26,6 +26,9 @@ import kotlin.math.max
  * had TalkBack talk every few seconds with nothing played, its own voice clearing the tip it had just
  * said (Phase 81). A no-note text not among them (a locked string's hint) is announced.
  *
+ * [sameNote] says whether a reading published is of the note the reading said before it was, so the phone can say it
+ * shorter (2026-12-12: "Tighten, 12 cents" rather than "Tighten, E 2, 12 cents flat").
+ *
  * Use: ask [delayFor] whenever the text changes, wait that long, then [publish]. Not thread-safe.
  * Shared by the phone (`PacedSpeech` in `:core:designsystem`) and the watch (`WatchPacedSpeech`), so
  * both are paced alike; a reading's key is a [SpokenReadingKey].
@@ -48,7 +51,16 @@ class SpokenReadingThrottle(
     var announced: Boolean = true
         private set
 
+    /**
+     * Whether [published] is a reading ([SpokenReadingKey]) of the same note as the reading published before it, with
+     * anything said in between ("Play a string" while the player turns the peg). The first reading, and the first of
+     * each other note, is false.
+     */
+    var sameNote: Boolean = false
+        private set
+
     private var publishedKey: Any? = null
+    private var lastReadingNote: String? = null
     private var lastIdleText: String? = null
     private var idleTextBefore: String? = null
     private var publishedAtMillis = 0L
@@ -82,6 +94,9 @@ class SpokenReadingThrottle(
             idleTextBefore = lastIdleText
             lastIdleText = text
         }
+        val note = (key as? SpokenReadingKey)?.note
+        sameNote = note != null && note == lastReadingNote
+        if (note != null) lastReadingNote = note
         published = text
         publishedKey = key
         publishedAtMillis = nowMillis

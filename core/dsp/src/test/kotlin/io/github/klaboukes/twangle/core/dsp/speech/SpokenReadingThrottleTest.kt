@@ -205,4 +205,32 @@ class SpokenReadingThrottleTest {
         // A reading without its word still waits its second.
         assertEquals(1_000L, phone.delayFor("E 2, 12 cents flat", SpokenReadingKey("E2", null), 3_000))
     }
+
+    @Test
+    fun `a reading of the note said last is the same note, through Play a string`() {
+        publishAt("Tighten, E 2, 30 cents flat", eFlat, 0)
+        assertFalse(throttle.sameNote)
+        throttle.publish("In tune, E 2", eInTune, 1_400)
+        assertTrue(throttle.sameNote)
+        throttle.publish("Play a string", null, 3_000)
+        assertFalse("not a reading", throttle.sameNote)
+        throttle.publish("Tighten, E 2, 9 cents flat", eFlat, 4_400)
+        assertTrue(throttle.sameNote)
+    }
+
+    @Test
+    fun `another note, and back, is said whole each time`() {
+        publishAt("Tighten, E 2, 30 cents flat", eFlat, 0)
+        throttle.publish("Tighten, A 2, 5 cents flat", SpokenReadingKey("A2", SpokenSide.FLAT), 1_400)
+        assertFalse(throttle.sameNote)
+        throttle.publish("Loosen, E 2, 8 cents sharp", eSharp, 3_000)
+        assertFalse(throttle.sameNote)
+    }
+
+    @Test
+    fun `texts that aren't readings are never the same note`() {
+        publishAt("Listening, 118 beats a minute", true, 0)
+        throttle.publish("Listening, 121 beats a minute", true, 2_000)
+        assertFalse(throttle.sameNote)
+    }
 }

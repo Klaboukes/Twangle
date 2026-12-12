@@ -33,13 +33,18 @@ class PacedSpeech {
     var announced by mutableStateOf(true)
         private set
 
-    /** Waits as long as the throttle says, then gives TalkBack [text]; nothing if it already has it. */
-    internal suspend fun offer(text: String, key: Any?) {
+    /**
+     * Waits as long as the throttle says, then gives TalkBack [text]; nothing if it already has it. [short] is the same
+     * reading said shorter, given in its place when the reading before it was of the same note
+     * ([SpokenReadingThrottle.sameNote]): "Tighten, 12 cents" for "Tighten, E 2, 12 cents flat" (2026-12-12, a blind
+     * player's review: TalkBack took up to 2.4 s a reading, and the tuner doesn't listen while it talks).
+     */
+    internal suspend fun offer(text: String, key: Any?, short: String? = null) {
         val wait = throttle.delayFor(text, key, SystemClock.uptimeMillis()) ?: return
         if (wait > 0) delay(wait)
         throttle.publish(text, key, SystemClock.uptimeMillis())
         announced = throttle.announced
-        spoken = text
+        spoken = if (short != null && throttle.sameNote) short else text
     }
 }
 
@@ -51,9 +56,10 @@ fun rememberPacedSpeech(vararg keys: Any?): PacedSpeech = remember(*keys) { Pace
  * [text], passed on to TalkBack through [speech] (see [SpokenReadingThrottle] for [key]): what the
  * live region should say now. Until the first text has been passed on (the first frame) it is [text]
  * itself, so the region never has an empty name that TalkBack would call "Unlabeled" (Phase 94).
+ * [short], when given, is said in [text]'s place for a reading of the note said last ([PacedSpeech.offer]).
  */
 @Composable
-fun pacedSpeech(text: String, key: Any?, speech: PacedSpeech = rememberPacedSpeech()): String {
-    LaunchedEffect(speech, text, key) { speech.offer(text, key) }
+fun pacedSpeech(text: String, key: Any?, speech: PacedSpeech = rememberPacedSpeech(), short: String? = null): String {
+    LaunchedEffect(speech, text, key) { speech.offer(text, key, short) }
     return speech.spoken.ifEmpty { text }
 }
