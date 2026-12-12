@@ -3,6 +3,7 @@ package io.github.klaboukes.twangle.wear
 import android.content.Context
 import android.os.Process
 import android.os.VibrationEffect
+import io.github.klaboukes.twangle.core.audio.MediaVibration
 import io.github.klaboukes.twangle.core.audio.MetronomeBeat
 import io.github.klaboukes.twangle.core.audio.MetronomePlayer
 import io.github.klaboukes.twangle.core.dsp.metronome.BeatAccent
@@ -119,11 +120,14 @@ class WatchBeatTaps(
         /** Beats waiting at once: a buffer's worth is two at 250 BPM. */
         private const val SLOTS = 8
 
-        /** Taps through the watch's own motor, like the tuner's in-tune tap ([rememberWristTap]). */
+        /**
+         * Taps through the watch's own motor, like the tuner's in-tune tap ([rememberWristTap]), as media vibrations
+         * ([MediaVibration], 2026-12-12): as touch feedback they went with the watch's touch-vibration setting.
+         */
         fun of(context: Context): WatchBeatTaps {
-            val vibrator = context.vibrator()
+            val vibrator = MediaVibration.of(context)
             return WatchBeatTaps { _, millis ->
-                if (vibrator.hasVibrator()) vibrator.vibrate(VibrationEffect.createOneShot(millis, TAP_AMPLITUDE))
+                if (vibrator.hasVibrator) vibrator.vibrate(VibrationEffect.createOneShot(millis, TAP_AMPLITUDE))
             }
         }
     }

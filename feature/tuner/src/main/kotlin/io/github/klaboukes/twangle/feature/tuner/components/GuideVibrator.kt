@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.feature.tuner.components
 
 import android.content.Context
 import android.os.VibrationEffect
+import io.github.klaboukes.twangle.core.audio.MediaVibration
 import io.github.klaboukes.twangle.core.dsp.guide.GuidePulse
 import io.github.klaboukes.twangle.core.dsp.guide.VibrationGuide
 
@@ -32,7 +33,7 @@ interface GuideVibrator {
  * phone scales down. The three patterns are made once, so playing one allocates nothing.
  */
 class AndroidGuideVibrator(context: Context) : GuideVibrator {
-    private val vibrator = MediaVibration(context.vibrator())
+    private val vibrator = MediaVibration.of(context)
 
     private val tighten = VibrationEffect.createOneShot(millis(VibrationGuide.TAP_SECONDS), VibrationEffect.DEFAULT_AMPLITUDE)
 

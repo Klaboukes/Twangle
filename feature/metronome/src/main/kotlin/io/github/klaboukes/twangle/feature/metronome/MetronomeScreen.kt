@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
 import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -30,12 +28,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -67,6 +65,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.klaboukes.twangle.core.audio.AudioRecorder
+import io.github.klaboukes.twangle.core.audio.MediaVibration
 import io.github.klaboukes.twangle.core.audio.MetronomeBeat
 import io.github.klaboukes.twangle.core.audio.MetronomePlayer
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
@@ -888,15 +887,15 @@ private fun KeepScreenOn() {
 }
 
 /**
- * One short buzz of the vibration motor for a beat: a stronger one on the downbeat. It uses the motor
- * directly, like the tuner's in-tune tick, because touch-feedback haptics follow a phone-wide setting
- * many people switch off; the metronome has its own switch.
+ * One short buzz of the vibration motor for a beat: a stronger one on the downbeat. Played as a media vibration
+ * ([MediaVibration], 2026-12-12), like the tuner's in-tune tick: touch feedback follows a phone-wide setting many
+ * people switch off, and Android 13 files a vibration without attributes under it; the metronome has its own switch.
  */
 @Composable
 private fun rememberBeatBuzz(): (BeatAccent) -> Unit {
     val context = LocalContext.current
     return remember(context) {
-        val vibrator = context.vibrator()
+        val vibrator = MediaVibration.of(context)
         val strong: VibrationEffect
         val light: VibrationEffect
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -906,16 +905,9 @@ private fun rememberBeatBuzz(): (BeatAccent) -> Unit {
             strong = VibrationEffect.createOneShot(DOWNBEAT_BUZZ_MILLIS, VibrationEffect.DEFAULT_AMPLITUDE)
             light = VibrationEffect.createOneShot(BEAT_BUZZ_MILLIS, VibrationEffect.DEFAULT_AMPLITUDE)
         }
-        { accent -> if (vibrator.hasVibrator()) vibrator.vibrate(if (accent == BeatAccent.DOWNBEAT) strong else light) }
+        { accent -> if (vibrator.hasVibrator) vibrator.vibrate(if (accent == BeatAccent.DOWNBEAT) strong else light) }
     }
 }
-
-private fun Context.vibrator(): Vibrator =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        getSystemService(VibratorManager::class.java).defaultVibrator
-    } else {
-        getSystemService(Vibrator::class.java)
-    }
 
 /** The buzz before Android 10, which has no predefined clicks: as the mock-up, 35 ms on the downbeat, 18 ms otherwise. */
 private const val DOWNBEAT_BUZZ_MILLIS = 35L
