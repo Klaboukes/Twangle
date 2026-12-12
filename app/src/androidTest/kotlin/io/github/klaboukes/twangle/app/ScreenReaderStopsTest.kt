@@ -22,6 +22,7 @@ import io.github.klaboukes.twangle.feature.metronome.MetronomeTestTags
 import io.github.klaboukes.twangle.feature.practice.PracticeTestTags
 import io.github.klaboukes.twangle.feature.settings.SETTINGS_BACK_TAG
 import io.github.klaboukes.twangle.feature.tuner.TunerTestTags
+import io.github.klaboukes.twangle.feature.tuner.R as TunerR
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import org.junit.After
@@ -36,7 +37,8 @@ import org.junit.rules.Timeout
  * Every stop TalkBack can land on has a name (Phase 94). A blind guitarist's review found an "Unlabeled" stop a
  * swipe back from the Settings gear: the tuner's word line sat in a tagged box of its own size with nothing to say,
  * and TalkBack landed on that box, not on the words inside it. This walks the accessibility tree that TalkBack reads
- * (the real app, through the same service connection) on every tab, in every Practice tool and in Settings, and
+ * (the real app, through the same service connection) on every tab, in the instrument and tuning sheet, in every
+ * Practice tool and in Settings, and
  * fails on either kind of nameless stop:
  * - a stop with nothing to say: a node TalkBack may focus (screen-reader focusable, clickable, long-clickable or
  *   focusable) with no text or description of its own or in the parts inside it that aren't stops themselves;
@@ -92,6 +94,15 @@ class ScreenReaderStopsTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             waitFor(TunerTestTags.PICKER_CHIP)
             found += nameless("the tuner")
+
+            // The instrument and tuning sheet (Phase 98: Material's drag handle in it was two stops in a row).
+            // The sheet is a window of its own, without the app's test tags as ids: found by its title.
+            val sheetTitle = By.text(ApplicationProvider.getApplicationContext<TwangleApplication>().getString(TunerR.string.tuner_picker_title))
+            tap(TunerTestTags.PICKER_CHIP)
+            checkNotNull(device.wait(Until.findObject(sheetTitle), WAIT_MS)) { "the instrument and tuning sheet not shown" }
+            found += nameless("the instrument and tuning sheet")
+            device.pressBack()
+            device.wait(Until.gone(sheetTitle), WAIT_MS)
 
             tap(NavigationTestTags.tab(Destination.METRONOME))
             waitFor(MetronomeTestTags.RULER)
