@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import io.github.klaboukes.twangle.core.audio.MediaVibration
 import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneTickRule
 
 /**
@@ -70,15 +71,16 @@ private val TAP_RULE_SAVER = Saver<WatchInTuneTap, Boolean>(
  * on the Galaxy Watch 5 while playing (2026-10-31). The system's click, predefined or as a
  * primitive, ran on its motor but wasn't felt on the wrist, so the tap is a plain pulse on every
  * watch. Short, so the microphone hears it for as little as possible (`WatchPitchPipelineTest`
- * checks the reading stays steady across it). It drives the motor directly, as the phone does.
+ * checks the reading stays steady across it). It drives the motor directly, as the phone does, as a media vibration
+ * ([MediaVibration], 2026-12-12), so the watch's touch-vibration setting doesn't turn it off.
  */
 @Composable
 fun rememberWristTap(): () -> Unit {
     val context = LocalContext.current
     return remember(context) {
-        val vibrator = context.vibrator()
+        val vibrator = MediaVibration.of(context)
         val effect = VibrationEffect.createOneShot(TAP_MILLIS, TAP_AMPLITUDE)
-        val tap: () -> Unit = { if (vibrator.hasVibrator()) vibrator.vibrate(effect) }
+        val tap: () -> Unit = { if (vibrator.hasVibrator) vibrator.vibrate(effect) }
         tap
     }
 }

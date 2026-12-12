@@ -1,11 +1,8 @@
 package io.github.klaboukes.twangle.wear
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.os.Build
-import android.os.VibrationAttributes
 import android.os.VibrationEffect
-import android.os.Vibrator
+import io.github.klaboukes.twangle.core.audio.MediaVibration
 import io.github.klaboukes.twangle.core.dsp.guide.GuideCue
 import io.github.klaboukes.twangle.core.dsp.guide.GuidePulse
 import io.github.klaboukes.twangle.core.dsp.guide.GuideTiming
@@ -61,7 +58,7 @@ interface WatchGuideVibrator {
  * guide silent without a word. The patterns are made once, so playing one allocates nothing.
  */
 class AndroidWatchGuideVibrator(context: Context) : WatchGuideVibrator {
-    private val vibrator: Vibrator = context.vibrator()
+    private val vibrator = MediaVibration.of(context)
     private val timing = GuideTiming.WATCH
 
     private val tighten = VibrationEffect.createOneShot(millis(timing.tapSeconds), TAP_AMPLITUDE)
@@ -74,12 +71,6 @@ class AndroidWatchGuideVibrator(context: Context) : WatchGuideVibrator {
     )
     private val inTune = VibrationEffect.createOneShot(millis(timing.buzzSeconds), TAP_AMPLITUDE)
 
-    private val media: Any = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA)
-    } else {
-        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
-    }
-
     /** Whether the guide played since it last stopped, so [stop] never cancels anyone else's vibration. */
     @Volatile
     private var played = false
@@ -91,18 +82,9 @@ class AndroidWatchGuideVibrator(context: Context) : WatchGuideVibrator {
             GuidePulse.LOOSEN -> loosen
             GuidePulse.IN_TUNE -> inTune
         }
-        if (!vibrator.hasVibrator()) return
+        if (!vibrator.hasVibrator) return
         played = true
-        vibrate(effect)
-    }
-
-    @Suppress("DEPRECATION")
-    private fun vibrate(effect: VibrationEffect) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            vibrator.vibrate(effect, media as VibrationAttributes)
-        } else {
-            vibrator.vibrate(effect, media as AudioAttributes)
-        }
+        vibrator.vibrate(effect)
     }
 
     override fun stop() {
