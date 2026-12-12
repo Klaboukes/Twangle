@@ -2,7 +2,6 @@ package io.github.klaboukes.twangle.feature.tuner.components
 
 import android.content.Context
 import android.os.VibrationEffect
-import android.os.Vibrator
 import io.github.klaboukes.twangle.core.dsp.guide.GuidePulse
 import io.github.klaboukes.twangle.core.dsp.guide.VibrationGuide
 
@@ -28,12 +27,12 @@ interface GuideVibrator {
 }
 
 /**
- * [GuideVibrator] on the phone's own vibration motor, as *Vibrate when in tune* uses it ([InTuneHaptic]): the motor
- * directly, not the touch-feedback haptics, which many people switch off for the whole phone. The three patterns are
- * made once, so playing one allocates nothing.
+ * [GuideVibrator] on the phone's own vibration motor, as *Vibrate when in tune* uses it ([InTuneHaptic]): as media
+ * vibrations ([MediaVibration]), not touch feedback, which many people switch off for the whole phone and which the
+ * phone scales down. The three patterns are made once, so playing one allocates nothing.
  */
 class AndroidGuideVibrator(context: Context) : GuideVibrator {
-    private val vibrator: Vibrator = context.vibrator()
+    private val vibrator = MediaVibration(context.vibrator())
 
     private val tighten = VibrationEffect.createOneShot(millis(VibrationGuide.TAP_SECONDS), VibrationEffect.DEFAULT_AMPLITUDE)
 
@@ -60,7 +59,7 @@ class AndroidGuideVibrator(context: Context) : GuideVibrator {
             GuidePulse.LOOSEN -> loosen
             GuidePulse.IN_TUNE -> inTune
         }
-        if (!vibrator.hasVibrator()) return
+        if (!vibrator.hasVibrator) return
         played = true
         vibrator.vibrate(effect)
     }

@@ -2,8 +2,10 @@ package io.github.klaboukes.twangle.core.audio
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
+import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
@@ -32,10 +34,16 @@ import kotlinx.coroutines.flow.flowOf
  * - An app without the system's privileges is told only of the players that are playing now (Android leaves out the
  *   idle, paused and stopped ones, and blanks their app; their usage stays), and this class can't ask a player's state
  *   (`getPlayerState` is hidden). So "an accessibility player is in the list" means "the screen reader sounds now".
+ *   The same held on the Android 17 emulator (2026-12-12): Google's speech engine starts and stops a player per phrase.
+ *
+ * Only a voice the microphone can hear counts (2026-12-12): while TalkBack speaks into earbuds or headphones
+ * ([voiceIntoTheRoom]) the tuner keeps listening, since each spoken reading took 1.5 to 2.4 s on the Xiaomi and the
+ * tuner deaf for all of it left about one vibration-guide tap a pluck.
  */
 class AndroidScreenReaderSpeech(context: Context) : ScreenReaderSpeech {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
+    private val voiceAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).build()
     private val accessibilityManager = context.getSystemService(AccessibilityManager::class.java)
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -68,5 +76,41 @@ class AndroidScreenReaderSpeech(context: Context) : ScreenReaderSpeech {
     }.conflate().distinctUntilChanged()
 
     private fun anyAccessibility(configs: List<AudioPlaybackConfiguration>): Boolean =
-        configs.any { it.audioAttributes.usage == AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY }
+        configs.any { it.audioAttributes.usage == AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY } && voiceIntoTheRoom()
+
+    /**
+     * Whether the screen reader's voice plays where the microphone can hear it. From Android 13 the system says where
+     * a sound with the voice's usage goes now; before, a connected earbud or headphone counts as where it goes, as
+     * Android sends media and speech there when one is connected.
+     */
+    private fun voiceIntoTheRoom(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            routedIntoTheRoom(audioManager.getAudioDevicesForAttributes(voiceAttributes).map { it.type })
+        } else {
+            connectedIntoTheRoom(audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.type })
+        }
+
+    internal companion object {
+        /**
+         * Outputs heard only by the player: wired and USB headsets and headphones, hearing aids, and Bluetooth
+         * earbuds and headsets. Classic Bluetooth (A2DP) can't be told from a Bluetooth speaker without a Bluetooth
+         * permission the app doesn't ask for; earbuds are by far the commoner, and in a speaker the voice comes a
+         * moment late and soft against a plucked string, while the reading's pacing says it only once anyway.
+         */
+        private val IN_EAR = setOf(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_HEARING_AID,
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_BLE_HEADSET,
+        )
+
+        /** The voice plays on [types] (Android 13+): heard in the room unless all are in the ear; none known counts as heard. */
+        fun routedIntoTheRoom(types: List<Int>): Boolean = types.isEmpty() || types.any { it !in IN_EAR }
+
+        /** [types] are the connected outputs (before Android 13): heard in the room unless one is in the ear. */
+        fun connectedIntoTheRoom(types: List<Int>): Boolean = types.none { it in IN_EAR }
+    }
 }

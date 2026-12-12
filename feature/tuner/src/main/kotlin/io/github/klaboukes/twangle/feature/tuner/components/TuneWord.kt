@@ -95,7 +95,8 @@ data class NoteReadout(
  *
  * For TalkBack it is the tuner's one speaking item (the lens and the ruler are silent): a polite live region that
  * says "Tighten, E 2, 12 cents flat", "In tune, E 2", "Too high, A 3, 8 cents sharp" (what to do first, Phase 94;
- * the [tip] in the word's place, the trail's [motion] last: "Tighten, …, wavering"), or [spokenQuiet] without a note, paced by [speech] so it
+ * the [tip] in the word's place, the trail's [motion] last: "Tighten, …, wavering"), shorter for the note said last
+ * ("Tighten, 12 cents", "In tune": [shortSpokenReading]), or [spokenQuiet] without a note, paced by [speech] so it
  * doesn't talk over itself (pass the screen's one [PacedSpeech]): a reading once its note has settled, then again
  * only for in tune, Tighten ↔ Loosen or another note, never while only its cents move ([spokenReadingKey]). Each line keeps its height whatever it says, and
  * keeps to one line, set smaller where it doesn't fit, so nothing under it moves. [compact] sets both smaller.
@@ -161,6 +162,7 @@ fun TuneWordLine(
         text = if (readout != null) spokenReading(readout, directionText, tipText, motion) else tipText ?: spokenQuiet,
         key = readout?.let { spokenReadingKey(it, word, tipText, motion) },
         speech = speech,
+        short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, motion) else null,
     )
     val colors = MaterialTheme.colorScheme
     val tokens = MaterialTheme.styleTokens
@@ -505,6 +507,24 @@ private fun spokenReading(readout: NoteReadout, word: String?, tip: String?, mot
         else -> stringResource(R.string.tuner_spoken_reading, note, readout.octave, centsText(readout.cents))
     }
     return if (motion == null) reading else reading + stringResource(R.string.tuner_spoken_separator) + motion
+}
+
+/**
+ * The reading said shorter, for a note TalkBack said last (2026-12-12; `PacedSpeech.offer`): the [word] and only how
+ * many cents, "Tighten, 12 cents", or "In tune", the trail's [motion] last as in [spokenReading]; null for a note whose
+ * word hasn't settled, which is said whole. A blind player's review on Accessible Android: each whole reading took
+ * TalkBack 1.5 to 2.4 s on the Xiaomi, and the tuner doesn't listen while it talks; the note was said with the first
+ * reading of the string, and the way to turn says flat or sharp already.
+ */
+@Composable
+private fun shortSpokenReading(readout: NoteReadout, word: String?, motion: String?): String? {
+    val separator = stringResource(R.string.tuner_spoken_separator)
+    val reading = when {
+        word != null -> word + separator + if (readout.inTune) stringResource(R.string.tuner_in_tune) else centsAmountText(readout.cents)
+        readout.inTune -> inTuneLabel()
+        else -> return null
+    }
+    return if (motion == null) reading else reading + separator + motion
 }
 
 /**

@@ -230,10 +230,12 @@ class PitchTrailTest {
         val reading = "${context.getString(R.string.tuner_word_too_low)}, E 2, ${context.resources.getQuantityString(R.plurals.tuner_cents_flat, 12, 12)}"
         compose.waitUntil(WORDS_WAIT_MS) { compose.onAllNodes(hasContentDescription(reading)).fetchSemanticsNodes().size == 1 }
         shownHistory.value = LensLooksTestHistory.of { t -> if (t < 3f) -12f else -12f + (t - 3f) * 25f }
-        val bending = "$reading, ${context.getString(R.string.tuner_trail_bending_up)}"
+        // The same note again: said shorter, the word and how many cents (2026-12-12).
+        val again = "${context.getString(R.string.tuner_word_too_low)}, ${context.resources.getQuantityString(R.plurals.tuner_cents_off, 12, 12)}"
+        val bending = "$again, ${context.getString(R.string.tuner_trail_bending_up)}"
         compose.waitUntil(WORDS_WAIT_MS) { compose.onAllNodes(hasContentDescription(bending)).fetchSemanticsNodes().size == 1 }
         shownHistory.value = LensLooksTestHistory.of { t -> -12f + 15f * sin(2f * PI.toFloat() * 5f * t) }
-        val wavering = "$reading, ${context.getString(R.string.tuner_spoken_wavering)}"
+        val wavering = "$again, ${context.getString(R.string.tuner_spoken_wavering)}"
         compose.waitUntil(WORDS_WAIT_MS) { compose.onAllNodes(hasContentDescription(wavering)).fetchSemanticsNodes().size == 1 }
         compose.onAllNodes(hasContentDescription(wavering)).assertCountEquals(1)
     }

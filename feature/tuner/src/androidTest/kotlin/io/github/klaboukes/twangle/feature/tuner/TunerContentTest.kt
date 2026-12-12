@@ -1535,9 +1535,41 @@ class TunerContentTest {
         shownState.value = listening
         assertSpokenSoon(hint)
         reading(hint).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        // The same string again: said shorter (2026-12-12).
         shownState.value = detected(5f)
-        assertSpokenSoon("Loosen, E 2, 5 cents sharp")
-        reading("Loosen, E 2, 5 cents sharp").assert(polite)
+        assertSpokenSoon("Loosen, 5 cents")
+        reading("Loosen, 5 cents").assert(polite)
+    }
+
+    /**
+     * The note is said with a string's first reading and again when another string is heard; while the same one is
+     * tuned only the word and how many cents (2026-12-12: a whole reading took TalkBack up to 2.4 s, and the tuner
+     * doesn't listen while it talks). In Dutch too.
+     */
+    @Test
+    fun theSameStringAgainIsSaidShorter() {
+        show(detected(-12.3f))
+        assertSpokenSoon("Tighten, E 2, 12 cents flat")
+        shownState.value = detected(-1f, inTune = true)
+        assertSpokenSoon("In tune")
+        shownState.value = listening
+        assertSpokenSoon(context.getString(R.string.tuner_hint_play_string))
+        shownState.value = detected(-6f)
+        assertSpokenSoon("Tighten, 6 cents")
+        shownState.value = detected(-12.3f, targetString = 1, noteName = "A")
+        assertSpokenSoon("Tighten, A 2, 12 cents flat")
+        shownState.value = detected(-12.3f)
+        assertSpokenSoon("Tighten, E 2, 12 cents flat")
+    }
+
+    @Test
+    fun theSameStringAgainIsSaidShorterInDutch() {
+        show(detected(-12.3f), locale = "nl")
+        assertSpokenSoon("Strakker, e 2, 12 cent te laag")
+        shownState.value = detected(-1f, inTune = true)
+        assertSpokenSoon("Zuiver")
+        shownState.value = detected(-6f)
+        assertSpokenSoon("Strakker, 6 cent")
     }
 
     /** Another hint with no note (a string locked) is new, so it is said. */
@@ -1562,9 +1594,9 @@ class TunerContentTest {
         assertSpokenSoon("Tighten, E 2, 12 cents flat")
         shownState.value = detected(9f)
         compose.waitUntil(SpokenReadingThrottle.HELD_WORD_SETTLE_MILLIS + 1_000) {
-            compose.onAllNodes(hasContentDescription("Loosen, E 2, 9 cents sharp")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasContentDescription("Loosen, 9 cents")).fetchSemanticsNodes().isNotEmpty()
         }
-        reading("Loosen, E 2, 9 cents sharp").assert(polite)
+        reading("Loosen, 9 cents").assert(polite)
     }
 
     /**
@@ -1587,9 +1619,9 @@ class TunerContentTest {
             reading(first).assert(polite)
         }
         shownState.value = detected(-1f, inTune = true)
-        assertSpokenSoon("In tune, E 2")
+        assertSpokenSoon("In tune")
         shownState.value = detected(9f)
-        assertSpokenSoon("Loosen, E 2, 9 cents sharp")
+        assertSpokenSoon("Loosen, 9 cents")
         shownState.value = detected(-12.3f, targetString = 1, noteName = "A")
         assertSpokenSoon("Tighten, A 2, 12 cents flat")
         reading("Tighten, A 2, 12 cents flat").assert(polite)

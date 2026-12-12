@@ -109,6 +109,20 @@ goes into [IDEAS.md](../../IDEAS.md).
   phone on the lap or in a pocket, and would the sounds come from the phone's speaker or earbuds.
 - **A second remark** (2026-11-23): with TalkBack, a swipe left from the Settings button lands on
   something announced as "Unlabeled", heading or control unknown. Phase 94's first item.
+- **The rated note** (shared by the owner 2026-12-12; dated 4 December 2026, TalkBack, Android 17, a Pixel 10 Pro
+  XL, the rating 5/5 → 4/5, "Mostly accessible"): first only the "Unlabeled" stop above, then edited with more. After a
+  few days of use TalkBack said nothing helpful while tuning, even with the vibration guide off; it read the reading
+  only when the focus moved away and back; "a series of tones would be better" (they point to GStrings). **Which
+  version:** most likely 2.2.0. 2.3.0 reached players on 3 December (Play Console: live at 100 % that day), one day
+  before the note, so the days of use and the "Unlabeled" stop, which 2.3.0 removed, were 2.2.0's; the tones are 2.3.0's
+  sound guide. **What it changed** (2026-12-12, for the next release): the guide's taps and the in-tune buzz are media
+  vibrations, no longer touch feedback, which the phone weakens or silences; the tuner keeps listening while TalkBack
+  speaks into earbuds or headphones; the same string read again is said shorter ("Tighten, 6 cents", "In tune").
+  **Not reproduced:** TalkBack speaking only after a focus change. On the Xiaomi (Android 13, TalkBack 17.2) it spoke
+  every reading by itself; Android 17's speech reporting was checked on the emulator; the live region itself wasn't
+  checked on Android 17 (the emulator's microphone heard nothing and TalkBack can't be driven by script there).
+  **The directory entry** (the owner's own, "Published 17 November 2026") still says 2.2.0 and gives the reading as
+  "E 2, 12 cents flat, tighten" with a 0.4 s wait: update it with the release.
 - **Tell them** (Phase 94, drafted 2026-12-03, once 2.3.0 was on Play for everyone): a note to the
   reviewer, where the site lets you answer a review (a comment under it), else through its contact
   page, and to the editors if they'd update the directory entry (it names 2.2.0). It says what their
@@ -139,6 +153,11 @@ goes into [IDEAS.md](../../IDEAS.md).
   >
   > In case it is useful: Twangle is also on Wear OS watches. The watch tunes on its own, without the
   > phone, speaks with TalkBack and taps the vibration guide on your wrist.
+  >
+  > [Once the next release is out, add: the taps are now media vibrations, so they work with touch feedback off;
+  > with earbuds the tuner keeps listening while TalkBack talks; the same string again is said shorter. And ask:
+  > which Twangle version (Settings, About, at the bottom); where TalkBack's focus was when it stayed quiet; whether
+  > moving it back read a note or "Play a string".]
   >
   > The sounds to choose from: https://klaboukes.github.io/sound-guide.html
   > Tuning without looking, in the help: https://klaboukes.github.io/help.html#without-looking
