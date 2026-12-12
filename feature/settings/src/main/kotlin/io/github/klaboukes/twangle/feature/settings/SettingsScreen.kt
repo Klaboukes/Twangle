@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -244,7 +246,9 @@ private fun SettingsScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        // TalkBack reads the top row first (Phase 98): the Scaffold puts the rows before it in the tree, so a swipe
+        // through Settings or About started at the first row and reached the title and the back arrow only at the end.
+        modifier = Modifier.fillMaxSize().semantics { isTraversalGroup = true },
         containerColor = Color.Transparent,
         // A see-through container gives no content colour of its own.
         contentColor = MaterialTheme.colorScheme.onBackground,
@@ -260,7 +264,8 @@ private fun SettingsScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
+                    .semantics { traversalIndex = -1f },
                 contentAlignment = Alignment.TopCenter,
             ) {
                 Box(Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxWidth().padding(start = TOP_BAR_MARGIN, end = TOP_BAR_MARGIN, top = TOP_BAR_TOP)) {

@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.tuner
 
+import androidx.compose.ui.test.SemanticsMatcher
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
@@ -11,7 +12,6 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -229,7 +229,7 @@ class TunerStylesTest {
             pickerChip.assertHasClickAction().assert(hasContentDescription(context.getString(R.string.tuner_spoken_picker, context.getString(R.string.instrument_guitar), context.getString(R.string.tuning_standard))))
             listOf("E 2", "A 2", "D 3", "G 3", "B 3", "E 4").forEachIndexed { index, name ->
                 val chip = compose.onNode(hasContentDescription(name)).assertHasClickAction()
-                if (index == 1) chip.assertIsSelected() else chip.assertIsNotSelected()
+                if (index == 1) chip.assertIsSelected() else chip.assert(notMarked)
             }
         }
     }
@@ -354,3 +354,6 @@ class TunerStylesTest {
         private val SLACK = 0.5.dp
     }
 }
+
+/** A string not heard: no "Selected" at all, so TalkBack doesn't say "Not selected" on every peg (Phase 98). */
+private val notMarked = SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected)

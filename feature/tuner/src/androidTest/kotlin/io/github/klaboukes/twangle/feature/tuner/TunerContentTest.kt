@@ -414,8 +414,8 @@ class TunerContentTest {
     fun guitarModeHighlightsTheTargetString() {
         show(detected(3f, targetString = 1))
         stringChip("A2").assertIsSelected()
-        stringChip("D3").assertIsNotSelected()
-        stringChip("E2").assertIsNotSelected()
+        stringChip("D3").assert(notMarked)
+        stringChip("E2").assert(notMarked)
     }
 
     @Test
@@ -1039,7 +1039,7 @@ class TunerContentTest {
     fun aLockedStringIsHighlightedAndNamedInTheHint() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD, lockedString = 1))
         stringChip("A2").assertIsSelected()
-        stringChip("E2").assertIsNotSelected()
+        stringChip("E2").assert(notMarked)
         compose.onNodeWithText(context.getString(R.string.tuner_hint_play_locked_string, "A2")).assertIsDisplayed()
     }
 
@@ -2483,3 +2483,6 @@ class TunerContentTest {
         const val FADE_MS = 1_000L
     }
 }
+
+/** A string not heard: no "Selected" at all, so TalkBack doesn't say "Not selected" on every peg (Phase 98). */
+private val notMarked = SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected)

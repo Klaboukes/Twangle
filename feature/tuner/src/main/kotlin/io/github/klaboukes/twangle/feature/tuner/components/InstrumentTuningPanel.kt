@@ -28,6 +28,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -205,10 +206,15 @@ private fun PickerPanel(
         shape = PANEL_SHAPE,
         containerColor = scheme.surface,
         contentColor = scheme.onSurface,
+        // Material's handle is drawn in the content instead, out of TalkBack's way: in the sheet's own slot it was two
+        // stops in a row, both "Drag handle", between "Close sheet" and the title, which already close and name the
+        // sheet (Phase 98). The whole sheet still drags.
+        dragHandle = null,
         modifier = Modifier.testTag(TunerTestTags.PICKER_PANEL),
     ) {
         // The sheet's colour under the gesture bar too, no white strip there.
         SheetUnderNavigationBar()
+        Box(Modifier.fillMaxWidth().clearAndSetSemantics {}, contentAlignment = Alignment.Center) { BottomSheetDefaults.DragHandle() }
         // In the panel's own content, which the sheet composes in its own window, later than the
         // code round it: asked from outside, the rows might not be there yet.
         LaunchedEffect(Unit) {
