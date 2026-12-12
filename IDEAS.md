@@ -122,3 +122,22 @@ With wired earbuds or headphones plugged in the microphone can't hear the guide,
 
 ## The string's own pitch (idea, 2026-12-06, from the accuracy audit)
 A reading from the string's whole series of partials instead of its fundamental: each partial divided by its number and its stiffness, the loud ones counting most. On the owner's acoustic it repeats better from pluck to pluck on the A string (0.8 cents against 3.0) and lies nearer the pitch a listener hears in a low note, but it reads the low E 6 cents and the D 3 cents sharp of a strobe tuner, which shows the fundamental ([Signal pipeline](docs/architecture/signal-pipeline.md), *Accuracy audit*). **Condition:** only if the recordings of other guitars show the same gap and the owner's ear prefers it: tune the low E once by each reading and listen to the two E strings together and to an E chord. Then as a choice beside the strobe's reading, never in its place while agreeing with a strobe is the goal (Phase 97).
+
+**Scored against a real strobe clip (2026-12-12, the Phase 97 review):** 115 takes across six recording sets tuned with a Peterson clip-on (`pairedAgainstTheClip` in `RecordingSetsReport`; [Signal pipeline](docs/architecture/signal-pipeline.md), *Phase 97 against 2.3.0, take by take*). Two readings were compared take by take: the fundamental (Phase 97) and 2.3.0's plain YIN, which leans towards the overtones.
+- **0.5–2 s after the pluck, they are equal:** 2.07 cents from the clip's zero against 2.08 on average. The fundamental reading was nearer on 67 takes and further on 85 (sign test p = 0.17).
+- **Later in the note, the overtone-leaning reading is nearer:**
+  - At 2–3 s it averages 1.72 cents against 2.28; the fundamental was nearer on 9 takes and further on 50 (p < 0.001).
+  - Within 2 cents of the clip: 54 of 88 takes against 37.
+- **Each wins on its own strings:**
+  - The fundamental does better on the acoustics' low E (1.80 against 2.47 cents; nearer on 15 takes, further on 4) and on the ukulele's C.
+  - The overtones do better on the electric's high E (1.09 against 1.74; 11 to 1) and the acoustic G (2.32 against 2.53).
+- **A reading from partials 2–4 lands on the other side of the clip on the acoustic's D string:** it reads +2.6 cents where the fundamental reads −1.9, with the clip in between. At 2–3 s it averages 1.64 cents against the fundamental's 2.28.
+- **The yardstick itself is only good to about 2 cents:**
+  - The same string plucked twice the same way reads within about 0.5 cents.
+  - But a string's average sits about 2 cents (standard deviation) from the clip's zero, and a third to a half of the strings are more than 2 cents off for every method.
+  - So differences under about 1 cent per string say little.
+
+**What follows from this:**
+- **No setting yet.** A setting would ask players which 2-cent error they prefer on which string, which they cannot measure.
+- **Let the long recordings decide** (ROADMAP, *Late in the note, where a beginner reads*). If one reading wins over the whole note, it becomes the only reading. If each wins on certain strings, and repeatably so, Twangle picks per string by itself.
+- **A player's choice comes only after the ear test above**, if tuning by ear rather than by strobe turns out to be what players want.
