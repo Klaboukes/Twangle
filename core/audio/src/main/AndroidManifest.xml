@@ -3,4 +3,7 @@
 
     <!-- The recorder needs the microphone. Declared here so this module's own tests get it too. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- MediaVibration plays every vibration the phone and watch apps make. A normal permission (no prompt);
+         the apps had it already through the tuner, the metronome and the watch, so nothing changes for players. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>
