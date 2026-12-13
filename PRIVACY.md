@@ -1,6 +1,6 @@
 # Twangle privacy policy
 
-*Effective date: 1 December 2026* · [Nederlands](PRIVACY.nl.md)
+*Effective date: 13 December 2026* · [Nederlands](PRIVACY.nl.md)
 
 Twangle is a guitar tuner for Android, with a metronome and practice tools, made by the developer Klaboukes. In short: **Twangle collects no data about you.** Nothing you play and nothing about you leaves your phone.
 
@@ -34,7 +34,7 @@ The website is hosted by GitHub (GitHub Pages). Like any web host, GitHub sees t
 Twangle remembers the choices you make in the app, and nothing else. These are stored only on your phone:
 - **Tuning:** the instrument and its tuning (and how far you lowered it), tunings you made yourself, whether Any note is on, the A4 reference pitch, how note names are written and how precise "in tune" is.
 - **Look:** the meter (classic needle, light arc or strobe), whether words or cents show under the meter, light or dark mode, wallpaper colours, high contrast (once you have turned it on or off yourself; until then it follows the phone's own contrast setting, which Twangle only looks at and keeps nothing of), and the app's language if you picked one.
-- **While tuning:** keep screen on, vibrate when in tune, the vibration guide (once you have turned it on or off yourself) and whether tuned strings are ticked off.
+- **While tuning:** keep screen on, vibrate when in tune, the vibration guide (once you have turned it on or off yourself), the sound guide, the spoken guide, whether tuned strings are ticked off, one string at a time and repeating a string's note (the last three once you have turned them on or off yourself).
 - **Metronome:** its tempo, meter, click sound, the clicks between the beats and whether it vibrates on the beat; the speed trainer's start tempo, goal, step and number of bars per step, and whether it is on.
 - **Practice:** the tool you used last; the chord or scale you looked at last; the drone's sound, its notes and whether it plays an octave lower; the Capo helper's key and fret; whether the chord charts and the scale neck are drawn left-handed; and the Ear training exercise you used last with what it asks (which notes, how many in a row and whether any octave counts; which intervals, and whether they are played up, down or together; which chord types), never your answers or a score.
 - Whether you once said no to the microphone, so Twangle knows whether Android can still ask you.
@@ -46,6 +46,9 @@ If you have turned on Android's own backup (for example Google backup), Android 
 
 ## Vibration
 Twangle can vibrate briefly when a string is in tune, in short taps while you tune with the vibration guide on (on by itself while a screen reader such as TalkBack is on: Twangle only looks whether one is on, and keeps nothing of it), and on the metronome's beat if you turn that on; the watch taps your wrist when a note comes in tune, while you tune with its vibration guide on (the same way), and on every beat of its metronome. This needs Android's vibrate permission, which is granted on install and gives no access to any data.
+
+## Spoken guide
+With the spoken guide turned on (Settings, While tuning; off until you turn it on), Twangle says the tuner's reading aloud, such as "Tighten, E 2, 12 cents flat". It does this through your phone's own text-to-speech engine, the part of the phone that reads text aloud (on most phones Google's speech engine, an app on the phone): Twangle hands it only those words, never sound from the microphone, and the engine plays them on your phone. Twangle itself still sends nothing anywhere. How the engine handles text is up to its maker; some engines can use online voices, which you can turn off in the phone's text-to-speech settings. While a screen reader such as TalkBack is on, the spoken guide stays quiet.
 
 ## Children
 Twangle collects no personal data from anyone, including children.

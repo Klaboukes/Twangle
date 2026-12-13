@@ -6,11 +6,13 @@ import io.github.klaboukes.twangle.core.audio.AndroidAudioRecorder
 import io.github.klaboukes.twangle.core.audio.AndroidDronePlayer
 import io.github.klaboukes.twangle.core.audio.AndroidMetronomePlayer
 import io.github.klaboukes.twangle.core.audio.AndroidScreenReaderSpeech
+import io.github.klaboukes.twangle.core.audio.AndroidSpokenGuide
 import io.github.klaboukes.twangle.core.audio.AndroidTonePlayer
 import io.github.klaboukes.twangle.core.audio.AudioRecorder
 import io.github.klaboukes.twangle.core.audio.DronePlayer
 import io.github.klaboukes.twangle.core.audio.MetronomePlayer
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
+import io.github.klaboukes.twangle.core.audio.SpokenGuide
 import io.github.klaboukes.twangle.core.audio.TonePlayer
 import io.github.klaboukes.twangle.core.settings.DataStoreSettingsRepository
 import io.github.klaboukes.twangle.core.settings.SettingsRepository
@@ -116,6 +118,15 @@ class AppContainer(private val appContext: Context) {
      * back. Watched only while a listener collects it, and only while a screen reader is on.
      */
     val screenReaderSpeech: ScreenReaderSpeech by lazy { AndroidScreenReaderSpeech(appContext) }
+
+    /**
+     * Twangle's own voice, the tuner's spoken guide (Phase 98): the phone's text-to-speech engine, held only while the
+     * tuner shows with Settings' *Spoken guide* on and no screen reader.
+     */
+    val spokenGuide: SpokenGuide by lazy { AndroidSpokenGuide(appContext) }
+
+    /** Whether the phone has a text-to-speech engine: without one Settings' *Spoken guide* says so and stays off. */
+    fun speechEngineInstalled(): Boolean = AndroidSpokenGuide.engineInstalled(appContext)
 
     /** Reference tones (Phase 17). Holds the speaker and audio focus only while a tone sounds. */
     val tonePlayer: TonePlayer

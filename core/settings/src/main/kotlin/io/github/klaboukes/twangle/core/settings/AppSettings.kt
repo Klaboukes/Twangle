@@ -232,6 +232,11 @@ data class AppSettings(
      */
     val stringByString: Boolean? = null,
     /**
+     * The spoken guide (Phase 98): Twangle says the reading's words itself, through the phone's text-to-speech engine,
+     * for players without TalkBack. Off until the player turns it on; quiet while a screen reader is on, which says them.
+     */
+    val spokenGuide: Boolean = false,
+    /**
      * What goes under the meter (2.0, Phase 78): Words by default. While none was picked, 1.1's "Show tune up/down
      * hint" (`show_tune_hint`) decides: a player who had turned it off gets [UnderMeter.CENTS].
      */

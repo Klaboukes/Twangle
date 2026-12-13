@@ -121,6 +121,12 @@
     <string name="settings_repeat_tone_title">Repeat a string\'s note</string>
     <!-- The line under the Repeat a string's note switch: holding a string's button plays its note; with this on it plays again every few seconds until a tap on any string stops it. -->
     <string name="settings_repeat_tone_summary">A held string\'s note plays again every few seconds, until you tap</string>
+    <!-- Settings, While tuning: a switch. Twangle says the tuner's reading aloud itself (which way to turn the peg, how far off, in tune), through the phone's text-to-speech, for players who don't use a screen reader. Short. -->
+    <string name="settings_spoken_guide_title">Spoken guide</string>
+    <!-- The line under the Spoken guide switch: what the voice says while the player tunes. "Which way" is which way to turn the peg (tighten or loosen). -->
+    <string name="settings_spoken_guide_summary">Says the reading aloud while you tune: which way, how far, and when it\'s in tune</string>
+    <!-- The line under the Spoken guide switch on a phone without a text-to-speech engine (the part of the phone that reads text aloud): the switch stays off and can't be turned on. Use the phone's own name for text-to-speech in this language. -->
+    <string name="settings_spoken_guide_no_engine">Needs text-to-speech, which this phone doesn\'t have</string>
 
     <!-- About (the last group). -->
     <string name="settings_language_title">Language</string>

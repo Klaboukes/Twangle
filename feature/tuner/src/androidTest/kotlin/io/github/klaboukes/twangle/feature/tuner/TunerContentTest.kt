@@ -237,6 +237,7 @@ class TunerContentTest {
                         onFocusModeChange = { focusChanges += it },
                         touchExploration = touchExploration,
                         sharesScreen = shownSharesScreen.value,
+                        voice = { voiced += it },
                     )
                     }
                 }
@@ -1520,6 +1521,40 @@ class TunerContentTest {
     private fun reading(spoken: String) = compose.onNode(hasContentDescription(spoken))
 
     private val polite = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+
+    /** What the spoken guide (Phase 98) was given to say, oldest first. */
+    private val voiced = mutableListOf<String>()
+
+    /**
+     * Phase 98, the spoken guide: Twangle's own voice says exactly what the live region announces, paced the same:
+     * "Play a string" once, the reading, the same string shorter, and not "Play a string" again after the pluck.
+     */
+    @Test
+    fun theSpokenGuideSaysWhatTalkBackIsToldAloud() {
+        val hint = context.getString(R.string.tuner_hint_play_string)
+        show(listening)
+        assertSpokenSoon(hint)
+        shownState.value = detected(-12.3f)
+        assertSpokenSoon("Tighten, E 2, 12 cents flat")
+        shownState.value = listening
+        assertSpokenSoon(hint)
+        shownState.value = detected(5f)
+        assertSpokenSoon("Loosen, 5 cents")
+        compose.runOnIdle {
+            assertEquals(listOf(hint, "Tighten, E 2, 12 cents flat", "Loosen, 5 cents"), voiced)
+        }
+    }
+
+    /** While a reference tone sounds the guide says nothing, as TalkBack is told nothing: "Playing A 2" covered its pluck. */
+    @Test
+    fun theSpokenGuideIsQuietWhileAToneSounds() {
+        show(listening)
+        assertSpokenSoon(context.getString(R.string.tuner_hint_play_string))
+        shownSounding.value = 1
+        val playing = context.getString(R.string.tuner_hint_playing, "A 2")
+        assertSpokenSoon(playing)
+        compose.runOnIdle { assertEquals(listOf(context.getString(R.string.tuner_hint_play_string)), voiced) }
+    }
 
     /**
      * "Play a string" is said once; after the next pluck dies away it is only there for when the

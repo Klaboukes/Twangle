@@ -1,6 +1,6 @@
 # Privacybeleid van Twangle
 
-*Ingangsdatum: 1 december 2026* · [English](PRIVACY.md)
+*Ingangsdatum: 13 december 2026* · [English](PRIVACY.md)
 
 Twangle is een gitaarstemmer voor Android, met een metronoom en oefentools, gemaakt door de ontwikkelaar Klaboukes. Kort gezegd: **Twangle verzamelt geen gegevens over jou.** Niets van wat je speelt en niets over jou verlaat je telefoon.
 
@@ -34,7 +34,7 @@ De website wordt gehost door GitHub (GitHub Pages). Zoals elke webhost ziet GitH
 Twangle onthoudt de keuzes die je in de app maakt, en verder niets. Die staan alleen op je telefoon:
 - **Stemmen:** het instrument en de stemming (en hoeveel lager je die hebt gezet), stemmingen die je zelf hebt gemaakt, of Elke noot aan staat, de A4-stemtoon, hoe nootnamen worden geschreven en hoe precies "gestemd" is.
 - **Uiterlijk:** de meter (klassieke naald, lichtboog of stroboscoop), of er woorden of cents onder de meter staan, licht of donker, kleuren van je achtergrond, hoog contrast (zodra je het zelf aan- of uitgezet hebt; tot dan volgt het de contrastinstelling van de telefoon, waar Twangle alleen naar kijkt en niets van bewaart), en de taal van de app als je die hebt gekozen.
-- **Tijdens het stemmen:** scherm aan houden, trillen bij gestemd, stemmen op gevoel (zodra je het zelf aan- of uitzet) en of gestemde snaren worden afgevinkt.
+- **Tijdens het stemmen:** scherm aan houden, trillen bij gestemd, stemmen op gevoel (zodra je het zelf aan- of uitzet), stemmen op geluid, gesproken hulp, of gestemde snaren worden afgevinkt, één snaar tegelijk en snaartoon herhalen (de laatste drie zodra je ze zelf aan- of uitzet).
 - **Metronoom:** het tempo, de maatsoort en het klikgeluid, de tikken tussen de tellen en of hij trilt op de tel; het begintempo, het doel, de stap en het aantal maten per stap van de tempotrainer, en of die aan staat.
 - **Oefenen:** de tool die je het laatst gebruikte; het akkoord of de toonladder die je het laatst bekeek; het geluid van de bourdon, zijn noten en of hij een octaaf lager klinkt; de toonsoort en fret van de capohulp; of de akkoordschema's en de hals bij Toonladders linkshandig worden getekend; en de oefening van Gehoortraining die je het laatst deed met wat die vraagt (welke tonen, hoeveel achter elkaar en of elk octaaf telt; welke intervallen, en of ze omhoog, omlaag of samen klinken; welke akkoordsoorten), nooit je antwoorden of een score.
 - Of je ooit nee hebt gezegd tegen de microfoon, zodat Twangle weet of Android het je nog kan vragen.
@@ -46,6 +46,9 @@ Heb je de back-up van Android zelf aangezet (bijvoorbeeld Google-back-up), dan k
 
 ## Trillen
 Twangle kan kort trillen als een snaar gestemd is, in korte tikjes terwijl je stemt met stemmen op gevoel aan (vanzelf aan zolang een schermlezer zoals TalkBack aan staat: Twangle kijkt alleen of er een aan staat en bewaart daar niets van), en op de tel van de metronoom als je dat aanzet; het horloge tikt op je pols als een noot zuiver wordt, terwijl je stemt met zijn stemmen op gevoel aan (op dezelfde manier), en op elke tel van zijn metronoom. Daarvoor is de triltoestemming van Android nodig, die bij installatie wordt gegeven en geen toegang tot gegevens geeft.
+
+## Gesproken hulp
+Met gesproken hulp aan (Instellingen, Tijdens het stemmen; uit tot je het aanzet) zegt Twangle de meting van de stemmer hardop, zoals "Strakker, e 2, 12 cent te laag". Dat gaat via de eigen tekst-naar-spraak van je telefoon, het deel van de telefoon dat tekst voorleest (op de meeste telefoons de spraakengine van Google, een app op de telefoon): Twangle geeft die alleen die woorden, nooit geluid van de microfoon, en de engine speelt ze af op je telefoon. Twangle zelf verstuurt nog steeds niets. Hoe de engine met tekst omgaat, bepaalt de maker ervan; sommige engines kunnen online stemmen gebruiken, wat je kunt uitzetten in de instellingen voor tekst-naar-spraak van je telefoon. Zolang een schermlezer zoals TalkBack aan staat, blijft gesproken hulp stil.
 
 ## Kinderen
 Twangle verzamelt van niemand persoonsgegevens, ook niet van kinderen.

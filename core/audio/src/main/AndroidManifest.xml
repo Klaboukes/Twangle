@@ -6,4 +6,12 @@
     <!-- MediaVibration plays every vibration the phone and watch apps make. A normal permission (no prompt);
          the apps had it already through the tuner, the metronome and the watch, so nothing changes for players. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- The spoken guide (Phase 98, AndroidSpokenGuide) speaks through the phone's own text-to-speech engine, which
+         Android 11+ shows the app only with this entry. A look-up, not a permission: nothing goes online. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 </manifest>

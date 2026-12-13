@@ -273,6 +273,10 @@ class DataStoreSettingsRepository internal constructor(
         save { it[STRING_BY_STRING] = enabled }
     }
 
+    override suspend fun setSpokenGuide(enabled: Boolean) {
+        save { it[SPOKEN_GUIDE] = enabled }
+    }
+
     override suspend fun setSoundGuide(enabled: Boolean) {
         save { it[SOUND_GUIDE] = enabled }
     }
@@ -459,6 +463,7 @@ class DataStoreSettingsRepository internal constructor(
             vibrationGuide = prefs[VIBRATION_GUIDE] ?: defaults.vibrationGuide,
             repeatTone = prefs[REPEAT_TONE] ?: defaults.repeatTone,
             stringByString = prefs[STRING_BY_STRING] ?: defaults.stringByString,
+            spokenGuide = prefs[SPOKEN_GUIDE] ?: defaults.spokenGuide,
             soundGuide = prefs[SOUND_GUIDE] ?: defaults.soundGuide,
             inTuneSoundLength = enumOrNull<InTuneSoundLength>(prefs[IN_TUNE_SOUND_LENGTH]) ?: defaults.inTuneSoundLength,
             stringTickOff = prefs[STRING_TICK_OFF] ?: defaults.stringTickOff,
@@ -536,6 +541,9 @@ class DataStoreSettingsRepository internal constructor(
 
         /** String by string (Phase 98); no key while the player has never set it, so it follows the screen reader. */
         private val STRING_BY_STRING = booleanPreferencesKey("string_by_string")
+
+        /** The spoken guide (Phase 98), off when missing. */
+        private val SPOKEN_GUIDE = booleanPreferencesKey("spoken_guide")
 
         /** The sound guide (Phase 94), off when missing, and its in-tune bell's length ([InTuneSoundLength], by its name). */
         private val SOUND_GUIDE = booleanPreferencesKey("sound_guide")

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.klaboukes.twangle.core.audio.AudioRecorder
 import io.github.klaboukes.twangle.core.audio.MicPermissionRules
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
+import io.github.klaboukes.twangle.core.audio.SpokenGuide
 import io.github.klaboukes.twangle.core.audio.GuideSoundPlayer
 import io.github.klaboukes.twangle.core.audio.TonePlayer
 import io.github.klaboukes.twangle.core.audio.watching
@@ -56,6 +57,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.currentCoroutineContext
+import java.util.Locale
 import kotlin.math.ceil
 
 /**
@@ -80,6 +82,10 @@ import kotlin.math.ceil
  * The same while a screen reader's voice plays ([screenReaderSpeech], Phase 81: TalkBack saying "12 cents flat" through
  * the speaker) and for [ScreenReaderSpeech.TAIL_SECONDS] after, so its speech is never read as a note and a spoken
  * reading can't set off the next one. Every tool beside the tuner hears nothing then either.
+ *
+ * With the spoken guide on (Phase 98, [AppSettings.spokenGuide]) and no screen reader, [spokenGuide] says what TalkBack
+ * would ([say], from the word's live region) in the app's language ([setSpeechLocale]); it is open only while the
+ * screen is [setShown], and its voice is set aside as TalkBack's is.
  *
  * With the vibration guide on (Phase 85, [AppSettings.vibrationGuideOn]: the player's choice, else on while a screen
  * reader is), [guideVibrator] taps while a note is heard, once to tighten and twice to loosen, quicker as it nears
@@ -124,6 +130,7 @@ class TunerViewModel(
     private val guideVibrator: GuideVibrator = GuideVibrator.NONE,
     private val listenLog: ListenLog = ListenLog.NONE,
     private val guideSounds: GuideSoundPlayer = GuideSoundPlayer.NONE,
+    private val spokenGuide: SpokenGuide = SpokenGuide.NONE,
 ) : ViewModel() {
 
     /** The app's language, whose usual notation is used while the player hasn't picked one. */
@@ -201,6 +208,26 @@ class TunerViewModel(
      * Whether the tuner's screen is shown ([setShown]): the vibration guide plays only then.
      */
     private val shown = MutableStateFlow(true)
+
+    /** The language the spoken guide speaks ([setSpeechLocale]): the app's, with its region. */
+    private val speechLocale = MutableStateFlow(Locale.getDefault())
+
+    /**
+     * Whether the spoken guide speaks (Phase 98): the player turned it on, no screen reader is on (TalkBack says the same
+     * words already) and the tuner's screen is shown. Its engine is open only while this is true.
+     */
+    private val voiceOn: StateFlow<Boolean> =
+        combine(loaded, screenReaderSpeech.screenReaderOn, shown) { settings, screenReader, shown ->
+            settings.spokenGuide && !screenReader && shown
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    init {
+        viewModelScope.launch {
+            combine(voiceOn, speechLocale) { on, locale -> locale.takeIf { on } }
+                .distinctUntilChanged()
+                .collect { locale -> if (locale != null) spokenGuide.open(locale) else spokenGuide.close() }
+        }
+    }
 
     /**
      * Whether the tuner's screen is in front ([setInFront]): a failure from while it was behind something (an assistant,
@@ -644,6 +671,19 @@ class TunerViewModel(
         if (!shown) stopGuide()
     }
 
+    /**
+     * The spoken guide says [text] (Phase 98): what the word's live region announces now, given by the screen as
+     * TalkBack would hear it. Nothing unless the guide is on ([voiceOn]).
+     */
+    fun say(text: String) {
+        if (voiceOn.value) spokenGuide.say(text)
+    }
+
+    /** The app's language, which the spoken guide speaks. */
+    fun setSpeechLocale(locale: Locale) {
+        speechLocale.value = locale
+    }
+
     /** Stops whatever the vibration and sound guides play. */
     private fun stopGuide() {
         guideVibrator.stop()
@@ -662,6 +702,7 @@ class TunerViewModel(
     override fun onCleared() {
         stopTone()
         stopGuide()
+        spokenGuide.close()
     }
 
     /**
@@ -839,10 +880,12 @@ class TunerViewModel(
 
     /**
      * The readings while the microphone is open. A screen reader's voice is watched for as long as it is ([watching]:
-     * nothing is asked of the system once the tuner stops listening).
+     * nothing is asked of the system once the tuner stops listening); the spoken guide's voice is set aside as it is.
      */
     private fun listen(): Flow<TunerUiState> = flow {
-        screenReaderSpeech.watching { speaking ->
+        screenReaderSpeech.watching { screenReaderSpeaking ->
+            val speaking = combine(screenReaderSpeaking, spokenGuide.speaking) { screenReader, guide -> screenReader || guide }
+                .stateIn(this)
             // Which guides are on, followed while listening: the vibration guide by the player's choice, else the screen
             // reader; the sound guide only by the player's choice.
             val guide = combine(loaded, screenReaderSpeech.screenReaderOn) { settings, screenReader ->
@@ -873,7 +916,8 @@ class TunerViewModel(
         .flowOn(dspDispatcher)
 
     /**
-     * What the tuner shows of each frame; [speaking] says whether a screen reader's voice plays now, [guideSwitches]
+     * What the tuner shows of each frame; [speaking] says whether a voice plays now (a screen reader's or the spoken
+     * guide's), [guideSwitches]
      * which guides are on.
      */
     private fun readings(speaking: StateFlow<Boolean>, guideSwitches: StateFlow<GuideSwitches>): Flow<TunerUiState> = flow {

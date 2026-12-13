@@ -83,6 +83,10 @@ class SettingsViewModel(
         viewModelScope.launch { repository.setStringByString(enabled) }
     }
 
+    fun setSpokenGuide(enabled: Boolean) {
+        viewModelScope.launch { repository.setSpokenGuide(enabled) }
+    }
+
     fun setSoundGuide(enabled: Boolean) {
         viewModelScope.launch { repository.setSoundGuide(enabled) }
     }

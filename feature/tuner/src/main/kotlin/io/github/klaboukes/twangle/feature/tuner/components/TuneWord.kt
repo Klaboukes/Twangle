@@ -110,6 +110,9 @@ data class NoteReadout(
  *
  * While [hushed] the line still says what it shows to TalkBack's finger, but announces no change: a reference tone
  * sounds, and "Playing D 3" spoken over its pluck covered the part to hear (2026-12-12).
+ *
+ * [voice] (the spoken guide, Phase 98: Twangle's own voice for players without TalkBack) gets each text as the live
+ * region announces it, and nothing while [hushed]: it says what TalkBack would, paced the same.
  */
 @Composable
 fun TuneWordLine(
@@ -130,6 +133,7 @@ fun TuneWordLine(
     centsBig: Boolean = false,
     hushed: Boolean = false,
     speech: PacedSpeech = rememberPacedSpeech(),
+    voice: ((String) -> Unit)? = null,
 ) {
     val held = remember { HeldWord() }
     val textAlign = if (start) TextAlign.Start else TextAlign.Center
@@ -169,6 +173,7 @@ fun TuneWordLine(
         key = readout?.let { spokenReadingKey(it, word, tipText, after) },
         speech = speech,
         short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after) else null,
+        voice = voice.takeIf { !hushed },
     )
     val colors = MaterialTheme.colorScheme
     val tokens = MaterialTheme.styleTokens

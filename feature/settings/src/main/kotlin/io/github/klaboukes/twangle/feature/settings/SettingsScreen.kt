@@ -94,7 +94,8 @@ import kotlinx.coroutines.flow.flowOf
  *
  * [screenReaderOn] says whether TalkBack (or another screen reader) is on: the vibration guide's switch shows on while
  * it is, until the player sets the guide themselves (Phase 85). [phoneHighContrast] says whether the phone asks for high
- * contrast: the high-contrast switch shows on while it does, until the player sets it (Phase 86).
+ * contrast: the high-contrast switch shows on while it does, until the player sets it (Phase 86). [speechEngine] says
+ * whether the phone has a text-to-speech engine: without one the spoken guide's switch says so and stays off (Phase 98).
  */
 @Composable
 fun SettingsScreen(
@@ -107,6 +108,7 @@ fun SettingsScreen(
     onBack: (() -> Unit)? = null,
     screenReaderOn: Flow<Boolean> = flowOf(false),
     phoneHighContrast: Boolean = false,
+    speechEngine: Boolean = true,
 ) {
     val viewModel: SettingsViewModel = viewModel { SettingsViewModel(settingsRepository, screenReaderOn) }
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -137,6 +139,8 @@ fun SettingsScreen(
         onInTuneSoundLengthChange = viewModel::setInTuneSoundLength,
         onRepeatToneChange = viewModel::setRepeatTone,
         onStringByStringChange = viewModel::setStringByString,
+        speechEngine = speechEngine,
+        onSpokenGuideChange = viewModel::setSpokenGuide,
         phoneHighContrast = phoneHighContrast,
         onHighContrastChange = viewModel::setHighContrast,
         onBack = onBack,
@@ -187,6 +191,8 @@ fun SettingsContent(
     onInTuneSoundLengthChange: (InTuneSoundLength) -> Unit = {},
     onRepeatToneChange: (Boolean) -> Unit = {},
     onStringByStringChange: (Boolean) -> Unit = {},
+    speechEngine: Boolean = true,
+    onSpokenGuideChange: (Boolean) -> Unit = {},
     phoneHighContrast: Boolean = false,
     onHighContrastChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
@@ -218,6 +224,8 @@ fun SettingsContent(
                 onInTuneSoundLengthChange = onInTuneSoundLengthChange,
                 onRepeatToneChange = onRepeatToneChange,
                 onStringByStringChange = onStringByStringChange,
+                speechEngine = speechEngine,
+                onSpokenGuideChange = onSpokenGuideChange,
                 phoneHighContrast = phoneHighContrast,
                 onHighContrastChange = onHighContrastChange,
             )
@@ -367,6 +375,8 @@ private fun SettingsGroups(
     onInTuneSoundLengthChange: (InTuneSoundLength) -> Unit,
     onRepeatToneChange: (Boolean) -> Unit,
     onStringByStringChange: (Boolean) -> Unit,
+    speechEngine: Boolean,
+    onSpokenGuideChange: (Boolean) -> Unit,
     phoneHighContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -495,6 +505,18 @@ private fun SettingsGroups(
                     summary = stringResource(R.string.settings_repeat_tone_summary),
                     checked = settings.repeatToneOn(screenReaderOn),
                     onCheckedChange = onRepeatToneChange,
+                )
+                // Phase 98: Twangle says the reading's words itself, through the phone's text-to-speech, for players
+                // without TalkBack (quiet while a screen reader is on, which says them). Off until turned on; without a
+                // speech engine it says so and stays off.
+                SwitchSetting(
+                    title = stringResource(R.string.settings_spoken_guide_title),
+                    summary = stringResource(
+                        if (speechEngine) R.string.settings_spoken_guide_summary else R.string.settings_spoken_guide_no_engine,
+                    ),
+                    checked = settings.spokenGuide && speechEngine,
+                    onCheckedChange = onSpokenGuideChange,
+                    enabled = speechEngine,
                 )
             }
         }

@@ -102,6 +102,7 @@ class SettingsContentTest {
     private val guideChanges = mutableListOf<Boolean>()
     private val repeatChanges = mutableListOf<Boolean>()
     private val stringByStringChanges = mutableListOf<Boolean>()
+    private val spokenGuideChanges = mutableListOf<Boolean>()
     private val soundGuideChanges = mutableListOf<Boolean>()
     private val inTuneSoundChanges = mutableListOf<InTuneSoundLength>()
     private val highContrastChanges = mutableListOf<Boolean>()
@@ -137,6 +138,7 @@ class SettingsContentTest {
         settingsBack: Boolean = false,
         screenReaderOn: Boolean = false,
         phoneHighContrast: Boolean = false,
+        speechEngine: Boolean = true,
     ) {
         shownArea = size ?: PHONE
         shownBars = SystemBars.tab(onItsSide = shownArea.width > shownArea.height, Navigation.BUTTONS)
@@ -175,6 +177,8 @@ class SettingsContentTest {
                         onVibrationGuideChange = { guideChanges += it },
                         onRepeatToneChange = { repeatChanges += it },
                         onStringByStringChange = { stringByStringChanges += it },
+                        speechEngine = speechEngine,
+                        onSpokenGuideChange = { spokenGuideChanges += it },
                         onSoundGuideChange = { soundGuideChanges += it },
                         onInTuneSoundLengthChange = { inTuneSoundChanges += it },
                         phoneHighContrast = phoneHighContrast,
@@ -560,6 +564,40 @@ class SettingsContentTest {
         show(AppSettings(), locale = "nl")
         compose.onNodeWithText("Eén snaar tegelijk").performScrollTo().assertIsOff()
         compose.onNodeWithText("Luistert naar één snaar, de laagste eerst, en gaat door naar de volgende zodra die zuiver is").assertIsDisplayed()
+    }
+
+    /**
+     * The spoken guide (Phase 98) in While tuning: a switch TalkBack hears with its name, off until the player turns it on
+     * (TalkBack or not: it is for players without TalkBack); a tap saves the choice.
+     */
+    @Test
+    fun theSpokenGuideSwitchIsOffUntilTurnedOn() {
+        val title = context.getString(R.string.settings_spoken_guide_title)
+        show(AppSettings(), screenReaderOn = true)
+        val switch = compose.onNode(hasText(title) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+        switch.performScrollTo().assertIsOff().assertIsEnabled()
+        compose.onNodeWithText(context.getString(R.string.settings_spoken_guide_summary)).assertIsDisplayed()
+        switch.performClick()
+        assertEquals("turned on", listOf(true), spokenGuideChanges)
+    }
+
+    /** Without a text-to-speech engine the spoken guide's switch says so, shows off (even if saved on) and can't be turned on. */
+    @Test
+    fun withoutASpeechEngineTheSpokenGuideSaysSoAndStaysOff() {
+        val title = context.getString(R.string.settings_spoken_guide_title)
+        show(AppSettings(spokenGuide = true), speechEngine = false)
+        val switch = compose.onNode(hasText(title) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+        switch.performScrollTo().assertIsOff().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.settings_spoken_guide_no_engine)).assertIsDisplayed()
+        switch.performClick()
+        assertEquals("no change", emptyList<Boolean>(), spokenGuideChanges)
+    }
+
+    @Test
+    fun dutchSpokenGuideSwitch() {
+        show(AppSettings(), locale = "nl")
+        compose.onNodeWithText("Gesproken hulp").performScrollTo().assertIsOff()
+        compose.onNodeWithText("Zegt de meting hardop tijdens het stemmen: welke kant op, hoe ver, en wanneer het zuiver is").assertIsDisplayed()
     }
 
     @Test
