@@ -72,8 +72,6 @@
         <item quantity="one">%1$d ምት በደቂቃ</item>
         <item quantity="other">%1$d ምት በደቂቃ</item>
     </plurals>
-    <string name="wear_metronome_playing">በመጫወት ላይ</string>
-    <string name="wear_metronome_stopped">ቆሟል</string>
     <string name="wear_metronome_start">ጀምር</string>
     <string name="wear_metronome_stop">አቁም</string>
     <string name="wear_metronome_click">የጠቅታ ድምፅ</string>

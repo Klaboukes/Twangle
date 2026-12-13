@@ -72,8 +72,6 @@
         <item quantity="one">%1$d ütés percenként</item>
         <item quantity="other">%1$d ütés percenként</item>
     </plurals>
-    <string name="wear_metronome_playing">Szól</string>
-    <string name="wear_metronome_stopped">Leállítva</string>
     <string name="wear_metronome_start">Indítás</string>
     <string name="wear_metronome_stop">Leállítás</string>
     <string name="wear_metronome_click">Kattogás</string>

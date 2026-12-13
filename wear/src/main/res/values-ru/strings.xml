@@ -81,8 +81,6 @@
         <item quantity="many">%1$d ударов в минуту</item>
         <item quantity="other">%1$d удара в минуту</item>
     </plurals>
-    <string name="wear_metronome_playing">Играет</string>
-    <string name="wear_metronome_stopped">Остановлен</string>
     <string name="wear_metronome_start">Старт</string>
     <string name="wear_metronome_stop">Стоп</string>
     <string name="wear_metronome_click">Звук щелчка</string>

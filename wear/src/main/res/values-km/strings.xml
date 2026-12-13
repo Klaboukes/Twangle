@@ -69,8 +69,6 @@
     <plurals name="wear_metronome_tempo">
         <item quantity="other">%1$d ចង្វាក់\u200Bក្នុង\u200Bមួយ\u200Bនាទី</item>
     </plurals>
-    <string name="wear_metronome_playing">កំពុង\u200Bលេង</string>
-    <string name="wear_metronome_stopped">បាន\u200Bឈប់</string>
     <string name="wear_metronome_start">ចាប់\u200Bផ្ដើម</string>
     <string name="wear_metronome_stop">បញ្ឈប់</string>
     <string name="wear_metronome_click">សំឡេង\u200Bក្លិ\u2060ក</string>

@@ -81,8 +81,6 @@
         <item quantity="many">%1$d úderu za minutu</item>
         <item quantity="other">%1$d úderů za minutu</item>
     </plurals>
-    <string name="wear_metronome_playing">Hraje</string>
-    <string name="wear_metronome_stopped">Zastaveno</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Cvakání</string>

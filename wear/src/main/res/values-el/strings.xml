@@ -72,8 +72,6 @@
         <item quantity="one">%1$d χτύπος ανά λεπτό</item>
         <item quantity="other">%1$d χτύποι ανά λεπτό</item>
     </plurals>
-    <string name="wear_metronome_playing">Παίζει</string>
-    <string name="wear_metronome_stopped">Σταματημένος</string>
     <string name="wear_metronome_start">Έναρξη</string>
     <string name="wear_metronome_stop">Διακοπή</string>
     <string name="wear_metronome_click">Ήχος κλικ</string>

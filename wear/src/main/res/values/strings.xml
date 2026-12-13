@@ -33,6 +33,8 @@
     <string name="wear_spoken_sharp">%1$s sharp</string>
     <!-- Watch tuner: the switch at the end of the "What are you tuning?" list (since Phase 95; before, a small round button on the tuner). On, the watch taps the wrist while a note rings so the player can tune without looking: one tap means tighten the string, two taps loosen it, a long buzz means in tune. On by itself while TalkBack is on. The phone's Settings switch of the same name. -->
     <string name="wear_vibration_guide">Vibration guide</string>
+    <!-- Watch: the small line under "Vibration guide" in the "What are you tuning?" list, what its taps on the wrist mean: one tap, tighten the string; two taps, loosen it; a long buzz, it is in tune. Keep it short: a narrow round screen. -->
+    <string name="wear_vibration_guide_line">One tap: tighten. Two: loosen. Long: in tune.</string>
     <!-- Watch: the quiet header over the last rows of the "What are you tuning?" list, the pitch of A and the vibration guide. One short word, as the phone's Settings title. -->
     <string name="wear_settings_header">Settings</string>
     <!-- Watch: the row at the end of the "What are you tuning?" list that opens the picker for the pitch the note A is tuned to, and the title over that picker. The phone's "Reference pitch (A4)" (settings_a4_title) without "(A4)"; keep it short. -->
@@ -139,10 +141,14 @@
         <item quantity="one">%1$d beat per minute</item>
         <item quantity="other">%1$d beats per minute</item>
     </plurals>
-    <!-- Watch metronome, TalkBack: said after the tempo while the metronome plays ("96 beats per minute, Playing"). -->
-    <string name="wear_metronome_playing">Playing</string>
-    <!-- Watch metronome, TalkBack: said after the tempo while the metronome is stopped. -->
-    <string name="wear_metronome_stopped">Stopped</string>
+    <!-- Watch metronome, TalkBack: the name of the big tempo number, a slider; its value is said after it ("Tempo, 96 beats per minute"). As the phone's metronome_tempo. -->
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <!-- Watch, TalkBack: said when the metronome page comes into view (a swipe left from the tuner, or opened from the tile). One word, as the phone's Metronome tab. -->
+    <string name="wear_page_metronome">Metronome</string>
+    <!-- Watch, TalkBack: the page dots at the bottom of the tuner, a button that shows the metronome page (which a swipe left also shows). -->
+    <string name="wear_page_go_metronome">Go to the metronome</string>
+    <!-- Watch, TalkBack: the page dots at the bottom of the metronome, a button that shows the tuner again (which a swipe right also does). -->
+    <string name="wear_page_go_tuner">Go to the tuner</string>
     <!-- Watch metronome, TalkBack: the name of the round ▶ button that starts the metronome. One word, as on the phone's metronome. -->
     <string name="wear_metronome_start">Start</string>
     <!-- Watch metronome, TalkBack: the name of the round ■ button that stops the metronome. One word. -->

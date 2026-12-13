@@ -73,8 +73,6 @@
         <item quantity="one">%1$d बीट प्रति मिनट</item>
         <item quantity="other">%1$d बीट प्रति मिनट</item>
     </plurals>
-    <string name="wear_metronome_playing">चल रहा है</string>
-    <string name="wear_metronome_stopped">रुका हुआ</string>
     <string name="wear_metronome_start">शुरू करें</string>
     <string name="wear_metronome_stop">रोकें</string>
     <string name="wear_metronome_click">क्लिक साउंड</string>

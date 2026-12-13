@@ -80,8 +80,6 @@
         <item quantity="many">%1$d ударів за хвилину</item>
         <item quantity="other">%1$d удару за хвилину</item>
     </plurals>
-    <string name="wear_metronome_playing">Грає</string>
-    <string name="wear_metronome_stopped">Зупинено</string>
     <string name="wear_metronome_start">Старт</string>
     <string name="wear_metronome_stop">Стоп</string>
     <string name="wear_metronome_click">Звук клацання</string>

@@ -446,6 +446,8 @@ class WatchTunerTest {
             .assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
             .assert(hasText("Vibration guide"))
+            // What its taps mean, under its name (Phase 99).
+            .assert(hasText("One tap: tighten. Two: loosen. Long: in tune."))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off))
         switch.performClick()
         assertEquals(listOf(true), guideFlips)
@@ -494,8 +496,15 @@ class WatchTunerTest {
     @Test
     fun theListsEndsAreWholeOnTheRoundScreenWithReducedMotion() = listsEndsAreWhole(reduceMotion = true)
 
-    private fun listsEndsAreWhole(reduceMotion: Boolean) {
-        show(WatchTunerState.Listening, reduceMotion = reduceMotion)
+    /** The vibration guide's line under its name (Phase 99) keeps the row whole at the watch's largest text. */
+    @Test
+    fun theListsEndsAreWholeAtTheLargestText() = listsEndsAreWhole(reduceMotion = true, fontScale = 1.24f)
+
+    @Test
+    fun theListsEndsAreWholeAtTheLargestTextInDutch() = listsEndsAreWhole(reduceMotion = true, fontScale = 1.24f, language = "nl")
+
+    private fun listsEndsAreWhole(reduceMotion: Boolean, fontScale: Float? = null, language: String? = null) {
+        show(WatchTunerState.Listening, language = language, reduceMotion = reduceMotion, fontScale = fontScale)
         openListAt(WatchDial.GUIDE_TAG)
         val list = compose.onNodeWithTag(WatchDial.LIST_TAG)
         list.performTouchInput { swipeUp() }
@@ -510,7 +519,7 @@ class WatchTunerTest {
         list.performScrollToIndex(0)
         list.performTouchInput { swipeDown() }
         compose.waitForIdle()
-        val title = compose.onNodeWithText("What are you tuning?", useUnmergedTree = true)
+        val title = compose.onNodeWithText(if (language == "nl") "Wat ga je stemmen?" else "What are you tuning?", useUnmergedTree = true)
         val at = title.fetchSemanticsNode().boundsInRoot
         val layout = mutableListOf<TextLayoutResult>().also { found ->
             title.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(found) }

@@ -76,8 +76,6 @@
         <item quantity="many">%1$d pulsos por minuto</item>
         <item quantity="other">%1$d pulsos por minuto</item>
     </plurals>
-    <string name="wear_metronome_playing">Sonando</string>
-    <string name="wear_metronome_stopped">Detenido</string>
     <string name="wear_metronome_start">Iniciar</string>
     <string name="wear_metronome_stop">Detener</string>
     <string name="wear_metronome_click">Sonido de clic</string>

@@ -76,8 +76,6 @@
         <item quantity="many">%1$d battements par minute</item>
         <item quantity="other">%1$d battements par minute</item>
     </plurals>
-    <string name="wear_metronome_playing">En marche</string>
-    <string name="wear_metronome_stopped">Arrêté</string>
     <string name="wear_metronome_start">Démarrer</string>
     <string name="wear_metronome_stop">Arrêter</string>
     <string name="wear_metronome_click">Son du clic</string>

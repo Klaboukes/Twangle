@@ -204,7 +204,8 @@ private fun spokenTuningName(tuning: Tuning?): String {
  * with its instrument's name and, under it, the tuning's name and open strings ("Drop D · D A D G B E"), turned with
  * the crown or bezel. A pick ([onPick]) closes it. At its end a small settings part under a quiet header, as the phone's
  * settings groups: the pitch of A ([a4Hz], "A = 440 Hz", a tap opening its picker, [A4Picker], [onStepA4]) and the
- * vibration guide's switch ([guideOn], [onGuide]), moved here from the dial in Phase 95.
+ * vibration guide's switch ([guideOn], [onGuide]), moved here from the dial in Phase 95, with what its taps mean in a
+ * small line under its name (Phase 99).
  */
 @Composable
 internal fun TuningList(
@@ -300,17 +301,19 @@ internal fun TuningList(
                         SwitchButton(
                             checked = guideOn,
                             onCheckedChange = onGuide,
-                            // A switch to TalkBack too, as the dial's button was ("Vibration guide, switch, off").
+                            // A switch to TalkBack by itself ("On, Vibration guide, One tap: tighten…, Switch"); a role of
+                            // our own on top had it say "Switch" twice (the listen on the watch, 2026-12-13).
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .transformedHeight(this, spec)
                                 // At the list's end, high enough for a round screen to hold the whole button: Play turned
                                 // 2.4.0 away because its corners were cut off.
                                 .minimumVerticalContentPadding(top = 0.dp, bottom = ButtonDefaults.minimumVerticalListContentPadding)
-                                .testTag(WatchDial.GUIDE_TAG)
-                                .semantics { role = Role.Switch },
+                                .testTag(WatchDial.GUIDE_TAG),
                             transformation = SurfaceTransformation(spec),
                             label = { Text(stringResource(R.string.wear_vibration_guide), maxLines = 2) },
+                            // What the taps mean (Phase 99): until then only the phone's Settings and the website said it.
+                            secondaryLabel = { Text(stringResource(R.string.wear_vibration_guide_line), maxLines = 4) },
                         )
                     }
                 }

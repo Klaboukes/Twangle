@@ -1,6 +1,7 @@
 package io.github.klaboukes.twangle.wear
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -10,6 +11,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -34,7 +42,7 @@ import org.junit.runner.RunWith
 /**
  * The watch app's two pages (Phase 80) with stand-ins for the tuner and the metronome: the dots, the swipe,
  * only the page shown composed once a swipe settles (so the tuner's microphone is let go), a page asked
- * for from outside, and the tuner alone with the metronome's switch off.
+ * for from outside, the tuner alone with the metronome's switch off, and TalkBack's way to the other page (Phase 99).
  */
 @RunWith(AndroidJUnit4::class)
 class WatchPagesTest {
@@ -117,12 +125,57 @@ class WatchPagesTest {
         assertFalse(tunerShown)
     }
 
+    /** TalkBack (Phase 99): the dots are a button to the other page, and the metronome's page says its name as it comes. */
+    @Test
+    fun talkBackHasAButtonToTheOtherPageAndHearsTheMetronomeArrive() {
+        show()
+        val button = compose.onNodeWithTag(WatchPageDots.BUTTON_TAG)
+        button.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Go to the metronome")))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle)).assertCountEquals(0)
+
+        button.performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.onNodeWithText("metronome page").assertIsDisplayed()
+        assertFalse(tunerShown)
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Metronome")).assertExists()
+        button.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Go to the tuner")))
+
+        button.performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.onNodeWithText("tuner page").assertIsDisplayed()
+        assertTrue(tunerShown)
+    }
+
+    /** The button is for TalkBack only: a finger's tap at the dots goes on to what is beneath (the tuner's bar). */
+    @Test
+    fun aTapAtTheDotsGoesOnToThePageBeneath() {
+        var taps = 0
+        compose.setContent {
+            WatchTheme {
+                Box(Modifier.size(198.dp).background(Color.Black)) {
+                    WatchPages(
+                        opening = WatchPage.TUNER,
+                        request = null,
+                        onRequestDone = {},
+                        tuner = { Box(Modifier.fillMaxSize().clickable { taps++ }) },
+                        metronome = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag(WatchPageDots.BUTTON_TAG).performTouchInput { click() }
+        compose.waitForIdle()
+        assertEquals(1, taps)
+    }
+
     @Test
     fun withTheSwitchOffOnlyTheTunerNoDotsNoSwipe() {
         tools = WatchToolSwitches.ALL_OFF
         show()
         compose.onNodeWithText("tuner page").assertIsDisplayed()
         compose.onAllNodesWithTag(WatchPageDots.TAG).assertCountEquals(0)
+        compose.onAllNodesWithTag(WatchPageDots.BUTTON_TAG).assertCountEquals(0)
         compose.onAllNodesWithTag(WatchPageDots.PAGER_TAG).assertCountEquals(0)
         compose.onRoot().performTouchInput { swipeLeft() }
         compose.waitForIdle()

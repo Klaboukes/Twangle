@@ -72,8 +72,6 @@
         <item quantity="one">నిమిషానికి %1$d బీట్</item>
         <item quantity="other">నిమిషానికి %1$d బీట్‌లు</item>
     </plurals>
-    <string name="wear_metronome_playing">వాయిస్తోంది</string>
-    <string name="wear_metronome_stopped">ఆగింది</string>
     <string name="wear_metronome_start">ప్రారంభించు</string>
     <string name="wear_metronome_stop">ఆపు</string>
     <string name="wear_metronome_click">క్లిక్ ధ్వని</string>

@@ -72,8 +72,6 @@
         <item quantity="one">mdundo %1$d kwa dakika</item>
         <item quantity="other">midundo %1$d kwa dakika</item>
     </plurals>
-    <string name="wear_metronome_playing">Inacheza</string>
-    <string name="wear_metronome_stopped">Imesimama</string>
     <string name="wear_metronome_start">Anza</string>
     <string name="wear_metronome_stop">Simamisha</string>
     <string name="wear_metronome_click">Sauti ya mbofyo</string>
