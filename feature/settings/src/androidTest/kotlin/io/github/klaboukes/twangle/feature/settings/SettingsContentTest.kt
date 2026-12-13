@@ -100,6 +100,7 @@ class SettingsContentTest {
     private val lensLookChanges = mutableListOf<LensLook>()
     private val leftHandedChanges = mutableListOf<Boolean>()
     private val guideChanges = mutableListOf<Boolean>()
+    private val repeatChanges = mutableListOf<Boolean>()
     private val soundGuideChanges = mutableListOf<Boolean>()
     private val inTuneSoundChanges = mutableListOf<InTuneSoundLength>()
     private val highContrastChanges = mutableListOf<Boolean>()
@@ -171,6 +172,7 @@ class SettingsContentTest {
                         onAppLanguageChange = { languageChanges += it },
                         screenReaderOn = screenReaderOn,
                         onVibrationGuideChange = { guideChanges += it },
+                        onRepeatToneChange = { repeatChanges += it },
                         onSoundGuideChange = { soundGuideChanges += it },
                         onInTuneSoundLengthChange = { inTuneSoundChanges += it },
                         phoneHighContrast = phoneHighContrast,
@@ -519,6 +521,28 @@ class SettingsContentTest {
         compose.onAllNodesWithText("Stemhulp tonen").assertCountEquals(0)
         switch.performClick()
         assertEquals(listOf(true), tickOffChanges)
+    }
+
+    /**
+     * Repeating a string's note (Phase 98) in While tuning: a switch TalkBack hears with its name; never set, on while a
+     * screen reader is and off otherwise; a tap saves the player's own choice. Its Dutch words.
+     */
+    @Test
+    fun theRepeatToneSwitchFollowsTalkBackUntilSet() {
+        val title = context.getString(R.string.settings_repeat_tone_title)
+        show(AppSettings(), screenReaderOn = true)
+        val repeat = compose.onNode(hasText(title) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+        repeat.performScrollTo().assertIsOn().assertHasClickAction()
+        compose.onNodeWithText(context.getString(R.string.settings_repeat_tone_summary)).assertIsDisplayed()
+        repeat.performClick()
+        assertEquals("turned off with TalkBack on", listOf(false), repeatChanges)
+    }
+
+    @Test
+    fun dutchRepeatToneSwitchIsOffWithoutTalkBack() {
+        show(AppSettings(), locale = "nl")
+        compose.onNodeWithText("Snaartoon herhalen").performScrollTo().assertIsOff()
+        compose.onNodeWithText("Een vastgehouden snaar klinkt om de paar seconden opnieuw, tot je tikt").assertIsDisplayed()
     }
 
     /**

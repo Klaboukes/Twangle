@@ -110,6 +110,9 @@ interface SettingsRepository {
     /** The player's own choice for the vibration guide ([AppSettings.vibrationGuide]): from then on it no longer follows the screen reader. */
     suspend fun setVibrationGuide(enabled: Boolean)
 
+    /** The player's own choice for repeating reference tones ([AppSettings.repeatTone]): from then on it no longer follows the screen reader. */
+    suspend fun setRepeatTone(enabled: Boolean)
+
     /** The sound guide on or off ([AppSettings.soundGuide]). */
     suspend fun setSoundGuide(enabled: Boolean)
 
