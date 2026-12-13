@@ -1,9 +1,15 @@
 package io.github.klaboukes.twangle.feature.tuner
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.dsp.music.Note
@@ -16,6 +22,7 @@ import io.github.klaboukes.twangle.feature.tuner.components.NoteReadout
 import io.github.klaboukes.twangle.feature.tuner.components.TuneWordLine
 import io.github.klaboukes.twangle.feature.tuner.components.strumCountText
 import io.github.klaboukes.twangle.feature.tuner.components.strumHasLessSure
+import kotlinx.coroutines.delay
 
 /**
  * The tuner's status slot (Phase 91, from [TunerContent]): under the lens the word ([TunerWord]); under the
@@ -49,10 +56,11 @@ internal fun TunerStatus(
  * guide's (Phase 98): it says what TalkBack hears, as TalkBack would hear it.
  *
  * [howItWorks] (Phase 99, [TunerViewModel.howItWorks]): the first time the tuner opens with a screen reader on, TalkBack
- * hears how the helpers work before the first hint, in the same live region and at its pace, so nothing talks over
- * anything: "While you tune, the phone taps: … Play the E 2 string". It goes with that first hint only, and once it
- * starts [onHowItWorksSaid] remembers it as said. The words count as having said the hint too, so the hint after the
- * first pluck dies away is not announced, as ever.
+ * hears how the helpers work, in the same live region and at its pace, so nothing talks over anything: "While you tune,
+ * the phone taps: … Play the E 2 string". They come once the waiting hint has settled with the window in front, as a
+ * change TalkBack announces, and go with that hint only ([HowItWorksLatch]); [onHowItWorksSaid] remembers them as said
+ * once TalkBack has had them for [HowItWorksLatch.HEARD_MILLIS]. The words count as having said the hint too, so the
+ * hint after the first pluck dies away is not announced, as ever.
  */
 @Composable
 internal fun TunerWord(
@@ -101,10 +109,29 @@ internal fun TunerWord(
     val spokenHint = listening?.let { listeningHint(mode, it, soundingString, noteSpeech, allTuned, next) }
     // How the helpers work (Phase 99): only before the plain waiting hint, with nothing else in its place.
     val plainHint = spokenHint?.takeIf { heardQuiet == null && soundingString == null && listening?.tip == null }
-    val introduction = contentState.howItWorks.sayNow(howItWorks, plainHint)
-    val currentOnHowItWorksSaid by rememberUpdatedState(onHowItWorksSaid)
-    SideEffect { if (contentState.howItWorks.commit(introduction, plainHint)) currentOnHowItWorksSaid() }
+    // Only once the hint has settled with the tuner's window in front (not under Android's microphone question), so the
+    // words reach TalkBack as a change of the live region, which it announces; its first words it doesn't.
+    val windowInFront = LocalWindowInfo.current.isWindowFocused
+    val settled = settled(plainHint, windowInFront && howItWorks != HowItWorks.NONE, HowItWorksLatch.SETTLE_MILLIS)
+    val introduction = contentState.howItWorks.sayNow(howItWorks, plainHint, settled)
     val introduced = introduction?.let { howItWorksSpeech(it, plainHint!!) }
+    // Remembered as said only once TalkBack has had the words a while: the live region announced them (PacedSpeech
+    // published them) and they stood there for HEARD_MILLIS.
+    val currentOnHowItWorksSaid by rememberUpdatedState(onHowItWorksSaid)
+    val speech = contentState.speech
+    val givenToTalkBack by remember(introduced, speech) {
+        derivedStateOf { introduced != null && speech.spoken == introduced && speech.announced }
+    }
+    SideEffect {
+        contentState.howItWorks.commit(introduction, plainHint)
+        if (givenToTalkBack) contentState.howItWorks.given()
+    }
+    LaunchedEffect(givenToTalkBack) {
+        if (givenToTalkBack) {
+            delay(HowItWorksLatch.HEARD_MILLIS)
+            if (contentState.howItWorks.heard()) currentOnHowItWorksSaid()
+        }
+    }
     TuneWordLine(
         readout = readout,
         hint = detected?.hint,
@@ -128,6 +155,23 @@ internal fun TunerWord(
         speech = contentState.speech,
         voice = voice,
     )
+}
+
+/**
+ * Whether [value] has stayed the same for [millis] while [ready] (Phase 99: the waiting hint, with the tuner's window in
+ * front); false while [value] is null or not [ready].
+ */
+@Composable
+private fun settled(value: String?, ready: Boolean, millis: Long): Boolean {
+    var settledValue by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(value, ready) {
+        settledValue = null
+        if (value != null && ready) {
+            delay(millis)
+            settledValue = value
+        }
+    }
+    return ready && value != null && settledValue == value
 }
 
 /**

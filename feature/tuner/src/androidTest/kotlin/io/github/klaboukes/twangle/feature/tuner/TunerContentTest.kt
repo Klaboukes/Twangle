@@ -89,6 +89,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -1094,7 +1095,11 @@ class TunerContentTest {
         val limit = SpokenReadingThrottle.DEFAULT_REPEAT_MILLIS + 1_000
         var waited = 0L
         while (compose.onAllNodes(hasContentDescription(spoken)).fetchSemanticsNodes().isEmpty()) {
-            assertTrue("TalkBack is given \"$spoken\" within $limit ms", waited < limit)
+            if (waited >= limit) {
+                val has = compose.onAllNodes(hasTestTag(TunerTestTags.WORD), useUnmergedTree = true).fetchSemanticsNodes()
+                    .map { it.config.getOrNull(SemanticsProperties.ContentDescription) }
+                fail("TalkBack is given \"$spoken\" within $limit ms; it has $has")
+            }
             compose.mainClock.advanceTimeBy(SPOKEN_STEP_MS)
             waited += SPOKEN_STEP_MS
         }
@@ -1560,8 +1565,10 @@ class TunerContentTest {
 
     /**
      * Phase 99: the first time the tuner opens with a screen reader on, TalkBack hears what the vibration guide's taps
-     * mean and where the switches are, then the hint, in the word's one live region; remembered as said at once. After
-     * the first pluck dies away the hint alone is there to touch, not said again, and the words never come back.
+     * mean and where the switches are, then the hint, in the word's one live region: once the hint has settled, as a
+     * change of the region (its first words TalkBack doesn't announce), and remembered as said only once TalkBack has
+     * had them a while. After the first pluck dies away the hint alone is there to touch, not said again, and the words
+     * never come back.
      */
     @Test
     fun theFirstOpeningWithTalkBackSaysHowTheHelpersWork() {
@@ -1569,8 +1576,12 @@ class TunerContentTest {
         val first = context.getString(R.string.tuner_how_it_works_taps, hint)
         val locked = listening.copy(lockedString = 0)
         show(locked, stringByString = true, howItWorks = HowItWorks.TAPS)
+        assertSpokenSoon(hint)
+        compose.onAllNodes(hasContentDescription(first)).assertCountEquals(0)
         assertSpokenSoon(first)
         reading(first).assert(polite)
+        compose.runOnIdle { assertEquals("not remembered the moment TalkBack has them", 0, howItWorksSaid) }
+        compose.mainClock.advanceTimeBy(HowItWorksLatch.HEARD_MILLIS)
         compose.runOnIdle { assertEquals("remembered once", 1, howItWorksSaid) }
         shownState.value = detected(-12.3f)
         assertSpokenSoon("Tighten, E 2, 12 cents flat")
@@ -1579,6 +1590,45 @@ class TunerContentTest {
         reading(hint).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
         compose.onAllNodes(hasContentDescription(first)).assertCountEquals(0)
         compose.runOnIdle { assertEquals(1, howItWorksSaid) }
+    }
+
+    /**
+     * Phase 99, the listen of 2026-12-13: "Play a string" became "Play the E 2 string" as one string at a time locked the
+     * lowest string, before TalkBack had heard anything. The words wait for the new hint to settle and come with it, and
+     * aren't remembered as said until TalkBack has had them a while.
+     */
+    @Test
+    fun theHowItWorksWordsWaitForTheHintToSettle() {
+        show(listening, stringByString = true, howItWorks = HowItWorks.TAPS)
+        compose.mainClock.advanceTimeBy(HowItWorksLatch.SETTLE_MILLIS / 2)
+        val hint = context.getString(R.string.tuner_hint_play_locked_string, "E 2")
+        shownState.value = listening.copy(lockedString = 0)
+        val first = context.getString(R.string.tuner_how_it_works_taps, hint)
+        assertSpokenSoon(first)
+        compose.runOnIdle { assertEquals("not remembered the moment TalkBack has them", 0, howItWorksSaid) }
+        reading(first).assert(polite)
+        compose.mainClock.advanceTimeBy(HowItWorksLatch.HEARD_MILLIS)
+        compose.runOnIdle { assertEquals(1, howItWorksSaid) }
+    }
+
+    /**
+     * Phase 99: a note heard right after TalkBack got the words ends them before they count as said: not again this
+     * visit (the hint alone comes back), but next time the tuner opens.
+     */
+    @Test
+    fun howItWorksCutShortIsNotRemembered() {
+        val hint = context.getString(R.string.tuner_hint_play_locked_string, "E 2")
+        val first = context.getString(R.string.tuner_how_it_works_taps, hint)
+        val locked = listening.copy(lockedString = 0)
+        show(locked, stringByString = true, howItWorks = HowItWorks.TAPS)
+        assertSpokenSoon(first)
+        shownState.value = detected(-12.3f)
+        assertSpokenSoon("Tighten, E 2, 12 cents flat")
+        shownState.value = locked
+        assertSpokenSoon(hint)
+        compose.mainClock.advanceTimeBy(HowItWorksLatch.SETTLE_MILLIS + HowItWorksLatch.HEARD_MILLIS)
+        compose.onAllNodes(hasContentDescription(first)).assertCountEquals(0)
+        compose.runOnIdle { assertEquals("comes again next visit", 0, howItWorksSaid) }
     }
 
     /** Phase 99: with the vibration guide turned off by the player, only where the switches are. In Dutch too. */
