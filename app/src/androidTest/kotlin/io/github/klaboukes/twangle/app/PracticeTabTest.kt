@@ -273,7 +273,7 @@ class PracticeTabTest {
                 "on the chord picked last",
                 picked(PracticeTestTags.root(PitchClass.A), PracticeTestTags.type(ChordQuality.MINOR)),
             )
-            assertTrue("its chart in words", device.wait(Until.hasObject(By.res(PracticeTestTags.CHART).desc(Pattern.compile("(A|La) minor, shape 1 of .*"))), WAIT_MS))
+            assertTrue("its chart in words", device.wait(Until.hasObject(By.res(PracticeTestTags.SPOKEN_NAME).desc(Pattern.compile("(A|La) minor, shape 1 of .*"))), WAIT_MS))
 
             // Scales, a tool of its own: the tool and the scale are saved too, the root shared.
             backToCards()
@@ -285,7 +285,7 @@ class PracticeTabTest {
             pick(PracticeTestTags.scale(ScaleType.MINOR_PENTATONIC))
             assertTrue(
                 "the neck in words, on the root picked for the chord",
-                device.wait(Until.hasObject(By.res(PracticeTestTags.NECK).desc(Pattern.compile("(A|La) minor pentatonic, notes .*"))), WAIT_MS),
+                device.wait(Until.hasObject(By.res(PracticeTestTags.SPOKEN_NAME).desc(Pattern.compile("(A|La) minor pentatonic, notes .*"))), WAIT_MS),
             )
             assertEquals("the scale is saved", ScaleType.MINOR_PENTATONIC, waitForSavedScale(ScaleType.MINOR_PENTATONIC))
             // Back to Chords: on the same root.
