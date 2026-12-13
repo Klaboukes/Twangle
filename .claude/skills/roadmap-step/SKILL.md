@@ -59,7 +59,8 @@ Then carry on without waiting for approval, unless step 1 found something that n
 
 1. `./gradlew test lint assembleDebug --console=plain` must pass with no new lint warnings.
 2. **UI tests:** follow the [ui-test skill](../ui-test/SKILL.md). Run only the tests you touch while building, then `scripts/ui-tests.sh` once at the end, after step 1 passes. It decides which modules are affected. Put its summary lines in the PR.
-3. **Phone check** for anything the owner can see or hear (UI, audio, permissions, startup):
+3. **Accessibility** for anything the player can see or hear: go through CLAUDE.md's accessibility rule (*Conventions*, *Every change the player can see or hear is checked for accessibility*) and say in the PR's *Verification* what was checked (TalkBack names and roles, 2× text, contrast, the switches table, the website's Accessibility page), or why a point doesn't apply.
+4. **Phone check** for anything the owner can see or hear (UI, audio, permissions, startup):
    ```bash
    ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
    scripts/install-debug.sh --start   # builds, installs and starts the phone app under the phone's lock
