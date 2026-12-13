@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +72,11 @@ import io.github.klaboukes.twangle.core.audio.MetronomePlayer
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
 import io.github.klaboukes.twangle.core.designsystem.FitColumn
 import io.github.klaboukes.twangle.core.designsystem.FloatingPanel
+import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
+import io.github.klaboukes.twangle.core.designsystem.hiddenUnderPanels
+import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
+import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.MoreButton
 import io.github.klaboukes.twangle.core.designsystem.ScaledUp
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_MARGIN
@@ -438,219 +444,229 @@ fun MetronomeContent(
     // The note value playing in this meter: none where the meter doesn't offer the choice.
     val between = subdivision.within(meter)
     var layerOrigin by remember { mutableStateOf(Offset.Zero) }
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onBackground,
-        contentWindowInsets = WindowInsets.safeDrawing,
-    ) { innerPadding ->
-        BoxWithConstraints(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-            val width = maxWidth
-            val height = maxHeight
-            val wide = width >= WIDE_MIN_WIDTH && width > height
-            // On a tablet held upright the column and the panels over it are drawn bigger, by the tuner's
-            // rule (1 on every phone, and on its side), the top row with the gear too, as the tuner's.
-            val scale = if (wide) 1f else columnScaleFor(width.value, height.value)
-            // Every tab's top row: the gear, the tab's name, the ⋯ (on its side only the ⋯; TopBar says why).
-            val topRow: @Composable (withHeader: Boolean, withOptions: Boolean, withTitle: Boolean, modifier: Modifier) -> Unit = { withHeader, withOptions, withTitle, rowModifier ->
-                TopBar(
-                    middle = { if (withTitle && title != null) TopBarTitle(title) },
-                    modifier = rowModifier.fillMaxWidth(),
-                    start = header?.takeIf { withHeader },
-                    end = if (withOptions) {
-                        {
-                            // TalkBack hears "Options" as a drop-down list.
-                            MoreButton(
-                                open = optionsOpen,
-                                onClick = { optionsOpen = true },
-                                label = stringResource(R.string.metronome_options),
-                                role = Role.DropdownList,
-                                // The panel's end in line with the button's outline, not its touch area.
-                                faceModifier = Modifier.testTag(MetronomeTestTags.OPTIONS).onGloballyPositioned { optionsBounds = it.boundsInRoot() },
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                )
-            }
-            val heading: @Composable (Dp) -> Unit = { room ->
-                TempoHeading(bpm = motion.shownBpm, onStep = step, room = room, glow = motion::foundGlow, said = said)
-            }
-            val ruler: @Composable () -> Unit = {
-                TempoRuler(
-                    bpm = bpm,
-                    onBpmChange = onBpmChange,
-                    onBpmChangeFinished = onBpmChangeFinished,
-                    shown = motion::shown,
-                    ringBpm = motion::ringBpm,
-                    ringAlpha = motion::ringAlpha,
-                    goalBpm = if (trainerOn) trainer.plan.goalBpm else 0,
-                    animationsOff = animationsOff,
-                )
-            }
-            val lights: @Composable () -> Unit = {
-                BeatLightsArt(
-                    meter = meter,
-                    litBeat = clock::litBeat,
-                    litLevel = clock::litLevel,
-                    // A small dot for each click between the beats, shown stopped too.
-                    clicksPerBeat = between.clicksPerBeat,
-                    litBetween = clock::litBetween,
-                    litBetweenLevel = clock::litBetweenLevel,
-                    modifier = Modifier
-                        .widthIn(max = LIGHTS_MAX_WIDTH)
-                        .fillMaxWidth()
-                        .testTag(MetronomeTestTags.LIGHTS)
-                        .clearAndSetSemantics {},
-                )
-            }
-            val underBars: @Composable () -> Unit = {
-                UnderBarsRow(
-                    vibrate = vibrate,
-                    onVibrateChange = onVibrateChange,
-                    listen = listen,
-                    onListen = onListen,
-                    onTryAgain = onTryAgain,
-                    onOpenSettings = onOpenSettings,
-                    onListenPlaced = { listenBounds = it },
-                    // The trainer's words on the line while it is on (the options panel turns it on).
-                    trainer = if (trainerOn) trainerStatus(trainer.plan, bpm, trainer.bar, playing) else null,
-                    onTrainerOpen = { openTrainer(false) },
-                    onTrainerPlaced = { trainerBounds = it },
-                )
-            }
-            // The room between the ruler and the meter: the beat bars and the row under them, the bars as tall as
-            // it allows. The trainer keeps no room of its own (the owner, 2026-11-04: most players never use it;
-            // bars that shrink or move when it turns on would make the page jittery).
-            val roomMin = LIGHTS_HEIGHT + UNDER_BARS_ROOM
-            val barsRoom: @Composable (Dp) -> Unit = { tall ->
-                BarsRoom(tall, lights, underBars)
-            }
-            val choices: @Composable () -> Unit = {
-                MeterChoice(meter, onMeterChange)
-            }
-            val buttons: @Composable () -> Unit = {
-                BigButtons(
-                    onTap = tap,
-                    playing = playing || (listening && listen.wasPlaying),
-                    onToggle = onToggle,
-                    startResting = listening,
-                )
-            }
-            if (wide) {
-                // The halves' edges at the top row's margin, as the tuner's on its side; inside each half's scroll its
-                // buttons' touch areas reach past it, unclipped.
-                Row(
-                    Modifier.fillMaxSize().padding(horizontal = TOP_BAR_MARGIN - TOP_BAR_OUTLINE_INSET),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    FitColumn(
-                        height = height - 16.dp,
-                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_OUTLINE_INSET, vertical = 8.dp),
-                    ) {
-                        if (header != null) topRow(true, false, false, Modifier)
-                        Spacer(Modifier.gap(1f))
-                        Shrinking { room -> heading(room) }
-                        Spacer(Modifier.height(RULER_GAP))
-                        Spacer(Modifier.gap(0.5f))
-                        ruler()
-                        Spacer(Modifier.height(LIGHTS_GAP))
-                        Growing(BARS_WEIGHT, roomMin) { tall -> barsRoom(tall) }
-                        Spacer(Modifier.height(BOTTOM_GAP))
-                    }
-                    FitColumn(
-                        height = height - 16.dp,
-                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_OUTLINE_INSET, vertical = 8.dp),
-                    ) {
-                        topRow(false, true, false, Modifier)
-                        Spacer(Modifier.gap(1f))
-                        choices()
-                        Spacer(Modifier.height(BUTTONS_GAP))
-                        buttons()
-                        Spacer(Modifier.gap(1f))
-                    }
+    // TalkBack (Phase 99): an open panel hides the screen behind it, and its button takes the focus back as it closes.
+    val cover = rememberPanelCover()
+    val optionsFocus = rememberScreenReaderFocus()
+    val trainerLineFocus = rememberScreenReaderFocus()
+    CompositionLocalProvider(LocalPanelCover provides cover) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            contentWindowInsets = WindowInsets.safeDrawing,
+        ) { innerPadding ->
+            BoxWithConstraints(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+                val width = maxWidth
+                val height = maxHeight
+                val wide = width >= WIDE_MIN_WIDTH && width > height
+                // On a tablet held upright the column and the panels over it are drawn bigger, by the tuner's
+                // rule (1 on every phone, and on its side), the top row with the gear too, as the tuner's.
+                val scale = if (wide) 1f else columnScaleFor(width.value, height.value)
+                // Every tab's top row: the gear, the tab's name, the ⋯ (on its side only the ⋯; TopBar says why).
+                val topRow: @Composable (withHeader: Boolean, withOptions: Boolean, withTitle: Boolean, modifier: Modifier) -> Unit = { withHeader, withOptions, withTitle, rowModifier ->
+                    TopBar(
+                        middle = { if (withTitle && title != null) TopBarTitle(title) },
+                        modifier = rowModifier.fillMaxWidth(),
+                        start = header?.takeIf { withHeader },
+                        end = if (withOptions) {
+                            {
+                                // TalkBack hears "Options" as a drop-down list.
+                                MoreButton(
+                                    open = optionsOpen,
+                                    onClick = { optionsOpen = true },
+                                    label = stringResource(R.string.metronome_options),
+                                    role = Role.DropdownList,
+                                    // The panel's end in line with the button's outline, not its touch area.
+                                    modifier = Modifier.screenReaderFocus(optionsFocus),
+                                    faceModifier = Modifier.testTag(MetronomeTestTags.OPTIONS).onGloballyPositioned { optionsBounds = it.boundsInRoot() },
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                    )
                 }
-            } else {
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        // Laid out as on a phone of the room divided by the scale, then drawn that much bigger.
-                        val room = maxHeight
-                        ScaledUp(scale) {
-                            FitColumn(
-                                height = room / scale,
-                                modifier = Modifier
-                                    .verticalScroll(rememberScrollState())
-                                    .widthIn(max = COLUMN_MAX_WIDTH)
-                                    .padding(horizontal = TOP_BAR_MARGIN),
-                            ) {
-                                Spacer(Modifier.height(TOP_BAR_TOP))
-                                topRow(header != null, true, true, Modifier)
-                                Spacer(Modifier.gap(1f))
-                                Shrinking { space -> heading(space) }
-                                // What is left goes mostly to the beat bars' room, some over the tempo and the
-                                // ruler; the meter stays right over the big buttons.
-                                Spacer(Modifier.height(RULER_GAP))
-                                Spacer(Modifier.gap(0.5f))
-                                ruler()
-                                Spacer(Modifier.height(LIGHTS_GAP))
-                                Growing(BARS_WEIGHT, roomMin) { tall -> barsRoom(tall) }
-                                Spacer(Modifier.height(CHOICE_GAP))
-                                choices()
-                                Spacer(Modifier.height(BUTTONS_GAP))
-                                buttons()
-                                Spacer(Modifier.height(BOTTOM_GAP))
+                val heading: @Composable (Dp) -> Unit = { room ->
+                    TempoHeading(bpm = motion.shownBpm, onStep = step, room = room, glow = motion::foundGlow, said = said)
+                }
+                val ruler: @Composable () -> Unit = {
+                    TempoRuler(
+                        bpm = bpm,
+                        onBpmChange = onBpmChange,
+                        onBpmChangeFinished = onBpmChangeFinished,
+                        shown = motion::shown,
+                        ringBpm = motion::ringBpm,
+                        ringAlpha = motion::ringAlpha,
+                        goalBpm = if (trainerOn) trainer.plan.goalBpm else 0,
+                        animationsOff = animationsOff,
+                    )
+                }
+                val lights: @Composable () -> Unit = {
+                    BeatLightsArt(
+                        meter = meter,
+                        litBeat = clock::litBeat,
+                        litLevel = clock::litLevel,
+                        // A small dot for each click between the beats, shown stopped too.
+                        clicksPerBeat = between.clicksPerBeat,
+                        litBetween = clock::litBetween,
+                        litBetweenLevel = clock::litBetweenLevel,
+                        modifier = Modifier
+                            .widthIn(max = LIGHTS_MAX_WIDTH)
+                            .fillMaxWidth()
+                            .testTag(MetronomeTestTags.LIGHTS)
+                            .clearAndSetSemantics {},
+                    )
+                }
+                val underBars: @Composable () -> Unit = {
+                    UnderBarsRow(
+                        vibrate = vibrate,
+                        onVibrateChange = onVibrateChange,
+                        listen = listen,
+                        onListen = onListen,
+                        onTryAgain = onTryAgain,
+                        onOpenSettings = onOpenSettings,
+                        onListenPlaced = { listenBounds = it },
+                        // The trainer's words on the line while it is on (the options panel turns it on).
+                        trainer = if (trainerOn) trainerStatus(trainer.plan, bpm, trainer.bar, playing) else null,
+                        onTrainerOpen = { openTrainer(false) },
+                        onTrainerPlaced = { trainerBounds = it },
+                        trainerFocus = trainerLineFocus,
+                    )
+                }
+                // The room between the ruler and the meter: the beat bars and the row under them, the bars as tall as
+                // it allows. The trainer keeps no room of its own (the owner, 2026-11-04: most players never use it;
+                // bars that shrink or move when it turns on would make the page jittery).
+                val roomMin = LIGHTS_HEIGHT + UNDER_BARS_ROOM
+                val barsRoom: @Composable (Dp) -> Unit = { tall ->
+                    BarsRoom(tall, lights, underBars)
+                }
+                val choices: @Composable () -> Unit = {
+                    MeterChoice(meter, onMeterChange)
+                }
+                val buttons: @Composable () -> Unit = {
+                    BigButtons(
+                        onTap = tap,
+                        playing = playing || (listening && listen.wasPlaying),
+                        onToggle = onToggle,
+                        startResting = listening,
+                    )
+                }
+                if (wide) {
+                    // The halves' edges at the top row's margin, as the tuner's on its side; inside each half's scroll its
+                    // buttons' touch areas reach past it, unclipped.
+                    Row(
+                        Modifier.fillMaxSize().hiddenUnderPanels(cover).padding(horizontal = TOP_BAR_MARGIN - TOP_BAR_OUTLINE_INSET),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FitColumn(
+                            height = height - 16.dp,
+                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_OUTLINE_INSET, vertical = 8.dp),
+                        ) {
+                            if (header != null) topRow(true, false, false, Modifier)
+                            Spacer(Modifier.gap(1f))
+                            Shrinking { room -> heading(room) }
+                            Spacer(Modifier.height(RULER_GAP))
+                            Spacer(Modifier.gap(0.5f))
+                            ruler()
+                            Spacer(Modifier.height(LIGHTS_GAP))
+                            Growing(BARS_WEIGHT, roomMin) { tall -> barsRoom(tall) }
+                            Spacer(Modifier.height(BOTTOM_GAP))
+                        }
+                        FitColumn(
+                            height = height - 16.dp,
+                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_OUTLINE_INSET, vertical = 8.dp),
+                        ) {
+                            topRow(false, true, false, Modifier)
+                            Spacer(Modifier.gap(1f))
+                            choices()
+                            Spacer(Modifier.height(BUTTONS_GAP))
+                            buttons()
+                            Spacer(Modifier.gap(1f))
+                        }
+                    }
+                } else {
+                    Column(Modifier.fillMaxSize().hiddenUnderPanels(cover), horizontalAlignment = Alignment.CenterHorizontally) {
+                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            // Laid out as on a phone of the room divided by the scale, then drawn that much bigger.
+                            val room = maxHeight
+                            ScaledUp(scale) {
+                                FitColumn(
+                                    height = room / scale,
+                                    modifier = Modifier
+                                        .verticalScroll(rememberScrollState())
+                                        .widthIn(max = COLUMN_MAX_WIDTH)
+                                        .padding(horizontal = TOP_BAR_MARGIN),
+                                ) {
+                                    Spacer(Modifier.height(TOP_BAR_TOP))
+                                    topRow(header != null, true, true, Modifier)
+                                    Spacer(Modifier.gap(1f))
+                                    Shrinking { space -> heading(space) }
+                                    // What is left goes mostly to the beat bars' room, some over the tempo and the
+                                    // ruler; the meter stays right over the big buttons.
+                                    Spacer(Modifier.height(RULER_GAP))
+                                    Spacer(Modifier.gap(0.5f))
+                                    ruler()
+                                    Spacer(Modifier.height(LIGHTS_GAP))
+                                    Growing(BARS_WEIGHT, roomMin) { tall -> barsRoom(tall) }
+                                    Spacer(Modifier.height(CHOICE_GAP))
+                                    choices()
+                                    Spacer(Modifier.height(BUTTONS_GAP))
+                                    buttons()
+                                    Spacer(Modifier.height(BOTTOM_GAP))
+                                }
                             }
                         }
                     }
                 }
-            }
-            // The suggestion and the panels float on their own layer over the screen. The layer is always
-            // there, so its place is known before any shows (one that isn't showing has no place of its
-            // own). On an upright tablet they are drawn as big as the column.
-            ScaledUp(scale) {
-                Box(Modifier.fillMaxSize().onGloballyPositioned { layerOrigin = it.positionInRoot() }) {
-                    ListenBalloon(
-                        listen = listen,
-                        anchor = listenBounds?.translate(-layerOrigin),
-                        onUse = use,
-                        onNotNow = onNotNow,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    // Under the ⋯ (or over it, low on the screen), their ends in line.
-                    FloatingPanel(
-                        open = optionsOpen,
-                        anchor = optionsBounds,
-                        onDismiss = { optionsOpen = false },
-                        title = stringResource(R.string.metronome_options),
-                        tag = MetronomeTestTags.OPTIONS_PANEL,
-                    ) {
-                        SoundChoice(sound, onSoundPick)
-                        SubdivisionChoice(subdivision, meter, onSubdivisionPick, Modifier.padding(top = 4.dp))
-                        if (trainer != null) {
-                            TrainerRow(
-                                on = trainer.on,
-                                status = trainerStatus(trainer.plan, bpm, trainer.bar, playing && trainer.on),
-                                onOnChange = { on ->
-                                    onTrainerOn(on)
-                                    // The first time straight to its settings, already filled in.
-                                    if (on && !trainer.saved) openTrainer(true)
-                                },
-                                onOpen = { openTrainer(true) },
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                        }
-                    }
-                    if (trainer != null) {
+                // The suggestion and the panels float on their own layer over the screen. The layer is always
+                // there, so its place is known before any shows (one that isn't showing has no place of its
+                // own). On an upright tablet they are drawn as big as the column.
+                ScaledUp(scale) {
+                    Box(Modifier.fillMaxSize().onGloballyPositioned { layerOrigin = it.positionInRoot() }) {
+                        ListenBalloon(
+                            listen = listen,
+                            anchor = listenBounds?.translate(-layerOrigin),
+                            onUse = use,
+                            onNotNow = onNotNow,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        // Under the ⋯ (or over it, low on the screen), their ends in line.
                         FloatingPanel(
-                            open = trainerOpen,
-                            anchor = if (trainerFromOptions) optionsBounds else trainerBounds,
-                            onDismiss = { trainerOpen = false },
-                            title = stringResource(R.string.metronome_trainer),
-                            tag = MetronomeTestTags.TRAINER_PANEL,
+                            open = optionsOpen,
+                            anchor = optionsBounds,
+                            onDismiss = { optionsOpen = false },
+                            title = stringResource(R.string.metronome_options),
+                            tag = MetronomeTestTags.OPTIONS_PANEL,
+                            opener = optionsFocus,
                         ) {
-                            TrainerSettings(plan = trainer.plan, on = trainer.on, onOnChange = onTrainerOn, onPlan = onTrainerPlan)
+                            SoundChoice(sound, onSoundPick)
+                            SubdivisionChoice(subdivision, meter, onSubdivisionPick, Modifier.padding(top = 4.dp))
+                            if (trainer != null) {
+                                TrainerRow(
+                                    on = trainer.on,
+                                    status = trainerStatus(trainer.plan, bpm, trainer.bar, playing && trainer.on),
+                                    onOnChange = { on ->
+                                        onTrainerOn(on)
+                                        // The first time straight to its settings, already filled in.
+                                        if (on && !trainer.saved) openTrainer(true)
+                                    },
+                                    onOpen = { openTrainer(true) },
+                                    modifier = Modifier.padding(top = 4.dp),
+                                )
+                            }
+                        }
+                        if (trainer != null) {
+                            FloatingPanel(
+                                open = trainerOpen,
+                                anchor = if (trainerFromOptions) optionsBounds else trainerBounds,
+                                onDismiss = { trainerOpen = false },
+                                title = stringResource(R.string.metronome_trainer),
+                                tag = MetronomeTestTags.TRAINER_PANEL,
+                                opener = if (trainerFromOptions) optionsFocus else trainerLineFocus,
+                            ) {
+                                TrainerSettings(plan = trainer.plan, on = trainer.on, onOnChange = onTrainerOn, onPlan = onTrainerPlan)
+                            }
                         }
                     }
                 }

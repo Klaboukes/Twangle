@@ -3,9 +3,12 @@ package io.github.klaboukes.twangle.app.navigation
 import android.os.LocaleList
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
@@ -31,6 +34,8 @@ import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.klaboukes.twangle.app.R
+import io.github.klaboukes.twangle.core.designsystem.FloatingPanel
+import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 import io.github.klaboukes.twangle.core.designsystem.NAV_MARK_HEIGHT
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
 import io.github.klaboukes.twangle.core.designsystem.tokensFor
@@ -123,6 +128,42 @@ class NavigationBarTest {
     }
 
     private fun tab(destination: Destination) = compose.onNodeWithTag(NavigationTestTags.tab(destination))
+
+    /**
+     * Phase 99: a floating panel open in a screen hides the bar from TalkBack too, as the screen behind it, while a
+     * screen reader is on; with none, the bar stays in the tree.
+     */
+    @Test
+    fun aPanelOpenInAScreenHidesTheBarFromTalkBack() {
+        val panelOpen = mutableStateOf(false)
+        val screenReader = mutableStateOf(true)
+        compose.setContent {
+            PhoneScreen(shownSize.value, bars(), 1f, "en") {
+                TwangleTheme(darkTheme = false, animate = false) {
+                    CompositionLocalProvider(LocalTouchExplorationOverride provides screenReader.value) {
+                        AppNavigationFrame(selected = Destination.TUNER, onSelect = {}, destinations = destinationsFor(true)) {
+                            Box(Modifier.fillMaxSize()) {
+                                FloatingPanel(open = panelOpen.value, anchor = Rect(100f, 100f, 200f, 200f), onDismiss = { panelOpen.value = false }, title = "Options", tag = PANEL) {
+                                    Box(Modifier.size(48.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        fun barShown() = compose.onAllNodesWithTag(NavigationTestTags.tab(Destination.TUNER)).fetchSemanticsNodes().isNotEmpty()
+        assertTrue("the bar, no panel", barShown())
+        panelOpen.value = true
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag(PANEL).fetchSemanticsNodes().isNotEmpty() }
+        assertFalse("hidden behind the panel", barShown())
+        panelOpen.value = false
+        compose.waitUntil(5_000) { barShown() }
+        screenReader.value = false
+        panelOpen.value = true
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag(PANEL).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("with no screen reader the bar stays", barShown())
+    }
 
     private fun label(destination: Destination, dutch: Boolean = false): String {
         val id = destination.label
@@ -402,6 +443,7 @@ class NavigationBarTest {
     companion object {
         private const val WINDOW = "window"
         private const val CONTENT = "content"
+        private const val PANEL = "test_panel"
         private const val TEST_TIMEOUT_SECONDS = 20L
 
         /** A Galaxy S26 without the status and navigation bars, upright and on its side, and a narrow 320 dp phone. */

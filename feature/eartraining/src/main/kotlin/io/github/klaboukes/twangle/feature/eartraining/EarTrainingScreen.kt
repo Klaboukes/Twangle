@@ -88,6 +88,7 @@ import io.github.klaboukes.twangle.core.designsystem.CHOICE_ROW_GAP
 import io.github.klaboukes.twangle.core.designsystem.ChoiceRow
 import io.github.klaboukes.twangle.core.designsystem.FLOATING_PANEL_WIDTH
 import io.github.klaboukes.twangle.core.designsystem.FloatingPanel
+import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
 import io.github.klaboukes.twangle.core.designsystem.LocalTopScale
 import io.github.klaboukes.twangle.core.designsystem.MoreButton
 import io.github.klaboukes.twangle.core.designsystem.NAME_PICKER_MAX_WIDTH
@@ -104,6 +105,11 @@ import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.designsystem.R as DesignR
+import io.github.klaboukes.twangle.core.designsystem.ScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.hiddenUnderPanels
+import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
+import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.chord.ChordQuality
 import io.github.klaboukes.twangle.core.dsp.eartraining.Exercise
 import io.github.klaboukes.twangle.core.dsp.eartraining.Interval
@@ -231,6 +237,10 @@ fun EarTrainingContent(
     var choicesBounds by remember { mutableStateOf<Rect?>(null) }
     // The top row's width, which the panel takes (CHOICES_PANEL_MAX_WIDTH at most), its end under the ⋯'s.
     var topRowWidth by remember { mutableIntStateOf(0) }
+    // TalkBack (Phase 99): an open panel hides the screen behind it, and its button takes the focus back as it closes.
+    val cover = rememberPanelCover()
+    val choicesFocus = rememberScreenReaderFocus()
+    val exerciseFocus = rememberScreenReaderFocus()
     val more = @Composable {
         // TalkBack hears "What is asked" as a drop-down list, as the metronome's ⋯.
         MoreButton(
@@ -238,6 +248,7 @@ fun EarTrainingContent(
             onClick = { choicesOpen = true },
             label = stringResource(R.string.ear_choices),
             role = Role.DropdownList,
+            modifier = Modifier.screenReaderFocus(choicesFocus),
             // The panel's end in line with the button's outline, not its touch area.
             faceModifier = Modifier.testTag(EarTrainingTestTags.CHOICES).panelAnchor { choicesBounds = it },
         )
@@ -250,7 +261,7 @@ fun EarTrainingContent(
     var exercisesOpen by rememberSaveable { mutableStateOf(false) }
     var pillBounds by remember { mutableStateOf<Rect?>(null) }
     var startHalf by remember { mutableStateOf<Rect?>(null) }
-    val pill = @Composable { ExercisePill(state.exercise, onClick = { exercisesOpen = true }, onPlaced = { pillBounds = it }) }
+    val pill = @Composable { ExercisePill(state.exercise, onClick = { exercisesOpen = true }, onPlaced = { pillBounds = it }, focus = exerciseFocus) }
     // Chord type's answers scroll in their own box, which takes the room left under the question, so
     // the ▶ and the question stay put; its column doesn't scroll then.
     val answersFillRoom = state.exercise == Exercise.CHORD_TYPE && state.chord != null && state.chordsUnavailable == null
@@ -280,97 +291,104 @@ fun EarTrainingContent(
             }
         }
     }
-    BoxWithConstraints(
-        modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(EarTrainingTestTags.SCREEN),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        val questionScroll = rememberScrollState()
-        val scrolls = if (answersFillRoom) Modifier else Modifier.verticalScroll(questionScroll)
-        val height = maxHeight
-        val sideways = maxWidth > maxHeight && maxWidth >= HALVES_MIN_WIDTH
-        if (sideways) {
-            // On its side, as Chords: the top row at the top of the start half, the pill in the middle of the height it
-            // leaves; the question in the middle of the end half.
-            Row(Modifier.fillMaxSize().padding(horizontal = TOP_BAR_MARGIN)) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        // The exercises' panel opens from the top of this half, as Chords' does, over the top row and the pill.
-                        .panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }
-                        .verticalScroll(rememberScrollState())
-                        .heightIn(min = height),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    topRow()
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.height(12.dp))
-                    pill()
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.height(8.dp))
-                }
-                Spacer(Modifier.width(16.dp))
-                Column(
-                    Modifier.weight(1f).fillMaxHeight().then(scrolls),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Spacer(Modifier.height(8.dp))
-                    question()
-                    Spacer(Modifier.height(8.dp))
+    CompositionLocalProvider(LocalPanelCover provides cover) {
+        BoxWithConstraints(
+            modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(EarTrainingTestTags.SCREEN),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            val questionScroll = rememberScrollState()
+            val scrolls = if (answersFillRoom) Modifier else Modifier.verticalScroll(questionScroll)
+            val height = maxHeight
+            val sideways = maxWidth > maxHeight && maxWidth >= HALVES_MIN_WIDTH
+            // Hidden from TalkBack while a panel is open over it.
+            Box(Modifier.fillMaxSize().hiddenUnderPanels(cover), contentAlignment = Alignment.TopCenter) {
+                if (sideways) {
+                    // On its side, as Chords: the top row at the top of the start half, the pill in the middle of the height it
+                    // leaves; the question in the middle of the end half.
+                    Row(Modifier.fillMaxSize().padding(horizontal = TOP_BAR_MARGIN)) {
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                // The exercises' panel opens from the top of this half, as Chords' does, over the top row and the pill.
+                                .panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }
+                                .verticalScroll(rememberScrollState())
+                                .heightIn(min = height),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            topRow()
+                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.height(12.dp))
+                            pill()
+                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.height(8.dp))
+                        }
+                        Spacer(Modifier.width(16.dp))
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight().then(scrolls),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Spacer(Modifier.height(8.dp))
+                            question()
+                            Spacer(Modifier.height(8.dp))
+                        }
+                    }
+                } else {
+                    Column(
+                        Modifier
+                            // The scroll across the window, the column in its middle: a scroll clips its sides, and upright on a
+                            // tablet the top row reaches past the column (TabletTop).
+                            .fillMaxWidth()
+                            .then(if (answersFillRoom) Modifier.fillMaxHeight() else scrolls)
+                            .wrapContentWidth()
+                            .widthIn(max = COLUMN_MAX_WIDTH)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
+                        CompositionLocalProvider(LocalTopScale provides topScaleFor(this@BoxWithConstraints.maxWidth.value, height.value)) { topRow() }
+                        Spacer(Modifier.height(8.dp))
+                        pill()
+                        Spacer(Modifier.height(QUESTION_TOP))
+                        question()
+                        Spacer(Modifier.height(16.dp))
+                    }
                 }
             }
-        } else {
-            Column(
-                Modifier
-                    // The scroll across the window, the column in its middle: a scroll clips its sides, and upright on a
-                    // tablet the top row reaches past the column (TabletTop).
-                    .fillMaxWidth()
-                    .then(if (answersFillRoom) Modifier.fillMaxHeight() else scrolls)
-                    .wrapContentWidth()
-                    .widthIn(max = COLUMN_MAX_WIDTH)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
-                CompositionLocalProvider(LocalTopScale provides topScaleFor(this@BoxWithConstraints.maxWidth.value, height.value)) { topRow() }
-                Spacer(Modifier.height(8.dp))
-                pill()
-                Spacer(Modifier.height(QUESTION_TOP))
-                question()
-                Spacer(Modifier.height(16.dp))
-            }
+            // Last, on its own layer over the screen: under the ⋯, as wide as the top row.
+            val panelWidth = with(LocalDensity.current) { topRowWidth.toDp() }.coerceIn(FLOATING_PANEL_WIDTH, CHOICES_PANEL_MAX_WIDTH)
+            ChoicesPanel(
+                open = choicesOpen,
+                anchor = choicesBounds,
+                width = panelWidth,
+                state = state,
+                onNoteChoice = onNoteChoice,
+                onNotesInRow = onNotesInRow,
+                onNoteMatch = onNoteMatch,
+                onToggleInterval = onToggleInterval,
+                onToggleDirection = onToggleDirection,
+                onToggleChordType = onToggleChordType,
+                onDismiss = { choicesOpen = false },
+                opener = choicesFocus,
+            )
+            // Under the pill from its start and as wide as it; on its side from the top of the start half (as Chords').
+            val pillAt = pillBounds
+            val exercisesAnchor = if (sideways) startHalf?.let { half -> pillAt?.let { Rect(it.left, half.top, it.right, half.top) } } else pillAt
+            ExercisePanel(
+                open = exercisesOpen,
+                anchor = exercisesAnchor,
+                width = with(LocalDensity.current) { (pillAt?.width ?: 0f).toDp() },
+                picked = state.exercise,
+                onPick = {
+                    exercisesOpen = false
+                    if (it != state.exercise) onPickExercise(it)
+                },
+                onDismiss = { exercisesOpen = false },
+                opener = exerciseFocus,
+            )
         }
-        // Last, on its own layer over the screen: under the ⋯, as wide as the top row.
-        val panelWidth = with(LocalDensity.current) { topRowWidth.toDp() }.coerceIn(FLOATING_PANEL_WIDTH, CHOICES_PANEL_MAX_WIDTH)
-        ChoicesPanel(
-            open = choicesOpen,
-            anchor = choicesBounds,
-            width = panelWidth,
-            state = state,
-            onNoteChoice = onNoteChoice,
-            onNotesInRow = onNotesInRow,
-            onNoteMatch = onNoteMatch,
-            onToggleInterval = onToggleInterval,
-            onToggleDirection = onToggleDirection,
-            onToggleChordType = onToggleChordType,
-            onDismiss = { choicesOpen = false },
-        )
-        // Under the pill from its start and as wide as it; on its side from the top of the start half (as Chords').
-        val pillAt = pillBounds
-        val exercisesAnchor = if (sideways) startHalf?.let { half -> pillAt?.let { Rect(it.left, half.top, it.right, half.top) } } else pillAt
-        ExercisePanel(
-            open = exercisesOpen,
-            anchor = exercisesAnchor,
-            width = with(LocalDensity.current) { (pillAt?.width ?: 0f).toDp() },
-            picked = state.exercise,
-            onPick = {
-                exercisesOpen = false
-                if (it != state.exercise) onPickExercise(it)
-            },
-            onDismiss = { exercisesOpen = false },
-        )
     }
 }
 
@@ -449,10 +467,10 @@ object EarTrainingTestTags {
  * "Intervals ⌄"), as wide as the row up to [NAME_PICKER_MAX_WIDTH] and centred, so switching between the Practice
  * tools moves nothing. A tap calls [onClick] to open the [ExercisePanel]; [onPlaced] says where the pill is. TalkBack
  * hears a drop-down list "Exercise: Intervals", a heading as Chords' name (it names what the screen asks), and a new
- * pick politely.
+ * pick as its focus comes back to the pill ([focus], Phase 99; a polite live region until then, which said it twice).
  */
 @Composable
-private fun ExercisePill(exercise: Exercise, onClick: () -> Unit, onPlaced: (Rect) -> Unit) {
+private fun ExercisePill(exercise: Exercise, onClick: () -> Unit, onPlaced: (Rect) -> Unit, focus: ScreenReaderFocus) {
     val name = stringResource(exercise.label)
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         NamePickerButton(
@@ -460,8 +478,7 @@ private fun ExercisePill(exercise: Exercise, onClick: () -> Unit, onPlaced: (Rec
             spoken = stringResource(R.string.ear_exercise_spoken, name),
             onClick = onClick,
             heading = true,
-            live = true,
-            faceModifier = Modifier.testTag(EarTrainingTestTags.EXERCISE).panelAnchor(onPlaced),
+            faceModifier = Modifier.testTag(EarTrainingTestTags.EXERCISE).panelAnchor(onPlaced).screenReaderFocus(focus),
             modifier = Modifier.width(minOf(maxWidth, NAME_PICKER_MAX_WIDTH)),
         )
     }
@@ -474,7 +491,15 @@ private fun ExercisePill(exercise: Exercise, onClick: () -> Unit, onPlaced: (Rec
  * tap beside it calls [onDismiss].
  */
 @Composable
-private fun ExercisePanel(open: Boolean, anchor: Rect?, width: Dp, picked: Exercise, onPick: (Exercise) -> Unit, onDismiss: () -> Unit) {
+private fun ExercisePanel(
+    open: Boolean,
+    anchor: Rect?,
+    width: Dp,
+    picked: Exercise,
+    onPick: (Exercise) -> Unit,
+    onDismiss: () -> Unit,
+    opener: ScreenReaderFocus,
+) {
     val group = stringResource(R.string.ear_exercises)
     FloatingPanel(
         open = open,
@@ -484,6 +509,7 @@ private fun ExercisePanel(open: Boolean, anchor: Rect?, width: Dp, picked: Exerc
         width = width,
         edge = PanelEdge.START,
         tag = EarTrainingTestTags.EXERCISE_PANEL,
+        opener = opener,
     ) {
         Column(
             Modifier.selectableGroup().semantics { contentDescription = group },

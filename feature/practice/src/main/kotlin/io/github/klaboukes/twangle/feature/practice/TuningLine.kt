@@ -99,7 +99,8 @@ fun BackAndTuningRow(
     TabletTop {
         Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             TopBar(
-                middle = { TopBarTitle(stringResource(tool.label), Modifier.testTag(PracticeTestTags.TITLE)) },
+                // TalkBack says the tool's name as it opens and starts from it (Phase 99).
+                middle = { TopBarTitle(stringResource(tool.label), Modifier.testTag(PracticeTestTags.TITLE), focusOnShow = true) },
                 modifier = Modifier.fillMaxWidth(),
                 start = { BackButton(onBack, stringResource(R.string.practice_back), faceModifier = Modifier.testTag(PracticeTestTags.BACK)) },
                 end = end,

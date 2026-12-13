@@ -71,7 +71,9 @@ import io.github.klaboukes.twangle.core.designsystem.TopBarButton
 import io.github.klaboukes.twangle.core.designsystem.TwangleTextButton
 import io.github.klaboukes.twangle.core.designsystem.appLanguage
 import io.github.klaboukes.twangle.core.designsystem.musicText
+import io.github.klaboukes.twangle.core.designsystem.rememberFocusOnShow
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Notation
@@ -249,10 +251,12 @@ internal fun TuningEditor(
                     .fillMaxWidth()
                     .padding(start = SIDE_PADDING, end = SIDE_PADDING, bottom = 24.dp),
             ) {
+                // TalkBack says the page's name as it opens and starts from it (Phase 99).
+                val titleFocus = rememberFocusOnShow()
                 Text(
                     stringResource(if (isNew) R.string.tuner_new_tuning else R.string.tuning_editor_title_edit),
                     style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier.semantics { heading() }.screenReaderFocus(titleFocus).testTag(TuningEditorTestTags.TITLE),
                 )
                 Text(
                     stringResource(R.string.tuning_editor_instrument, instrumentLabel(instrument)),
@@ -279,7 +283,7 @@ internal fun TuningEditor(
                         canRaise = draft.canRaise(index),
                         onLower = { onLower(index) },
                         onRaise = { onRaise(index) },
-                        modifier = Modifier.testTag(TuningEditorTestTags.string(index)),
+                        captionModifier = Modifier.testTag(TuningEditorTestTags.string(index)),
                     )
                 }
             }
@@ -368,6 +372,7 @@ private fun StringStepper(
     onLower: () -> Unit,
     onRaise: () -> Unit,
     modifier: Modifier = Modifier,
+    captionModifier: Modifier = Modifier,
 ) {
     val speech = rememberNoteNameSpeech()
     val spokenNote = stringResource(R.string.tuner_spoken_string)
@@ -384,6 +389,9 @@ private fun StringStepper(
         append(noteText(standardName, standard.octave))
         append(template.substring(at + PLACEHOLDER.length))
     }
+    // The note says itself only once the player has stepped it (Phase 99): as a live region from the start, all six
+    // were said one after the other as the editor opened, over its title.
+    var stepped by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -395,16 +403,26 @@ private fun StringStepper(
             caption,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            // The note beside it says it for TalkBack.
+            // The note beside it says it for TalkBack. The row's test tag is here, not on the row: a tagged row round
+            // the note was a TalkBack stop of its own, "Unlabelled" (Phase 99).
             modifier = Modifier
                 .weight(1f)
+                .then(captionModifier)
                 .semantics { hideFromAccessibility() },
         )
         // − note + reads lower to higher left to right in every language, like the tuner's meter and
         // the string row, which are not mirrored in right-to-left languages.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StepperButton(more = false, label = stringResource(R.string.tuning_editor_lower, spokenString), onClick = onLower, enabled = canLower)
+                StepperButton(
+                    more = false,
+                    label = stringResource(R.string.tuning_editor_lower, spokenString),
+                    onClick = {
+                        stepped = true
+                        onLower()
+                    },
+                    enabled = canLower,
+                )
                 Text(
                     noteText(noteName, note.octave),
                     style = MaterialTheme.typography.headlineSmall,
@@ -414,10 +432,18 @@ private fun StringStepper(
                         .widthIn(min = NOTE_WIDTH)
                         .semantics {
                             contentDescription = spoken
-                            liveRegion = LiveRegionMode.Polite
+                            if (stepped) liveRegion = LiveRegionMode.Polite
                         },
                 )
-                StepperButton(more = true, label = stringResource(R.string.tuning_editor_raise, spokenString), onClick = onRaise, enabled = canRaise)
+                StepperButton(
+                    more = true,
+                    label = stringResource(R.string.tuning_editor_raise, spokenString),
+                    onClick = {
+                        stepped = true
+                        onRaise()
+                    },
+                    enabled = canRaise,
+                )
             }
         }
     }
@@ -438,6 +464,7 @@ private val DraftSaver = listSaver<TuningDraft, Any>(
 /** Test tags for the editor's UI tests; they don't change with the language. */
 object TuningEditorTestTags {
     const val CLOSE = "tuning_editor_close"
+    const val TITLE = "tuning_editor_title"
     const val SAVE = "tuning_editor_save"
     const val NAME = "tuning_editor_name"
     const val NOT_SAVED = "tuning_editor_not_saved"
@@ -445,7 +472,7 @@ object TuningEditorTestTags {
     const val DISCARD = "tuning_editor_discard"
     const val KEEP_EDITING = "tuning_editor_keep_editing"
 
-    /** The row of string [index], thickest first. */
+    /** The name of string [index] at the start of its row ("E2 string"), thickest first. */
     fun string(index: Int): String = "tuning_editor_string_$index"
 }
 

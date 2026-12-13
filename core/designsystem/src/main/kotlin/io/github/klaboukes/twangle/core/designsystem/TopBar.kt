@@ -127,9 +127,14 @@ val TOP_COLUMN_MAX_WIDTH = 480.dp
  * A tab's or page's name in the middle of its [TopBar] ("Tune", "Metronome", "Practice", "Chords", "Settings"), a heading for TalkBack:
  * one line, set smaller where it is too wide for its room (down to [TOP_BAR_TITLE_SMALLEST]), and only where even that
  * doesn't fit (French "À propos de Twangle" at 2× text) on two lines, which the row grows for.
+ *
+ * With [focusOnShow] (a page that replaces another: Settings, About, a Practice tool; Phase 99) TalkBack's focus goes
+ * to it as it shows, so TalkBack says the page's name and starts from it ([rememberFocusOnShow]); a tab's name leaves
+ * the focus on the tab.
  */
 @Composable
-fun TopBarTitle(text: String, modifier: Modifier = Modifier) {
+fun TopBarTitle(text: String, modifier: Modifier = Modifier, focusOnShow: Boolean = false) {
+    val focus = if (focusOnShow) rememberFocusOnShow() else null
     val style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = TOP_BAR_TITLE_SIZE)
     val measurer = rememberTextMeasurer()
     // The size is picked by the one line, so a wrapped name never sits larger than one that fits.
@@ -147,7 +152,9 @@ fun TopBarTitle(text: String, modifier: Modifier = Modifier) {
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         autoSize = remember(style.fontSize, oneLineFits) { OneLineAutoSize(style.fontSize, TOP_BAR_TITLE_SMALLEST, sizedBy = oneLineFits) },
-        modifier = modifier.semantics { heading() },
+        modifier = modifier
+            .semantics { heading() }
+            .then(if (focus != null) Modifier.screenReaderFocus(focus) else Modifier),
     )
 }
 

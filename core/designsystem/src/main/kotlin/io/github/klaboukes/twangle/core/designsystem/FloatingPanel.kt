@@ -17,10 +17,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -32,12 +37,16 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /*
@@ -62,8 +71,14 @@ enum class PanelEdge { START, END }
  * short (on its side, very large text) it slides along to stay [PANEL_MARGIN] inside the layer, beside its anchor where
  * it would slide over it and the layer has the room (2026-12-03), else over it; where the layer is too short it scrolls. While [anchor] is null (not placed yet) it doesn't show.
  *
- * Back or a tap beside it calls [onDismiss], and the tap does nothing else. TalkBack hears the panel by its [title];
- * [tag] is its test tag.
+ * Back or a tap beside it calls [onDismiss], and the tap does nothing else. [tag] is its test tag.
+ *
+ * **TalkBack** (Phase 99): the open panel is a group named [title] that takes TalkBack's focus as it opens, so TalkBack
+ * says its name and goes on into its parts, and it can be closed from TalkBack's actions (Dismiss). With a screen
+ * reader on, the screen behind it is hidden from TalkBack while it is open: what the nearest [PanelCover] hides
+ * ([Modifier.hiddenUnderPanels], the screen's own and the app's bar or rail). Closed, TalkBack's focus goes back to
+ * [opener], the button that opened it, unless another panel has opened meanwhile (the metronome's speed trainer from its
+ * options).
  */
 @Composable
 fun FloatingPanel(
@@ -75,10 +90,33 @@ fun FloatingPanel(
     width: Dp = FLOATING_PANEL_WIDTH,
     edge: PanelEdge = PanelEdge.END,
     tag: String? = null,
+    opener: ScreenReaderFocus? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val showing = open && anchor != null
     BackHandler(enabled = showing, onBack = onDismiss)
+    // While it shows, the screen behind it is hidden from TalkBack (only while a screen reader is on: with none, nothing
+    // reads the tree but the UI tests, which look at the screen behind it too).
+    val cover = LocalPanelCover.current
+    val hides = showing && rememberTouchExploration()
+    DisposableEffect(hides, cover) {
+        if (!hides || cover == null) return@DisposableEffect onDispose {}
+        cover.change(1)
+        onDispose { cover.change(-1) }
+    }
+    val panelFocus = rememberScreenReaderFocus()
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(showing) {
+        if (showing) {
+            shown = true
+            panelFocus.bring()
+        } else if (shown) {
+            shown = false
+            // Once the screen behind it is back in TalkBack's view, and only if no other panel took over.
+            delay(SCREEN_READER_FOCUS_DELAY_MILLIS)
+            if (cover?.covering != true) opener?.bring(waitMillis = 0)
+        }
+    }
     // The layer is always there, so its place is known before the panel shows.
     var origin by remember { mutableStateOf(Offset.Zero) }
     // Where it was opened from stays while the panel fades out.
@@ -104,7 +142,7 @@ fun FloatingPanel(
                                 }
                             },
                     )
-                    PanelSurface(title, tag, content)
+                    PanelSurface(title, tag, panelFocus, onDismiss, content)
                 },
                 modifier = Modifier.fillMaxSize(),
             ) { measurables, constraints ->
@@ -145,16 +183,62 @@ fun FloatingPanel(
 /** Tells [onPlaced] where this is in the root's coordinates, for a [FloatingPanel] to open from. */
 fun Modifier.panelAnchor(onPlaced: (Rect) -> Unit): Modifier = onGloballyPositioned { onPlaced(it.boundsInRoot()) }
 
-/** The panel's surface holding its parts. */
+/**
+ * What a [FloatingPanel] hides from TalkBack while it is open (Phase 99): each screen with panels has one
+ * ([rememberPanelCover], provided as [LocalPanelCover] round the screen and its panels) and marks what lies behind
+ * them with [Modifier.hiddenUnderPanels]; the app has one round every screen, which hides its bar or rail. A screen's
+ * cover tells the app's ([parent]) too.
+ */
+@Stable
+class PanelCover internal constructor(private val parent: PanelCover?) {
+    private var open by mutableIntStateOf(0)
+
+    /** Whether a panel is open over what this hides. */
+    val covering: Boolean get() = open > 0
+
+    internal fun change(by: Int) {
+        open += by
+        parent?.change(by)
+    }
+}
+
+/** The [PanelCover] of the screen a [FloatingPanel] opens in; none, and the panel hides nothing. */
+val LocalPanelCover = staticCompositionLocalOf<PanelCover?> { null }
+
+/** A [PanelCover] for a screen (or the app), inside the one round it if there is one. */
 @Composable
-private fun PanelSurface(title: String?, tag: String?, content: @Composable ColumnScope.() -> Unit) {
+fun rememberPanelCover(): PanelCover {
+    val parent = LocalPanelCover.current
+    return remember(parent) { PanelCover(parent) }
+}
+
+/** This and all in it hidden from TalkBack while a panel of [cover] is open: a screen behind its panels. */
+fun Modifier.hiddenUnderPanels(cover: PanelCover): Modifier = if (cover.covering) clearAndSetSemantics {} else this
+
+/** The panel's surface holding its parts: for TalkBack a group named [title], the place of [focus]. */
+@Composable
+private fun PanelSurface(
+    title: String?,
+    tag: String?,
+    focus: ScreenReaderFocus,
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     val shadow = Color.Black.copy(alpha = if (MaterialTheme.styleTokens.dark) DARK_SHADOW else LIGHT_SHADOW)
     val shape = MaterialTheme.shapes.large
     Column(
         Modifier
             .then(if (tag != null) Modifier.testTag(tag) else Modifier)
-            .then(if (title != null) Modifier.semantics { paneTitle = title } else Modifier)
+            .semantics {
+                isTraversalGroup = true
+                if (title != null) contentDescription = title
+                dismiss {
+                    onDismiss()
+                    true
+                }
+            }
+            .screenReaderFocus(focus)
             .shadow(PANEL_LIFT, shape, ambientColor = shadow, spotColor = shadow)
             .background(scheme.surfaceContainerHigh, shape)
             .verticalScroll(rememberScrollState())

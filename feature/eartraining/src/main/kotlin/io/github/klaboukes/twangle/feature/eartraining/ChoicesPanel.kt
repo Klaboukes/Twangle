@@ -21,6 +21,7 @@ import io.github.klaboukes.twangle.core.designsystem.ChoiceRow
 import io.github.klaboukes.twangle.core.designsystem.FloatingPanel
 import io.github.klaboukes.twangle.core.designsystem.PanelLabel
 import io.github.klaboukes.twangle.core.designsystem.PickGrid
+import io.github.klaboukes.twangle.core.designsystem.ScreenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.SwitchRow
 import io.github.klaboukes.twangle.core.designsystem.TextChoiceFace
 import io.github.klaboukes.twangle.core.designsystem.appLocale
@@ -63,6 +64,7 @@ internal fun ChoicesPanel(
     onToggleDirection: (IntervalDirection) -> Unit,
     onToggleChordType: (ChordQuality) -> Unit,
     onDismiss: () -> Unit,
+    opener: ScreenReaderFocus? = null,
 ) {
     val exercise = state.exercise
     FloatingPanel(
@@ -72,6 +74,7 @@ internal fun ChoicesPanel(
         title = stringResource(R.string.ear_choices),
         width = width,
         tag = EarTrainingTestTags.CHOICES_PANEL,
+        opener = opener,
     ) {
         Column(Modifier.padding(bottom = 4.dp)) {
             when (exercise) {

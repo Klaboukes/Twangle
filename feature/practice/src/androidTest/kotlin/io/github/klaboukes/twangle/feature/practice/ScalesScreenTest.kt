@@ -354,7 +354,8 @@ class ScalesScreenTest {
         val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
         val list = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)
         picker().assert(list).assert(isHeading()).assert(hasContentDescription("B flat major")).assertTextEquals("B♭ major")
-        assertTrue("the scale's name is a polite live region", picker().fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+        // Phase 99: no live region, which said a new scale twice (TalkBack's focus comes back to the name with it) and once more as Scales opened.
+        assertFalse("the scale's name is no live region", picker().fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
         openPanel()
         node(PracticeTestTags.scale(ScaleType.MINOR_PENTATONIC)).assert(radio).assert(hasContentDescription("Minor pentatonic"))
         node(PracticeTestTags.scale(ScaleType.MAJOR)).assert(radio).assert(hasContentDescription("Major")).assertTextEquals("Major")
