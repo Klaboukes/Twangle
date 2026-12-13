@@ -54,7 +54,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -119,9 +119,12 @@ import kotlinx.coroutines.withContext
  * saved. The shapes are worked out off the main thread ([ChordShapeFinder.shapesOf], a few
  * milliseconds); the last ones stay shown meanwhile. A scale's notes take microseconds.
  *
- * TalkBack hears the name button as a heading and a list, and the chart or the neck in words ([spokenChart], [spokenScale]); the chord chart is a
- * polite live region, so a new shape or chord is said when it shows, and so is a scale's name (not
- * the whole neck: it is long).
+ * TalkBack hears the name button as a heading and a list, and the chart or the neck in words, in pieces it stops at one
+ * by one (Phase 99, [chartPieces], [scalePieces]): the name (with the shape's number, or the scale's notes), a chart's
+ * barre, then a stop per string from the thickest. The chart's name is a polite live region, so a new chord or shape
+ * says its name and number only ("C major, shape 2 of 6"), never the whole chart; a new scale says its name through the
+ * name button. A chord Listen heard says its name alone ("G major"), until a shape or a chord is picked by hand
+ * ([FoundShapes.heard]): TalkBack's voice sets the microphone aside, so the shorter it is, the sooner Listen hears again.
  *
  * A [tuning] with a short string ([Tuning.shortStrings], the 5-string banjo's fifth, which starts at
  * the fifth fret) is charted with that string from its own small nut (Phase 59, [ChordChart]) and drawn
@@ -176,11 +179,19 @@ fun ChordsScreen(
     val chord = Chord.of(root, quality)
     // The chart at its smallest, 1 dp a unit: the banjo's is taller (a fret row more), so its smallest room is too.
     val chartSmallest = remember(tuning) { ChartGeometry.of(tuning).height }.dp
-    val found = rememberShapes(chord, tuning)
+    // The chord shown is the one Listen heard, not one picked by hand (Phase 99): its chart says only its name when it shows.
+    var heard by rememberSaveable(tuning) { mutableStateOf(false) }
+    val found = rememberShapes(chord, tuning, heard)
     var index by rememberSaveable(chord, tuning) { mutableIntStateOf(0) }
+    // A shape stepped to by hand is said with its number again, even of a chord Listen heard.
+    var stepped by remember(found) { mutableStateOf(false) }
     val count = found?.shapes?.size ?: 0
     val shown = index.coerceIn(0, (count - 1).coerceAtLeast(0))
-    val step: (Int) -> Unit = { by -> index = (shown + by).coerceIn(0, (count - 1).coerceAtLeast(0)) }
+    val step: (Int) -> Unit = { by ->
+        index = (shown + by).coerceIn(0, (count - 1).coerceAtLeast(0))
+        stepped = true
+        heard = false
+    }
 
     // The drone: only on Scales, and only while it shows.
     val droning = scales && drone != null
@@ -234,6 +245,7 @@ fun ChordsScreen(
             // Any pick closes the panel, so the chart or the neck shows it at once (the owner's report of 2026-10-26).
             onRootChange = { picked ->
                 panelOpen = false
+                heard = false
                 if (picked != root) {
                     root = picked
                     onRootChange(picked)
@@ -241,6 +253,7 @@ fun ChordsScreen(
             },
             onQualityChange = { picked ->
                 panelOpen = false
+                heard = false
                 if (picked != quality) {
                     quality = picked
                     onQualityChange(picked)
@@ -277,14 +290,15 @@ fun ChordsScreen(
                         micRefused = micRefused,
                         onMicRefused = onMicRefused,
                         // The chord heard is the one picked: its name and chart show, and it is saved as a pick is.
-                        onChord = { heard ->
-                            if (heard.root != root) {
-                                root = heard.root
-                                onRootChange(heard.root)
+                        onChord = { chordHeard ->
+                            heard = true
+                            if (chordHeard.root != root) {
+                                root = chordHeard.root
+                                onRootChange(chordHeard.root)
                             }
-                            if (heard.quality != quality) {
-                                quality = heard.quality
-                                onQualityChange(heard.quality)
+                            if (chordHeard.quality != quality) {
+                                quality = chordHeard.quality
+                                onQualityChange(chordHeard.quality)
                             }
                         },
                         height = height,
@@ -315,7 +329,7 @@ fun ChordsScreen(
         if (scales) {
             NeckArea(scale, tuning, notation, Modifier.fillMaxSize(), breathing = droning && dronePlaying, leftHanded = leftHanded)
         } else {
-            ChartArea(found, shown, notation, step, Modifier.fillMaxSize(), leftHanded = leftHanded)
+            ChartArea(found, shown, notation, step, Modifier.fillMaxSize(), leftHanded = leftHanded, nameOnly = found?.heard == true && !stepped)
         }
     }
     val bottom: (gap: Float) -> @Composable ColumnScope.() -> Unit = { gap ->
@@ -441,8 +455,8 @@ fun ChordsScreen(
 }
 
 /**
- * [scale] on the whole neck of [tuning] in all of its room ([ScaleNeck]); for TalkBack one item in
- * words ([spokenScale]), string by string.
+ * [scale] on the whole neck of [tuning] in all of its room ([ScaleNeck]); for TalkBack in words ([scalePieces]), the
+ * name with the notes, then a stop per string. None of it is a live region: the name button says a new scale.
  */
 @Composable
 private fun NeckArea(scale: Scale, tuning: Tuning, notation: Notation, modifier: Modifier = Modifier, breathing: Boolean = false, leftHanded: Boolean = false) {
@@ -450,15 +464,9 @@ private fun NeckArea(scale: Scale, tuning: Tuning, notation: Notation, modifier:
     val words = rememberScaleWords()
     val notes = remember(scale, tuning) { ScaleFinder.notesOf(scale, tuning) }
     val name = scaleWords(scale, notation, speech)
-    val spoken = remember(scale, tuning, notes, notation, name, words, speech) { spokenScale(scale, notes, tuning, notation, name, words, speech::name) }
-    Box(
-        modifier
-            .testTag(PracticeTestTags.NECK)
-            // Not cleared: the drawing's own tag stays for the tests; it has nothing TalkBack would say.
-            .semantics { contentDescription = spoken },
-        contentAlignment = Alignment.Center,
-    ) {
-        ScaleNeck(scale, tuning, notes, notation, Modifier.fillMaxSize(), halo = if (breathing) rememberBreath() else null, leftHanded = leftHanded)
+    val spoken = remember(scale, tuning, notes, notation, name, words, speech) { scalePieces(scale, notes, tuning, notation, name, words, speech::name) }
+    Box(modifier.testTag(PracticeTestTags.NECK), contentAlignment = Alignment.Center) {
+        ScaleNeck(scale, tuning, notes, notation, Modifier.fillMaxSize(), halo = if (breathing) rememberBreath() else null, leftHanded = leftHanded, spoken = spoken)
     }
 }
 
@@ -483,20 +491,25 @@ private const val BREATH_LOW = 0.2f
 private const val BREATH_HIGH = 0.75f
 private const val BREATH_STILL = 0.5f
 
-/** Shapes of [chord] on [tuning], found off the main thread; [shapes] easiest first. */
-internal class FoundShapes(val chord: Chord, val tuning: Tuning, val shapes: List<ChordShape>)
+/**
+ * Shapes of [chord] on [tuning], found off the main thread; [shapes] easiest first. [heard]: the chord was Listen's,
+ * so its chart says only its name as it shows (Phase 99). Kept with the shapes, so while the next chord's are worked
+ * out the chart's words stay as they were and nothing is said of the chord going.
+ */
+internal class FoundShapes(val chord: Chord, val tuning: Tuning, val shapes: List<ChordShape>, val heard: Boolean = false)
 
 /**
  * The shapes of [chord] on [tuning], or the last ones found while the new ones are worked out (null at
- * first).
+ * first); [heard]: [chord] is the one Listen heard.
  */
 @Composable
-private fun rememberShapes(chord: Chord, tuning: Tuning): FoundShapes? {
+private fun rememberShapes(chord: Chord, tuning: Tuning, heard: Boolean): FoundShapes? {
     var found by remember { mutableStateOf<FoundShapes?>(null) }
+    val currentHeard by rememberUpdatedState(heard)
     LaunchedEffect(chord, tuning) {
         if (found?.chord == chord && found?.tuning == tuning) return@LaunchedEffect
         val shapes = withContext(Dispatchers.Default) { ChordShapeFinder.shapesOf(chord, tuning) }
-        found = FoundShapes(chord, tuning, shapes)
+        found = FoundShapes(chord, tuning, shapes, heard = currentHeard)
     }
     return found
 }
@@ -504,21 +517,35 @@ private fun rememberShapes(chord: Chord, tuning: Tuning): FoundShapes? {
 /**
  * The chart of shape [index] of [found] in all of its room, or a quiet line when the chord has no
  * shape within reach. A swipe across it steps to the next or previous shape ([step], +1 or −1; the
- * next lies to the left as a page does, to the right in right-to-left languages). For TalkBack one
- * item in words, a polite live region. While the shapes are still worked out ([found] null, a moment
+ * next lies to the left as a page does, to the right in right-to-left languages). For TalkBack in
+ * words, in stops ([chartPieces], [ChordChart]): the name with the shape's number, a polite live region, then a
+ * barre and a stop per string; with [nameOnly] (a chord Listen heard) the name is the chord's alone ("G major").
+ * The quiet line is a polite live region too. While the shapes are still worked out ([found] null, a moment
  * longer on a freshly installed app) it has no words yet and is no stop at all, rather than one with
  * nothing to say.
  */
 @Composable
-internal fun ChartArea(found: FoundShapes?, index: Int, notation: Notation, step: (Int) -> Unit, modifier: Modifier = Modifier, leftHanded: Boolean = false) {
+internal fun ChartArea(
+    found: FoundShapes?,
+    index: Int,
+    notation: Notation,
+    step: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    leftHanded: Boolean = false,
+    nameOnly: Boolean = false,
+) {
     val speech = rememberNoteNameSpeech()
     val words = rememberChartWords()
     val shape = found?.shapes?.getOrNull(index)
     val none = stringResource(R.string.practice_chord_none)
-    val spoken = when {
-        found == null -> ""
-        shape == null -> none
-        else -> spokenChart(shape, index, found.shapes.size, found.tuning, notation, chordWords(found.chord, notation, speech), words, speech::name)
+    val chordName = found?.let { chordWords(it.chord, notation, speech) }
+    val spoken = if (found == null || shape == null || chordName == null) {
+        null
+    } else {
+        remember(shape, index, found, notation, chordName, words, speech, nameOnly) {
+            val pieces = chartPieces(shape, index, found.shapes.size, found.tuning, notation, chordName, words, speech::name)
+            if (nameOnly) SpokenChart(chordName, pieces.barre, pieces.strings) else pieces
+        }
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val threshold = with(LocalDensity.current) { SWIPE_DISTANCE.toPx() }
@@ -538,10 +565,7 @@ internal fun ChartArea(found: FoundShapes?, index: Int, notation: Notation, step
                     change.consume()
                 }
             }
-            .clearAndSetSemantics {
-                if (spoken.isNotEmpty()) contentDescription = spoken
-                liveRegion = LiveRegionMode.Polite
-            },
+            .semantics { isTraversalGroup = true },
         contentAlignment = Alignment.Center,
     ) {
         when {
@@ -551,9 +575,12 @@ internal fun ChartArea(found: FoundShapes?, index: Int, notation: Notation, step
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .testTag(PracticeTestTags.SPOKEN_NAME)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             )
-            else -> ChordChart(shape, found.tuning, notation, Modifier.fillMaxSize(), leftHanded = leftHanded)
+            else -> ChordChart(shape, found.tuning, notation, Modifier.fillMaxSize(), leftHanded = leftHanded, spoken = spoken)
         }
     }
 }

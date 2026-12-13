@@ -136,7 +136,20 @@ class ChordsScreenTest {
     }
     private fun exists(tag: String): Boolean = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun chart() = node(PracticeTestTags.CHART)
-    private fun spokenChart(): String = chart().fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }.joinToString()
+
+    /** What TalkBack hears at the stop tagged [tag], or null where there is none. */
+    private fun said(tag: String): String? =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+
+    /** The chart's stops (Phase 99): the name with the shape's number, the barre, then each string from the thickest. */
+    private fun chartStops(): List<String> = buildList {
+        said(PracticeTestTags.SPOKEN_NAME)?.let(::add)
+        said(PracticeTestTags.SPOKEN_BARRE)?.let(::add)
+        generateSequence(0) { it + 1 }.map { said(PracticeTestTags.spokenString(it)) }.takeWhile { it != null }.forEach { add(it!!) }
+    }
+
+    /** The whole chart in words, every stop read on one after the other. */
+    private fun spokenChart(): String = chartStops().joinToString()
 
     /** Waits for the chart to say [start] (the shapes are worked out off the main thread), then gives all it says. */
     private fun awaitChart(start: String): String {
@@ -282,7 +295,17 @@ class ChordsScreenTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assert(hasContentDescription("Guitar, Standard"))
             .assert(SemanticsMatcher("double-tap changes the instrument or tuning") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Change instrument or tuning" })
-        assertTrue("a chart is a polite live region", chart().fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+        // Phase 99: a stop for the name with the shape's number, the only polite live region, then one per string.
+        val name = said(PracticeTestTags.SPOKEN_NAME)
+        assertTrue(name, name!!.matches(Regex("B flat major, shape 1 of \\d+")))
+        assertTrue("the chart's name is a polite live region", node(PracticeTestTags.SPOKEN_NAME).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+        assertEquals("a stop per string", 6, (0 until 8).count { exists(PracticeTestTags.spokenString(it)) })
+        assertTrue(said(PracticeTestTags.spokenString(0)), said(PracticeTestTags.spokenString(0))!!.startsWith("E 2 string, "))
+        assertTrue(said(PracticeTestTags.spokenString(5)), said(PracticeTestTags.spokenString(5))!!.startsWith("E 4 string, "))
+        node(PracticeTestTags.NEXT).performClick()
+        compose.waitUntil(WAIT_MS) { said(PracticeTestTags.SPOKEN_NAME)!!.startsWith("B flat major, shape 2 of ") }
+        assertFalse("no string is live", (0 until 6).any { node(PracticeTestTags.spokenString(it)).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion) })
+        assertFalse("nor the chart as a whole", chart().fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
     }
 
     @Test

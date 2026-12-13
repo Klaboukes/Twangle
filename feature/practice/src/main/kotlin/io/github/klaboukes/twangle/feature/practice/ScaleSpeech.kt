@@ -92,10 +92,23 @@ internal fun rememberScaleWords(): ScaleWords {
 }
 
 /**
- * A scale on the neck in words for TalkBack: its notes from the root, then string by string from
+ * A scale on the neck in words for TalkBack, in the pieces TalkBack stops at (Phase 99: until then one stop of about 60
+ * items, which couldn't be read again from the middle): [name], the scale and its notes from the root ("A minor
+ * pentatonic, notes A, C, D, E, G"), then [strings], one per string from the thickest, each string's notes from the nut
+ * up ("E 2 string, open E, fret 3 G, fret 5 A, root, …").
+ */
+internal class SpokenScale(val name: String, val strings: List<String>) {
+    /** Every piece in order, as TalkBack reads them one after the other. */
+    val pieces: List<String> get() = listOf(name) + strings
+
+    fun joined(separator: String): String = pieces.joinToString(separator)
+}
+
+/**
+ * A scale on the neck in words for TalkBack ([SpokenScale]): its notes from the root, then string by string from
  * the thickest, each string's notes from the nut up as the neck shows them, the root's places
  * marked, and the colour note's as the neck rings them ([Scale.colourNote]): "A minor pentatonic,
- * notes A, C, D, E, G, E 2 string, open E, fret 3 G, fret 5 A, root, fret 8 C, …"; "… fret 7 B,
+ * notes A, C, D, E, G" · "E 2 string, open E, fret 3 G, fret 5 A, root, fret 8 C, …"; "… fret 7 B,
  * colour note" in D Dorian. Strings are named by their open note in [tuning] (its own spelling, as the chord
  * charts and the tuner's string buttons), notes as the scale writes them in [notation], both
  * through [sayNote] ("B♭" → "B flat"). [notes] are [scale]'s on [tuning], as the neck draws them.
@@ -103,6 +116,36 @@ internal fun rememberScaleWords(): ScaleWords {
  * Phase 59), its open note first and then its frets counted on the neck, as the neck draws them: "short G 4
  * string, open G, root, fret 7 A, fret 9 B, …".
  */
+internal fun scalePieces(
+    scale: Scale,
+    notes: List<FretNote>,
+    tuning: Tuning,
+    notation: Notation,
+    scaleWords: String,
+    words: ScaleWords,
+    sayNote: (String) -> String,
+): SpokenScale {
+    fun format(pattern: String, vararg args: Any) = String.format(words.locale, pattern, *args)
+    val name = format(words.notes, scaleWords, scale.notes.joinToString(words.separator) { sayNote(scale.nameOf(it, notation)) })
+    val strings = (0 until tuning.stringCount).map { string ->
+        val parts = ArrayList<String>()
+        parts += spokenStringWords(tuning, string, notation, words.string, words.shortString, words.locale, sayNote)
+        for (note in notes) {
+            if (note.string != string) continue
+            val noteName = sayNote(scale.nameOf(note.note.pitchClass, notation))
+            val place = if (note.fret == 0) format(words.open, noteName) else format(words.fret, note.fret, noteName)
+            parts += when {
+                note.isRoot -> format(words.root, place)
+                note.note.pitchClass == scale.colourNote -> format(words.colour, place)
+                else -> place
+            }
+        }
+        parts.joinToString(words.separator)
+    }
+    return SpokenScale(name, strings)
+}
+
+/** The whole neck in words, every piece of [scalePieces] in order: "A minor pentatonic, notes A, C, D, E, G, E 2 string, open E, …". */
 internal fun spokenScale(
     scale: Scale,
     notes: List<FretNote>,
@@ -111,22 +154,4 @@ internal fun spokenScale(
     scaleWords: String,
     words: ScaleWords,
     sayNote: (String) -> String,
-): String {
-    fun format(pattern: String, vararg args: Any) = String.format(words.locale, pattern, *args)
-    val parts = ArrayList<String>(notes.size + tuning.stringCount + 1)
-    parts += format(words.notes, scaleWords, scale.notes.joinToString(words.separator) { sayNote(scale.nameOf(it, notation)) })
-    for (string in 0 until tuning.stringCount) {
-        parts += spokenStringWords(tuning, string, notation, words.string, words.shortString, words.locale, sayNote)
-        for (note in notes) {
-            if (note.string != string) continue
-            val name = sayNote(scale.nameOf(note.note.pitchClass, notation))
-            val place = if (note.fret == 0) format(words.open, name) else format(words.fret, note.fret, name)
-            parts += when {
-                note.isRoot -> format(words.root, place)
-                note.note.pitchClass == scale.colourNote -> format(words.colour, place)
-                else -> place
-            }
-        }
-    }
-    return parts.joinToString(words.separator)
-}
+): String = scalePieces(scale, notes, tuning, notation, scaleWords, words, sayNote).joined(words.separator)

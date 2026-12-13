@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -19,6 +21,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -54,7 +58,9 @@ import io.github.klaboukes.twangle.core.dsp.music.Tuning
  * low string on the left, in right-to-left languages too, as charts are; [leftHanded] (Phase 57) mirrors
  * it, the low string on the right, as a left-handed player sees their guitar from the front: the strings
  * with their dots, o, × and notes swap sides, the "5fr" label stays at the left of the first row, where
- * a label is read first. It draws only; [ChordsScreen] gives it its words for TalkBack, the same either way.
+ * a label is read first. [ChordsScreen] gives it its words for TalkBack ([spoken]), the same either way, which it
+ * lays over the drawing as TalkBack's stops (Phase 99, [chartStops]): the name with the shape's number over the whole
+ * chart, a polite live region ([nameLive]), then the barre over its bar, then one per string over its line.
  *
  * A [tuning] with a short string (the 5-string banjo's fifth, [Tuning.startFretOf], Phase 59, the owner's pick A
  * in docs/design/banjo-charts-preview.html) gets one fret row more ([ChordShape.chartRowsFor]: frets 1 to 5 from
@@ -65,16 +71,53 @@ import io.github.klaboukes.twangle.core.dsp.music.Tuning
  * nut on the top line), its o or × at the top as any string's. Mirrored left-handed with everything else.
  */
 @Composable
-internal fun ChordChart(shape: ChordShape, tuning: Tuning, notation: Notation, modifier: Modifier = Modifier, leftHanded: Boolean = false) {
+internal fun ChordChart(
+    shape: ChordShape,
+    tuning: Tuning,
+    notation: Notation,
+    modifier: Modifier = Modifier,
+    leftHanded: Boolean = false,
+    spoken: SpokenChart? = null,
+    nameLive: Boolean = true,
+) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val geometry = remember(tuning, leftHanded) { ChartGeometry.of(tuning, mirrored = leftHanded) }
         val unit = geometry.unitFor(maxWidth.value, maxHeight.value)
         Box(
             Modifier
                 .size((geometry.width * unit).dp, (geometry.height * unit).dp)
+                .semantics { isTraversalGroup = true }
                 .chartDrawing(rememberChartPaint(shape, tuning, notation, geometry.rows), geometry),
-        )
+            contentAlignment = AbsoluteAlignment.TopLeft,
+        ) {
+            if (spoken != null) SpokenStopBoxes(chartStops(spoken, shape, geometry, nameLive), unit)
+        }
     }
+}
+
+/**
+ * TalkBack's stops on a chart of [shape] laid out by [geometry] ([SpokenStopBoxes]), in the order they are said: the
+ * name over the whole chart ([nameLive]: a polite live region), the barre (if any) over its bar, then each string from
+ * the thickest over its line, from the o or × above it to its note below, as wide as the gap between strings.
+ */
+internal fun chartStops(spoken: SpokenChart, shape: ChordShape, geometry: ChartGeometry, nameLive: Boolean): List<SpokenStop> {
+    val stops = ArrayList<SpokenStop>(spoken.strings.size + 2)
+    stops += SpokenStop(spoken.name, Rect(0f, 0f, geometry.width, geometry.height), PracticeTestTags.SPOKEN_NAME, live = nameLive)
+    val barre = shape.barre
+    if (spoken.barre != null && barre != null) {
+        val y = geometry.rowY(barre.fret - shape.startFret(geometry.rows))
+        val r = ChartGeometry.DOT_RADIUS
+        // The bar as drawn, its ends round the outer strings it holds (mirrored left-handed, so whichever is on the left).
+        val first = geometry.stringX(barre.firstString)
+        val last = geometry.stringX(barre.lastString)
+        stops += SpokenStop(spoken.barre, Rect(minOf(first, last) - r, y - r, maxOf(first, last) + r, y + r), PracticeTestTags.SPOKEN_BARRE)
+    }
+    val half = ChartGeometry.STRING_GAP / 2f
+    spoken.strings.forEachIndexed { string, text ->
+        val x = geometry.stringX(string)
+        stops += SpokenStop(text, Rect(x - half, 0f, x + half, geometry.height), PracticeTestTags.spokenString(string))
+    }
+    return stops
 }
 
 /**

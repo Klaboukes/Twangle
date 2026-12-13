@@ -124,10 +124,23 @@ class ChordsListenTest {
         listen.performClick()
         compose.waitUntil(STEP_WAIT_MS) { state() == context.getString(R.string.practice_chords_listening) }
         compose.waitUntil(STEP_WAIT_MS) { savedRoots.lastOrNull() == PitchClass.A && savedQualities.lastOrNull() == ChordQuality.MINOR }
+        // Phase 99: the chord heard says its name alone through the chart's live name, not the whole chart; the strings
+        // are there to go to, each a stop of its own.
+        compose.waitUntil(STEP_WAIT_MS) { said(PracticeTestTags.SPOKEN_NAME) == "A minor" }
+        assertTrue("the name is a polite live region", compose.onNodeWithTag(PracticeTestTags.SPOKEN_NAME).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+        assertEquals("E 2 string, not played", said(PracticeTestTags.spokenString(0)))
+        assertEquals("A 2 string, open", said(PracticeTestTags.spokenString(1)))
         picture("chords-listen-a-minor")
+        // A shape stepped to by hand is said with its number again.
+        compose.onNodeWithTag(PracticeTestTags.NEXT).performClick()
+        compose.waitUntil(STEP_WAIT_MS) { said(PracticeTestTags.SPOKEN_NAME)?.startsWith("A minor, shape 2 of ") == true }
         listen.performClick()
         compose.waitUntil(STEP_WAIT_MS) { state().isNullOrEmpty() }
     }
+
+    /** What TalkBack hears at the stop tagged [tag], or null where there is none. */
+    private fun said(tag: String): String? =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
 
     @Test
     fun aBusyMicrophoneTurnsListenOffAndSaysSo() {
