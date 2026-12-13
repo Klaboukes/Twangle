@@ -59,3 +59,4 @@
 #134 none   one string at a time: off with TalkBack off, as in the store pictures; a new Settings row below their fold
 #135 none   the spoken guide: one more switch near the end of Settings' While tuning (below every store picture's fold) and speech; no screen in the pictures changes
 #136 none   Settings regrouped (no store picture shows Settings) and tests; the tuner screen is unchanged
+#141 none   How this works: a new Settings row (no store picture shows Settings) and words only TalkBack hears; the tuner screen is unchanged

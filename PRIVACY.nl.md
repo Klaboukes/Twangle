@@ -39,6 +39,7 @@ Twangle onthoudt de keuzes die je in de app maakt, en verder niets. Die staan al
 - **Oefenen:** de tool die je het laatst gebruikte; het akkoord of de toonladder die je het laatst bekeek; het geluid van de bourdon, zijn noten en of hij een octaaf lager klinkt; de toonsoort en fret van de capohulp; of de akkoordschema's en de hals bij Toonladders linkshandig worden getekend; en de oefening van Gehoortraining die je het laatst deed met wat die vraagt (welke tonen, hoeveel achter elkaar en of elk octaaf telt; welke intervallen, en of ze omhoog, omlaag of samen klinken; welke akkoordsoorten), nooit je antwoorden of een score.
 - Of je ooit nee hebt gezegd tegen de microfoon, zodat Twangle weet of Android het je nog kan vragen.
 - Wanneer je Twangle voor het eerst opende, en of het beoordelingsvenster van Google Play al is gevraagd, zodat het hooguit één keer komt en nooit op de eerste dag.
+- Of de stemmer je al heeft verteld hoe zijn hulpjes werken; dat doet hij één keer, de eerste keer dat hij opent met een schermlezer zoals TalkBack aan.
 
 De widget op je startscherm laat het instrument en de stemming zien die je hebt gekozen. Hij gebruikt nooit de microfoon.
 

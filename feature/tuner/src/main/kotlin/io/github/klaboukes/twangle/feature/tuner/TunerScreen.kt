@@ -169,6 +169,7 @@ fun TunerScreen(
     val heard by viewModel.heardStrum.collectAsStateWithLifecycle()
     val lensLook by viewModel.lensLook.collectAsStateWithLifecycle()
     val tunerTools by viewModel.tunerTools.collectAsStateWithLifecycle()
+    val howItWorks by viewModel.howItWorks.collectAsStateWithLifecycle()
     StopToneWhenHidden(viewModel::stopTone)
     // The vibration guide plays only while the tuner is on screen (the microphone outlives it by 5 s), and a failure
     // from while it was away or behind something (an assistant, a split screen's other app) is tried again on its return.
@@ -267,6 +268,8 @@ fun TunerScreen(
                     title = title,
                     touchExploration = rememberTouchExploration(),
                     voice = viewModel::say,
+                    howItWorks = howItWorks,
+                    onHowItWorksSaid = viewModel::onHowItWorksSaid,
                 )
                 val fade = if (animationsOff) 0 else WARNING_FADE_MILLIS
                 AnimatedVisibility(

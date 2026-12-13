@@ -160,6 +160,9 @@ interface SettingsRepository {
     /** Remembers that Google's rating window was asked for ([AppSettings.ratingAsked]). */
     suspend fun setRatingAsked(asked: Boolean)
 
+    /** Remembers that the tuner said how its helpers work ([AppSettings.howItWorksSaid]). */
+    suspend fun setHowItWorksSaid(said: Boolean)
+
     /** The metronome's tempo, clamped to 30–250 BPM (`ClickTrack.clampBpm`). */
     suspend fun setMetronomeBpm(bpm: Int)
 

@@ -177,6 +177,34 @@ class SpokenReadingThrottleTest {
     }
 
     /**
+     * Phase 99: the tuner's first opening under a screen reader says how its helpers work, then what to play. That text
+     * stands for the bare hint, so the hint after the first pluck dies away is said already.
+     */
+    @Test
+    fun `a no-note text standing for the hint makes the hint said already`() {
+        assertEquals(0L, throttle.delayFor("Taps help you. Play the E 2 string", null, 0))
+        throttle.publish("Taps help you. Play the E 2 string", null, 0, standsFor = "Play the E 2 string")
+        assertTrue("the first text is said", throttle.announced)
+        throttle.publish("Tighten, E 2, 12 cents flat", "E2/flat", 3_000)
+        throttle.publish("Play the E 2 string", null, 6_000)
+        assertFalse("said with the first text", throttle.announced)
+        // The next string's hint is new.
+        throttle.publish("Tighten, E 2, 1 cent flat", "E2/flat", 8_000)
+        throttle.publish("Next: A 2", null, 12_000)
+        assertTrue(throttle.announced)
+    }
+
+    @Test
+    fun `a text standing for the hint said just before it is still announced`() {
+        publishAt("Play the E 2 string", null, 0)
+        throttle.publish("Taps help you. Play the E 2 string", null, 1_500, standsFor = "Play the E 2 string")
+        assertTrue("its own words are new", throttle.announced)
+        throttle.publish("Tighten, E 2, 12 cents flat", "E2/flat", 3_000)
+        throttle.publish("Play the E 2 string", null, 6_000)
+        assertFalse(throttle.announced)
+    }
+
+    /**
      * Phase 94: the note and cents alone, before the word has settled, aren't said ahead of the word. A pluck's word
      * comes 0.2 to 0.5 s in; a reading still without one after a second is said as it is.
      */

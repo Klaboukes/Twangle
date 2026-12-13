@@ -164,6 +164,12 @@ class TunerContentTest {
     /** Whether [show] says the window shares the screen (split screen, a free-form window), changeable while shown. */
     private val shownSharesScreen = mutableStateOf(false)
 
+    /** What the word says about the helpers first (Phase 99): the ViewModel's, NONE again once said, as it does. */
+    private val shownHowItWorks = mutableStateOf(HowItWorks.NONE)
+
+    /** How often the word said it started saying how the helpers work. */
+    private var howItWorksSaid = 0
+
     /** The theme's tones, as [show] draws them. */
     private lateinit var tokens: StyleTokens
 
@@ -187,7 +193,9 @@ class TunerContentTest {
         highContrast: Boolean = false,
         touchExploration: Boolean = false,
         sharesScreen: Boolean = false,
+        howItWorks: HowItWorks = HowItWorks.NONE,
     ) {
+        shownHowItWorks.value = howItWorks
         shownMode.value = mode
         shownState.value = state
         shownCompact.value = focusMode
@@ -238,6 +246,11 @@ class TunerContentTest {
                         touchExploration = touchExploration,
                         sharesScreen = shownSharesScreen.value,
                         voice = { voiced += it },
+                        howItWorks = shownHowItWorks.value,
+                        onHowItWorksSaid = {
+                            howItWorksSaid++
+                            shownHowItWorks.value = HowItWorks.NONE
+                        },
                     )
                     }
                 }
@@ -1543,6 +1556,47 @@ class TunerContentTest {
         compose.runOnIdle {
             assertEquals(listOf(hint, "Tighten, E 2, 12 cents flat", "Loosen, 5 cents"), voiced)
         }
+    }
+
+    /**
+     * Phase 99: the first time the tuner opens with a screen reader on, TalkBack hears what the vibration guide's taps
+     * mean and where the switches are, then the hint, in the word's one live region; remembered as said at once. After
+     * the first pluck dies away the hint alone is there to touch, not said again, and the words never come back.
+     */
+    @Test
+    fun theFirstOpeningWithTalkBackSaysHowTheHelpersWork() {
+        val hint = context.getString(R.string.tuner_hint_play_locked_string, "E 2")
+        val first = context.getString(R.string.tuner_how_it_works_taps, hint)
+        val locked = listening.copy(lockedString = 0)
+        show(locked, stringByString = true, howItWorks = HowItWorks.TAPS)
+        assertSpokenSoon(first)
+        reading(first).assert(polite)
+        compose.runOnIdle { assertEquals("remembered once", 1, howItWorksSaid) }
+        shownState.value = detected(-12.3f)
+        assertSpokenSoon("Tighten, E 2, 12 cents flat")
+        shownState.value = locked
+        assertSpokenSoon(hint)
+        reading(hint).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        compose.onAllNodes(hasContentDescription(first)).assertCountEquals(0)
+        compose.runOnIdle { assertEquals(1, howItWorksSaid) }
+    }
+
+    /** Phase 99: with the vibration guide turned off by the player, only where the switches are. In Dutch too. */
+    @Test
+    fun withTheGuideOffOnlyWhereTheSwitchesAreIsSaid() {
+        show(listening, howItWorks = HowItWorks.SWITCHES, locale = "nl")
+        val res = dutch
+        val first = res.getString(R.string.tuner_how_it_works_switches, res.getString(R.string.tuner_hint_play_string))
+        assertSpokenSoon(first)
+        reading(first).assert(polite)
+    }
+
+    /** Without a screen reader (nothing due) the tuner says what it always said: no hint clutter (Phase 99). */
+    @Test
+    fun withoutAScreenReaderNothingMoreIsSaid() {
+        show(listening)
+        assertSpokenSoon(context.getString(R.string.tuner_hint_play_string))
+        compose.runOnIdle { assertEquals(0, howItWorksSaid) }
     }
 
     /** While a reference tone sounds the guide says nothing, as TalkBack is told nothing: "Playing A 2" covered its pluck. */

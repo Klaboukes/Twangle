@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -96,6 +97,8 @@ import kotlinx.coroutines.flow.flowOf
  * it is, until the player sets the guide themselves (Phase 85). [phoneHighContrast] says whether the phone asks for high
  * contrast: the high-contrast switch shows on while it does, until the player sets it (Phase 86). [speechEngine] says
  * whether the phone has a text-to-speech engine: without one the spoken guide's switch says so and stays off (Phase 98).
+ * [onOpenWebsite] opens a page of the website in the browser ([openWebsite]): *Without looking*'s first row, "How this
+ * works", gives it the Accessibility page in the app's language (Phase 99).
  */
 @Composable
 fun SettingsScreen(
@@ -109,6 +112,7 @@ fun SettingsScreen(
     screenReaderOn: Flow<Boolean> = flowOf(false),
     phoneHighContrast: Boolean = false,
     speechEngine: Boolean = true,
+    onOpenWebsite: (link: String) -> Unit = {},
 ) {
     val viewModel: SettingsViewModel = viewModel { SettingsViewModel(settingsRepository, screenReaderOn) }
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -144,6 +148,7 @@ fun SettingsScreen(
         phoneHighContrast = phoneHighContrast,
         onHighContrastChange = viewModel::setHighContrast,
         onBack = onBack,
+        onOpenWebsite = onOpenWebsite,
         languages = languageTags,
         appLanguage = appLanguage,
         onAppLanguageChange = { tag ->
@@ -196,6 +201,7 @@ fun SettingsContent(
     phoneHighContrast: Boolean = false,
     onHighContrastChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
+    onOpenWebsite: (link: String) -> Unit = {},
 ) {
     SettingsPage(title = stringResource(R.string.settings_title), onBack = onBack, modifier = modifier) {
         if (settings != null) {
@@ -228,6 +234,7 @@ fun SettingsContent(
                 onSpokenGuideChange = onSpokenGuideChange,
                 phoneHighContrast = phoneHighContrast,
                 onHighContrastChange = onHighContrastChange,
+                onOpenWebsite = onOpenWebsite,
             )
         }
     }
@@ -380,6 +387,7 @@ private fun SettingsGroups(
     onSpokenGuideChange: (Boolean) -> Unit,
     phoneHighContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
+    onOpenWebsite: (link: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
@@ -471,6 +479,15 @@ private fun SettingsGroups(
         // dark stage, a pocket, eyes on the guitar), and as a heading of their own TalkBack reaches them in one swipe.
         SettingsGroup(title = stringResource(R.string.settings_group_without_looking)) {
             Rows {
+                // Phase 99: how the helpers work, on the website's Accessibility page in the app's language (English
+                // where the site lacks it), first in the group so a TalkBack user who jumps to its heading finds it.
+                val language = LocalConfiguration.current.locales[0].language
+                LinkSetting(
+                    title = stringResource(R.string.settings_how_it_works_title),
+                    summary = stringResource(R.string.settings_how_it_works_summary),
+                    onClick = { onOpenWebsite(websiteLink(language, ACCESSIBILITY_PAGE)) },
+                    modifier = Modifier.testTag(HOW_IT_WORKS_TAG),
+                )
                 // The vibration guide (Phase 85): taps while tuning. On by itself while a screen reader is, until the
                 // player sets it.
                 SwitchSetting(
@@ -619,6 +636,9 @@ private fun Rows(content: @Composable ColumnScope.() -> Unit) {
 
 /** Space between two groups, so each heading clearly starts a new one. */
 private val GROUP_GAP = 32.dp
+
+/** Test tag of the row that opens the website's Accessibility page (Phase 99). */
+const val HOW_IT_WORKS_TAG = "settings_how_it_works"
 
 /** Test tag of the sound guide's switch row. */
 const val SOUND_GUIDE_SETTING_TAG = "settings_sound_guide"

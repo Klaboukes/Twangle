@@ -39,6 +39,7 @@ Twangle remembers the choices you make in the app, and nothing else. These are s
 - **Practice:** the tool you used last; the chord or scale you looked at last; the drone's sound, its notes and whether it plays an octave lower; the Capo helper's key and fret; whether the chord charts and the scale neck are drawn left-handed; and the Ear training exercise you used last with what it asks (which notes, how many in a row and whether any octave counts; which intervals, and whether they are played up, down or together; which chord types), never your answers or a score.
 - Whether you once said no to the microphone, so Twangle knows whether Android can still ask you.
 - When you first opened Twangle, and whether Google Play's rating window was asked for, so it comes at most once and never on the first day.
+- Whether the tuner has told you how its helpers work, which it does once, the first time it opens with a screen reader such as TalkBack on.
 
 The home-screen widget shows the instrument and tuning you chose. It never uses the microphone.
 

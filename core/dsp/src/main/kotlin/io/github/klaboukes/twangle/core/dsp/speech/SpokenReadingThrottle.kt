@@ -87,12 +87,17 @@ class SpokenReadingThrottle(
         return max(0L, readyAtMillis - nowMillis)
     }
 
-    fun publish(text: String, key: Any?, nowMillis: Long) {
+    /**
+     * Publishes [text] for [key]. A no-note text (key null) may stand for a shorter one ([standsFor]) that counts as said
+     * with it: the tuner's first opening under a screen reader says how its helpers work before "Play the E 2 string"
+     * (Phase 99), and the bare "Play the E 2 string" after the first pluck dies away is then said already, not announced.
+     */
+    fun publish(text: String, key: Any?, nowMillis: Long, standsFor: String = text) {
         // A no-note text said already, after a reading or flipping with a tip: not again.
         announced = !(key == null && published != null && (text == lastIdleText || text == idleTextBefore))
-        if (key == null && text != lastIdleText) {
+        if (key == null && standsFor != lastIdleText) {
             idleTextBefore = lastIdleText
-            lastIdleText = text
+            lastIdleText = standsFor
         }
         val note = (key as? SpokenReadingKey)?.note
         sameNote = note != null && note == lastReadingNote

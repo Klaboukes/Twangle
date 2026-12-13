@@ -260,6 +260,11 @@ data class AppSettings(
     val firstUseMillis: Long = 0L,
     /** Google's rating window was asked for once (Phase 50), so it is never asked for again. */
     val ratingAsked: Boolean = false,
+    /**
+     * The tuner has said how its helpers work (Phase 99): the first time it opened with a screen reader on, it said what
+     * the vibration guide's taps mean and where their switches are, once per install, so never again.
+     */
+    val howItWorksSaid: Boolean = false,
     /** The metronome's tempo, whole BPM from [ClickTrack.MIN_BPM] to [ClickTrack.MAX_BPM]. */
     val metronomeBpm: Int = ClickTrack.DEFAULT_BPM,
     /** The metronome's time signature. */

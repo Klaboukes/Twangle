@@ -333,6 +333,10 @@ class DataStoreSettingsRepository internal constructor(
         save { it[RATING_ASKED] = asked }
     }
 
+    override suspend fun setHowItWorksSaid(said: Boolean) {
+        save { it[HOW_IT_WORKS_SAID] = said }
+    }
+
     override suspend fun setMetronomeBpm(bpm: Int) {
         save { it[METRONOME_BPM] = ClickTrack.clampBpm(bpm) }
     }
@@ -472,6 +476,7 @@ class DataStoreSettingsRepository internal constructor(
             micRefused = device[MIC_REFUSED] ?: defaults.micRefused,
             firstUseMillis = prefs[FIRST_USE_MILLIS] ?: defaults.firstUseMillis,
             ratingAsked = prefs[RATING_ASKED] ?: defaults.ratingAsked,
+            howItWorksSaid = prefs[HOW_IT_WORKS_SAID] ?: defaults.howItWorksSaid,
             metronomeBpm = prefs[METRONOME_BPM]?.let(ClickTrack::clampBpm) ?: defaults.metronomeBpm,
             metronomeMeter = enumOrNull<Meter>(prefs[METRONOME_METER]) ?: defaults.metronomeMeter,
             metronomeVibrate = prefs[METRONOME_VIBRATE] ?: defaults.metronomeVibrate,
@@ -581,6 +586,8 @@ class DataStoreSettingsRepository internal constructor(
         /** When the app was first used ([AppSettings.firstUseMillis]), and whether Google's rating window was asked for. */
         private val FIRST_USE_MILLIS = longPreferencesKey("first_use_millis")
         private val RATING_ASKED = booleanPreferencesKey("rating_asked")
+        /** Whether the tuner said how its helpers work, once per install ([AppSettings.howItWorksSaid], Phase 99). */
+        private val HOW_IT_WORKS_SAID = booleanPreferencesKey("how_it_works_said")
         /** 1.1's focus mode switch: read once and removed ([takeOldFocusMode]). */
         private val OLD_FOCUS_MODE = booleanPreferencesKey("focus_mode")
 
