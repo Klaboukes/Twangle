@@ -54,6 +54,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.currentCoroutineContext
 import kotlin.math.ceil
 
 /**
@@ -363,12 +365,30 @@ class TunerViewModel(
     /** The string whose tone was played last, while its tone may still sound. */
     private val playedString = MutableStateFlow<Int?>(null)
 
+    /** Whether a held string's tone repeats ([AppSettings.repeatToneOn]: the player's choice, else on with a screen reader). */
+    private val repeatToneOn: StateFlow<Boolean> =
+        combine(loaded, screenReaderSpeech.screenReaderOn) { settings, screenReader -> settings.repeatToneOn(screenReader) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, saved.repeatTone == true)
+
+    /**
+     * Whether [playedString]'s tone repeats now (Phase 98): from [playString] until a stop or the last repeat, the gaps
+     * between the tones included, so the string stays the one sounding, a tap still only stops it, and the microphone
+     * keeps setting its frames aside in the gaps (the tuner doesn't read, and TalkBack doesn't speak, between tones).
+     */
+    private val repeating = MutableStateFlow(false)
+
+    /** The coroutine playing [playedString]'s tone again ([repeatTone]), while one does. */
+    private var repeatJob: Job? = null
+
+    /** Whether a reference tone sounds now, or repeats and sounds again in a moment. */
+    private fun toneActive(): Boolean = tonePlayer.isPlaying.value || repeating.value
+
     /**
      * The string whose reference tone is sounding now (lowest = 0), or null. Set by [playString],
-     * cleared when the tone has died away or is stopped.
+     * cleared when the tone has died away or is stopped; a repeating tone's string stays between its tones.
      */
     val soundingString: StateFlow<Int?> =
-        combine(playedString, tonePlayer.isPlaying) { string, playing -> string.takeIf { playing } }
+        combine(playedString, tonePlayer.isPlaying, repeating) { string, playing, again -> string.takeIf { playing || again } }
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
@@ -441,7 +461,7 @@ class TunerViewModel(
      * the lock stays as it was, so stopping the sound never changes what the tuner listens for.
      */
     fun toggleString(index: Int) {
-        if (tonePlayer.isPlaying.value) {
+        if (toneActive()) {
             stopTone()
             return
         }
@@ -525,15 +545,50 @@ class TunerViewModel(
      * string the tuning doesn't have.
      */
     fun playString(index: Int) {
-        val options = options.value ?: return
-        val note = options.tuning.strings.getOrNull(index) ?: return
+        if (!soundString(index)) return
         playedString.value = index
-        tonePlayer.play(NoteMapper(options.a4Hz).frequencyOf(note), options.voice, octavePair = options.tuning.hasOctaveString(index))
+        repeatJob?.cancel()
+        repeating.value = repeatToneOn.value
+        repeatJob = if (repeating.value) viewModelScope.launch { repeatTone(index) } else null
     }
 
-    /** Stops a reference tone that is sounding (it fades out within a few tens of ms); also when the tuner leaves the screen. */
+    /** Plays string [index]'s tone once; false before the settings have loaded or for a string the tuning doesn't have. */
+    private fun soundString(index: Int): Boolean {
+        val options = options.value ?: return false
+        val note = options.tuning.strings.getOrNull(index) ?: return false
+        tonePlayer.play(NoteMapper(options.a4Hz).frequencyOf(note), options.voice, octavePair = options.tuning.hasOctaveString(index))
+        return true
+    }
+
+    /**
+     * Plays string [index]'s tone again [TONE_REPEAT_GAP_MS] after each one dies away, up to [TONE_REPEATS] times (about a
+     * minute, so a tone forgotten while the player turns away stops by itself), unless a tap, another string, a new
+     * tuning or the tuner leaving the screen stops it first ([stopTone], which cancels this). Phase 98: a player tuning
+     * by ear keeps both hands on the guitar, where a held peg had to be pressed again for each tone.
+     */
+    private suspend fun repeatTone(index: Int) {
+        val me = currentCoroutineContext()[Job]
+        try {
+            repeat(TONE_REPEATS + 1) { played ->
+                // The tone starts (a refused one, during a call, never does: then nothing repeats), then dies away.
+                withTimeoutOrNull(TONE_START_TIMEOUT_MS) { tonePlayer.isPlaying.first { it } } ?: return
+                tonePlayer.isPlaying.first { !it }
+                if (played == TONE_REPEATS) return
+                delay(TONE_REPEAT_GAP_MS)
+                if (!soundString(index)) return
+            }
+        } finally {
+            // Not when another string's tone took over: its own repeat is under way.
+            if (repeatJob === me) repeating.value = false
+        }
+    }
+
+    /** Stops a reference tone that is sounding (it fades out within a few tens of ms), and its repeats; also when the tuner leaves the screen. */
     fun stopTone() {
         playedString.value = null
+        repeatJob?.cancel()
+        repeatJob = null
+        repeating.value = false
         if (tonePlayer.isPlaying.value) tonePlayer.stop()
     }
 
@@ -684,6 +739,15 @@ class TunerViewModel(
          */
         const val TONE_TAIL_SECONDS = 0.3f
 
+        /** A repeating tone ([AppSettings.repeatTone]) sounds again this long after the one before has died away. */
+        const val TONE_REPEAT_GAP_MS = 1_000L
+
+        /** How many times a tone repeats after the first: about a minute, a tone (4 s) and a gap each. */
+        const val TONE_REPEATS = 11
+
+        /** How long a tone may take to start before its repeats are given up (the audio server refused it). */
+        private const val TONE_START_TIMEOUT_MS = 2_000L
+
         /**
          * After the sound guide's sound has left the speaker, its echo and the delay before the microphone's reading
          * shows it: set aside this much longer than a reading's window (~85 ms; [PitchPipeline.windowSeconds]). Shorter
@@ -774,7 +838,7 @@ class TunerViewModel(
         val hearing = object : StrumHearing {
             override fun a4Hz(): Float {
                 val current = options.value ?: initial
-                val quiet = ignoredFrames == 0 && guideSetAside == 0 && !tonePlayer.isPlaying.value &&
+                val quiet = ignoredFrames == 0 && guideSetAside == 0 && !toneActive() &&
                     !speaking.value && !guideSounds.isSounding.value
                 return if (current.strumChecking && quiet) current.a4Hz else Float.NaN
             }
@@ -822,7 +886,7 @@ class TunerViewModel(
                     interpreter = TunerInterpreter(pipeline.frameSeconds)
                 }
                 heldForGuide = false
-                if (tonePlayer.isPlaying.value) ignoredFrames = maxOf(ignoredFrames, tailFrames + 1)
+                if (toneActive()) ignoredFrames = maxOf(ignoredFrames, tailFrames + 1)
                 if (speaking.value) ignoredFrames = maxOf(ignoredFrames, speechTailFrames + 1)
                 if (ignoredFrames > 0) {
                     // The mic would hear the app's own tone or the screen reader's voice: show the listening state

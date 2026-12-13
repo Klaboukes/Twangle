@@ -824,6 +824,72 @@ class TunerViewModelTest {
     }
 
     @Test
+    fun `with repeating on a held string's tone plays again after a gap until a tap stops it`() = runTest(dispatcher) {
+        settings.setRepeatTone(true)
+        val vm = viewModel(a2Recorder())
+        runCurrent()
+
+        vm.playString(1)
+        runCurrent()
+        assertEquals(listOf(110f), tones.played)
+        tones.finish()
+        runCurrent()
+        assertEquals("the string stays the one sounding in the gap", 1, vm.soundingString.value)
+        advanceTimeBy(TunerViewModel.TONE_REPEAT_GAP_MS + 1)
+        assertEquals("played again after the gap", listOf(110f, 110f), tones.played)
+
+        // A tap in the next gap only stops it: no lock, no more tones.
+        tones.finish()
+        runCurrent()
+        vm.toggleString(3)
+        runCurrent()
+        assertNull(vm.soundingString.value)
+        advanceTimeBy(TunerViewModel.TONE_REPEAT_GAP_MS * 3)
+        assertEquals(2, tones.played.size)
+    }
+
+    @Test
+    fun `a repeating tone stops by itself after its last repeat`() = runTest(dispatcher) {
+        settings.setRepeatTone(true)
+        val vm = viewModel(a2Recorder())
+        runCurrent()
+        vm.playString(0)
+        runCurrent()
+        repeat(TunerViewModel.TONE_REPEATS + 3) {
+            tones.finish()
+            runCurrent()
+            advanceTimeBy(TunerViewModel.TONE_REPEAT_GAP_MS + 1)
+        }
+        assertEquals(TunerViewModel.TONE_REPEATS + 1, tones.played.size)
+        assertNull(vm.soundingString.value)
+    }
+
+    @Test
+    fun `without repeating a tone plays once, and another string's tone takes over a repeat`() = runTest(dispatcher) {
+        val vm = viewModel(a2Recorder())
+        runCurrent()
+        vm.playString(0)
+        runCurrent()
+        tones.finish()
+        advanceTimeBy(TunerViewModel.TONE_REPEAT_GAP_MS * 3)
+        assertEquals("off by default", 1, tones.played.size)
+        assertNull(vm.soundingString.value)
+
+        settings.setRepeatTone(true)
+        runCurrent()
+        vm.playString(0)
+        runCurrent()
+        vm.playString(5)
+        runCurrent()
+        tones.finish()
+        runCurrent()
+        assertEquals(5, vm.soundingString.value)
+        advanceTimeBy(TunerViewModel.TONE_REPEAT_GAP_MS + 1)
+        assertEquals("the high E again, not the low one", 4, tones.played.size)
+        assertEquals(tones.played[2], tones.played[3])
+    }
+
+    @Test
     fun `a string is played in the picked instrument's voice`() = runTest(dispatcher) {
         val vm = viewModel(a2Recorder())
         runCurrent()

@@ -113,6 +113,10 @@
     <string name="settings_string_tick_off_title">Tick off tuned strings</string>
     <!-- The line under the Tick off tuned strings switch. The quoted words are the tuner's own line once every string is in tune (tuner_hint_all_in_tune): use the same translation. -->
     <string name="settings_string_tick_off_summary">A check on each string once it\'s in tune, and “In tune. Play.” when all are</string>
+    <!-- Settings, While tuning: a switch. A string's note, played by holding its button on the tuner (to tune by ear), plays again and again until the player stops it, so both hands stay on the instrument. Short. -->
+    <string name="settings_repeat_tone_title">Repeat a string\'s note</string>
+    <!-- The line under the Repeat a string's note switch: holding a string's button plays its note; with this on it plays again every few seconds until a tap on any string stops it. -->
+    <string name="settings_repeat_tone_summary">A held string\'s note plays again every few seconds, until you tap</string>
 
     <!-- About (the last group). -->
     <string name="settings_language_title">Language</string>

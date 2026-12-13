@@ -63,6 +63,8 @@
     <string name="settings_in_tune_sound_two_seconds">2 seconden</string>
     <string name="settings_string_tick_off_title">Gestemde snaren afvinken</string>
     <string name="settings_string_tick_off_summary">Een vinkje op elke snaar zodra die zuiver is, en “Zuiver. Speel maar.” als ze allemaal zuiver zijn</string>
+    <string name="settings_repeat_tone_title">Snaartoon herhalen</string>
+    <string name="settings_repeat_tone_summary">Een vastgehouden snaar klinkt om de paar seconden opnieuw, tot je tikt</string>
 
     <!-- About (the last group). -->
     <string name="settings_language_title">Taal</string>

@@ -219,6 +219,12 @@ data class AppSettings(
      */
     val stringTickOff: Boolean? = null,
     /**
+     * A string's reference tone, started by holding its peg, plays again every few seconds until a tap stops it
+     * (Phase 98), so a player tuning by ear keeps both hands on the guitar. null while the player has never set it: it
+     * then follows the screen reader ([repeatToneOn]), as [vibrationGuide] does; off otherwise, a single tone as before.
+     */
+    val repeatTone: Boolean? = null,
+    /**
      * What goes under the meter (2.0, Phase 78): Words by default. While none was picked, 1.1's "Show tune up/down
      * hint" (`show_tune_hint`) decides: a player who had turned it off gets [UnderMeter.CENTS].
      */
@@ -308,6 +314,9 @@ data class AppSettings(
 
     /** Whether the string tick-off is on: the player's choice ([stringTickOff]), else on while a [screenReaderOn]. */
     fun stringTickOffOn(screenReaderOn: Boolean): Boolean = stringTickOff ?: screenReaderOn
+
+    /** Whether a reference tone repeats: the player's choice ([repeatTone]), else on while a [screenReaderOn]. */
+    fun repeatToneOn(screenReaderOn: Boolean): Boolean = repeatTone ?: screenReaderOn
 
     /** Whether the high-contrast look is on: the player's choice ([highContrast]), else on while the [phoneHighContrast]. */
     fun highContrastOn(phoneHighContrast: Boolean): Boolean = highContrast ?: phoneHighContrast

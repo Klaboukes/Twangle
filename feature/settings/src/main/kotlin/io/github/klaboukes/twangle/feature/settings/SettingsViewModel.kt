@@ -73,6 +73,11 @@ class SettingsViewModel(
         viewModelScope.launch { repository.setVibrationGuide(enabled) }
     }
 
+    /** The player's own choice: from now on repeating reference tones no longer follow the screen reader. */
+    fun setRepeatTone(enabled: Boolean) {
+        viewModelScope.launch { repository.setRepeatTone(enabled) }
+    }
+
     fun setSoundGuide(enabled: Boolean) {
         viewModelScope.launch { repository.setSoundGuide(enabled) }
     }

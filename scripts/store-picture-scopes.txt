@@ -54,3 +54,4 @@
 #128 none   the word line fills its slot (it shows where it did) and the mic input changes only with a screen reader on
 #129 none   TalkBack text and a default that changes only with a screen reader on; nothing on screen changes
 #130 none   TalkBack semantics only: the picker's handle is drawn the same, in the sheet's content
+#131 none   a new Settings row below the store pictures' fold and a tone option; the tuner's screen is unchanged

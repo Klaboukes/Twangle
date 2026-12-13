@@ -135,6 +135,7 @@ fun SettingsScreen(
         onVibrationGuideChange = viewModel::setVibrationGuide,
         onSoundGuideChange = viewModel::setSoundGuide,
         onInTuneSoundLengthChange = viewModel::setInTuneSoundLength,
+        onRepeatToneChange = viewModel::setRepeatTone,
         phoneHighContrast = phoneHighContrast,
         onHighContrastChange = viewModel::setHighContrast,
         onBack = onBack,
@@ -183,6 +184,7 @@ fun SettingsContent(
     onVibrationGuideChange: (Boolean) -> Unit = {},
     onSoundGuideChange: (Boolean) -> Unit = {},
     onInTuneSoundLengthChange: (InTuneSoundLength) -> Unit = {},
+    onRepeatToneChange: (Boolean) -> Unit = {},
     phoneHighContrast: Boolean = false,
     onHighContrastChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
@@ -212,6 +214,7 @@ fun SettingsContent(
                 onVibrationGuideChange = onVibrationGuideChange,
                 onSoundGuideChange = onSoundGuideChange,
                 onInTuneSoundLengthChange = onInTuneSoundLengthChange,
+                onRepeatToneChange = onRepeatToneChange,
                 phoneHighContrast = phoneHighContrast,
                 onHighContrastChange = onHighContrastChange,
             )
@@ -359,6 +362,7 @@ private fun SettingsGroups(
     onVibrationGuideChange: (Boolean) -> Unit,
     onSoundGuideChange: (Boolean) -> Unit,
     onInTuneSoundLengthChange: (InTuneSoundLength) -> Unit,
+    onRepeatToneChange: (Boolean) -> Unit,
     phoneHighContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -471,6 +475,14 @@ private fun SettingsGroups(
                     summary = stringResource(R.string.settings_string_tick_off_summary),
                     checked = settings.stringTickOffOn(screenReaderOn),
                     onCheckedChange = onStringTickOffChange,
+                )
+                // Phase 98: a held string's tone again every few seconds, for tuning by ear with both hands on the
+                // guitar; on by itself while a screen reader is.
+                SwitchSetting(
+                    title = stringResource(R.string.settings_repeat_tone_title),
+                    summary = stringResource(R.string.settings_repeat_tone_summary),
+                    checked = settings.repeatToneOn(screenReaderOn),
+                    onCheckedChange = onRepeatToneChange,
                 )
             }
         }
