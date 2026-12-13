@@ -67,6 +67,9 @@
     <string name="settings_string_by_string_summary">Luistert naar één snaar, de laagste eerst, en gaat door naar de volgende zodra die zuiver is</string>
     <string name="settings_repeat_tone_title">Snaartoon herhalen</string>
     <string name="settings_repeat_tone_summary">Een vastgehouden snaar klinkt om de paar seconden opnieuw, tot je tikt</string>
+    <string name="settings_spoken_guide_title">Gesproken hulp</string>
+    <string name="settings_spoken_guide_summary">Zegt de meting hardop tijdens het stemmen: welke kant op, hoe ver, en wanneer het zuiver is</string>
+    <string name="settings_spoken_guide_no_engine">Hiervoor is tekst-naar-spraak nodig, en dat heeft deze telefoon niet</string>
 
     <!-- About (the last group). -->
     <string name="settings_language_title">Taal</string>

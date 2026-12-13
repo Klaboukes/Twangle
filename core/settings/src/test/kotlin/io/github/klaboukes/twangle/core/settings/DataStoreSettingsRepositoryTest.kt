@@ -1103,6 +1103,17 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `the spoken guide is saved under spoken_guide, off until the player turns it on`() = runTest {
+        val store = dataStore()
+        assertFalse(repository(store).settings.first().spokenGuide)
+        repository(store).setSpokenGuide(true)
+        assertEquals(true, store.data.first()[booleanPreferencesKey("spoken_guide")])
+        assertTrue(repository(store).settings.first().spokenGuide)
+        repository(store).setSpokenGuide(false)
+        assertFalse(repository(store).settings.first().spokenGuide)
+    }
+
+    @Test
     fun `the string tick-off is saved under string_tick_off and survives a restart`() = runTest {
         val store = dataStore()
         repository(store).setStringTickOff(true)
@@ -1515,6 +1526,7 @@ class DataStoreSettingsRepositoryTest {
             "setVibrationGuide" to { repo.setVibrationGuide(true) },
             "setRepeatTone" to { repo.setRepeatTone(true) },
             "setStringByString" to { repo.setStringByString(true) },
+            "setSpokenGuide" to { repo.setSpokenGuide(!before.spokenGuide) },
             "setSoundGuide" to { repo.setSoundGuide(!before.soundGuide) },
             "setInTuneSoundLength" to { repo.setInTuneSoundLength(InTuneSoundLength.entries.last()) },
             "setStringTickOff" to { repo.setStringTickOff(before.stringTickOff != true) },

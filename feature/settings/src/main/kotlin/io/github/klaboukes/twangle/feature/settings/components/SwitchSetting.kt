@@ -16,7 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-/** An on/off setting: title and summary on the left, a switch on the right. The whole row toggles it. */
+/**
+ * An on/off setting: title and summary on the left, a switch on the right. The whole row toggles it; not while
+ * [enabled] is false, when the switch shows greyed (the spoken guide on a phone without text-to-speech).
+ */
 @Composable
 fun SwitchSetting(
     title: String,
@@ -24,12 +27,13 @@ fun SwitchSetting(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Switch),
+            .toggleable(value = checked, enabled = enabled, onValueChange = onCheckedChange, role = Role.Switch),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -38,6 +42,6 @@ fun SwitchSetting(
             Text(text = summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // The row handles the click, so the switch itself doesn't.
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
