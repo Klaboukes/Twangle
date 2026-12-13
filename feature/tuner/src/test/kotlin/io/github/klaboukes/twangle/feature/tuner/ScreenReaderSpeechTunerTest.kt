@@ -69,8 +69,36 @@ class ScreenReaderSpeechTunerTest {
         speech.isOn = true
         settings.setStringTickOff(false)
         runCurrent()
+        assertTrue("on while going string by string, which follows TalkBack too", vm.stringTickOff.value)
+        settings.setStringByString(false)
+        runCurrent()
         assertFalse("the player's choice holds", vm.stringTickOff.value)
     }
+
+    @Test
+    fun `going string by string, the lock moves on as TalkBack says in tune, and the string ringing on is not read after`() =
+        runTest(dispatcher) {
+            // Phase 98: with TalkBack on, string by string is on until the player sets it.
+            val speech = FakeScreenReaderSpeech(on = true)
+            val recorder = FakeAudioRecorder(TestSignals.sawtooth(82.40689f, length = 48_000 * 5))
+            val vm = viewModel(recorder, speech)
+            backgroundScope.launch { vm.state.collect {} }
+            advanceTimeBy(700)
+            val inTune = vm.shows() as TunerUiState.Detected
+            assertTrue("the low E in tune, was $inTune", inTune.inTune)
+            assertEquals(0, inTune.lockedString)
+
+            // TalkBack starts saying "In tune, E 2, 1 of 6 tuned": the lock goes on to the A string at once.
+            speech.isSpeaking = true
+            advanceTimeBy(100)
+            assertEquals(1, (vm.shows() as TunerUiState.Listening).lockedString)
+            advanceTimeBy(1_500)
+            speech.isSpeaking = false
+            // After the voice and its tail the low E still rings: never read against the A string.
+            advanceTimeBy(1_500)
+            val after = vm.shows()
+            assertTrue("waits for the A string, was $after", after is TunerUiState.Listening && after.lockedString == 1)
+        }
 
     @Test
     fun `while the voice speaks the tuner keeps the mic open but shows no reading, then reads again after the tail`() =

@@ -180,6 +180,7 @@ class TunerContentTest {
         fontScale: Float? = null,
         size: DpSize? = null,
         stringTickOff: Boolean = false,
+        stringByString: Boolean = false,
         locale: String? = null,
         focusMode: Boolean = false,
         underMeter: UnderMeter = UnderMeter.DEFAULT,
@@ -229,6 +230,7 @@ class TunerContentTest {
                         onRetry = { retries++ },
                         modifier = Modifier.fillMaxSize().testTag(WINDOW),
                         stringTickOff = stringTickOff,
+                        stringByString = stringByString,
                         underMeter = shownUnderMeter.value,
                         focusMode = shownCompact.value,
                         onFullScreenChange = { fullScreenReports += it },
@@ -1579,6 +1581,38 @@ class TunerContentTest {
     }
 
     /** Without the tick-off "In tune" says no count. */
+    /**
+     * Phase 98, one string at a time: once a string is in tune and the lock went on to the next, the word names it,
+     * "Next: A2", and TalkBack says it; before the first string is in tune it asks for the locked one as always.
+     */
+    @Test
+    fun goingStringByStringTheWordSaysWhichStringIsNext() {
+        show(listening.copy(lockedString = 0), stringTickOff = true, stringByString = true)
+        compose.onNodeWithText(context.getString(R.string.tuner_hint_play_locked_string, "E2")).assertIsDisplayed()
+        shownState.value = detected(0.3f, inTune = true)
+        shownTuned.value = TunedStrings(Tunings.STANDARD, 0b1L)
+        assertSpokenSoon("In tune, E 2, 1 of 6 tuned")
+        shownState.value = listening.copy(lockedString = 1)
+        compose.onNodeWithText(context.getString(R.string.tuner_hint_next_string, "A2")).assertIsDisplayed()
+        assertSpokenSoon("Next: A 2")
+    }
+
+    /** Without string by string a locked string is asked for as always, whatever is ticked off. */
+    @Test
+    fun aLockedStringWithoutStringByStringIsNoNextString() {
+        show(listening.copy(lockedString = 2), stringTickOff = true)
+        shownTuned.value = TunedStrings(Tunings.STANDARD, 0b11L)
+        compose.onNodeWithText(context.getString(R.string.tuner_hint_play_locked_string, "D3")).assertIsDisplayed()
+    }
+
+    @Test
+    fun goingStringByStringInDutch() {
+        show(listening.copy(lockedString = 1), stringTickOff = true, stringByString = true, locale = "nl")
+        shownTuned.value = TunedStrings(Tunings.STANDARD, 0b1L)
+        compose.onNodeWithText("Volgende: A2").assertIsDisplayed()
+        assertSpokenSoon("Volgende: a 2")
+    }
+
     @Test
     fun inTuneSaysNoCountWithoutTheTickOff() {
         show(detected(-0.5f, inTune = true))

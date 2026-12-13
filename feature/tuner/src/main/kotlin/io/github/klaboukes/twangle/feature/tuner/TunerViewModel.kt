@@ -105,6 +105,10 @@ import kotlin.math.ceil
  * [tunedStrings] are the strings ticked off on their buttons (Phase 65): in tune since listening
  * started and not played clearly out of tune since, shown only with the string tick-off setting
  * on; the same [AllStringsInTune] keeps them.
+ *
+ * With [stringByString] on (Phase 98, [AppSettings.stringByStringOn]: the player's choice, else on while a screen reader
+ * is) guitar mode goes one string at a time ([StringOrder]): the lock goes to the lowest string not yet ticked off, and
+ * on to the next once it is in tune, the string just tuned set aside while it rings on ([RingingString]).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TunerViewModel(
@@ -204,18 +208,43 @@ class TunerViewModel(
      */
     private val front = ScreenFront()
 
-    /** The string tick-off's state: the player's choice, else on while a screen reader is ([AppSettings.stringTickOffOn]). */
+    /**
+     * Whether guitar mode goes string by string ([AppSettings.stringByStringOn]: the player's choice, else on while a
+     * screen reader is; Phase 98): read on the DSP thread every frame.
+     */
+    private val stringByStringOn: StateFlow<Boolean> =
+        combine(loaded, screenReaderSpeech.screenReaderOn) { settings, screenReader -> settings.stringByStringOn(screenReader) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, saved.stringByString == true)
+
+    /**
+     * Whether guitar mode goes one string at a time (Phase 98, [StringOrder]): the lock moves on by itself, and while
+     * nothing is heard the word says which string is next ("Next: A2").
+     */
+    val stringByString: StateFlow<Boolean> = stringByStringOn
+
+    /**
+     * The player let go of the lock by hand (a tap on the locked peg, "Pick strings automatically") while going string by
+     * string: the order rests until the next tap on a peg, a new tuning or a new listening session. Written on the main
+     * thread, read on the DSP thread.
+     */
+    @Volatile
+    private var lockResting = false
+
+    /**
+     * The string tick-off's state: the player's choice, else on while a screen reader is ([AppSettings.stringTickOffOn]);
+     * always on while going string by string, whose order follows the strings ticked off (Phase 98).
+     */
     private val tickOffOn = combine(loaded, screenReaderSpeech.screenReaderOn) { settings, screenReader ->
-        settings.stringTickOffOn(screenReader)
+        settings.stringTickOffOn(screenReader) || settings.stringByStringOn(screenReader)
     }.distinctUntilChanged()
 
     /**
      * Whether the pegs tick off the strings tuned, "In tune. Play." shows once all are and TalkBack's "In tune" says how
      * many are done (the string tick-off, a saved setting; 2.0, Phase 71): never set, it follows the screen reader
-     * (Phase 98, [AppSettings.stringTickOffOn]).
+     * (Phase 98, [AppSettings.stringTickOffOn]); on too while going string by string ([stringByString]).
      */
     val stringTickOff: StateFlow<Boolean> = tickOffOn
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.stringTickOff == true)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.stringTickOff == true || saved.stringByString == true)
 
     /** What goes under the meter: the word with the cents small, or the cents big in its place (a saved setting; 2.0, Phase 78). */
     val underMeter: StateFlow<UnderMeter> = loaded
@@ -397,9 +426,18 @@ class TunerViewModel(
         viewModelScope.launch {
             loaded.map { it.tuning }.distinctUntilChanged().drop(1).collect {
                 lockedString.value = null
+                lockResting = false
                 // The 12th-fret check starts again at "choose a string" (its results go with the tuning).
                 intonationChoice.value = IntonationChoice(string = null, attempt = intonationChoice.value.attempt + 1)
                 stopTone()
+            }
+        }
+        // Going string by string turned off (Settings, or TalkBack off while never set): its lock goes with it, so the
+        // tuner picks the string again. Turned on, the order locks the lowest string not yet in tune at the next frame.
+        viewModelScope.launch {
+            stringByStringOn.drop(1).collect { on ->
+                lockResting = false
+                if (!on) lockedString.value = null
             }
         }
         // An instrument without frets has no 12th-fret check: it turns off.
@@ -455,7 +493,8 @@ class TunerViewModel(
 
     /**
      * Locks guitar mode to string [index] (lowest = 0), or back to automatic if it was already
-     * locked. Kept while switching to chromatic and back.
+     * locked. Kept while switching to chromatic and back. Going string by string ([stringByString]) the order goes on
+     * from the string tapped, and back to automatic it rests until the next tap.
      *
      * While a reference tone sounds, a tap on any string only stops the tone ("tap again to stop"):
      * the lock stays as it was, so stopping the sound never changes what the tuner listens for.
@@ -469,7 +508,10 @@ class TunerViewModel(
             // In the 12th-fret check a string is tapped to check it (again).
             checkIntonationOf(index)
         } else {
-            lockedString.value = if (lockedString.value == index) null else index
+            val lock = if (lockedString.value == index) null else index
+            lockedString.value = lock
+            // String by string (Phase 98): "Pick strings automatically" rests the order; a tap on a peg goes on from it.
+            lockResting = lock == null
         }
     }
 
@@ -717,6 +759,30 @@ class TunerViewModel(
         }
     }
 
+    /**
+     * Going string by string (Phase 98): feeds [order] the state [shown] on the DSP thread and moves the lock as it says;
+     * a lock moved on from a string sets that string aside while it rings on ([ringing]). Only in guitar mode, with
+     * the setting on, and never in the 12th-fret check; the strum check pauses it ([StringOrder.pause]). Allocates nothing.
+     */
+    private fun followStringOrder(order: StringOrder, ringing: RingingString, shown: TunerUiState, allInTune: AllStringsInTune) {
+        val current = options.value ?: return
+        if (!stringByStringOn.value || current.mode != TunerMode.AUTO || current.intonationChecking) {
+            if (ringing.holding && !stringByStringOn.value) ringing.stop()
+            return
+        }
+        val locked = lockedString.value
+        val wanted = if (strumOn.value || heardNow.value != HeardStrum.None) {
+            order.pause(locked)
+        } else {
+            val tuned = if (allInTune.tuning == current.tuning) allInTune.tuned else 0L
+            order.update(shown, current.tuning, locked, tuned, lockResting)
+        }
+        if (wanted == StringOrder.KEEP) return
+        lockedString.value = if (wanted == StringOrder.NO_LOCK) null else wanted
+        val from = order.movedFrom
+        if (from != StringOrder.NO_STRING && from < current.stringHz.size) ringing.start(current.stringHz[from]) else ringing.stop()
+    }
+
     /** Publishes [allInTune]'s strings in tune as [tunedStrings], only when they changed (a few times a session). */
     private fun publishTuned(allInTune: AllStringsInTune) {
         val mask = allInTune.tuned
@@ -819,6 +885,10 @@ class TunerViewModel(
         val heardShown = HeardShown(pipeline.frameSeconds)
         // This session's strings in tune: ticked off on their buttons, and Google's rating window (Phase 50) once the set is complete.
         val allInTune = AllStringsInTune(pipeline.frameSeconds)
+        // String by string (Phase 98): the lock moves on by itself; the string just tuned is set aside while it rings on.
+        val order = StringOrder(pipeline.frameSeconds)
+        val ringing = RingingString(pipeline.frameSeconds)
+        lockResting = false
         var ratingArmed = false
         val initial = options.filterNotNull().first()
         emit(if (initial.intonationChecking) intonationInterpreter.shown(initial) else interpreter.listening(initial))
@@ -918,7 +988,14 @@ class TunerViewModel(
                 guideSetAside = 0
                 if (current.intonationChecking) {
                     elsewhere = true
+                    ringing.stop()
                     return@map intonationInterpreter.interpret(reading, current)
+                }
+                if (ringing.holding) {
+                    // The string just tuned rings on after the lock moved on: the tuner waits for the next string.
+                    if (ringing.holds(reading)) return@map interpreter.listening(current).also { lastShown = it }
+                    // Something else is heard: read afresh, nothing of the ringing string carried over.
+                    interpreter = TunerInterpreter(pipeline.frameSeconds)
                 }
                 val own = interpreter.interpret(reading, current)
                 // What the tuner heard besides one string follows the tuner's own reading; while a strum rings, the
@@ -936,6 +1013,7 @@ class TunerViewModel(
                 val precision = (options.value ?: initial).inTunePrecision
                 val completed = allInTune.update(it, InTuneDetector.exitCentsFor(precision))
                 publishTuned(allInTune)
+                followStringOrder(order, ringing, it, allInTune)
                 ratingArmed = followRatingMoment(it, completed, ratingArmed)
                 val switches = if (shown.value) guideSwitches.value else GuideSwitches.OFF
                 if (guideWaits > 0 && switches.sound) {

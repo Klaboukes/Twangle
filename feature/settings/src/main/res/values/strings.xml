@@ -113,6 +113,10 @@
     <string name="settings_string_tick_off_title">Tick off tuned strings</string>
     <!-- The line under the Tick off tuned strings switch. The quoted words are the tuner's own line once every string is in tune (tuner_hint_all_in_tune): use the same translation. -->
     <string name="settings_string_tick_off_summary">A check on each string once it\'s in tune, and “In tune. Play.” when all are</string>
+    <!-- Settings, While tuning: a switch. With it on, the tuner listens for one string at a time in guitar mode, the lowest not yet in tune first, and moves on to the next by itself once that one is in tune. Short. -->
+    <string name="settings_string_by_string_title">One string at a time</string>
+    <!-- The line under the One string at a time switch: the tuner reads every note as the string it waits for (lowest first), and once it is in tune goes on to the next string. -->
+    <string name="settings_string_by_string_summary">Listens for one string, lowest first, and goes on to the next once it\'s in tune</string>
     <!-- Settings, While tuning: a switch. A string's note, played by holding its button on the tuner (to tune by ear), plays again and again until the player stops it, so both hands stay on the instrument. Short. -->
     <string name="settings_repeat_tone_title">Repeat a string\'s note</string>
     <!-- The line under the Repeat a string's note switch: holding a string's button plays its note; with this on it plays again every few seconds until a tap on any string stops it. -->

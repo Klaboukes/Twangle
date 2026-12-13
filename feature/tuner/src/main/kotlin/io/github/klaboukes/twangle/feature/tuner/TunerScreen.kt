@@ -151,6 +151,7 @@ fun TunerScreen(
     val vibrateInTune by viewModel.vibrateInTune.collectAsStateWithLifecycle()
     val inTunePrecision by viewModel.inTunePrecision.collectAsStateWithLifecycle()
     val stringTickOff by viewModel.stringTickOff.collectAsStateWithLifecycle()
+    val stringByString by viewModel.stringByString.collectAsStateWithLifecycle()
     val underMeter by viewModel.underMeter.collectAsStateWithLifecycle()
     val soundingString by viewModel.soundingString.collectAsStateWithLifecycle()
     val tunedStrings by viewModel.tunedStrings.collectAsStateWithLifecycle()
@@ -238,6 +239,7 @@ fun TunerScreen(
                     meterGlow = glowing,
                     animationsOff = animationsOff,
                     stringTickOff = stringTickOff,
+                    stringByString = stringByString,
                     underMeter = underMeter,
                     focusMode = focusMode,
                     heard = heard,

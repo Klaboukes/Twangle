@@ -1089,6 +1089,20 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `string by string is saved under string_by_string, unset until the player sets it`() = runTest {
+        val store = dataStore()
+        val fresh = repository(store).settings.first()
+        assertEquals(null, fresh.stringByString)
+        assertFalse(fresh.stringByStringOn(screenReaderOn = false))
+        assertTrue(fresh.stringByStringOn(screenReaderOn = true))
+        repository(store).setStringByString(false)
+        assertEquals(false, store.data.first()[booleanPreferencesKey("string_by_string")])
+        assertFalse(repository(store).settings.first().stringByStringOn(screenReaderOn = true))
+        repository(store).setStringByString(true)
+        assertTrue(repository(store).settings.first().stringByStringOn(screenReaderOn = false))
+    }
+
+    @Test
     fun `the string tick-off is saved under string_tick_off and survives a restart`() = runTest {
         val store = dataStore()
         repository(store).setStringTickOff(true)
@@ -1500,6 +1514,7 @@ class DataStoreSettingsRepositoryTest {
             "setVibrateInTune" to { repo.setVibrateInTune(!before.vibrateInTune) },
             "setVibrationGuide" to { repo.setVibrationGuide(true) },
             "setRepeatTone" to { repo.setRepeatTone(true) },
+            "setStringByString" to { repo.setStringByString(true) },
             "setSoundGuide" to { repo.setSoundGuide(!before.soundGuide) },
             "setInTuneSoundLength" to { repo.setInTuneSoundLength(InTuneSoundLength.entries.last()) },
             "setStringTickOff" to { repo.setStringTickOff(before.stringTickOff != true) },

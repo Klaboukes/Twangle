@@ -152,6 +152,8 @@
     <string name="tuner_hint_play_note">Play a note</string>
     <!-- %1$s is a string's note and octave, e.g. "A2". -->
     <string name="tuner_hint_play_locked_string">Play the %1$s string</string>
+    <!-- Tuner, under the meter while nothing is heard, with Settings' One string at a time on: the string the tuner went on to by itself once the one before was in tune, the one to play next. TalkBack says it as it comes ("Next: A 2"). %1$s is the string's note and octave, e.g. "A2". Short. -->
+    <string name="tuner_hint_next_string">Next: %1$s</string>
     <!-- While a string's reference tone sounds (a long-press on the string). %1$s is its note and octave, e.g. "D3". -->
     <string name="tuner_hint_playing">Playing %1$s</string>
     <!-- Tuner, under the meter while nothing is heard, once every string has been in tune (only with the Tick off tuned strings setting on): the guitar is tuned, go and play music. Short; settings_string_tick_off_summary quotes it. -->

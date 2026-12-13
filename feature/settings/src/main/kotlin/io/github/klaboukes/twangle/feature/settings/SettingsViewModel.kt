@@ -78,6 +78,11 @@ class SettingsViewModel(
         viewModelScope.launch { repository.setRepeatTone(enabled) }
     }
 
+    /** The player's own choice: from now on going string by string no longer follows the screen reader. */
+    fun setStringByString(enabled: Boolean) {
+        viewModelScope.launch { repository.setStringByString(enabled) }
+    }
+
     fun setSoundGuide(enabled: Boolean) {
         viewModelScope.launch { repository.setSoundGuide(enabled) }
     }

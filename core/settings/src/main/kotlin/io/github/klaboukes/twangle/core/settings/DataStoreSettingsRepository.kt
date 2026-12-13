@@ -269,6 +269,10 @@ class DataStoreSettingsRepository internal constructor(
         save { it[REPEAT_TONE] = enabled }
     }
 
+    override suspend fun setStringByString(enabled: Boolean) {
+        save { it[STRING_BY_STRING] = enabled }
+    }
+
     override suspend fun setSoundGuide(enabled: Boolean) {
         save { it[SOUND_GUIDE] = enabled }
     }
@@ -454,6 +458,7 @@ class DataStoreSettingsRepository internal constructor(
             vibrateInTune = prefs[VIBRATE_IN_TUNE] ?: defaults.vibrateInTune,
             vibrationGuide = prefs[VIBRATION_GUIDE] ?: defaults.vibrationGuide,
             repeatTone = prefs[REPEAT_TONE] ?: defaults.repeatTone,
+            stringByString = prefs[STRING_BY_STRING] ?: defaults.stringByString,
             soundGuide = prefs[SOUND_GUIDE] ?: defaults.soundGuide,
             inTuneSoundLength = enumOrNull<InTuneSoundLength>(prefs[IN_TUNE_SOUND_LENGTH]) ?: defaults.inTuneSoundLength,
             stringTickOff = prefs[STRING_TICK_OFF] ?: defaults.stringTickOff,
@@ -528,6 +533,9 @@ class DataStoreSettingsRepository internal constructor(
         /** The vibration guide (Phase 85); no key while the player has never set it, so it follows the screen reader. */
         private val VIBRATION_GUIDE = booleanPreferencesKey("vibration_guide")
         private val REPEAT_TONE = booleanPreferencesKey("repeat_tone")
+
+        /** String by string (Phase 98); no key while the player has never set it, so it follows the screen reader. */
+        private val STRING_BY_STRING = booleanPreferencesKey("string_by_string")
 
         /** The sound guide (Phase 94), off when missing, and its in-tune bell's length ([InTuneSoundLength], by its name). */
         private val SOUND_GUIDE = booleanPreferencesKey("sound_guide")

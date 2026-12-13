@@ -91,7 +91,8 @@ import kotlinx.coroutines.delay
  * tuned since the tuner opened and not played clearly off since, ticked off on their pegs in the plain tuner (not
  * while a tool is on, nor in the compact layout's small row), and only with [stringTickOff] on (the string tick-off,
  * 2.0's beginner's help, off by default); once every string of the tuning shown is ticked, the word says "In tune.
- * Play." while nothing is heard, in the in-tune colour. Where [tunerTools] holds the strum check and
+ * Play." while nothing is heard, in the in-tune colour. With [stringByString] on (Phase 98, *One string at a time*) the
+ * word names the string the lock went on to while nothing is heard: "Next: A2". Where [tunerTools] holds the strum check and
  * [onStrumCheckChange] is given, its button stands above the pegs at their end ([StrumCheckButton], [strumCheck]
  * whether it is on; until its strum the word says "Strum all the open strings"). What the tuner [heard] besides one
  * string ([TunerViewModel.heardStrum]), a strum of the open strings, shows in the strum check's panel in the lens's
@@ -143,6 +144,7 @@ fun TunerContent(
     meterGlow: Boolean = (state as? TunerUiState.Detected)?.inTune == true,
     animationsOff: Boolean = false,
     stringTickOff: Boolean = false,
+    stringByString: Boolean = false,
     underMeter: UnderMeter = UnderMeter.DEFAULT,
     focusMode: Boolean = false,
     instrument: Instrument = instrumentOf(state),
@@ -264,7 +266,10 @@ fun TunerContent(
     val gauge = @Composable { TunerGauge(state, strumPanel, look, onIntonationCheckChange, onStrumCheckClose) }
     // The word under the lens (Phase 71), the tuner's one speaking item: what to do, the cents under it, or what to play.
     val word = @Composable { compact: Boolean, start: Boolean ->
-        TunerWord(state, mode, look, ticks, stringTickOff, soundingString, strumShown, strumCheck, contentState, compact = compact, start = start)
+        TunerWord(
+            state, mode, look, ticks, stringTickOff, soundingString, strumShown, strumCheck, contentState,
+            compact = compact, start = start, stringByString = stringByString,
+        )
     }
     // Under the lens the word; under a tool's panel the tool's own lines.
     val status = @Composable { compact: Boolean ->

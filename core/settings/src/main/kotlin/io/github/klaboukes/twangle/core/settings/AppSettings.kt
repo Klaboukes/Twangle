@@ -225,6 +225,13 @@ data class AppSettings(
      */
     val repeatTone: Boolean? = null,
     /**
+     * String by string (Phase 98): in guitar mode the tuner locks itself to the lowest string not yet ticked off since it
+     * opened, reads every note against it and moves on to the next once it is in tune, so a slack new string that sounds
+     * closest to another string is never read as that one. null while the player has never set it: it then follows the
+     * screen reader ([stringByStringOn]), as [vibrationGuide] does; off otherwise, the tuner picks the string as before.
+     */
+    val stringByString: Boolean? = null,
+    /**
      * What goes under the meter (2.0, Phase 78): Words by default. While none was picked, 1.1's "Show tune up/down
      * hint" (`show_tune_hint`) decides: a player who had turned it off gets [UnderMeter.CENTS].
      */
@@ -317,6 +324,9 @@ data class AppSettings(
 
     /** Whether a reference tone repeats: the player's choice ([repeatTone]), else on while a [screenReaderOn]. */
     fun repeatToneOn(screenReaderOn: Boolean): Boolean = repeatTone ?: screenReaderOn
+
+    /** Whether the tuner goes string by string: the player's choice ([stringByString]), else on while a [screenReaderOn]. */
+    fun stringByStringOn(screenReaderOn: Boolean): Boolean = stringByString ?: screenReaderOn
 
     /** Whether the high-contrast look is on: the player's choice ([highContrast]), else on while the [phoneHighContrast]. */
     fun highContrastOn(phoneHighContrast: Boolean): Boolean = highContrast ?: phoneHighContrast
