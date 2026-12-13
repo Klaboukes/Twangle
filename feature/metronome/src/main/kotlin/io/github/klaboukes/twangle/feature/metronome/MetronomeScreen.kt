@@ -95,6 +95,8 @@ import io.github.klaboukes.twangle.feature.metronome.components.MeterChoice
 import io.github.klaboukes.twangle.feature.metronome.components.SoundChoice
 import io.github.klaboukes.twangle.feature.metronome.components.SubdivisionChoice
 import io.github.klaboukes.twangle.feature.metronome.components.TempoHeading
+import io.github.klaboukes.twangle.feature.metronome.components.TempoPress
+import io.github.klaboukes.twangle.feature.metronome.components.rememberSaidTempo
 import io.github.klaboukes.twangle.feature.metronome.components.TempoRuler
 import io.github.klaboukes.twangle.feature.metronome.components.TrainerRow
 import io.github.klaboukes.twangle.feature.metronome.components.TrainerSettings
@@ -346,7 +348,8 @@ class BeatClock {
  *
  * [listen] says where Listen stands (its button is Stop while it listens, [onListen] again); a found
  * tempo shows in a balloon pointing at the Listen button ([onUse], [onNotNow]; Back is Not now), and the
- * tempo glides to it when used. Only the beat lights and the ruler's cursor move on the beat, and only
+ * tempo glides to it when used. TalkBack hears the tempo once − and + or Tap the beat stop ("92 beats per minute", a
+ * polite live region on the figures, Phase 99; [SaidTempo]); the ruler's slider says its own changes. Only the beat lights and the ruler's cursor move on the beat, and only
  * while playing or listening.
  *
  * On a large upright window (a tablet held upright, Phase 52) the column is laid out as on a phone and
@@ -402,6 +405,16 @@ fun MetronomeContent(
         }
     }
     val motion = rememberTempoMotion(bpm, listen)
+    // The tempo said once − and + or Tap the beat stop (Phase 99), from the figures between − and +.
+    val said = rememberSaidTempo(bpm)
+    val step: (Int) -> Unit = { delta ->
+        said.pressed(TempoPress.STEP)
+        onStep(delta)
+    }
+    val tap: (Long) -> Unit = { at ->
+        said.pressed(TempoPress.TAP)
+        onTap(at)
+    }
     val animationsOff = rememberAnimationsOff()
     val use: (TempoPick) -> Unit = { pick ->
         motion.glideNext = true
@@ -462,7 +475,7 @@ fun MetronomeContent(
                 )
             }
             val heading: @Composable (Dp) -> Unit = { room ->
-                TempoHeading(bpm = motion.shownBpm, onStep = onStep, room = room, glow = motion::foundGlow)
+                TempoHeading(bpm = motion.shownBpm, onStep = step, room = room, glow = motion::foundGlow, said = said)
             }
             val ruler: @Composable () -> Unit = {
                 TempoRuler(
@@ -519,7 +532,7 @@ fun MetronomeContent(
             }
             val buttons: @Composable () -> Unit = {
                 BigButtons(
-                    onTap = onTap,
+                    onTap = tap,
                     playing = playing || (listening && listen.wasPlaying),
                     onToggle = onToggle,
                     startResting = listening,
@@ -726,6 +739,9 @@ object MetronomeTestTags {
     const val SLOWER = "metronome_slower"
     const val FASTER = "metronome_faster"
     const val TAP = "metronome_tap"
+
+    /** The figures between − and +, as TalkBack hears them: the tempo the presses settled on (Phase 99). */
+    const val TEMPO_SAID = "metronome_tempo_said"
     const val START = "metronome_start"
 
     /** The options button in the top end corner, and its panel. */

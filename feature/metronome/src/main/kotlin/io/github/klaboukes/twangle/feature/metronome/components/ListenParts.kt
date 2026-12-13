@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -340,7 +341,9 @@ internal const val LINE_FADE_MILLIS = 160
  * beat bars ([anchor], in this layer's coordinates; until 2026-11-04 the options button, where Listen was), in the accent with on-accent text, no outline, a
  * soft lift (as 1.1's first-start tour drew its balloon). Inside: the navigation bar's mark and "Heard", the
  * tempo big in the number face with "BPM" and its marking, ½× 1× 2× (only those within 30–250), then
- * Not now and Use. It fades in and out; nothing changes until Use.
+ * Not now and Use. It fades in and out; nothing changes until Use. TalkBack hears it open with its title, "Heard: 96
+ * beats per minute" (Phase 99; "Heard" alone until then, the tempo never said), and the tempo is a polite live region
+ * that says a picked ½× or 2× the same way.
  */
 @Composable
 fun ListenBalloon(
@@ -417,14 +420,19 @@ private fun Balloon(listen: ListenUi, pointer: BalloonPointer, onUse: (TempoPick
     val shadow = remember { BalloonShadow() }
     val density = LocalDensity.current
     var pick by rememberSaveable(listen.found, listen.half, listen.double) { mutableStateOf(TempoPick.AS_HEARD) }
+    // Once ½×, 1× or 2× was picked, the tempo says itself again on each change.
+    var picked by rememberSaveable(listen.found, listen.half, listen.double) { mutableStateOf(false) }
     val tempo = listen.tempoFor(pick).takeIf { it > 0 } ?: listen.found
+    // Said as the balloon opens, as its title (Phase 99): "Heard: 96 beats per minute".
+    val opening = pluralStringResource(R.plurals.metronome_heard_spoken, listen.found, listen.found)
+    val spokenTempo = pluralStringResource(R.plurals.metronome_heard_spoken, tempo, tempo)
     val muted = onFill.copy(alpha = MUTED_ON_ACCENT)
     val numbers = NumberFont
     val body = MaterialTheme.typography.bodyLarge
     Column(
         Modifier
             .testTag(MetronomeTestTags.BALLOON)
-            .semantics { paneTitle = title }
+            .semantics { paneTitle = opening }
             .drawBehind { drawBalloon(shape, pointer, fill, shadowAlpha, shadow, with(density) { POINTER_WIDTH.toPx() }, with(density) { POINTER_HEIGHT.toPx() }) }
             .widthIn(max = BALLOON_MAX_WIDTH)
             .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp),
@@ -444,7 +452,12 @@ private fun Balloon(listen: ListenUi, pointer: BalloonPointer, onUse: (TempoPick
             Modifier
                 .padding(top = 2.dp)
                 .testTag(MetronomeTestTags.BALLOON_BPM)
-                .semantics(mergeDescendants = true) {},
+                // "Heard: 96 beats per minute", a polite live region once a pick changes it; its texts are only for
+                // the eye ("BPM" would be spelled out).
+                .semantics(mergeDescendants = true) {
+                    contentDescription = spokenTempo
+                    if (picked) liveRegion = LiveRegionMode.Polite
+                },
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
@@ -452,19 +465,19 @@ private fun Balloon(listen: ListenUi, pointer: BalloonPointer, onUse: (TempoPick
                 digits,
                 style = TextStyle(fontFamily = numbers, fontSize = numberSize, lineHeight = numberSize * 1.05f, fontFeatureSettings = "$LINING_FIGURES, tnum"),
                 color = onFill,
-                modifier = Modifier.alignByBaseline(),
+                modifier = Modifier.alignByBaseline().semantics { hideFromAccessibility() },
             )
             Text(
                 stringResource(R.string.metronome_bpm),
                 style = TextStyle(fontFamily = numbers, fontSize = 13.sp, letterSpacing = (13 * 0.12).sp, fontFeatureSettings = LINING_FIGURES),
                 color = muted,
-                modifier = Modifier.alignByBaseline(),
+                modifier = Modifier.alignByBaseline().semantics { hideFromAccessibility() },
             )
             Text(
                 marking,
                 style = body.copy(fontSize = 14.sp, fontStyle = FontStyle.Italic),
                 color = muted,
-                modifier = Modifier.alignByBaseline(),
+                modifier = Modifier.alignByBaseline().semantics { hideFromAccessibility() },
             )
         }
         val picks = TempoPick.entries.filter { listen.tempoFor(it) > 0 }
@@ -477,7 +490,16 @@ private fun Balloon(listen: ListenUi, pointer: BalloonPointer, onUse: (TempoPick
                     .semantics { contentDescription = speed },
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                for (option in picks) PickChip(option, picked = option == pick, onPick = { pick = option })
+                for (option in picks) {
+                    PickChip(
+                        option,
+                        picked = option == pick,
+                        onPick = {
+                            pick = option
+                            picked = true
+                        },
+                    )
+                }
             }
         }
         BalloonButtons(onNotNow = onNotNow, onUse = { onUse(pick) }, modifier = Modifier.padding(top = 8.dp))

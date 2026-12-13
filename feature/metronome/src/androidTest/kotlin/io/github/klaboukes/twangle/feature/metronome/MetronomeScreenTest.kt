@@ -128,6 +128,7 @@ class MetronomeScreenTest {
 
     private val ruler get() = compose.onNodeWithTag(MetronomeTestTags.RULER)
     private val figures get() = compose.onNodeWithTag(MetronomeTestTags.BPM, useUnmergedTree = true)
+    private val tempoSaid get() = compose.onNodeWithTag(MetronomeTestTags.TEMPO_SAID)
     private val optionsButton get() = compose.onNodeWithTag(MetronomeTestTags.OPTIONS)
     private val panel get() = compose.onNodeWithTag(MetronomeTestTags.OPTIONS_PANEL)
     private val trainerPanel get() = compose.onNodeWithTag(MetronomeTestTags.TRAINER_PANEL)
@@ -273,21 +274,60 @@ class MetronomeScreenTest {
     }
 
     @Test
-    fun talkBackHearsTheRulerAsASliderThatStepsOneBpm() {
+    fun talkBackHearsTheRulerAsASliderThatStepsFiveBpm() {
         show()
         ruler.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Tempo")))
         ruler.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "96 beats per minute, Andante"))
         val range = ruler.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)!!
         assertEquals(96f, range.current)
         assertEquals(30f..250f, range.range)
-        assertEquals("one step per BPM", 219, range.steps)
+        assertEquals("a step per 5 BPM (Phase 99)", 43, range.steps)
+        // A swipe asks for a step of the range more (96 + 5) and goes to the next multiple of 5.
+        ruler.performSemanticsAction(SemanticsActions.SetProgress) { it(101f) }
+        compose.waitForIdle()
+        ruler.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "100 beats per minute, Andante"))
+        assertEquals(100, settings.current.metronomeBpm)
         ruler.performSemanticsAction(SemanticsActions.SetProgress) { it(121f) }
         compose.waitForIdle()
         ruler.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "121 beats per minute, Allegro"))
         assertEquals(121, settings.current.metronomeBpm)
-        // The figures and their words are the ruler's to say.
+        // The figures' words are the ruler's to say; the figures say the tempo, unannounced, as the slider says its own.
         figures.assert(hasText("121"))
         compose.onNodeWithText("121").assertDoesNotExist()
+        tempoSaid.assertContentDescriptionEquals("121 beats per minute").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        // A swipe down from 121 goes to 120, the next down to 115.
+        ruler.performSemanticsAction(SemanticsActions.SetProgress) { it(116f) }
+        compose.waitForIdle()
+        assertEquals(120, settings.current.metronomeBpm)
+        ruler.performSemanticsAction(SemanticsActions.SetProgress) { it(115f) }
+        compose.waitForIdle()
+        assertEquals(115, settings.current.metronomeBpm)
+    }
+
+    @Test
+    fun talkBackHearsTheTempoOnceThePressesStop() {
+        show()
+        tempoSaid.assertContentDescriptionEquals("96 beats per minute").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        val slower = compose.onNodeWithTag(MetronomeTestTags.SLOWER)
+        compose.mainClock.autoAdvance = false
+        try {
+            repeat(4) {
+                slower.performClick()
+                compose.mainClock.advanceTimeBy(300)
+            }
+            figures.assert(hasText("92"))
+            // Nothing said while the presses go on: one tempo for the four, never a count running past.
+            tempoSaid.assertContentDescriptionEquals("96 beats per minute").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+            compose.mainClock.advanceTimeBy(1_200)
+            tempoSaid.assertContentDescriptionEquals("92 beats per minute")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+        // A tempo set another way is stated without a word: the ruler's slider says its own change.
+        ruler.performSemanticsAction(SemanticsActions.SetProgress) { it(97f) }
+        compose.waitForIdle()
+        tempoSaid.assertContentDescriptionEquals("95 beats per minute").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
     }
 
     @Test
@@ -574,6 +614,10 @@ class MetronomeScreenTest {
         compose.waitForIdle()
         val bpm = settings.current.metronomeBpm
         assertTrue("about 120 BPM, was $bpm", bpm in 100..125)
+        // Said once the taps stop (Phase 99): a beat and a half at the tapped tempo, at least a second.
+        compose.mainClock.advanceTimeBy(1_100)
+        tempoSaid.assertContentDescriptionEquals("$bpm beats per minute")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
     @Test
@@ -735,9 +779,21 @@ class MetronomeScreenTest {
         figures.assert(hasText("80"))
         openTrainer()
         val startFaster = compose.onNodeWithContentDescription("Higher start tempo")
-        startFaster.performClick()
-        compose.waitForIdle()
-        compose.onNodeWithTag(MetronomeTestTags.TRAINER_START, useUnmergedTree = true).assert(hasText("85"))
+        val startSaid = compose.onNodeWithTag(MetronomeTestTags.TRAINER_START + "_said")
+        startSaid.assertContentDescriptionEquals("Start tempo, 80 BPM").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        compose.mainClock.autoAdvance = false
+        try {
+            startFaster.performClick()
+            compose.mainClock.advanceTimeBy(100)
+            compose.onNodeWithTag(MetronomeTestTags.TRAINER_START, useUnmergedTree = true).assert(hasText("85"))
+            startSaid.assertContentDescriptionEquals("Start tempo, 80 BPM")
+            // Said once the presses stop (Phase 99).
+            compose.mainClock.advanceTimeBy(1_100)
+            startSaid.assertContentDescriptionEquals("Start tempo, 85 BPM")
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
         startFaster.assertIsNotEnabled()
         compose.onNodeWithContentDescription("Lower goal").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Higher goal").assertIsEnabled().performClick()
@@ -956,13 +1012,17 @@ class MetronomeScreenTest {
                 }
             }
         }
-        val balloon = compose.onNodeWithTag(MetronomeTestTags.BALLOON).assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Heard"))
+        // Said as it opens, by its title (Phase 99).
+        val balloon = compose.onNodeWithTag(MetronomeTestTags.BALLOON).assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Heard: 84 beats per minute"))
         // Over the Listen button under the beat bars, pointing at it, its end over the button.
         val shownBalloon = balloon.getBoundsInRoot()
         val button = listenButton.getBoundsInRoot()
         assertTrue("the balloon $shownBalloon over the Listen button $button", shownBalloon.bottom <= button.top && button.top - shownBalloon.bottom <= 16.dp)
         assertTrue("the balloon $shownBalloon reaching over the button $button", shownBalloon.left <= button.left && shownBalloon.right >= button.right - 1.dp)
-        compose.onNodeWithTag(MetronomeTestTags.BALLOON_BPM).assert(hasText("84", substring = true)).assert(hasText("Andante", substring = true))
+        val balloonTempo = compose.onNodeWithTag(MetronomeTestTags.BALLOON_BPM)
+        balloonTempo.assertContentDescriptionEquals("Heard: 84 beats per minute").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        compose.onNodeWithText("84", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Andante", useUnmergedTree = true).assertIsDisplayed()
         figures.assert(hasText("96"))
         val asHeard = compose.onNodeWithTag(MetronomeTestTags.pick(TempoPick.AS_HEARD))
         asHeard.assertContentDescriptionEquals("As heard").assertIsSelected()
@@ -972,7 +1032,11 @@ class MetronomeScreenTest {
         double.assertContentDescriptionEquals("Double").performClick()
         compose.waitForIdle()
         double.assertIsSelected()
-        compose.onNodeWithTag(MetronomeTestTags.BALLOON_BPM).assert(hasText("168", substring = true)).assert(hasText("Presto", substring = true))
+        // A pick says the new tempo.
+        balloonTempo.assertContentDescriptionEquals("Heard: 168 beats per minute")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.onNodeWithText("168", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Presto", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag(MetronomeTestTags.NOT_NOW).assert(hasText("Not now")).performClick()
         assertEquals(1, notNow)
         compose.onNodeWithTag(MetronomeTestTags.USE).assert(hasText("Use")).performClick()
