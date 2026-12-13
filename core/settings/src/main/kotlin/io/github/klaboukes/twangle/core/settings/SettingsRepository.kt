@@ -113,6 +113,9 @@ interface SettingsRepository {
     /** The player's own choice for repeating reference tones ([AppSettings.repeatTone]): from then on it no longer follows the screen reader. */
     suspend fun setRepeatTone(enabled: Boolean)
 
+    /** The player's own choice for going string by string ([AppSettings.stringByString]): from then on it no longer follows the screen reader. */
+    suspend fun setStringByString(enabled: Boolean)
+
     /** The sound guide on or off ([AppSettings.soundGuide]). */
     suspend fun setSoundGuide(enabled: Boolean)
 

@@ -101,6 +101,7 @@ class SettingsContentTest {
     private val leftHandedChanges = mutableListOf<Boolean>()
     private val guideChanges = mutableListOf<Boolean>()
     private val repeatChanges = mutableListOf<Boolean>()
+    private val stringByStringChanges = mutableListOf<Boolean>()
     private val soundGuideChanges = mutableListOf<Boolean>()
     private val inTuneSoundChanges = mutableListOf<InTuneSoundLength>()
     private val highContrastChanges = mutableListOf<Boolean>()
@@ -173,6 +174,7 @@ class SettingsContentTest {
                         screenReaderOn = screenReaderOn,
                         onVibrationGuideChange = { guideChanges += it },
                         onRepeatToneChange = { repeatChanges += it },
+                        onStringByStringChange = { stringByStringChanges += it },
                         onSoundGuideChange = { soundGuideChanges += it },
                         onInTuneSoundLengthChange = { inTuneSoundChanges += it },
                         phoneHighContrast = phoneHighContrast,
@@ -536,6 +538,28 @@ class SettingsContentTest {
         compose.onNodeWithText(context.getString(R.string.settings_repeat_tone_summary)).assertIsDisplayed()
         repeat.performClick()
         assertEquals("turned off with TalkBack on", listOf(false), repeatChanges)
+    }
+
+    /**
+     * One string at a time (Phase 98) in While tuning: a switch TalkBack hears with its name; never set, on while a
+     * screen reader is and off otherwise; a tap saves the player's own choice. Its Dutch words.
+     */
+    @Test
+    fun theStringByStringSwitchFollowsTalkBackUntilSet() {
+        val title = context.getString(R.string.settings_string_by_string_title)
+        show(AppSettings(), screenReaderOn = true)
+        val switch = compose.onNode(hasText(title) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+        switch.performScrollTo().assertIsOn().assertHasClickAction()
+        compose.onNodeWithText(context.getString(R.string.settings_string_by_string_summary)).assertIsDisplayed()
+        switch.performClick()
+        assertEquals("turned off with TalkBack on", listOf(false), stringByStringChanges)
+    }
+
+    @Test
+    fun dutchStringByStringSwitchIsOffWithoutTalkBack() {
+        show(AppSettings(), locale = "nl")
+        compose.onNodeWithText("Eén snaar tegelijk").performScrollTo().assertIsOff()
+        compose.onNodeWithText("Luistert naar één snaar, de laagste eerst, en gaat door naar de volgende zodra die zuiver is").assertIsDisplayed()
     }
 
     @Test

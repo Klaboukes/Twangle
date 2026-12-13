@@ -137,6 +137,8 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
 
     override suspend fun setRepeatTone(enabled: Boolean) = write { it.copy(repeatTone = enabled) }
 
+    override suspend fun setStringByString(enabled: Boolean) = write { it.copy(stringByString = enabled) }
+
     override suspend fun setSoundGuide(enabled: Boolean) = write { it.copy(soundGuide = enabled) }
 
     override suspend fun setInTuneSoundLength(length: InTuneSoundLength) = write { it.copy(inTuneSoundLength = length) }

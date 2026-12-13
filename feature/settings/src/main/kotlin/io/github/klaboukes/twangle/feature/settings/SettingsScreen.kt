@@ -136,6 +136,7 @@ fun SettingsScreen(
         onSoundGuideChange = viewModel::setSoundGuide,
         onInTuneSoundLengthChange = viewModel::setInTuneSoundLength,
         onRepeatToneChange = viewModel::setRepeatTone,
+        onStringByStringChange = viewModel::setStringByString,
         phoneHighContrast = phoneHighContrast,
         onHighContrastChange = viewModel::setHighContrast,
         onBack = onBack,
@@ -185,6 +186,7 @@ fun SettingsContent(
     onSoundGuideChange: (Boolean) -> Unit = {},
     onInTuneSoundLengthChange: (InTuneSoundLength) -> Unit = {},
     onRepeatToneChange: (Boolean) -> Unit = {},
+    onStringByStringChange: (Boolean) -> Unit = {},
     phoneHighContrast: Boolean = false,
     onHighContrastChange: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
@@ -215,6 +217,7 @@ fun SettingsContent(
                 onSoundGuideChange = onSoundGuideChange,
                 onInTuneSoundLengthChange = onInTuneSoundLengthChange,
                 onRepeatToneChange = onRepeatToneChange,
+                onStringByStringChange = onStringByStringChange,
                 phoneHighContrast = phoneHighContrast,
                 onHighContrastChange = onHighContrastChange,
             )
@@ -363,6 +366,7 @@ private fun SettingsGroups(
     onSoundGuideChange: (Boolean) -> Unit,
     onInTuneSoundLengthChange: (InTuneSoundLength) -> Unit,
     onRepeatToneChange: (Boolean) -> Unit,
+    onStringByStringChange: (Boolean) -> Unit,
     phoneHighContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -475,6 +479,14 @@ private fun SettingsGroups(
                     summary = stringResource(R.string.settings_string_tick_off_summary),
                     checked = settings.stringTickOffOn(screenReaderOn),
                     onCheckedChange = onStringTickOffChange,
+                )
+                // Phase 98: the tuner locks itself to the lowest string not yet ticked off and moves on once it is in
+                // tune, so a slack string is never read as its neighbour; on by itself while a screen reader is.
+                SwitchSetting(
+                    title = stringResource(R.string.settings_string_by_string_title),
+                    summary = stringResource(R.string.settings_string_by_string_summary),
+                    checked = settings.stringByStringOn(screenReaderOn),
+                    onCheckedChange = onStringByStringChange,
                 )
                 // Phase 98: a held string's tone again every few seconds, for tuning by ear with both hands on the
                 // guitar; on by itself while a screen reader is.
