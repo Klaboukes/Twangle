@@ -12,6 +12,8 @@
     <string name="ear_exercise_spoken">Exercise: %1$s</string>
     <!-- TalkBack: the round play button that sounds the question again. -->
     <string name="ear_replay">Hear it again</string>
+    <!-- With a screen reader (TalkBack) on, under the play button: asks the next question once this one is answered. With TalkBack the next question never comes by itself, so the player hears the answer first. -->
+    <string name="ear_next">Next question</string>
     <!-- Play it back: in the place of the note heard, while none is heard: the note just heard is to be played on the instrument. Large, on up to two lines. -->
     <string name="ear_play_prompt">Play it on your instrument</string>
     <!-- TalkBack: the note the microphone hears as the player plays, %1$s its name ("F sharp 3"). -->

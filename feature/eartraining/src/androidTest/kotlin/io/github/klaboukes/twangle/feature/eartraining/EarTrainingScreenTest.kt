@@ -83,7 +83,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
  * "Microphone is off" with its button; Intervals' question and its answer buttons of one size, right
  * and wrong shown gently with nothing moving; the "What is asked" ⋯ at the top row's end and the floating panel it
  * opens under it with Play it back's and Intervals' choices, open across a turned phone; Chord type's question and its buttons (three in a column, all twenty scrolling
- * in their own box), right and wrong, its chips, and the no-shape line; and the whole screen fitting, upright and on its side, at 2× text in Dutch
+ * in their own box), right and wrong, its chips, and the no-shape line; with a screen reader on, the Next button under the ▶ (Phase 99); and the whole screen fitting, upright and on its side, at 2× text in Dutch
  * (every language with `--languages`).
  */
 @RunWith(AndroidJUnit4::class)
@@ -114,6 +114,7 @@ class EarTrainingScreenTest {
     private val typePicks = mutableListOf<ChordQuality>()
     private val typeToggles = mutableListOf<ChordQuality>()
     private var replays = 0
+    private var nexts = 0
     private var micAsks = 0
     private var settingsOpened = 0
 
@@ -131,6 +132,7 @@ class EarTrainingScreenTest {
                             shownState.value = shownState.value.copy(exercise = it)
                         },
                         onReplay = { replays++ },
+                        onNext = { nexts++ },
                         onNoteChoice = {
                             choices += it
                             shownState.value = shownState.value.copy(noteChoice = it)
@@ -607,6 +609,72 @@ class EarTrainingScreenTest {
         assertEquals(before.drop(1).map { it.top }, tags.drop(1).map { node(it).getBoundsInRoot().top })
     }
 
+    /**
+     * With a screen reader on (Phase 99) the next question waits for the player: "Next question" under the ▶, a button
+     * TalkBack names, not enabled until the question is answered and then passed on; it stays put, so nothing moves.
+     * Without a screen reader there is none. A new question's prompt isn't said over its sound, only the verdict.
+     */
+    @Test
+    fun withAScreenReaderTheNextQuestionWaitsForTheNextButton() {
+        shownState.value = INTERVALS_ASKED
+        show()
+        assertTrue("no Next without a screen reader", !exists(EarTrainingTestTags.NEXT))
+        val replay = node(EarTrainingTestTags.REPLAY).getBoundsInRoot()
+        node(EarTrainingTestTags.INTERVAL_LINE).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+
+        shownState.value = INTERVALS_ASKED.copy(screenReaderOn = true)
+        compose.waitForIdle()
+        assertEquals("the ▶ stays where it was", replay, node(EarTrainingTestTags.REPLAY).getBoundsInRoot())
+        val next = node(EarTrainingTestTags.NEXT)
+            .assert(hasText("Next question"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        val place = next.getBoundsInRoot()
+        assertTrue("under the ▶", place.top >= replay.bottom)
+        // Its 48 dp touch area round the 40 dp pill is the shared text button's (PressEffectTest).
+        val tags = listOf(EarTrainingTestTags.REPLAY, EarTrainingTestTags.NEXT, EarTrainingTestTags.INTERVAL_LINE) + Interval.DEFAULT.map(EarTrainingTestTags::answer)
+        val before = tags.map { node(it).getBoundsInRoot() }
+        next.performClick()
+        compose.waitForIdle()
+        assertEquals("nothing before an answer", 0, nexts)
+
+        // Answered: the verdict is said, and Next asks the next question when the player is ready.
+        shownState.value = INTERVALS_ASKED.copy(screenReaderOn = true, answered = true, picked = Interval.PERFECT_FOURTH, waitingForNext = true, tally = Tally(right = 0, asked = 1))
+        compose.waitForIdle()
+        node(EarTrainingTestTags.INTERVAL_LINE).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        node(EarTrainingTestTags.NEXT).assertIsEnabled().performClick()
+        compose.waitForIdle()
+        assertEquals(1, nexts)
+        assertEquals("nothing moves", before, tags.map { node(it).getBoundsInRoot() })
+
+        // The next question: Next waits again in its place, the prompt not said over the question's sound.
+        shownState.value = INTERVALS_ASKED.copy(screenReaderOn = true, interval = IntervalQuestion(Interval.OCTAVE, IntervalDirection.UP, Note.of(PitchClass.E, 2)))
+        compose.waitForIdle()
+        node(EarTrainingTestTags.NEXT).assertIsNotEnabled()
+        node(EarTrainingTestTags.INTERVAL_LINE).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        assertEquals("nothing moves", before, tags.map { node(it).getBoundsInRoot() })
+
+        // The screen reader turned off while Next waits: it stays until used.
+        shownState.value = INTERVALS_ASKED.copy(answered = true, picked = Interval.PERFECT_FIFTH, waitingForNext = true)
+        compose.waitForIdle()
+        node(EarTrainingTestTags.NEXT).assertIsEnabled()
+
+        // Play it back and Chord type have it in the same place under the ▶.
+        shownState.value = EarTrainingState(notes = FOUR_NOTES, notesInRow = 4, screenReaderOn = true)
+        compose.waitForIdle()
+        assertEquals(before[1], node(EarTrainingTestTags.NEXT).getBoundsInRoot())
+        // A new question's "Note 1 of 4" comes as its notes sound: not said; "Note 2 of 4" is.
+        node(EarTrainingTestTags.HEARD_LINE).assert(hasText("Note 1 of 4")).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        shownState.value = shownState.value.copy(found = 1)
+        compose.waitForIdle()
+        node(EarTrainingTestTags.HEARD_LINE).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        shownState.value = CHORD_ASKED.copy(screenReaderOn = true)
+        compose.waitForIdle()
+        assertEquals(before[1], node(EarTrainingTestTags.NEXT).getBoundsInRoot())
+        node(EarTrainingTestTags.CHORD_LINE).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+    }
+
     @Test
     fun whatIsAskedPicksTheIntervalsAndHowTheyArePlayed() {
         shownState.value = INTERVALS_ASKED
@@ -858,12 +926,14 @@ class EarTrainingScreenTest {
                 shownState.value = state
                 compose.waitForIdle()
                 assertWhollyShown(node(EarTrainingTestTags.HEARD_LINE), "nl $size $name at 2x")
+                if (state.screenReaderOn) assertWhollyShown(node(EarTrainingTestTags.NEXT), "nl $size $name Next at 2x")
                 compose.assertEveryTextWhollyShown("nl $size $name at 2x:")
             }
             for ((name, state) in intervalsStates()) {
                 shownState.value = state
                 compose.waitForIdle()
                 for (interval in Interval.entries) assertWhollyShown(node(EarTrainingTestTags.answer(interval)), "nl $size $name $interval at 2x")
+                if (state.screenReaderOn) assertWhollyShown(node(EarTrainingTestTags.NEXT), "nl $size $name Next at 2x")
                 compose.assertEveryTextWhollyShown("nl $size $name at 2x:")
             }
             node(EarTrainingTestTags.CHOICES).performScrollTo().performClick()
@@ -918,12 +988,14 @@ class EarTrainingScreenTest {
             "which kind" to ALL_CHORDS_ASKED,
             "right" to ALL_CHORDS_ASKED.copy(answered = true, pickedType = ChordQuality.AUGMENTED),
             "not that one" to ALL_CHORDS_ASKED.copy(answered = true, pickedType = ChordQuality.SEVENTH_SHARP_NINE),
+            "not that one, Next" to ALL_CHORDS_ASKED.copy(answered = true, pickedType = ChordQuality.SEVENTH_SHARP_NINE, screenReaderOn = true, waitingForNext = true),
         )
         for ((name, state) in states) {
             shownState.value = state.copy(tally = tally)
             compose.waitForIdle()
             // The buttons' boxes once; their texts in every state.
             if (!state.answered) for (type in state.chordTypes) assertWhollyShown(node(EarTrainingTestTags.chordAnswer(type)), "$language $size $name $type at 2x")
+            if (state.screenReaderOn) assertWhollyShown(node(EarTrainingTestTags.NEXT), "$language $size $name Next at 2x")
             compose.assertEveryTextWhollyShown("$language $size chord type $name at 2x:")
         }
         shownState.value = EarTrainingState(exercise = Exercise.CHORD_TYPE, chordsUnavailable = ChordsUnavailable.NO_SHAPE, tally = tally)
@@ -965,6 +1037,7 @@ class EarTrainingScreenTest {
             "which interval" to base,
             "right" to base.copy(answered = true, picked = Interval.PERFECT_FIFTH),
             "not that one" to base.copy(answered = true, picked = Interval.MAJOR_SEVENTH),
+            "not that one, Next" to base.copy(answered = true, picked = Interval.MAJOR_SEVENTH, screenReaderOn = true, waitingForNext = true),
         )
     }
 
@@ -977,6 +1050,7 @@ class EarTrainingScreenTest {
             "right" to base.copy(found = 4, answered = true),
             "hold it" to base.copy(notes = NoteQuestion(listOf(Note.of(PitchClass.G, 3))), notesInRow = 1),
             "microphone stopped" to base.copy(found = 1, micStopped = true),
+            "right, Next" to base.copy(found = 4, answered = true, screenReaderOn = true, waitingForNext = true),
         )
     }
 
@@ -1008,6 +1082,7 @@ class EarTrainingScreenTest {
                     shownState.value = state
                     compose.waitForIdle()
                     for (interval in Interval.entries) assertWhollyShown(node(EarTrainingTestTags.answer(interval)), "$language $size $name $interval at 2x")
+                    if (state.screenReaderOn) assertWhollyShown(node(EarTrainingTestTags.NEXT), "$language $size $name Next at 2x")
                     compose.assertEveryTextWhollyShown("$language $size $name at 2x:")
                 }
                 node(EarTrainingTestTags.CHOICES).performScrollTo().performClick()

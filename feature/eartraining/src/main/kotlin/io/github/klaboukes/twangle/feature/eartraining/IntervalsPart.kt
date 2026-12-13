@@ -92,7 +92,8 @@ internal fun IntervalsPart(state: EarTrainingState, question: IntervalQuestion, 
         // The whole width, so the line's box stays put whatever it says.
         modifier = Modifier.fillMaxWidth().testTag(EarTrainingTestTags.INTERVAL_LINE).semantics {
             contentDescription = spoken
-            liveRegion = LiveRegionMode.Polite
+            // Only the verdict is said as it comes: a new question's prompt comes as it sounds, and isn't said over it (Phase 99).
+            if (state.answered) liveRegion = LiveRegionMode.Polite
         },
     )
     Spacer(Modifier.height(16.dp))
