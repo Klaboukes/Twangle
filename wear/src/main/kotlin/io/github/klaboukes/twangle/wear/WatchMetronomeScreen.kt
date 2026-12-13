@@ -263,8 +263,10 @@ fun WatchMetronome(
                     contentDescription = tempoName
                     stateDescription = spokenTempo
                     if (said.live) liveRegion = LiveRegionMode.Polite
+                    // Held with the words while turns go on: a value moving under them had TalkBack say the held
+                    // tempo again at the first click (the watch, 2026-12-14).
                     progressBarRangeInfo = ProgressBarRangeInfo(
-                        state.bpm.toFloat(),
+                        saidBpm.toFloat(),
                         ClickTrack.MIN_BPM.toFloat()..ClickTrack.MAX_BPM.toFloat(),
                         steps = TempoSlider.STEPS,
                     )
