@@ -1618,7 +1618,8 @@ class TunerContentTest {
     /** Without the tick-off "In tune" says no count. */
     /**
      * Phase 98, one string at a time: once a string is in tune and the lock went on to the next, the word names it,
-     * "Next: A2", and TalkBack says it; before the first string is in tune it asks for the locked one as always.
+     * "Next: A2", and TalkBack says it; before the first string is in tune it asks for the locked one as always. The
+     * spoken guide says the same words (2026-12-13, the switches together), the count and "Next" included.
      */
     @Test
     fun goingStringByStringTheWordSaysWhichStringIsNext() {
@@ -1630,6 +1631,9 @@ class TunerContentTest {
         shownState.value = listening.copy(lockedString = 1)
         compose.onNodeWithText(context.getString(R.string.tuner_hint_next_string, "A2")).assertIsDisplayed()
         assertSpokenSoon("Next: A 2")
+        compose.runOnIdle {
+            assertTrue("the spoken guide's words: $voiced", voiced.containsAll(listOf("In tune, E 2, 1 of 6 tuned", "Next: A 2")))
+        }
     }
 
     /** Without string by string a locked string is asked for as always, whatever is ticked off. */
