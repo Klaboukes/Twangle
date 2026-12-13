@@ -822,8 +822,12 @@ class EarTrainingViewModelTest {
 
     // ---- Intervals ----
 
-    private fun TestScope.intervals(settings: AppSettings = AppSettings(earExercise = Exercise.INTERVALS), repository: FakeSettingsRepository = FakeSettingsRepository(settings)): EarTrainingViewModel {
-        val vm = viewModel(settings, repository)
+    private fun TestScope.intervals(
+        settings: AppSettings = AppSettings(earExercise = Exercise.INTERVALS),
+        repository: FakeSettingsRepository = FakeSettingsRepository(settings),
+        speech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
+    ): EarTrainingViewModel {
+        val vm = viewModel(settings, repository, speech)
         vm.show()
         runCurrent()
         return vm
@@ -887,6 +891,144 @@ class EarTrainingViewModelTest {
         assertFalse("a new question", vm.state.value.answered)
         assertNull("nothing picked yet", vm.state.value.picked)
         assertNotEquals(first, vm.state.value.interval)
+    }
+
+    @Test
+    fun `with a screen reader on the next question waits for Next, which asks it once`() = runTest(dispatcher) {
+        val speech = FakeScreenReaderSpeech(on = true)
+        val vm = viewModel(AppSettings(earExercise = Exercise.INTERVALS), speech = speech)
+        vm.show()
+        advanceTimeBy(EarTrainingViewModel.NOTE_SPACING_MILLIS + 100)
+        runCurrent()
+        assertTrue("the Next button has its row", vm.state.value.screenReaderOn)
+        assertFalse("nothing to wait for yet", vm.state.value.waitingForNext)
+        val first = vm.state.value.interval!!
+
+        // Next before an answer does nothing.
+        val sounded = tone.played.size + tone.together.size
+        vm.next()
+        runCurrent()
+        assertEquals(first, vm.state.value.interval)
+        assertEquals(sounded, tone.played.size + tone.together.size)
+
+        // A wrong button: TalkBack says the answer and the tally, and nothing sounds under it, however long it takes.
+        vm.pickInterval(Interval.entries.first { !first.isRight(it) })
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_AFTER_MISS_MILLIS * 10)
+        runCurrent()
+        assertEquals("still shown", first, vm.state.value.interval)
+        assertTrue(vm.state.value.waitingForNext)
+        assertEquals("nothing sounds by itself", sounded, tone.played.size + tone.together.size)
+
+        // ▶ sounds it again, and still nothing follows by itself.
+        vm.replay()
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_AFTER_MISS_MILLIS * 10)
+        runCurrent()
+        assertEquals(first, vm.state.value.interval)
+        assertTrue(vm.state.value.waitingForNext)
+        val replayed = tone.played.size + tone.together.size
+        assertTrue("the ▶ sounded it", replayed > sounded)
+
+        // Next: the next question, at once, sounded once and nothing repeated after it.
+        vm.next()
+        runCurrent()
+        assertNotEquals(first, vm.state.value.interval)
+        assertFalse(vm.state.value.answered)
+        assertFalse(vm.state.value.waitingForNext)
+        advanceTimeBy(EarTrainingViewModel.NOTE_SPACING_MILLIS + 100)
+        runCurrent()
+        val asked = tone.played.size + tone.together.size
+        assertTrue("the new question sounds", asked > replayed)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_AFTER_MISS_MILLIS * 10)
+        runCurrent()
+        assertEquals("nothing more by itself", asked, tone.played.size + tone.together.size)
+
+        // A right answer waits too.
+        val second = vm.state.value.interval!!
+        vm.pickInterval(second.interval)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS * 10)
+        runCurrent()
+        assertEquals(second, vm.state.value.interval)
+        assertTrue(vm.state.value.waitingForNext)
+        assertEquals(Tally(right = 1, asked = 2), vm.state.value.tally)
+    }
+
+    @Test
+    fun `with a screen reader on Play it back and Chord type wait for Next too, and a hidden screen asks nothing on its return`() = runTest(dispatcher) {
+        val speech = FakeScreenReaderSpeech(on = true)
+        val vm = viewModel(speech = speech)
+        vm.show()
+        runCurrent()
+        val notes = vm.state.value.notes
+        vm.answer(true)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS * 10)
+        runCurrent()
+        assertEquals(notes, vm.state.value.notes)
+        assertTrue(vm.state.value.waitingForNext)
+        assertEquals(1, tone.played.size)
+
+        // Hidden and shown again: still waiting for the player, nothing sounds.
+        vm.stopSound()
+        vm.shownAgain()
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS * 10)
+        runCurrent()
+        assertEquals(1, tone.played.size)
+        assertTrue(vm.state.value.waitingForNext)
+        vm.next()
+        runCurrent()
+        assertEquals(2, tone.played.size)
+        assertNotEquals(notes, vm.state.value.notes)
+        assertFalse(vm.state.value.waitingForNext)
+
+        // Chord type: the same.
+        vm.pickExercise(Exercise.CHORD_TYPE)
+        runCurrent()
+        val chord = vm.state.value.chord!!
+        vm.pickChordType(chord.quality)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS * 10)
+        runCurrent()
+        assertEquals(chord, vm.state.value.chord)
+        assertTrue(vm.state.value.waitingForNext)
+
+        // Leaving the tool ends the wait with the visit.
+        vm.endVisit()
+        assertFalse(vm.state.value.waitingForNext)
+    }
+
+    @Test
+    fun `a screen reader turned on stops a next question on its way, and one turned off leaves Next until it is used`() = runTest(dispatcher) {
+        val speech = FakeScreenReaderSpeech(on = false)
+        val vm = intervals(speech = speech)
+        assertFalse(vm.state.value.screenReaderOn)
+        val first = vm.state.value.interval!!
+        vm.pickInterval(first.interval)
+        assertFalse("without a screen reader nothing waits", vm.state.value.waitingForNext)
+
+        // TalkBack's shortcut, while the next question is on its way: it waits instead.
+        speech.isOn = true
+        runCurrent()
+        assertTrue(vm.state.value.screenReaderOn)
+        assertTrue(vm.state.value.waitingForNext)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS * 10)
+        runCurrent()
+        assertEquals(first, vm.state.value.interval)
+
+        // Turned off while it waits: the Next button stays until used, then questions come by themselves again.
+        speech.isOn = false
+        runCurrent()
+        assertFalse(vm.state.value.screenReaderOn)
+        assertTrue(vm.state.value.waitingForNext)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS * 10)
+        runCurrent()
+        assertEquals(first, vm.state.value.interval)
+        vm.next()
+        runCurrent()
+        val second = vm.state.value.interval!!
+        assertNotEquals(first, second)
+        vm.pickInterval(second.interval)
+        assertFalse(vm.state.value.waitingForNext)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS + 100)
+        runCurrent()
+        assertNotEquals("by itself again", second, vm.state.value.interval)
     }
 
     @Test

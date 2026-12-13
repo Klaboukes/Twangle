@@ -59,8 +59,8 @@ import kotlin.random.Random
 /**
  * What the Ear training screen shows of the [exercise] picked: its question and this visit's [tally]
  * of it ("7 of 9", in memory only, never saved), whether the question was [answered] (the next one
- * comes by itself [EarTrainingViewModel.NEXT_DELAY_MILLIS] later), and what the player chose to be
- * asked.
+ * comes by itself [EarTrainingViewModel.NEXT_DELAY_MILLIS] later, or with a screen reader on when the
+ * player asks for it, [waitingForNext]), and what the player chose to be asked.
  */
 data class EarTrainingState(
     val exercise: Exercise = Exercise.DEFAULT,
@@ -96,6 +96,10 @@ data class EarTrainingState(
      * screen went, or it failed to open), until it listens again when the screen comes back or ▶ is tapped.
      */
     val micStopped: Boolean = false,
+    /** A screen reader (TalkBack) is on: the next question waits for the player, so the Next button has its row (Phase 99). */
+    val screenReaderOn: Boolean = false,
+    /** The question was answered and the next one waits for the Next button ([EarTrainingViewModel.next]) instead of coming by itself. */
+    val waitingForNext: Boolean = false,
 ) {
     /** Play it back's question was found, every note of it: "Right", glowing softly. */
     val allFound: Boolean get() = notes != null && found == notes.notes.size
@@ -120,6 +124,12 @@ enum class ChordsUnavailable {
  * ([answer]) the next question comes by itself after [NEXT_DELAY_MILLIS] (pick A), or
  * [NEXT_DELAY_AFTER_MISS_MILLIS] after a wrong button, so there is time to see the right one (and
  * longer again if ▶ sounds it once more).
+ *
+ * **With a screen reader on** ([ScreenReaderSpeech.screenReaderOn], Phase 99) the next question never comes by
+ * itself: TalkBack still has the verdict ("Not that one. The answer: 5th") and the tally to say, and the question's
+ * sound would play under them. It waits instead ([EarTrainingState.waitingForNext]) until the player asks for it with
+ * the Next button ([next]), surer than guessing when the speech is over. A screen reader turned on while the next
+ * question is on its way stops it there; one turned off while it waits leaves the Next button until it is used.
  *
  * **Saved.** The exercise picked and the player's choices of what is asked are settings (from
  * [savedSettings], saved through [settingsRepository] when changed), never the tally or the questions.
@@ -214,6 +224,10 @@ class EarTrainingViewModel(
     private var soundJob: Job? = null
     private var nextJob: Job? = null
 
+    // Whether a screen reader is on now (Phase 99): the next question then waits for the Next button.
+    private val screenReaderOn: StateFlow<Boolean> = screenReaderSpeech.screenReaderOn
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     // True from the tool being shown ([show]) until it is left ([endVisit]). This ViewModel lives as long
     // as the app, so a tuning changed elsewhere after leaving (the tuner, Chords' chip) must ask nothing.
     private var visiting = false
@@ -264,6 +278,14 @@ class EarTrainingViewModel(
                 changeChordTypes()
             }
         }
+        viewModelScope.launch {
+            screenReaderOn.collect { on ->
+                // TalkBack turned on (its shortcut) while the next question is on its way: it waits for the player instead.
+                val stopped = on && nextJob?.isActive == true
+                if (stopped) nextJob?.cancel()
+                shown.value = shown.value.copy(screenReaderOn = on, waitingForNext = shown.value.waitingForNext || stopped)
+            }
+        }
     }
 
     /** The tool is shown: the exercise picked starts asking at once, unless its visit is already going (a turned phone). */
@@ -275,16 +297,38 @@ class EarTrainingViewModel(
     /**
      * The screen shows again (`ON_START`: back from the background, the phone unlocked): a microphone
      * that stopped meanwhile listens again, and a next question held back while it was hidden
-     * ([stopSound]) comes [NEXT_DELAY_MILLIS] later.
+     * ([stopSound]) comes [NEXT_DELAY_MILLIS] later (with a screen reader on, when the player asks for it).
      */
     fun shownAgain() {
         listenAgain()
         val visit = visitOf(shown.value.exercise) ?: return
-        if (visit.answered && nextJob?.isActive != true) {
-            nextJob = viewModelScope.launch {
-                delay(NEXT_DELAY_MILLIS)
-                ask(visit)
-            }
+        if (visit.answered && nextJob?.isActive != true) nextLater(visit, NEXT_DELAY_MILLIS)
+    }
+
+    /**
+     * The Next button (with a screen reader on, Phase 99): the next question, shown and sounded, once the one shown was
+     * answered. It sounds that question once and repeats nothing by itself.
+     */
+    fun next() {
+        val visit = visitOf(shown.value.exercise) ?: return
+        if (!visit.answered) return
+        nextJob?.cancel()
+        ask(visit)
+    }
+
+    /**
+     * After an answer, the next question of [visit] comes by itself [wait] from now; with a screen reader on (or the
+     * Next button already waiting) it waits for the player instead ([next]).
+     */
+    private fun nextLater(visit: EarTrainingVisit<*>, wait: Long) {
+        nextJob?.cancel()
+        if (screenReaderOn.value || shown.value.waitingForNext) {
+            if (!shown.value.waitingForNext) shown.value = shown.value.copy(waitingForNext = true)
+            return
+        }
+        nextJob = viewModelScope.launch {
+            delay(wait)
+            ask(visit)
         }
     }
 
@@ -389,11 +433,7 @@ class EarTrainingViewModel(
     /** After a button's answer, the next question of [visit] waits until a question sounded again ([soundingMillis] of notes still to start) has been heard. */
     private fun holdNextBack(visit: EarTrainingVisit<*>, soundingMillis: Long) {
         if (!visit.answered) return
-        nextJob?.cancel()
-        nextJob = viewModelScope.launch {
-            delay(soundingMillis + NEXT_DELAY_AFTER_MISS_MILLIS)
-            ask(visit)
-        }
+        nextLater(visit, soundingMillis + NEXT_DELAY_AFTER_MISS_MILLIS)
     }
 
     /** Intervals: the player names the interval heard with its button, once per question: right or not, and the one picked shown. */
@@ -418,7 +458,8 @@ class EarTrainingViewModel(
 
     /**
      * The answer to the question shown, once: [right] or not, counted in the tally, a missed one sent
-     * back a few questions later. The next question follows by itself after [NEXT_DELAY_MILLIS].
+     * back a few questions later. The next question follows by itself after [NEXT_DELAY_MILLIS], or with a screen
+     * reader on when the player asks for it ([next]).
      */
     fun answer(right: Boolean) {
         val visit = visitOf(shown.value.exercise) ?: return
@@ -427,11 +468,7 @@ class EarTrainingViewModel(
         publish()
         // A wrong button leaves a moment longer to see the right one; Play it back's player has found it by now.
         val wait = if (right || shown.value.exercise.listens) NEXT_DELAY_MILLIS else NEXT_DELAY_AFTER_MISS_MILLIS
-        nextJob?.cancel()
-        nextJob = viewModelScope.launch {
-            delay(wait)
-            ask(visit)
-        }
+        nextLater(visit, wait)
     }
 
     /** Whether Android allows the microphone: Play it back listens only then. */
@@ -469,6 +506,7 @@ class EarTrainingViewModel(
         chordPick = null
         shown.value = shown.value.copy(
             notes = null, tally = Tally(), answered = false, found = 0, wrongHeld = false, interval = null, picked = null, chord = null, pickedType = null,
+            waitingForNext = false,
         )
     }
 
@@ -643,6 +681,8 @@ class EarTrainingViewModel(
             answered = visit?.answered ?: false,
             found = if (playing) playAnswer?.found ?: 0 else 0,
             wrongHeld = playing && playAnswer?.wrongHeld == true,
+            // A question not yet answered (a new one, another exercise's) has nothing to wait for.
+            waitingForNext = state.waitingForNext && visit?.answered == true,
         )
     }
 

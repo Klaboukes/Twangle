@@ -60,3 +60,4 @@
 #135 none   the spoken guide: one more switch near the end of Settings' While tuning (below every store picture's fold) and speech; no screen in the pictures changes
 #136 none   Settings regrouped (no store picture shows Settings) and tests; the tuner screen is unchanged
 #141 none   How this works: a new Settings row (no store picture shows Settings) and words only TalkBack hears; the tuner screen is unchanged
+#142 none   Ear training's Next question shows only with a screen reader on (the screenshots run without one); nothing else on the screen changes

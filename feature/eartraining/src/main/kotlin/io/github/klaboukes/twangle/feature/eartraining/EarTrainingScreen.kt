@@ -168,6 +168,7 @@ fun EarTrainingScreen(
         mic = permission.status,
         onPickExercise = viewModel::pickExercise,
         onReplay = viewModel::replay,
+        onNext = viewModel::next,
         onNoteChoice = viewModel::setNoteChoice,
         onNotesInRow = viewModel::setNotesInRow,
         onNoteMatch = viewModel::setNoteMatch,
@@ -194,7 +195,8 @@ fun EarTrainingScreen(
  * [IntervalsPart]), Chord type's the same with a button per chord type ([onPickChordType],
  * [ChordTypePart]), or on the banjo the Chords tool's quiet line in its place. The ⋯ opens the choices in the app's
  * floating panel under it ([ChoicesPanel], as the metronome's options; a sheet from the bottom until Phase 77), which
- * keeps open across a turned phone.
+ * keeps open across a turned phone. With a screen reader on ([EarTrainingState.screenReaderOn], Phase 99) the ▶'s row
+ * has the Next button under it ([NextRow], [onNext]), since the next question then waits for the player.
  *
  * One column, at most [COLUMN_MAX_WIDTH] wide in the middle; on its side (at least [HALVES_MIN_WIDTH]
  * wide and wider than tall) the top row stands at the top of the start half with the pill in the middle of the height
@@ -210,6 +212,7 @@ fun EarTrainingContent(
     mic: MicPermissionStatus,
     onPickExercise: (Exercise) -> Unit,
     onReplay: () -> Unit,
+    onNext: () -> Unit,
     onNoteChoice: (NoteChoice) -> Unit,
     onNotesInRow: (Int) -> Unit,
     onNoteMatch: (NoteMatch) -> Unit,
@@ -251,24 +254,27 @@ fun EarTrainingContent(
     // Chord type's answers scroll in their own box, which takes the room left under the question, so
     // the ▶ and the question stay put; its column doesn't scroll then.
     val answersFillRoom = state.exercise == Exercise.CHORD_TYPE && state.chord != null && state.chordsUnavailable == null
+    // The ▶'s row and, with a screen reader on, the Next button's under it (kept while it waits, if the screen reader went).
+    val replayRows = @Composable {
+        ReplayRow(onReplay, state.tally)
+        if (state.screenReaderOn || state.waitingForNext) NextRow(state.waitingForNext, onNext)
+        Spacer(Modifier.height(8.dp))
+    }
     val question: @Composable ColumnScope.() -> Unit = {
         when (state.exercise) {
             Exercise.PLAY_IT_BACK -> if (state.notes != null) {
-                ReplayRow(onReplay, state.tally)
-                Spacer(Modifier.height(8.dp))
+                replayRows()
                 PlayItBackPart(state, state.notes, heard, notation, mic, onAllowMic, onOpenSettings)
             }
             Exercise.INTERVALS -> if (state.interval != null) {
-                ReplayRow(onReplay, state.tally)
-                Spacer(Modifier.height(8.dp))
+                replayRows()
                 IntervalsPart(state, state.interval, onPickInterval)
             }
             Exercise.CHORD_TYPE -> when {
                 // The banjo, or a tuning with no shape for the types chosen: the Chords tool's quiet line, no ▶.
                 state.chordsUnavailable != null -> ChordsUnavailableLine(state.chordsUnavailable)
                 state.chord != null -> {
-                    ReplayRow(onReplay, state.tally)
-                    Spacer(Modifier.height(8.dp))
+                    replayRows()
                     ChordTypePart(state, state.chord, notation, onPickChordType)
                 }
             }
@@ -396,6 +402,9 @@ object EarTrainingTestTags {
 
     /** The round ▶ that sounds the question again. */
     const val REPLAY = "ear_replay"
+
+    /** With a screen reader on: the Next button under the ▶'s row, which asks the next question once one is answered. */
+    const val NEXT = "ear_next"
 
     /** Play it back: the note the tuner hears; while none, in its place what to do ("Play it on your instrument"). */
     const val HEARD = "ear_heard"
@@ -554,6 +563,22 @@ private fun ReplayButton(onReplay: () -> Unit) {
 }
 
 /**
+ * With a screen reader on (Phase 99), under the ▶'s row: "Next question", which asks the next question ([onNext]) once
+ * the one shown was answered ([waiting]); the next question never comes by itself then, so the question's sound doesn't
+ * play under TalkBack saying the answer and the tally. Before that it stays in its place, not enabled, so nothing moves
+ * and TalkBack's focus stays on it once it is used (a button that went away would leave TalkBack nowhere). The words
+ * never change, so the button keeps its size; they wrap rather than shrink where they are long at large text.
+ */
+@Composable
+private fun NextRow(waiting: Boolean, onNext: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(top = 4.dp), contentAlignment = Alignment.Center) {
+        TwangleTextButton(onClick = onNext, enabled = waiting, modifier = Modifier.testTag(EarTrainingTestTags.NEXT)) {
+            Text(stringResource(R.string.ear_next), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/**
  * Play it back under the ▶ (for notes in a row, a dot for each first, those found filled in the in-tune colour):
  * in the note's place, while nothing is heard, what to do, "Play it on your instrument" ("Play them…"), in the
  * tuner's waiting form ([WaitingHint], as its "Play a string"); then the note the tuner hears as the player plays,
@@ -697,7 +722,8 @@ private fun HeardNote(heard: Note, notation: Notation, glowing: Boolean) {
  * above it; it listens again when the screen comes back); "Right" in the in-tune colour once every note
  * is found; "Not that one" after a wrong note held, until a right one (never red); for notes in a row
  * "Note 2 of 3"; else "Hold the note you heard" while a note is heard, and nothing while none (the hint above
- * says what to do; it keeps its line, so nothing moves).
+ * says what to do; it keeps its line, so nothing moves). TalkBack hears each change politely, except a new question's
+ * "Note 1 of 3", which comes as its notes sound.
  */
 @Composable
 private fun HeardLine(state: EarTrainingState, question: NoteQuestion, heard: Note?) {
@@ -711,6 +737,8 @@ private fun HeardLine(state: EarTrainingState, question: NoteQuestion, heard: No
         else -> ""
     }
     val right = state.allFound && !state.micStopped
+    // A new question's "Note 1 of 3" comes as its notes sound: not said over them (Phase 99), only what follows it.
+    val opening = size > 1 && state.found == 0 && !state.wrongHeld && !state.answered && !state.micStopped
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (right) FontWeight.Medium else FontWeight.Normal),
@@ -718,7 +746,7 @@ private fun HeardLine(state: EarTrainingState, question: NoteQuestion, heard: No
         textAlign = TextAlign.Center,
         // Across the column, so an empty line (while waiting) keeps its place and height too.
         modifier = Modifier.fillMaxWidth().testTag(EarTrainingTestTags.HEARD_LINE).semantics {
-            liveRegion = LiveRegionMode.Polite
+            if (!opening) liveRegion = LiveRegionMode.Polite
             // Empty, it is no stop for TalkBack: a stop with nothing to say is "Unlabeled" (Phase 94).
             if (text.isEmpty()) hideFromAccessibility()
         },
