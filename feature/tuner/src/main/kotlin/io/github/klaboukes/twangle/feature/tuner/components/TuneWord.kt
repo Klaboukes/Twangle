@@ -113,6 +113,9 @@ data class NoteReadout(
  *
  * [voice] (the spoken guide, Phase 98: Twangle's own voice for players without TalkBack) gets each text as the live
  * region announces it, and nothing while [hushed]: it says what TalkBack would, paced the same.
+ *
+ * [spokenQuietStandsFor], when given, is the shorter text [spokenQuiet] counts as having said too (Phase 99: the tuner's
+ * first words under a screen reader, how its helpers work and then the hint, stand for the hint alone).
  */
 @Composable
 fun TuneWordLine(
@@ -122,6 +125,7 @@ fun TuneWordLine(
     quiet: String,
     modifier: Modifier = Modifier,
     spokenQuiet: String = quiet,
+    spokenQuietStandsFor: String? = null,
     quietSmall: String? = null,
     tip: ReceptionTip? = null,
     motion: String? = null,
@@ -174,6 +178,7 @@ fun TuneWordLine(
         speech = speech,
         short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after) else null,
         voice = voice.takeIf { !hushed },
+        standsFor = spokenQuietStandsFor.takeIf { readout == null && tipText == null },
     )
     val colors = MaterialTheme.colorScheme
     val tokens = MaterialTheme.styleTokens

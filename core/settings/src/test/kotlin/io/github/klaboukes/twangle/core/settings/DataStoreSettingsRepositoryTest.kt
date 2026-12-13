@@ -1484,6 +1484,17 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(true, reopened.ratingAsked)
     }
 
+    /** Phase 99: the tuner says how its helpers work once per install, with a screen reader on, and remembers it. */
+    @Test
+    fun `how the helpers work is said once, and remembered`() = runTest {
+        val repo = repository()
+        assertEquals("not said on a fresh install", false, repo.settings.first().howItWorksSaid)
+        repo.setHowItWorksSaid(true)
+        close()
+
+        assertEquals(true, repository().settings.first().howItWorksSaid)
+    }
+
     /** [real] for reading, while every write fails as on a full phone. */
     private class FullDataStore(private val real: DataStore<Preferences>) : DataStore<Preferences> {
         override val data: Flow<Preferences> = real.data
@@ -1540,6 +1551,7 @@ class DataStoreSettingsRepositoryTest {
             // The first-use notes run at every start (MainActivity.onCreate): a full phone must not stop the app.
             "noteFirstUseOnce" to { repo.noteFirstUseOnce(1_000L) },
             "setRatingAsked" to { repo.setRatingAsked(!before.ratingAsked) },
+            "setHowItWorksSaid" to { repo.setHowItWorksSaid(!before.howItWorksSaid) },
             "setMetronomeBpm" to { repo.setMetronomeBpm(200) },
             "setMetronomeMeter" to { repo.setMetronomeMeter(Meter.entries.last()) },
             "setMetronomeVibrate" to { repo.setMetronomeVibrate(!before.metronomeVibrate) },

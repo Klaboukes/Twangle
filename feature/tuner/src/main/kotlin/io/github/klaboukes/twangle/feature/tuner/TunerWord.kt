@@ -1,6 +1,9 @@
 package io.github.klaboukes.twangle.feature.tuner
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.dsp.music.Note
@@ -44,6 +47,12 @@ internal fun TunerStatus(
  * ([tickOff]) TalkBack's "In tune" says how many strings are done ([stringsDoneSpeech], Phase 98). Going string by string
  * ([stringByString], Phase 98) the string the lock went on to is "Next: A2" while nothing is heard. [voice] is the spoken
  * guide's (Phase 98): it says what TalkBack hears, as TalkBack would hear it.
+ *
+ * [howItWorks] (Phase 99, [TunerViewModel.howItWorks]): the first time the tuner opens with a screen reader on, TalkBack
+ * hears how the helpers work before the first hint, in the same live region and at its pace, so nothing talks over
+ * anything: "While you tune, the phone taps: … Play the E 2 string". It goes with that first hint only, and once it
+ * starts [onHowItWorksSaid] remembers it as said. The words count as having said the hint too, so the hint after the
+ * first pluck dies away is not announced, as ever.
  */
 @Composable
 internal fun TunerWord(
@@ -60,6 +69,8 @@ internal fun TunerWord(
     start: Boolean,
     stringByString: Boolean = false,
     voice: ((String) -> Unit)? = null,
+    howItWorks: HowItWorks = HowItWorks.NONE,
+    onHowItWorksSaid: () -> Unit = {},
 ) {
     val detected = state as? TunerUiState.Detected
     val readout = detected?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint) }
@@ -87,12 +98,20 @@ internal fun TunerWord(
     }
     // Every string of the strum in tune: its line in the in-tune colour, as the tick-off's "In tune. Play." is.
     val strumAllInTune = heardQuiet != null && strumShown != null && strumShown.strings.all { it.verdict == StrumVerdict.IN_TUNE }
+    val spokenHint = listening?.let { listeningHint(mode, it, soundingString, noteSpeech, allTuned, next) }
+    // How the helpers work (Phase 99): only before the plain waiting hint, with nothing else in its place.
+    val plainHint = spokenHint?.takeIf { heardQuiet == null && soundingString == null && listening?.tip == null }
+    val introduction = contentState.howItWorks.sayNow(howItWorks, plainHint)
+    val currentOnHowItWorksSaid by rememberUpdatedState(onHowItWorksSaid)
+    SideEffect { if (contentState.howItWorks.commit(introduction, plainHint)) currentOnHowItWorksSaid() }
+    val introduced = introduction?.let { howItWorksSpeech(it, plainHint!!) }
     TuneWordLine(
         readout = readout,
         hint = detected?.hint,
         chromatic = mode == TunerMode.CHROMATIC,
         quiet = heardQuiet?.shown ?: listening?.let { listeningHint(mode, it, soundingString, allTuned = allTuned, next = next) }.orEmpty(),
-        spokenQuiet = heardQuiet?.spoken ?: listening?.let { listeningHint(mode, it, soundingString, noteSpeech, allTuned, next) }.orEmpty(),
+        spokenQuiet = introduced ?: heardQuiet?.spoken ?: spokenHint.orEmpty(),
+        spokenQuietStandsFor = plainHint.takeIf { introduced != null },
         quietSmall = heardQuiet?.small,
         quietInTune = (allTuned && soundingString == null && heardQuiet == null) || strumAllInTune,
         // While a reference tone sounds its line says which, not a tip about the mic.
@@ -109,6 +128,16 @@ internal fun TunerWord(
         speech = contentState.speech,
         voice = voice,
     )
+}
+
+/**
+ * What TalkBack hears the first time the tuner opens with a screen reader on (Phase 99): how the helpers work, then
+ * [hint], what to play.
+ */
+@Composable
+private fun howItWorksSpeech(howItWorks: HowItWorks, hint: String): String = when (howItWorks) {
+    HowItWorks.TAPS -> stringResource(R.string.tuner_how_it_works_taps, hint)
+    else -> stringResource(R.string.tuner_how_it_works_switches, hint)
 }
 
 /**

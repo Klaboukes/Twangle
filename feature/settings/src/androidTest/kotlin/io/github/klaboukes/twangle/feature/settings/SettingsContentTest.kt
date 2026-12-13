@@ -184,6 +184,7 @@ class SettingsContentTest {
                         phoneHighContrast = phoneHighContrast,
                         onHighContrastChange = { highContrastChanges += it },
                         onBack = if (settingsBack) ({ backs++ }) else null,
+                        onOpenWebsite = { websiteLinks += it },
                     )
                 }
             }
@@ -861,6 +862,8 @@ class SettingsContentTest {
             // The helpers for tuning without looking (2026-12-13), a group of their own right under While tuning: the
             // three guides, then the two that set how the strings come.
             top(context.getString(R.string.settings_group_without_looking)),
+            // How this works first (Phase 99): the website's Accessibility page.
+            top(context.getString(R.string.settings_how_it_works_title)),
             top(context.getString(R.string.settings_vibration_guide_title)),
             top(context.getString(R.string.settings_sound_guide_title)),
             top(context.getString(R.string.settings_spoken_guide_title)),
@@ -1014,6 +1017,39 @@ class SettingsContentTest {
         compose.onNodeWithTag(WEBSITE_TAG).performClick()
         assertEquals(listOf("https://klaboukes.github.io/"), websiteLinks)
         assertEquals(0, rates)
+    }
+
+    /**
+     * Phase 99: *Without looking* starts with "How this works", a row TalkBack hears as a button with its name and line,
+     * which opens the website's Accessibility page once, in the app's language where the site has it, else in English.
+     */
+    @Test
+    fun howThisWorksOpensTheAccessibilityPage() {
+        show(AppSettings(), screenReaderOn = true)
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assert(hasText(context.getString(R.string.settings_how_it_works_title)))
+            .assert(hasText(context.getString(R.string.settings_how_it_works_summary)))
+            .assertHasClickAction()
+            .assertHeightIsAtLeast(48.dp)
+        assertEquals(emptyList<String>(), websiteLinks)
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).performClick()
+        assertEquals(listOf("https://klaboukes.github.io/accessibility.html"), websiteLinks)
+    }
+
+    @Test
+    fun howThisWorksOpensTheDutchPageInDutch() {
+        show(AppSettings(), locale = "nl")
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().assert(hasText("Zo werkt het")).performClick()
+        assertEquals(listOf("https://klaboukes.github.io/nl/accessibility.html"), websiteLinks)
+    }
+
+    /** The site has only English and Dutch so far: every other language gets the English page. */
+    @Test
+    fun howThisWorksOpensTheEnglishPageInGerman() {
+        show(AppSettings(), locale = "de")
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().performClick()
+        assertEquals(listOf("https://klaboukes.github.io/accessibility.html"), websiteLinks)
     }
 
     @Test
@@ -1197,6 +1233,8 @@ class SettingsContentTest {
             R.string.settings_relaxed_summary,
             R.string.settings_group_while_tuning,
             R.string.settings_group_without_looking,
+            R.string.settings_how_it_works_title,
+            R.string.settings_how_it_works_summary,
             R.string.settings_group_look,
             R.string.settings_group_twangle,
             R.string.about_title,

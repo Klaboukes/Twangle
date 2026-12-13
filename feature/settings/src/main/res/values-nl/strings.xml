@@ -7,6 +7,8 @@
     <string name="settings_group_while_tuning">Tijdens het stemmen</string>
     <string name="settings_group_without_looking">Zonder te kijken</string>
     <string name="settings_group_look">Uiterlijk</string>
+    <string name="settings_how_it_works_title">Zo werkt het</string>
+    <string name="settings_how_it_works_summary">Op de website van Twangle: elke hulp, en Twangle met TalkBack</string>
 
     <!-- A4 calibration. -->
     <string name="settings_a4_title">Stemtoon (A4)</string>

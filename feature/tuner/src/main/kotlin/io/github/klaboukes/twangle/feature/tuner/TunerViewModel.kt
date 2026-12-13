@@ -209,6 +209,24 @@ class TunerViewModel(
      */
     private val shown = MutableStateFlow(true)
 
+    /** Set at once by [onHowItWorksSaid], so the words aren't asked for again while the save is under way. */
+    private val howItWorksSaidNow = MutableStateFlow(false)
+
+    /**
+     * What the tuner says about its helpers before its first hint (Phase 99): with a screen reader on, until it has been
+     * said once on this install ([AppSettings.howItWorksSaid]), what the vibration guide's taps mean when the guide is on
+     * ([HowItWorks.TAPS]) and where the switches are; [HowItWorks.NONE] without a screen reader, so a player who sees
+     * the screen never gets it. The screen says it and calls [onHowItWorksSaid].
+     */
+    val howItWorks: StateFlow<HowItWorks> =
+        combine(loaded, screenReaderSpeech.screenReaderOn, howItWorksSaidNow) { settings, screenReader, saidNow ->
+            when {
+                !screenReader || settings.howItWorksSaid || saidNow -> HowItWorks.NONE
+                settings.vibrationGuideOn(screenReader) -> HowItWorks.TAPS
+                else -> HowItWorks.SWITCHES
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, HowItWorks.NONE)
+
     /** The language the spoken guide speaks ([setSpeechLocale]): the app's, with its region. */
     private val speechLocale = MutableStateFlow(Locale.getDefault())
 
@@ -735,6 +753,12 @@ class TunerViewModel(
      */
     fun deleteCustomTuning(id: String) {
         viewModelScope.launch { settingsRepository.deleteCustomTuning(id) }
+    }
+
+    /** The screen began to say how the helpers work ([howItWorks]): saved, so it is never said again on this install. */
+    fun onHowItWorksSaid() {
+        howItWorksSaidNow.value = true
+        viewModelScope.launch { settingsRepository.setHowItWorksSaid(true) }
     }
 
     /** The screen asked Google for its rating window: saved, so it is never asked for again. */

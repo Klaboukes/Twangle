@@ -40,12 +40,19 @@ class PacedSpeech {
      * ([SpokenReadingThrottle.sameNote]): "Tighten, 12 cents" for "Tighten, E 2, 12 cents flat" (2026-12-12, a blind
      * player's review: TalkBack took up to 2.4 s a reading, and the tuner doesn't listen while it talks).
      * [voice], when given, gets what the live region announces now (a new text, [announced]): the tuner's spoken
-     * guide says exactly that, nothing it only publishes (Phase 98).
+     * guide says exactly that, nothing it only publishes (Phase 98). [standsFor], for a text with no note, is the shorter
+     * text it counts as having said too ([SpokenReadingThrottle.publish]; Phase 99).
      */
-    internal suspend fun offer(text: String, key: Any?, short: String? = null, voice: (() -> ((String) -> Unit)?)? = null) {
+    internal suspend fun offer(
+        text: String,
+        key: Any?,
+        short: String? = null,
+        standsFor: String? = null,
+        voice: (() -> ((String) -> Unit)?)? = null,
+    ) {
         val wait = throttle.delayFor(text, key, SystemClock.uptimeMillis()) ?: return
         if (wait > 0) delay(wait)
-        throttle.publish(text, key, SystemClock.uptimeMillis())
+        throttle.publish(text, key, SystemClock.uptimeMillis(), standsFor ?: text)
         val before = spoken
         announced = throttle.announced
         spoken = if (short != null && throttle.sameNote) short else text
@@ -63,7 +70,9 @@ fun rememberPacedSpeech(vararg keys: Any?): PacedSpeech = remember(*keys) { Pace
  * itself, so the region never has an empty name that TalkBack would call "Unlabeled" (Phase 94).
  * [short], when given, is said in [text]'s place for a reading of the note said last ([PacedSpeech.offer]).
  * [voice], when given, says aloud what TalkBack's live region would announce, as it is announced (the tuner's spoken
- * guide, Phase 98); null at that moment (a reference tone sounds) says nothing.
+ * guide, Phase 98); null at that moment (a reference tone sounds) says nothing. [standsFor], when given for a text with
+ * no note, is a shorter text that counts as said with it, so it isn't announced again later (Phase 99: the tuner's
+ * first words under a screen reader, how its helpers work, then "Play the E 2 string", stand for the hint alone).
  */
 @Composable
 fun pacedSpeech(
@@ -72,9 +81,11 @@ fun pacedSpeech(
     speech: PacedSpeech = rememberPacedSpeech(),
     short: String? = null,
     voice: ((String) -> Unit)? = null,
+    standsFor: String? = null,
 ): String {
     // Read when the text is published, not when its wait began: a reference tone starting meanwhile hushes it.
     val currentVoice by rememberUpdatedState(voice)
-    LaunchedEffect(speech, text, key) { speech.offer(text, key, short) { currentVoice } }
+    val currentStandsFor by rememberUpdatedState(standsFor)
+    LaunchedEffect(speech, text, key) { speech.offer(text, key, short, currentStandsFor) { currentVoice } }
     return speech.spoken.ifEmpty { text }
 }

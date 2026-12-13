@@ -32,6 +32,9 @@ internal class TunerContentState(
 
     /** The note focus mode's meter last showed with a reading, where it rests once the string dies away. */
     val lastTarget = LastHeardNote()
+
+    /** Whether the word says how the helpers work before its first hint this visit (Phase 99). */
+    val howItWorks = HowItWorksLatch()
 }
 
 /** [TunerContentState], made once for as long as [TunerContent] is shown. */

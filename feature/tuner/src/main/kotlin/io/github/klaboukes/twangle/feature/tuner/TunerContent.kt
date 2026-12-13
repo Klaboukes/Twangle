@@ -93,7 +93,9 @@ import kotlinx.coroutines.delay
  * 2.0's beginner's help, off by default); once every string of the tuning shown is ticked, the word says "In tune.
  * Play." while nothing is heard, in the in-tune colour. With [stringByString] on (Phase 98, *One string at a time*) the
  * word names the string the lock went on to while nothing is heard: "Next: A2". [voice], the spoken guide (Phase 98), gets
- * what the word's live region announces, as TalkBack would hear it. Where [tunerTools] holds the strum check and
+ * what the word's live region announces, as TalkBack would hear it. [howItWorks] (Phase 99) is what the word says about
+ * the helpers before its first hint, the first time the tuner opens with a screen reader on, and [onHowItWorksSaid] is
+ * called once it starts ([TunerWord]). Where [tunerTools] holds the strum check and
  * [onStrumCheckChange] is given, its button stands above the pegs at their end ([StrumCheckButton], [strumCheck]
  * whether it is on; until its strum the word says "Strum all the open strings"). What the tuner [heard] besides one
  * string ([TunerViewModel.heardStrum]), a strum of the open strings, shows in the strum check's panel in the lens's
@@ -174,6 +176,8 @@ fun TunerContent(
     touchExploration: Boolean = false,
     sharesScreen: Boolean = windowSharesScreen(),
     voice: ((String) -> Unit)? = null,
+    howItWorks: HowItWorks = HowItWorks.NONE,
+    onHowItWorksSaid: () -> Unit = {},
 ) {
     // The little state of its own: focus mode's controls, the ruler's last note, TalkBack's pacing of the word.
     val contentState = rememberTunerContentState()
@@ -271,6 +275,7 @@ fun TunerContent(
         TunerWord(
             state, mode, look, ticks, stringTickOff, soundingString, strumShown, strumCheck, contentState,
             compact = compact, start = start, stringByString = stringByString, voice = voice,
+            howItWorks = howItWorks, onHowItWorksSaid = onHowItWorksSaid,
         )
     }
     // Under the lens the word; under a tool's panel the tool's own lines.

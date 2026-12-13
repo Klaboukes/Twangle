@@ -12,10 +12,14 @@ const val WEBSITE = "https://klaboukes.github.io/"
 private val websiteLanguages = setOf("nl")
 
 /**
- * The website's home page in the app's [language] (an ISO 639 code, e.g. "nl"): its own folder when
- * the site has that language, else the English home page.
+ * The website's [page] (its file name, e.g. "accessibility.html"; the home page when empty) in the app's [language]
+ * (an ISO 639 code, e.g. "nl"): in that language's folder when the site has it, else the English page.
  */
-fun websiteLink(language: String): String = if (language in websiteLanguages) "$WEBSITE$language/" else WEBSITE
+fun websiteLink(language: String, page: String = ""): String =
+    (if (language in websiteLanguages) "$WEBSITE$language/" else WEBSITE) + page
+
+/** The website's Accessibility page (`accessibility.html` in each language of `website/pages/`): every helper for tuning without looking. */
+const val ACCESSIBILITY_PAGE = "accessibility.html"
 
 /** Asks for [link] to be shown in a browser: a plain view of a web address, which any browser takes. */
 fun websiteIntent(link: String): Intent =

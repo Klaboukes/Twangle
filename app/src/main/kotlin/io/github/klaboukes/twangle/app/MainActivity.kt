@@ -395,6 +395,7 @@ class MainActivity : AppCompatActivity() {
                                     phoneHighContrast = phoneHighContrast,
                                     // Asked each time Settings opens: an engine may have come or gone meanwhile.
                                     speechEngine = remember { container.speechEngineInstalled() },
+                                    onOpenWebsite = { openWebsite(this@MainActivity, it) },
                                 )
                                 Screen.ABOUT -> AboutScreen(
                                     appVersion = BuildConfig.VERSION_NAME,

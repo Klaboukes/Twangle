@@ -165,6 +165,7 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
         write { if (it.firstUseMillis == 0L) it.copy(firstUseMillis = nowMillis) else it }
 
     override suspend fun setRatingAsked(asked: Boolean) = write { it.copy(ratingAsked = asked) }
+    override suspend fun setHowItWorksSaid(said: Boolean) = write { it.copy(howItWorksSaid = said) }
 
     override suspend fun setMetronomeBpm(bpm: Int) = write { it.copy(metronomeBpm = ClickTrack.clampBpm(bpm)) }
 
