@@ -61,3 +61,4 @@
 #136 none   Settings regrouped (no store picture shows Settings) and tests; the tuner screen is unchanged
 #141 none   How this works: a new Settings row (no store picture shows Settings) and words only TalkBack hears; the tuner screen is unchanged
 #142 none   Ear training's Next question shows only with a screen reader on (the screenshots run without one); nothing else on the screen changes
+#143 none   Chords and Scales: invisible TalkBack stops laid over the chart and the neck, words only TalkBack hears; nothing drawn changes
