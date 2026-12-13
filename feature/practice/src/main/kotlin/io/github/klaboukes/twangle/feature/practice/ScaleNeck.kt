@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
@@ -60,8 +63,9 @@ internal enum class NeckLie {
  * setting). Drawn with the thickest string at the bottom or on the left, in right-to-left
  * languages too, as charts are. [leftHanded] (Phase 57) mirrors it left to right, for a guitar held the
  * other way round: sideways the nut is on the right (the thickest string still at the bottom), upright the
- * thickest string and the fret numbers beside it are on the right; the lettering itself isn't mirrored. It
- * draws only; the Chords tool gives it its words for TalkBack, the same either way.
+ * thickest string and the fret numbers beside it are on the right; the lettering itself isn't mirrored. The Chords
+ * tool gives it its words for TalkBack ([spoken]), the same either way, which it lays over the drawing as TalkBack's
+ * stops (Phase 99, [neckStops]): the scale's name with its notes over the whole neck, then one per string along its line.
  *
  * A short string ([Tuning.startFretOf], the 5-string banjo's fifth, which starts at the 5th fret; Phase 59, the owner's
  * pick B of the neck in docs/design/banjo-charts-preview.html) is drawn the whole length, but faded and dashed from the
@@ -80,6 +84,7 @@ internal fun ScaleNeck(
     modifier: Modifier = Modifier,
     halo: (() -> Float)? = null,
     leftHanded: Boolean = false,
+    spoken: SpokenScale? = null,
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val geometry = remember(tuning, leftHanded) { NeckGeometry.of(tuning, mirrored = leftHanded) }
@@ -88,11 +93,34 @@ internal fun ScaleNeck(
         Box(
             Modifier
                 .testTag(PracticeTestTags.neckLie(lie))
-                .semantics { rootsBreathing = halo != null }
+                .semantics {
+                    rootsBreathing = halo != null
+                    isTraversalGroup = true
+                }
                 .size((geometry.width(lie) * unit).dp, (geometry.height(lie) * unit).dp)
                 .neckDrawing(rememberNeckPaint(scale, notes, notation), geometry, lie, halo),
-        )
+            contentAlignment = AbsoluteAlignment.TopLeft,
+        ) {
+            if (spoken != null) SpokenStopBoxes(neckStops(spoken, geometry, lie), unit)
+        }
     }
+}
+
+/**
+ * TalkBack's stops on a neck laid out by [geometry] lying [lie] ([SpokenStopBoxes]), in the order they are said: the
+ * scale's name with its notes over the whole neck, then each string from the thickest along its line, from the open
+ * notes to the last fret, as wide as the gap between strings.
+ */
+internal fun neckStops(spoken: SpokenScale, geometry: NeckGeometry, lie: NeckLie): List<SpokenStop> {
+    val stops = ArrayList<SpokenStop>(spoken.strings.size + 1)
+    stops += SpokenStop(spoken.name, Rect(0f, 0f, geometry.width(lie), geometry.height(lie)), PracticeTestTags.SPOKEN_NAME)
+    val half = NeckGeometry.STRING_GAP / 2f
+    spoken.strings.forEachIndexed { string, text ->
+        val line = geometry.stringLine(string)
+        val rect = rectOf(geometry.point(lie, 0f, line - half), geometry.point(lie, geometry.along, line + half))
+        stops += SpokenStop(text, rect, PracticeTestTags.spokenString(string))
+    }
+    return stops
 }
 
 /**

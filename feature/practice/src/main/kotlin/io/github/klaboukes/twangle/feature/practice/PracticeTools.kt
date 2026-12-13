@@ -76,7 +76,7 @@ object PracticeTestTags {
     /** A scale type button, e.g. "practice_scale_minor_pentatonic". */
     fun scale(type: ScaleType): String = "practice_scale_" + type.name.lowercase()
 
-    /** The scale on the neck (one item for TalkBack). */
+    /** The scale on the neck (for TalkBack its name with its notes, then a stop per string, Phase 99: [SPOKEN_NAME], [spokenString]). */
     const val NECK = "practice_scale_neck"
 
     /**
@@ -106,8 +106,16 @@ object PracticeTestTags {
     fun droneVoicing(voicing: DroneVoicing): String = "practice_drone_notes_" + voicing.name.lowercase()
     const val DRONE_LOWER = "practice_drone_lower"
 
-    /** The chord chart (one item for TalkBack). */
+    /** The chord chart (for TalkBack its name with the shape's number, a barre, then a stop per string, Phase 99). */
     const val CHART = "practice_chord_chart"
+
+    /**
+     * TalkBack's stops on the chart or the neck (Phase 99): the name (the chord with the shape's number, or the scale with its
+     * notes), the chart's barre, and string [string]'s (0 = the thickest), e.g. "practice_spoken_string_0".
+     */
+    const val SPOKEN_NAME = "practice_spoken_name"
+    const val SPOKEN_BARRE = "practice_spoken_barre"
+    fun spokenString(string: Int): String = "practice_spoken_string_$string"
 
     /** "2 of 3" between the pager's buttons, and the buttons. */
     const val COUNT = "practice_shape_count"

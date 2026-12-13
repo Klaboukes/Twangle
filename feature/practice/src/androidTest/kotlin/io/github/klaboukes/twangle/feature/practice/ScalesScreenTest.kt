@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -145,7 +146,19 @@ class ScalesScreenTest {
 
     private fun node(tag: String) = compose.onNodeWithTag(tag)
     private fun neck() = node(PracticeTestTags.NECK)
-    private fun spokenNeck(): String = neck().fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }.joinToString()
+
+    /** What TalkBack hears at the stop tagged [tag], or null where there is none. */
+    private fun said(tag: String): String? =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+
+    /** The neck's stops (Phase 99): the scale's name with its notes, then each string from the thickest. */
+    private fun neckStops(): List<String> = buildList {
+        said(PracticeTestTags.SPOKEN_NAME)?.let(::add)
+        generateSequence(0) { it + 1 }.map { said(PracticeTestTags.spokenString(it)) }.takeWhile { it != null }.forEach { add(it!!) }
+    }
+
+    /** The whole neck in words, every stop read on one after the other. */
+    private fun spokenNeck(): String = neckStops().joinToString()
     private fun exists(tag: String): Boolean = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     private fun picker() = node(PracticeTestTags.NAME_PICKER)
@@ -357,6 +370,12 @@ class ScalesScreenTest {
         node(PracticeTestTags.root(PitchClass.A_SHARP)).assert(radio).assert(hasContentDescription("B flat")).assertTextEquals("B♭")
         closePanel()
         assertFalse("the long neck is not", neck().fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+        assertFalse("nor any of its stops", (listOf(PracticeTestTags.SPOKEN_NAME) + (0 until 6).map { PracticeTestTags.spokenString(it) }).any { node(it).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion) })
+        // Phase 99: the name with the notes a stop of its own, then one per string.
+        assertEquals("B flat major, notes B flat, C, D, E flat, F, G, A", said(PracticeTestTags.SPOKEN_NAME))
+        assertEquals("a stop per string", 6, neckStops().size - 1)
+        assertTrue(said(PracticeTestTags.spokenString(0)), said(PracticeTestTags.spokenString(0))!!.startsWith("E 2 string, fret 1 F, fret 3 G, "))
+        assertTrue(said(PracticeTestTags.spokenString(5)), said(PracticeTestTags.spokenString(5))!!.startsWith("E 4 string, fret 1 F, fret 3 G, "))
         assertTrue(spokenNeck(), spokenNeck().startsWith("B flat major, notes B flat, C, D, E flat, F, G, A"))
     }
 

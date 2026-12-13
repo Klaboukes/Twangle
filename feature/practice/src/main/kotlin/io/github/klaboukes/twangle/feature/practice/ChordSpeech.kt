@@ -87,15 +87,62 @@ internal fun rememberChartWords(): ChartWords {
 }
 
 /**
- * A chord chart in words for TalkBack, string by string from the thickest, as the chart draws them
- * from the left: "C major, shape 1 of 3, E 2 string, not played, A 2 string, fret 3, finger 3, C,
- * D 3 string, fret 2, finger 2, E, G 3 string, open, …". A barre is said once before the strings
- * ("barre, fret 3, finger 1, strings A 2 to E 4"). Strings are named by their open note in
- * [tuning] (its own spelling, as the tuner's string buttons), the notes sounded as the chart writes
- * them under the strings, both through [sayNote] ("B♭" → "B flat"). [index] counts from 0. A short
- * string (the banjo's fifth) is the "short G 4 string" ([spokenStringWords], the owner's pick A of
- * Phase 59), its frets counted on the neck as the chart draws them ("fret 7").
+ * A chord chart in words for TalkBack, in the pieces TalkBack stops at (Phase 99: until then one stop of about 45
+ * words, read whole again at every chord Listen heard): [name], the chord and the shape's number ("C major, shape 1 of
+ * 3"); [barre], said once before the strings when the shape has one ("barre, fret 3, finger 1, strings A 2 to E 4");
+ * then [strings], one per string from the thickest, as the chart draws them from the left ("E 2 string, not played",
+ * "A 2 string, fret 3, finger 3, C", "G 3 string, open").
  */
+internal class SpokenChart(val name: String, val barre: String?, val strings: List<String>) {
+    /** Every piece in order, as TalkBack reads them one after the other. */
+    val pieces: List<String> get() = listOfNotNull(name, barre) + strings
+
+    fun joined(separator: String): String = pieces.joinToString(separator)
+}
+
+/**
+ * A chord chart in words for TalkBack ([SpokenChart]), string by string from the thickest, as the chart draws them
+ * from the left: "C major, shape 1 of 3" · "E 2 string, not played" · "A 2 string, fret 3, finger 3, C" · "D 3 string,
+ * fret 2, finger 2, E" · "G 3 string, open" · …. A barre is said once before the strings ("barre, fret 3, finger 1,
+ * strings A 2 to E 4"). Strings are named by their open note in [tuning] (its own spelling, as the tuner's string
+ * buttons), the notes sounded as the chart writes them under the strings, both through [sayNote] ("B♭" → "B flat").
+ * [index] counts from 0. A short string (the banjo's fifth) is the "short G 4 string" ([spokenStringWords], the owner's
+ * pick A of Phase 59), its frets counted on the neck as the chart draws them ("fret 7").
+ */
+internal fun chartPieces(
+    shape: ChordShape,
+    index: Int,
+    count: Int,
+    tuning: Tuning,
+    notation: Notation,
+    chordWords: String,
+    words: ChartWords,
+    sayNote: (String) -> String,
+): SpokenChart {
+    fun format(pattern: String, vararg args: Any) = String.format(words.locale, pattern, *args)
+    fun stringNote(string: Int): String = spokenStringName(tuning, string, notation, sayNote)
+    val name = format(words.shape, chordWords, index + 1, count)
+    val barre = shape.barre?.let { format(words.barre, it.finger, it.fret, stringNote(it.firstString), stringNote(it.lastString)) }
+    val notes = shape.notesIn(tuning)
+    val strings = (0 until shape.stringCount).map { string ->
+        val stringName = spokenStringWords(tuning, string, notation, words.string, words.shortString, words.locale, sayNote)
+        val note = notes[string]
+        when {
+            note == null -> format(words.muted, stringName)
+            shape.isOpen(string) -> format(words.open, stringName)
+            else -> format(
+                words.fret,
+                stringName,
+                shape.frets[string],
+                shape.fingers[string],
+                sayNote(ChordSpelling.nameOf(note.pitchClass, shape.chord, notation)),
+            )
+        }
+    }
+    return SpokenChart(name, barre, strings)
+}
+
+/** The whole chart in words, every piece of [chartPieces] in order: "C major, shape 1 of 3, E 2 string, not played, …". */
 internal fun spokenChart(
     shape: ChordShape,
     index: Int,
@@ -105,30 +152,7 @@ internal fun spokenChart(
     chordWords: String,
     words: ChartWords,
     sayNote: (String) -> String,
-): String {
-    fun format(pattern: String, vararg args: Any) = String.format(words.locale, pattern, *args)
-    fun stringNote(string: Int): String = spokenStringName(tuning, string, notation, sayNote)
-    val parts = ArrayList<String>(shape.stringCount + 2)
-    parts += format(words.shape, chordWords, index + 1, count)
-    shape.barre?.let { parts += format(words.barre, it.finger, it.fret, stringNote(it.firstString), stringNote(it.lastString)) }
-    val notes = shape.notesIn(tuning)
-    for (string in 0 until shape.stringCount) {
-        val name = spokenStringWords(tuning, string, notation, words.string, words.shortString, words.locale, sayNote)
-        val note = notes[string]
-        parts += when {
-            note == null -> format(words.muted, name)
-            shape.isOpen(string) -> format(words.open, name)
-            else -> format(
-                words.fret,
-                name,
-                shape.frets[string],
-                shape.fingers[string],
-                sayNote(ChordSpelling.nameOf(note.pitchClass, shape.chord, notation)),
-            )
-        }
-    }
-    return parts.joinToString(words.separator)
-}
+): String = chartPieces(shape, index, count, tuning, notation, chordWords, words, sayNote).joined(words.separator)
 
 /**
  * String [string] of [tuning] by its open note as TalkBack says it, "E 2" ("B flat 1"): its name in
