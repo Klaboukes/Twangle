@@ -42,7 +42,8 @@ internal fun TunerStatus(
  * check's button on ([strumCheck]) and no strum read yet, what to do. [compact] sets it smaller, [start] at the
  * line's start (the wide layout); [contentState] keeps TalkBack's pacing across layouts. With the tick-off on
  * ([tickOff]) TalkBack's "In tune" says how many strings are done ([stringsDoneSpeech], Phase 98). Going string by string
- * ([stringByString], Phase 98) the string the lock went on to is "Next: A2" while nothing is heard.
+ * ([stringByString], Phase 98) the string the lock went on to is "Next: A2" while nothing is heard. [voice] is the spoken
+ * guide's (Phase 98): it says what TalkBack hears, as TalkBack would hear it.
  */
 @Composable
 internal fun TunerWord(
@@ -58,6 +59,7 @@ internal fun TunerWord(
     compact: Boolean,
     start: Boolean,
     stringByString: Boolean = false,
+    voice: ((String) -> Unit)? = null,
 ) {
     val detected = state as? TunerUiState.Detected
     val readout = detected?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint) }
@@ -105,6 +107,7 @@ internal fun TunerWord(
         compact = compact,
         start = start,
         speech = contentState.speech,
+        voice = voice,
     )
 }
 

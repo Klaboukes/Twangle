@@ -25,6 +25,7 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.zIndex
@@ -38,6 +39,7 @@ import io.github.klaboukes.twangle.core.audio.AudioRecorder
 import io.github.klaboukes.twangle.core.audio.MicPermissionRules
 import io.github.klaboukes.twangle.core.audio.MicPermissionStatus
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
+import io.github.klaboukes.twangle.core.audio.SpokenGuide
 import io.github.klaboukes.twangle.core.audio.TonePlayer
 import io.github.klaboukes.twangle.core.designsystem.appLanguage
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
@@ -83,6 +85,8 @@ import io.github.klaboukes.twangle.feature.tuner.components.rulerPosition
  * (upright; on its side it is at the rail's top): at the start of the header row, across from focus
  * mode's button, and in the same top start corner over the permission prompt.
  * [screenReaderSpeech] says when TalkBack's voice plays, whose speech the tuner then sets aside (Phase 81).
+ * [spokenGuide] is Twangle's own voice (Phase 98, Settings' *Spoken guide*): with the switch on and no screen reader, it
+ * says what TalkBack would, in the app's language, and its speech is set aside as TalkBack's is.
  */
 @Composable
 fun TunerScreen(
@@ -103,6 +107,7 @@ fun TunerScreen(
     onFocusModeChange: ((Boolean) -> Unit)? = null,
     title: String? = null,
     screenReaderSpeech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
+    spokenGuide: SpokenGuide = SpokenGuide.NONE,
 ) {
     val language = appLanguage()
     val appContext = LocalContext.current.applicationContext
@@ -115,6 +120,7 @@ fun TunerScreen(
             language = language,
             tools = tools,
             screenReaderSpeech = screenReaderSpeech,
+            spokenGuide = spokenGuide,
             guideVibrator = AndroidGuideVibrator(appContext),
             guideSounds = AndroidGuideSoundPlayer(appContext),
             listenLog = ListenLog.ANDROID,
@@ -124,6 +130,9 @@ fun TunerScreen(
     val micRefused by viewModel.micRefused.collectAsStateWithLifecycle()
     val mic = rememberMicPermissionState(refusedBefore = micRefused, onRefused = viewModel::onMicRefused)
     LaunchedEffect(language) { viewModel.setLanguage(language) }
+    // The spoken guide speaks the app's language, its region too (Brazilian Portuguese, traditional Chinese).
+    val locale = LocalConfiguration.current.locales[0]
+    LaunchedEffect(locale) { viewModel.setSpeechLocale(locale) }
     val ratingDue by viewModel.ratingDue.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
     LaunchedEffect(ratingDue, pickerOpen) {
@@ -257,6 +266,7 @@ fun TunerScreen(
                     settingsButton = settingsButton,
                     title = title,
                     touchExploration = rememberTouchExploration(),
+                    voice = viewModel::say,
                 )
                 val fade = if (animationsOff) 0 else WARNING_FADE_MILLIS
                 AnimatedVisibility(

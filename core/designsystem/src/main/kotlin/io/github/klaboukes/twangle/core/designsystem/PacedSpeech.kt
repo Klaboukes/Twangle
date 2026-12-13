@@ -7,6 +7,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingThrottle
 import kotlinx.coroutines.delay
@@ -38,13 +39,17 @@ class PacedSpeech {
      * reading said shorter, given in its place when the reading before it was of the same note
      * ([SpokenReadingThrottle.sameNote]): "Tighten, 12 cents" for "Tighten, E 2, 12 cents flat" (2026-12-12, a blind
      * player's review: TalkBack took up to 2.4 s a reading, and the tuner doesn't listen while it talks).
+     * [voice], when given, gets what the live region announces now (a new text, [announced]): the tuner's spoken
+     * guide says exactly that, nothing it only publishes (Phase 98).
      */
-    internal suspend fun offer(text: String, key: Any?, short: String? = null) {
+    internal suspend fun offer(text: String, key: Any?, short: String? = null, voice: (() -> ((String) -> Unit)?)? = null) {
         val wait = throttle.delayFor(text, key, SystemClock.uptimeMillis()) ?: return
         if (wait > 0) delay(wait)
         throttle.publish(text, key, SystemClock.uptimeMillis())
+        val before = spoken
         announced = throttle.announced
         spoken = if (short != null && throttle.sameNote) short else text
+        if (announced && spoken != before) voice?.invoke()?.invoke(spoken)
     }
 }
 
@@ -57,9 +62,19 @@ fun rememberPacedSpeech(vararg keys: Any?): PacedSpeech = remember(*keys) { Pace
  * live region should say now. Until the first text has been passed on (the first frame) it is [text]
  * itself, so the region never has an empty name that TalkBack would call "Unlabeled" (Phase 94).
  * [short], when given, is said in [text]'s place for a reading of the note said last ([PacedSpeech.offer]).
+ * [voice], when given, says aloud what TalkBack's live region would announce, as it is announced (the tuner's spoken
+ * guide, Phase 98); null at that moment (a reference tone sounds) says nothing.
  */
 @Composable
-fun pacedSpeech(text: String, key: Any?, speech: PacedSpeech = rememberPacedSpeech(), short: String? = null): String {
-    LaunchedEffect(speech, text, key) { speech.offer(text, key, short) }
+fun pacedSpeech(
+    text: String,
+    key: Any?,
+    speech: PacedSpeech = rememberPacedSpeech(),
+    short: String? = null,
+    voice: ((String) -> Unit)? = null,
+): String {
+    // Read when the text is published, not when its wait began: a reference tone starting meanwhile hushes it.
+    val currentVoice by rememberUpdatedState(voice)
+    LaunchedEffect(speech, text, key) { speech.offer(text, key, short) { currentVoice } }
     return speech.spoken.ifEmpty { text }
 }

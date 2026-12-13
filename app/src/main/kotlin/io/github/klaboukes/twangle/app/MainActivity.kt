@@ -358,6 +358,7 @@ class MainActivity : AppCompatActivity() {
                                         focusMode = focusMode,
                                         onFocusModeChange = { container.focusMode.value = it },
                                         screenReaderSpeech = container.screenReaderSpeech,
+                                        spokenGuide = container.spokenGuide,
                                     )
                                 }
                                 Screen.METRONOME -> MetronomeTab(container, settings, tools, gear)
@@ -392,6 +393,8 @@ class MainActivity : AppCompatActivity() {
                                     onBack = { picked = settingsOpener },
                                     screenReaderOn = container.screenReaderSpeech.screenReaderOn,
                                     phoneHighContrast = phoneHighContrast,
+                                    // Asked each time Settings opens: an engine may have come or gone meanwhile.
+                                    speechEngine = remember { container.speechEngineInstalled() },
                                 )
                                 Screen.ABOUT -> AboutScreen(
                                     appVersion = BuildConfig.VERSION_NAME,
