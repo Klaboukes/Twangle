@@ -14,7 +14,7 @@
     <!-- Settings, the first row of Without looking: a link that opens the Accessibility page of Twangle's website in the phone's browser (how each helper for tuning without looking works, and Twangle with TalkBack). Short. -->
     <string name="settings_how_it_works_title">How this works</string>
     <!-- The line under How this works: where the row leads. Keep "TalkBack" as is. -->
-    <string name="settings_how_it_works_summary">On Twangle's website: each helper, and Twangle with TalkBack</string>
+    <string name="settings_how_it_works_summary">On Twangle\'s website: each helper, and Twangle with TalkBack</string>
     <!-- Settings group heading over light or dark, wallpaper colours, the meter's look and left-handed charts. -->
     <string name="settings_group_look">Look</string>
     <!-- Settings group heading over the last rows, about the app itself: its language and About. The app's name, the same in every language. -->

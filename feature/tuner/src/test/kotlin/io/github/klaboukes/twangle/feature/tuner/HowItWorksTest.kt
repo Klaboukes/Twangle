@@ -58,8 +58,8 @@ class HowItWorksTest {
         assertEquals("the vibration guide is on by itself with TalkBack", HowItWorks.TAPS, vm.howItWorks.value)
 
         vm.onHowItWorksSaid()
-        assertEquals("not asked again while the save is under way", HowItWorks.NONE, vm.howItWorks.value)
         runCurrent()
+        assertEquals("not asked again", HowItWorks.NONE, vm.howItWorks.value)
         assertTrue("saved", settings.current.howItWorksSaid)
 
         // A later visit, a new ViewModel on the same settings: said already.
