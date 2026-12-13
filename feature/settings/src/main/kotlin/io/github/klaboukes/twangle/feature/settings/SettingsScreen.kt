@@ -158,7 +158,7 @@ fun SettingsScreen(
 
 /**
  * The settings screen body. Stateless, so previews and UI tests can drive it. Empty while [settings]
- * load. The settings come in four headed groups, the last ending in a link to the About page (see [SettingsGroups]);
+ * load. The settings come in five headed groups, the last ending in a link to the About page (see [SettingsGroups]);
  * the wallpaper-colours switch only shows when [dynamicColorAvailable] (Android 12+). The Language row shows when there are [languages]
  * (language tags, in the order shown); [appLanguage] is the picked one, null for the phone's. With
  * [onBack] the top bar has a back arrow, as About's. Meter's
@@ -339,9 +339,10 @@ private fun Modifier.fadeUnderTitle(scroll: ScrollState): Modifier =
         }
 
 /**
- * Every setting, in four short headed groups (2.0, Phase 75, as the first 2.0 mock-up draws them; Look first since
- * 2026-11-05): Look (the lens's look, what goes under the meter, light or dark with the wallpaper colours, and
- * left-handed charts), While tuning (what the tuner does while it listens), Tuning (which note it is, what counts as
+ * Every setting, in five short headed groups (2.0, Phase 75 made four, as the first 2.0 mock-up draws them; Look first
+ * since 2026-11-05): Look (the lens's look, what goes under the meter, light or dark with the wallpaper colours, and
+ * left-handed charts), While tuning (what the tuner does while it listens), Without looking (the guides and the helpers
+ * for tuning without the screen, 2026-12-13), Tuning (which note it is, what counts as
  * in tune and the reference pitch) and Twangle (the app's language and one
  * row that opens the About page: version, promise, privacy and licences, so those long texts don't crowd the
  * settings). No lines inside or between the groups (the owner, 2026-11-05: they fell where a rule put them and looked
@@ -456,9 +457,22 @@ private fun SettingsGroups(
                     checked = settings.vibrateInTune,
                     onCheckedChange = onVibrateInTuneChange,
                 )
-                // The vibration guide (Phase 85): taps while tuning, for tuning without looking. On by itself while a
-                // screen reader is, until the player sets it. Here, not in an Accessibility group of its own: it helps
-                // anyone who can't see the screen (a dark stage, a pocket), and those who need it most get it unasked.
+                // The beginner's help (2.0, Phase 71), off by default: 1.1's "Show tuning help" went, as the word always shows.
+                SwitchSetting(
+                    title = stringResource(R.string.settings_string_tick_off_title),
+                    summary = stringResource(R.string.settings_string_tick_off_summary),
+                    checked = settings.stringTickOffOn(screenReaderOn),
+                    onCheckedChange = onStringTickOffChange,
+                )
+            }
+        }
+        // The helpers for tuning without looking at the screen (2026-12-13, when While tuning had grown to eight
+        // switches): named by what they do, not "Accessibility", since they help anyone who can't see the screen (a
+        // dark stage, a pocket, eyes on the guitar), and as a heading of their own TalkBack reaches them in one swipe.
+        SettingsGroup(title = stringResource(R.string.settings_group_without_looking)) {
+            Rows {
+                // The vibration guide (Phase 85): taps while tuning. On by itself while a screen reader is, until the
+                // player sets it.
                 SwitchSetting(
                     title = stringResource(R.string.settings_vibration_guide_title),
                     summary = stringResource(R.string.settings_vibration_guide_summary),
@@ -483,12 +497,17 @@ private fun SettingsGroups(
                         onSelect = onInTuneSoundLengthChange,
                     ) { stringResource(inTuneSoundLengthLabel(it)) }
                 }
-                // The beginner's help (2.0, Phase 71), off by default: 1.1's "Show tuning help" went, as the word always shows.
+                // Phase 98: Twangle says the reading's words itself, through the phone's text-to-speech, for players
+                // without TalkBack (quiet while a screen reader is on, which says them). Off until turned on; without a
+                // speech engine it says so and stays off.
                 SwitchSetting(
-                    title = stringResource(R.string.settings_string_tick_off_title),
-                    summary = stringResource(R.string.settings_string_tick_off_summary),
-                    checked = settings.stringTickOffOn(screenReaderOn),
-                    onCheckedChange = onStringTickOffChange,
+                    title = stringResource(R.string.settings_spoken_guide_title),
+                    summary = stringResource(
+                        if (speechEngine) R.string.settings_spoken_guide_summary else R.string.settings_spoken_guide_no_engine,
+                    ),
+                    checked = settings.spokenGuide && speechEngine,
+                    onCheckedChange = onSpokenGuideChange,
+                    enabled = speechEngine,
                 )
                 // Phase 98: the tuner locks itself to the lowest string not yet ticked off and moves on once it is in
                 // tune, so a slack string is never read as its neighbour; on by itself while a screen reader is.
@@ -505,18 +524,6 @@ private fun SettingsGroups(
                     summary = stringResource(R.string.settings_repeat_tone_summary),
                     checked = settings.repeatToneOn(screenReaderOn),
                     onCheckedChange = onRepeatToneChange,
-                )
-                // Phase 98: Twangle says the reading's words itself, through the phone's text-to-speech, for players
-                // without TalkBack (quiet while a screen reader is on, which says them). Off until turned on; without a
-                // speech engine it says so and stays off.
-                SwitchSetting(
-                    title = stringResource(R.string.settings_spoken_guide_title),
-                    summary = stringResource(
-                        if (speechEngine) R.string.settings_spoken_guide_summary else R.string.settings_spoken_guide_no_engine,
-                    ),
-                    checked = settings.spokenGuide && speechEngine,
-                    onCheckedChange = onSpokenGuideChange,
-                    enabled = speechEngine,
                 )
             }
         }

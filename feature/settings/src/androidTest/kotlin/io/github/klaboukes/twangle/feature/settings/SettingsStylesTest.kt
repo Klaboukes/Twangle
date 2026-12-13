@@ -163,6 +163,12 @@ class SettingsStylesTest {
             R.string.settings_keep_screen_on_title,
             R.string.settings_vibrate_in_tune_title,
             R.string.settings_string_tick_off_title,
+            R.string.settings_group_without_looking,
+            R.string.settings_vibration_guide_title,
+            R.string.settings_sound_guide_title,
+            R.string.settings_spoken_guide_title,
+            R.string.settings_string_by_string_title,
+            R.string.settings_repeat_tone_title,
             R.string.settings_group_look,
             // Light or dark's row shows the picked one; Light and Dark are in its list.
             R.string.settings_theme_title,
