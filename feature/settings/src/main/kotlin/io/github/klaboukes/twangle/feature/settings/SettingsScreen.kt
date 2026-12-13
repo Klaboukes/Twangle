@@ -292,7 +292,8 @@ private fun SettingsScaffold(
                 Box(Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxWidth().padding(start = TOP_BAR_MARGIN, end = TOP_BAR_MARGIN, top = TOP_BAR_TOP)) {
                     TabletTop {
                         TopBar(
-                            middle = { TopBarTitle(title) },
+                            // TalkBack says the page's name as it opens and starts from it (Phase 99).
+                            middle = { TopBarTitle(title, focusOnShow = true) },
                             modifier = Modifier.fillMaxWidth(),
                             start = onBack?.let { back -> { BackButton(back, stringResource(R.string.settings_back), faceModifier = Modifier.testTag(SETTINGS_BACK_TAG)) } },
                         )

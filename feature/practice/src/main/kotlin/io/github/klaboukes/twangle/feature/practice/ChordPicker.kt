@@ -21,8 +21,10 @@ import io.github.klaboukes.twangle.core.designsystem.NamePickerButton
 import io.github.klaboukes.twangle.core.designsystem.PanelEdge
 import io.github.klaboukes.twangle.core.designsystem.PanelLabel
 import io.github.klaboukes.twangle.core.designsystem.PickGrid
+import io.github.klaboukes.twangle.core.designsystem.ScreenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.panelAnchor
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.chord.ChordQuality
 import io.github.klaboukes.twangle.core.dsp.chord.ChordSpelling
@@ -46,7 +48,8 @@ import io.github.klaboukes.twangle.core.dsp.scale.ScaleType
  * so both are one height whatever the name and the language, and the row's width.
  *
  * TalkBack hears the button as a heading and a list with the name in words as said ("C suspended second", "B flat
- * major"; a scale's name is a polite live region, as the neck isn't).
+ * major"). A new pick is heard as the panel closes and TalkBack's focus comes back to the button ([focus], Phase 99);
+ * until then a scale's name was a polite live region, which said it a second time, and once more as Scales opened.
  */
 @Composable
 internal fun ChordNameButton(
@@ -60,6 +63,7 @@ internal fun ChordNameButton(
     onRowPlaced: (Rect) -> Unit = {},
     endWidth: Dp = 0.dp,
     end: (@Composable (height: Dp, rowWidth: Dp) -> Unit)? = null,
+    focus: ScreenReaderFocus? = null,
 ) {
     val speech = rememberNoteNameSpeech()
     val scale = Scale(root, scaleType)
@@ -74,8 +78,7 @@ internal fun ChordNameButton(
                 spoken = spoken,
                 onClick = onClick,
                 heading = true,
-                live = scales,
-                faceModifier = Modifier.testTag(PracticeTestTags.NAME_PICKER),
+                faceModifier = Modifier.testTag(PracticeTestTags.NAME_PICKER).then(if (focus != null) Modifier.screenReaderFocus(focus) else Modifier),
                 modifier = if (end == null) Modifier.width(width) else Modifier.width(width - endWidth - NAME_END_GAP),
             )
             if (end != null) {
@@ -113,6 +116,7 @@ internal fun ChordPanel(
     onRootChange: (PitchClass) -> Unit,
     onQualityChange: (ChordQuality) -> Unit,
     onScaleTypeChange: (ScaleType) -> Unit,
+    opener: ScreenReaderFocus? = null,
 ) {
     val spell = if (scales) scaleRootSpelling(scaleType, notation) else chordRootSpelling(quality, notation)
     FloatingPanel(
@@ -123,6 +127,7 @@ internal fun ChordPanel(
         width = minOf(width, NAME_PICKER_MAX_WIDTH),
         edge = PanelEdge.START,
         tag = PracticeTestTags.NAME_PANEL,
+        opener = opener,
     ) {
         PanelLabel(stringResource(R.string.practice_root))
         RootPicker(root, spell, onRootChange = onRootChange)

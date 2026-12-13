@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.klaboukes.twangle.core.designsystem.FloatingPanel
+import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
 import io.github.klaboukes.twangle.core.designsystem.NAME_PICKER_HEIGHT
 import io.github.klaboukes.twangle.core.designsystem.NAME_PICKER_MAX_WIDTH
 import io.github.klaboukes.twangle.core.designsystem.NamePickerButton
@@ -76,15 +77,20 @@ import io.github.klaboukes.twangle.core.designsystem.PickGrid
 import io.github.klaboukes.twangle.core.designsystem.StyleButton
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_MARGIN
 import io.github.klaboukes.twangle.core.designsystem.LocalTopScale
+import io.github.klaboukes.twangle.core.designsystem.ScreenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_TOP
 import io.github.klaboukes.twangle.core.designsystem.topScaleFor
 import io.github.klaboukes.twangle.core.designsystem.appLocale
+import io.github.klaboukes.twangle.core.designsystem.hiddenUnderPanels
 import io.github.klaboukes.twangle.core.designsystem.localDigits
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.panelAnchor
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
+import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.capo.Capo
 import io.github.klaboukes.twangle.core.dsp.capo.CapoPlan
 import io.github.klaboukes.twangle.core.dsp.capo.SongKey
@@ -156,11 +162,14 @@ fun CapoScreen(
 
     val topRow = @Composable { BackAndTuningRow(PracticeTool.CAPO, onBack, tuningName, spokenTuningName, onPickInstrument) }
     var shapesOpen by remember { mutableStateOf(false) }
+    // TalkBack (Phase 99): the open panel hides the screen behind it, and the pill takes the focus back as it closes.
+    val cover = rememberPanelCover()
+    val shapesFocus = rememberScreenReaderFocus()
     // Where the shapes pill is (its caption too), and on its side the top of the start half, in the root's coordinates: the panel
     // opens under the pill, or on its side from the top of that half (as Chords').
     var shapesButton by remember { mutableStateOf<Rect?>(null) }
     var startHalf by remember { mutableStateOf<Rect?>(null) }
-    val pill = @Composable { ShapesPicker(shapes, notation, speech, onOpen = { shapesOpen = true }, onPlaced = { shapesButton = it }) }
+    val pill = @Composable { ShapesPicker(shapes, notation, speech, onOpen = { shapesOpen = true }, onPlaced = { shapesButton = it }, focus = shapesFocus) }
     // Upright, the top row and the pill under it, as on Chords, Scales and Ear training: the pill's place is set here alone.
     val header = @Composable { gap: Dp ->
         Spacer(Modifier.height(TOP_BAR_TOP))
@@ -207,144 +216,150 @@ fun CapoScreen(
         }
     }
 
-    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(PracticeTestTags.CAPO)) {
-        val layout = practiceLayoutFor(maxWidth.value, maxHeight.value)
-        val height = maxHeight
-        if (layout == PracticeLayout.LARGE_SIDE) {
-            // A tablet on its side, as Chords: the top row and the pill share one row at the top (the pill over the
-            // table's half), and under it the two halves in the middle of the height left (as the metronome's column),
-            // so the lower half isn't left empty. Scrolls only at very large text.
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = height)
-                    .padding(horizontal = TOP_BAR_MARGIN),
-            ) {
-                Spacer(Modifier.height(TOP_BAR_TOP))
-                Row(Modifier.fillMaxWidth()) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { topRow() }
-                    Spacer(Modifier.width(16.dp))
-                    Box(Modifier.weight(1f)) { pill() }
-                }
-                Spacer(Modifier.weight(1f))
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        stepper(false)
-                        Spacer(Modifier.height(8.dp))
-                        soundsInLine()
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { table(false) }
-                }
-                Spacer(Modifier.weight(1f))
-                Spacer(Modifier.height(8.dp))
-            }
-        } else if (layout == PracticeLayout.HALVES) {
-            // A phone on its side, in the upright order: the top row at the top of the start half, the pill exactly where
-            // Chords has its name (in the middle of the height under the top row) and the capo in the middle of the height
-            // under it; the table and "Sounds in" under it in the middle of the end half (Phase 63, as Chords centres its
-            // chart). Until 2026-11-04 "Sounds in" stood under the capo, and the pill rose about 16 dp above Chords' name
-            // on the Xiaomi to leave them room. Each half scrolls only where it doesn't fit.
-            // A short half (a phone on its side) gets the stepper no taller than its buttons and the table without its
-            // column names, as a short upright screen: each row still reads "Am → Cm", and "Sounds in" says the rest.
-            val short = height < SIDE_SHORT_HEIGHT
-            Row(Modifier.fillMaxSize().padding(horizontal = TOP_BAR_MARGIN)) {
-                SideHalf(
-                    viewport = height,
-                    top = {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Spacer(Modifier.height(TOP_BAR_TOP))
-                            topRow()
+    CompositionLocalProvider(LocalPanelCover provides cover) {
+        BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(PracticeTestTags.CAPO)) {
+            val layout = practiceLayoutFor(maxWidth.value, maxHeight.value)
+            val height = maxHeight
+            // Hidden from TalkBack while a panel is open over it.
+            Box(Modifier.fillMaxSize().hiddenUnderPanels(cover)) {
+                if (layout == PracticeLayout.LARGE_SIDE) {
+                    // A tablet on its side, as Chords: the top row and the pill share one row at the top (the pill over the
+                    // table's half), and under it the two halves in the middle of the height left (as the metronome's column),
+                    // so the lower half isn't left empty. Scrolls only at very large text.
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .heightIn(min = height)
+                            .padding(horizontal = TOP_BAR_MARGIN),
+                    ) {
+                        Spacer(Modifier.height(TOP_BAR_TOP))
+                        Row(Modifier.fillMaxWidth()) {
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { topRow() }
+                            Spacer(Modifier.width(16.dp))
+                            Box(Modifier.weight(1f)) { pill() }
                         }
-                    },
-                    pill = pill,
-                    rest = { stepper(short) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        // The panel's place: from the top of the start half down, over the top row, as Chords'.
-                        .panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }
-                        .verticalScroll(rememberScrollState()),
-                )
-                Spacer(Modifier.width(16.dp))
-                Column(
-                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).heightIn(min = height),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    // On a short half the table's top keeps no room of its own: the gaps round it are what the height leaves.
-                    Spacer(Modifier.height(if (short) 0.dp else TABLE_TOP_WIDE))
-                    Spacer(Modifier.weight(1f))
-                    table(short)
-                    Spacer(Modifier.height(SIDE_SOUNDS_IN_GAP))
-                    soundsInLine()
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.height(if (short) 0.dp else 8.dp))
-                }
-            }
-        } else {
-            // A short screen (a narrow phone with navigation buttons) gets the gaps closer, so it all still fits.
-            val tight = maxHeight < ROOMY_HEIGHT
-            val gap = if (tight) 0.5f else 1f
-            // The pill right under the top row, where Chords, Scales and Ear training have theirs (Phase 77; until then it
-            // stood with the rest in the middle of the height); the capo, the table and "Sounds in" in the middle of the
-            // height under it, as Chords centres its chart and the metronome its column. Where it doesn't fit, it scrolls.
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                Column(
-                    Modifier
-                        // The scroll across the window, the column in its middle: a scroll clips its sides, and upright
-                        // on a tablet the top row reaches past the column (TabletTop).
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .heightIn(min = height)
-                        .wrapContentWidth()
-                        .widthIn(max = COLUMN_MAX_WIDTH)
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
-                    CompositionLocalProvider(LocalTopScale provides topScaleFor(this@BoxWithConstraints.maxWidth.value, height.value)) {
-                        header(if (tight) PILL_GAP_TIGHT else PILL_GAP)
+                        Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.height(8.dp))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                stepper(false)
+                                Spacer(Modifier.height(8.dp))
+                                soundsInLine()
+                            }
+                            Spacer(Modifier.width(16.dp))
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { table(false) }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.height(8.dp))
                     }
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.height(12.dp * gap))
-                    stepper(tight)
-                    Spacer(Modifier.height(12.dp * gap))
-                    table(tight)
-                    Spacer(Modifier.height(12.dp * gap))
-                    soundsInLine()
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.height(8.dp * gap))
+                } else if (layout == PracticeLayout.HALVES) {
+                    // A phone on its side, in the upright order: the top row at the top of the start half, the pill exactly where
+                    // Chords has its name (in the middle of the height under the top row) and the capo in the middle of the height
+                    // under it; the table and "Sounds in" under it in the middle of the end half (Phase 63, as Chords centres its
+                    // chart). Until 2026-11-04 "Sounds in" stood under the capo, and the pill rose about 16 dp above Chords' name
+                    // on the Xiaomi to leave them room. Each half scrolls only where it doesn't fit.
+                    // A short half (a phone on its side) gets the stepper no taller than its buttons and the table without its
+                    // column names, as a short upright screen: each row still reads "Am → Cm", and "Sounds in" says the rest.
+                    val short = height < SIDE_SHORT_HEIGHT
+                    Row(Modifier.fillMaxSize().padding(horizontal = TOP_BAR_MARGIN)) {
+                        SideHalf(
+                            viewport = height,
+                            top = {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Spacer(Modifier.height(TOP_BAR_TOP))
+                                    topRow()
+                                }
+                            },
+                            pill = pill,
+                            rest = { stepper(short) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                // The panel's place: from the top of the start half down, over the top row, as Chords'.
+                                .panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }
+                                .verticalScroll(rememberScrollState()),
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).heightIn(min = height),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            // On a short half the table's top keeps no room of its own: the gaps round it are what the height leaves.
+                            Spacer(Modifier.height(if (short) 0.dp else TABLE_TOP_WIDE))
+                            Spacer(Modifier.weight(1f))
+                            table(short)
+                            Spacer(Modifier.height(SIDE_SOUNDS_IN_GAP))
+                            soundsInLine()
+                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.height(if (short) 0.dp else 8.dp))
+                        }
+                    }
+                } else {
+                    // A short screen (a narrow phone with navigation buttons) gets the gaps closer, so it all still fits.
+                    val tight = height < ROOMY_HEIGHT
+                    val gap = if (tight) 0.5f else 1f
+                    // The pill right under the top row, where Chords, Scales and Ear training have theirs (Phase 77; until then it
+                    // stood with the rest in the middle of the height); the capo, the table and "Sounds in" in the middle of the
+                    // height under it, as Chords centres its chart and the metronome its column. Where it doesn't fit, it scrolls.
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        Column(
+                            Modifier
+                                // The scroll across the window, the column in its middle: a scroll clips its sides, and upright
+                                // on a tablet the top row reaches past the column (TabletTop).
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .heightIn(min = height)
+                                .wrapContentWidth()
+                                .widthIn(max = COLUMN_MAX_WIDTH)
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
+                            CompositionLocalProvider(LocalTopScale provides topScaleFor(this@BoxWithConstraints.maxWidth.value, height.value)) {
+                                header(if (tight) PILL_GAP_TIGHT else PILL_GAP)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.height(12.dp * gap))
+                            stepper(tight)
+                            Spacer(Modifier.height(12.dp * gap))
+                            table(tight)
+                            Spacer(Modifier.height(12.dp * gap))
+                            soundsInLine()
+                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.height(8.dp * gap))
+                        }
+                    }
                 }
             }
+            // The panel floats on its own layer over the screen: under the pill from its start and as wide as it; on a phone
+            // on its side from the top of the start half (as Chords' and Ear training's).
+            val pillAt = shapesButton
+            val anchor = if (layout == PracticeLayout.HALVES) {
+                startHalf?.let { half -> pillAt?.let { Rect(it.left, half.top, it.right, half.top) } }
+            } else {
+                pillAt
+            }
+            ShapesPanel(
+                open = shapesOpen,
+                anchor = anchor,
+                width = with(LocalDensity.current) { (pillAt?.width ?: 0f).toDp() },
+                shapes = shapes,
+                notation = notation,
+                speech = speech,
+                onPick = { picked ->
+                    shapesOpen = false
+                    val index = CAPO_SHAPES.indexOf(picked)
+                    if (index != shapesIndex) {
+                        shapesIndex = index
+                        onShapesChange(picked)
+                    }
+                },
+                onDismiss = { shapesOpen = false },
+                opener = shapesFocus,
+            )
         }
-        // The panel floats on its own layer over the screen: under the pill from its start and as wide as it; on a phone
-        // on its side from the top of the start half (as Chords' and Ear training's).
-        val pillAt = shapesButton
-        val anchor = if (layout == PracticeLayout.HALVES) {
-            startHalf?.let { half -> pillAt?.let { Rect(it.left, half.top, it.right, half.top) } }
-        } else {
-            pillAt
-        }
-        ShapesPanel(
-            open = shapesOpen,
-            anchor = anchor,
-            width = with(LocalDensity.current) { (pillAt?.width ?: 0f).toDp() },
-            shapes = shapes,
-            notation = notation,
-            speech = speech,
-            onPick = { picked ->
-                shapesOpen = false
-                val index = CAPO_SHAPES.indexOf(picked)
-                if (index != shapesIndex) {
-                    shapesIndex = index
-                    onShapesChange(picked)
-                }
-            },
-            onDismiss = { shapesOpen = false },
-        )
     }
 }
 
@@ -400,14 +415,14 @@ private fun SideHalf(
  * TalkBack hears it as a list with what is picked ("Shapes I play: C major").
  */
 @Composable
-private fun ShapesPicker(shapes: SongKey, notation: Notation, speech: NoteNameSpeech, onOpen: () -> Unit, onPlaced: (Rect) -> Unit) {
+private fun ShapesPicker(shapes: SongKey, notation: Notation, speech: NoteNameSpeech, onOpen: () -> Unit, onPlaced: (Rect) -> Unit, focus: ScreenReaderFocus) {
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         NamePickerButton(
             name = keyWords(shapes, notation),
             spoken = stringResource(R.string.practice_capo_shapes_spoken, keyWords(shapes, notation, speech)),
             onClick = onOpen,
             caption = stringResource(R.string.practice_capo_shapes),
-            faceModifier = Modifier.testTag(PracticeTestTags.CAPO_SHAPES),
+            faceModifier = Modifier.testTag(PracticeTestTags.CAPO_SHAPES).screenReaderFocus(focus),
             modifier = Modifier.width(minOf(maxWidth, NAME_PICKER_MAX_WIDTH)).panelAnchor(onPlaced),
         )
     }
@@ -431,6 +446,7 @@ private fun ShapesPanel(
     speech: NoteNameSpeech,
     onPick: (SongKey) -> Unit,
     onDismiss: () -> Unit,
+    opener: ScreenReaderFocus,
 ) {
     val title = stringResource(R.string.practice_capo_shapes)
     val words = CAPO_SHAPES.associateWith { keyWords(it, notation, speech) }
@@ -442,6 +458,7 @@ private fun ShapesPanel(
         width = width,
         edge = PanelEdge.START,
         tag = PracticeTestTags.CAPO_SHAPES_PANEL,
+        opener = opener,
     ) {
         PickGrid(
             options = CAPO_SHAPES,

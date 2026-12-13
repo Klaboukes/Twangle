@@ -248,6 +248,14 @@ class MainActivity : AppCompatActivity() {
                         settingsOpener = if (screen.destination != null) screen else Screen.TUNER
                         picked = Screen.SETTINGS
                     }
+                    // The Practice tool just left for the cards, whose row then takes TalkBack's focus (Phase 99); gone once
+                    // another screen shows.
+                    var toolLeft by rememberSaveable { mutableStateOf<PracticeTool?>(null) }
+                    SideEffect { if (screen != Screen.PRACTICE) toolLeft = null }
+                    val leaveTo: (Screen) -> Unit = { target ->
+                        toolLeft = screen.practiceTool.takeIf { target == Screen.PRACTICE }
+                        picked = target
+                    }
                     // Where the Practice tab was left, the cards or a tool, so the tab comes back to it.
                     var practiceLeftOn by rememberSaveable { mutableStateOf(Screen.PRACTICE) }
                     SideEffect { if (screen.destination == Destination.PRACTICE) practiceLeftOn = screen }
@@ -298,7 +306,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     // From the tuner, Back is Android's own: it leaves the app.
                     if (screen != Screen.TUNING_EDITOR) {
-                        screen.back(settingsOpener, chordsFromCapo)?.let { target -> BackHandler { picked = target } }
+                        screen.back(settingsOpener, chordsFromCapo)?.let { target -> BackHandler { leaveTo(target) } }
                     }
                     // A card or the "last time" row opens its tool full screen, and it is the tool used last from then on.
                     val openTool: (PracticeTool) -> Unit = { tool ->
@@ -316,7 +324,7 @@ class MainActivity : AppCompatActivity() {
                         chordsFromCapo = true
                         picked = Screen.PRACTICE_CHORDS
                     }
-                    val backFromTool: () -> Unit = { screen.back(settingsOpener, chordsFromCapo)?.let { picked = it } }
+                    val backFromTool: () -> Unit = { screen.back(settingsOpener, chordsFromCapo)?.let(leaveTo) }
                     AppNavigationFrame(
                         selected = screen.destination,
                         onSelect = {
@@ -325,7 +333,7 @@ class MainActivity : AppCompatActivity() {
                         },
                         onReselect = {
                             if (it == Destination.TUNER) closeTunerToolsRequests++
-                            screen.reselected()?.let { target -> picked = target }
+                            screen.reselected()?.let(leaveTo)
                         },
                         destinations = destinationsFor(practice = practiceTools.isNotEmpty()),
                         navigationHidden = fullScreen,
@@ -372,6 +380,7 @@ class MainActivity : AppCompatActivity() {
                                     savedScaleType = settings.practiceScaleType,
                                     onOpen = openTool,
                                     settingsButton = gear,
+                                    returnedFrom = toolLeft,
                                 )
                                 Screen.PRACTICE_CHORDS, Screen.PRACTICE_SCALES, Screen.PRACTICE_CAPO, Screen.PRACTICE_EAR_TRAINING, Screen.PRACTICE_PITCH_TRAIL ->
                                     PracticeToolScreen(

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -12,8 +13,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -75,6 +78,7 @@ import org.junit.rules.RuleChain
 import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 
 /**
  * The Ear training screen (Phase 55) in Ink, from its state alone: the exercise's name pill under the top row and
@@ -100,6 +104,9 @@ class EarTrainingScreenTest {
     private fun bars() = SystemBars.tab(onItsSide = shownSize.value.width > shownSize.value.height, Navigation.BUTTONS)
     private val shownFontScale = mutableStateOf(1f)
     private val shownDark = mutableStateOf(false)
+
+    /** Whether TalkBack is on, as the panels see it: off but in withTalkBackThePanelsTakeTheFocusAndGiveItBack. */
+    private val shownScreenReader = mutableStateOf(false)
     private val shownLocale = mutableStateOf("en")
     private val shownState = mutableStateOf(EarTrainingState(notes = NoteQuestion(listOf(Note.of(PitchClass.G, 3)))))
     private val shownHeard = mutableStateOf<Note?>(null)
@@ -122,6 +129,7 @@ class EarTrainingScreenTest {
         compose.setContent {
             PhoneScreen(shownSize.value, bars(), shownFontScale.value, shownLocale.value) {
                 TwangleTheme(darkTheme = shownDark.value, animate = false) {
+                    CompositionLocalProvider(LocalTouchExplorationOverride provides shownScreenReader.value) {
                     EarTrainingContent(
                         state = shownState.value,
                         heard = shownHeard.value,
@@ -175,12 +183,37 @@ class EarTrainingScreenTest {
                         },
                         modifier = Modifier.fillMaxSize().testTag(WINDOW),
                     )
+                    }
                 }
             }
         }
     }
 
     private fun node(tag: String) = compose.onNodeWithTag(tag)
+    private fun focused(tag: String): Boolean =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.Focused) == true
+
+    /**
+     * Phase 99, with TalkBack on: the exercise's panel takes TalkBack's focus and says "Exercise", the screen behind it is
+     * hidden from TalkBack, and a pick gives the focus back to the pill (it fell to Back by itself a few seconds after a
+     * pick in the listen of 2026-12-13); the ⋯'s "What is asked" does the same with Back.
+     */
+    @Test
+    fun withTalkBackThePanelsTakeTheFocusAndGiveItBack() {
+        shownScreenReader.value = true
+        show()
+        node(EarTrainingTestTags.EXERCISE).performClick()
+        compose.waitUntil(FOCUS_WAIT_MS) { focused(EarTrainingTestTags.EXERCISE_PANEL) }
+        node(EarTrainingTestTags.EXERCISE_PANEL).assertContentDescriptionEquals("Exercise")
+        assertTrue("the screen behind is hidden", !exists(EarTrainingTestTags.EXERCISE) && !exists(EarTrainingTestTags.CHOICES))
+        node(EarTrainingTestTags.exercise(Exercise.INTERVALS)).performClick()
+        compose.waitUntil(FOCUS_WAIT_MS) { focused(EarTrainingTestTags.EXERCISE) }
+        node(EarTrainingTestTags.CHOICES).performClick()
+        compose.waitUntil(FOCUS_WAIT_MS) { focused(EarTrainingTestTags.CHOICES_PANEL) }
+        node(EarTrainingTestTags.CHOICES_PANEL).assertContentDescriptionEquals("What is asked")
+        Espresso.pressBack()
+        compose.waitUntil(FOCUS_WAIT_MS) { focused(EarTrainingTestTags.CHOICES) }
+    }
     private fun exists(tag: String): Boolean = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
     private fun spoken(tag: String): String =
         node(tag).fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }.joinToString()
@@ -1110,6 +1143,9 @@ class EarTrainingScreenTest {
         private const val HEADER = "header"
         private const val TOP_ROW = "top_row"
         private const val TEST_TIMEOUT_SECONDS = 30L
+
+        /** Longer than a panel's wait before it, or the button that opened it, takes TalkBack's focus. */
+        private const val FOCUS_WAIT_MS = 5_000L
 
         /** The Xiaomi 12X less the status and navigation bars, a short narrow phone less the bars, on its side less the rail, and a 320 dp phone. */
         private val XIAOMI = DpSize(393.dp, 760.dp)

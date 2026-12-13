@@ -64,15 +64,19 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.klaboukes.twangle.core.audio.DronePlayer
+import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
 import io.github.klaboukes.twangle.core.designsystem.NAME_PICKER_HEIGHT
 import io.github.klaboukes.twangle.core.designsystem.StyleButton
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_MARGIN
 import io.github.klaboukes.twangle.core.designsystem.LocalTopScale
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_TOP
+import io.github.klaboukes.twangle.core.designsystem.hiddenUnderPanels
 import io.github.klaboukes.twangle.core.designsystem.topScaleFor
 import io.github.klaboukes.twangle.core.designsystem.panelAnchor
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
+import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.chord.ChordQuality
 import io.github.klaboukes.twangle.core.dsp.chord.ChordShape
@@ -199,6 +203,10 @@ fun ChordsScreen(
     val listens = !scales && chordListener != null
     var droneChoice by rememberSaveable(stateSaver = DroneChoice.Saver) { mutableStateOf(savedDrone) }
     var dronePanelOpen by remember { mutableStateOf(false) }
+    // TalkBack (Phase 99): an open panel hides the screen behind it, and its button takes the focus back as it closes.
+    val cover = rememberPanelCover()
+    val nameFocus = rememberScreenReaderFocus()
+    val droneFocus = rememberScreenReaderFocus()
     val dronePlaying = if (drone != null) drone.isPlaying.collectAsStateWithLifecycle().value else false
     if (droning && drone != null) {
         StopDroneWhenHidden(drone)
@@ -216,6 +224,7 @@ fun ChordsScreen(
             wide = wide,
             width = width,
             choice = droneChoice,
+            opener = droneFocus,
             onChoiceChange = { picked ->
                 if (picked != droneChoice) {
                     droneChoice = picked
@@ -242,6 +251,7 @@ fun ChordsScreen(
             quality = quality,
             scaleType = scaleType,
             notation = notation,
+            opener = nameFocus,
             // Any pick closes the panel, so the chart or the neck shows it at once (the owner's report of 2026-10-26).
             onRootChange = { picked ->
                 panelOpen = false
@@ -277,6 +287,7 @@ fun ChordsScreen(
             scaleType = scaleType,
             notation = notation,
             onClick = { panelOpen = true },
+            focus = nameFocus,
             // Upright both panels drop under the whole row, as wide as it, so nothing of the neck shows beside them
             // (the owner's report of 2026-10-26); on its side they open over the start half.
             onRowPlaced = { nameRow = it },
@@ -318,6 +329,7 @@ fun ChordsScreen(
                             }
                         },
                         onOpenPanel = { dronePanelOpen = true },
+                        soundFocus = droneFocus,
                     )
                 }
             } else {
@@ -340,117 +352,122 @@ fun ChordsScreen(
         }
     }
 
-    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(if (scales) PracticeTestTags.SCALES else PracticeTestTags.CHORDS)) {
-        val layout = practiceLayoutFor(maxWidth.value, maxHeight.value)
-        val height = maxHeight
-        // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
-        val topScale = topScaleFor(maxWidth.value, maxHeight.value)
-        if (layout == PracticeLayout.LARGE_SIDE) {
-            // A tablet on its side: the top row and the name share one row (the panels drop under the
-            // name, as upright), and the chart or the neck runs the whole width under it.
-            FillColumn(
-                viewport = height,
-                minFill = if (scales) NECK_MIN_HEIGHT else maxOf(CHART_MIN_HEIGHT_WIDE, chartSmallest),
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_MARGIN),
-                top = {
-                    Spacer(Modifier.height(TOP_BAR_TOP))
-                    Row(Modifier.fillMaxWidth()) {
-                        Box(Modifier.weight(1f)) { topRow() }
+    CompositionLocalProvider(LocalPanelCover provides cover) {
+        BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(if (scales) PracticeTestTags.SCALES else PracticeTestTags.CHORDS)) {
+            val layout = practiceLayoutFor(maxWidth.value, maxHeight.value)
+            val height = maxHeight
+            // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
+            val topScale = topScaleFor(maxWidth.value, maxHeight.value)
+            // Hidden from TalkBack while a panel is open over it.
+            Box(Modifier.fillMaxSize().hiddenUnderPanels(cover)) {
+                if (layout == PracticeLayout.LARGE_SIDE) {
+                    // A tablet on its side: the top row and the name share one row (the panels drop under the
+                    // name, as upright), and the chart or the neck runs the whole width under it.
+                    FillColumn(
+                        viewport = height,
+                        minFill = if (scales) NECK_MIN_HEIGHT else maxOf(CHART_MIN_HEIGHT_WIDE, chartSmallest),
+                        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_MARGIN),
+                        top = {
+                            Spacer(Modifier.height(TOP_BAR_TOP))
+                            Row(Modifier.fillMaxWidth()) {
+                                Box(Modifier.weight(1f)) { topRow() }
+                                Spacer(Modifier.width(16.dp))
+                                Box(Modifier.weight(1f)) { name() }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                        },
+                        fill = fill,
+                        bottom = bottom(1f),
+                    )
+                } else if (layout == PracticeLayout.HALVES && scales) {
+                    // A phone on its side, Scales: the neck is long and low, so it runs the whole width under one row holding the
+                    // top row and the name, as on a tablet (in the end half its notes were about 20 dp, 2026-12-03). The panels
+                    // still open from the top of the start half, over the top row and the name, with all the height for their choices.
+                    FillColumn(
+                        viewport = height,
+                        minFill = NECK_MIN_HEIGHT,
+                        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_MARGIN),
+                        top = {
+                            Spacer(Modifier.height(TOP_BAR_TOP))
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.weight(1f).panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }) { topRow() }
+                                Spacer(Modifier.width(16.dp))
+                                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { name() }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                        },
+                        fill = fill,
+                        bottom = bottom(1f),
+                    )
+                } else if (layout == PracticeLayout.HALVES) {
+                    // A phone on its side, both halves used as the metronome and Capo use them (Phase 63's review; until then
+                    // the start half held only the top row): the top row at the top of the start half and the name (with
+                    // Scales' drone button) in the middle of the height it leaves, the chart or the neck in the end half.
+                    Row(Modifier.fillMaxSize().padding(horizontal = TOP_BAR_MARGIN)) {
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                // The panels' place: from the top of the start half down, over the top row and the name, with
+                                // all the height for their choices; the chart beside them shows each pick.
+                                .panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }
+                                .verticalScroll(rememberScrollState())
+                                .heightIn(min = height),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Spacer(Modifier.height(TOP_BAR_TOP))
+                            topRow()
+                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.height(12.dp))
+                            name()
+                            Spacer(Modifier.weight(1f))
+                            Spacer(Modifier.height(8.dp))
+                        }
                         Spacer(Modifier.width(16.dp))
-                        Box(Modifier.weight(1f)) { name() }
+                        FillColumn(
+                            viewport = height,
+                            minFill = if (scales) NECK_MIN_HEIGHT else maxOf(CHART_MIN_HEIGHT_WIDE, chartSmallest),
+                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                            top = { Spacer(Modifier.height(TOP_BAR_TOP)) },
+                            fill = fill,
+                            bottom = bottom(1f),
+                        )
                     }
-                    Spacer(Modifier.height(8.dp))
-                },
-                fill = fill,
-                bottom = bottom(1f),
-            )
-        } else if (layout == PracticeLayout.HALVES && scales) {
-            // A phone on its side, Scales: the neck is long and low, so it runs the whole width under one row holding the
-            // top row and the name, as on a tablet (in the end half its notes were about 20 dp, 2026-12-03). The panels
-            // still open from the top of the start half, over the top row and the name, with all the height for their choices.
-            FillColumn(
-                viewport = height,
-                minFill = NECK_MIN_HEIGHT,
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = TOP_BAR_MARGIN),
-                top = {
-                    Spacer(Modifier.height(TOP_BAR_TOP))
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f).panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }) { topRow() }
-                        Spacer(Modifier.width(16.dp))
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { name() }
+                } else {
+                    // A short screen (a narrow phone with navigation buttons) gets the gaps closer, so the chart keeps more room.
+                    val gap = if (height < ROOMY_HEIGHT) TIGHT_GAPS else 1f
+                    // On a large window (a tablet held upright) the rows keep the phone's column, the chart or the neck the whole width.
+                    val large = layout == PracticeLayout.LARGE_COLUMN
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        FillColumn(
+                            viewport = height,
+                            minFill = if (scales) NECK_MIN_HEIGHT else maxOf(CHART_MIN_HEIGHT, chartSmallest),
+                            modifier = Modifier
+                                .widthIn(max = if (large) Dp.Unspecified else COLUMN_MAX_WIDTH)
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp),
+                            rowsMaxWidth = if (large) COLUMN_MAX_WIDTH - 32.dp else null,
+                            top = {
+                                Spacer(Modifier.height(TOP_BAR_TOP))
+                                CompositionLocalProvider(LocalTopScale provides topScale) { topRow() }
+                                Spacer(Modifier.height(8.dp * gap))
+                                name()
+                                Spacer(Modifier.height(4.dp * gap))
+                            },
+                            fill = fill,
+                            bottom = bottom(gap),
+                        )
                     }
-                    Spacer(Modifier.height(8.dp))
-                },
-                fill = fill,
-                bottom = bottom(1f),
-            )
-        } else if (layout == PracticeLayout.HALVES) {
-            // A phone on its side, both halves used as the metronome and Capo use them (Phase 63's review; until then
-            // the start half held only the top row): the top row at the top of the start half and the name (with
-            // Scales' drone button) in the middle of the height it leaves, the chart or the neck in the end half.
-            Row(Modifier.fillMaxSize().padding(horizontal = TOP_BAR_MARGIN)) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        // The panels' place: from the top of the start half down, over the top row and the name, with
-                        // all the height for their choices; the chart beside them shows each pick.
-                        .panelAnchor { startHalf = Rect(it.left, it.top, it.right, it.top) }
-                        .verticalScroll(rememberScrollState())
-                        .heightIn(min = height),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Spacer(Modifier.height(TOP_BAR_TOP))
-                    topRow()
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.height(12.dp))
-                    name()
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.height(8.dp))
                 }
-                Spacer(Modifier.width(16.dp))
-                FillColumn(
-                    viewport = height,
-                    minFill = if (scales) NECK_MIN_HEIGHT else maxOf(CHART_MIN_HEIGHT_WIDE, chartSmallest),
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    top = { Spacer(Modifier.height(TOP_BAR_TOP)) },
-                    fill = fill,
-                    bottom = bottom(1f),
-                )
             }
-        } else {
-            // A short screen (a narrow phone with navigation buttons) gets the gaps closer, so the chart keeps more room.
-            val gap = if (height < ROOMY_HEIGHT) TIGHT_GAPS else 1f
-            // On a large window (a tablet held upright) the rows keep the phone's column, the chart or the neck the whole width.
-            val large = layout == PracticeLayout.LARGE_COLUMN
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                FillColumn(
-                    viewport = height,
-                    minFill = if (scales) NECK_MIN_HEIGHT else maxOf(CHART_MIN_HEIGHT, chartSmallest),
-                    modifier = Modifier
-                        .widthIn(max = if (large) Dp.Unspecified else COLUMN_MAX_WIDTH)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp),
-                    rowsMaxWidth = if (large) COLUMN_MAX_WIDTH - 32.dp else null,
-                    top = {
-                        Spacer(Modifier.height(TOP_BAR_TOP))
-                        CompositionLocalProvider(LocalTopScale provides topScale) { topRow() }
-                        Spacer(Modifier.height(8.dp * gap))
-                        name()
-                        Spacer(Modifier.height(4.dp * gap))
-                    },
-                    fill = fill,
-                    bottom = bottom(gap),
-                )
-            }
+            // The panels float on their own layer over the screen (the shared FloatingPanel).
+            val sideways = layout == PracticeLayout.HALVES
+            val anchor = if (sideways) startHalf else nameRow
+            val anchorWidth = with(LocalDensity.current) { (anchor?.width ?: 0f).toDp() }
+            panel(anchor, anchorWidth)
+            if (droning) dronePanel(anchor, sideways, anchorWidth)
         }
-        // The panels float on their own layer over the screen (the shared FloatingPanel).
-        val sideways = layout == PracticeLayout.HALVES
-        val anchor = if (sideways) startHalf else nameRow
-        val anchorWidth = with(LocalDensity.current) { (anchor?.width ?: 0f).toDp() }
-        panel(anchor, anchorWidth)
-        if (droning) dronePanel(anchor, sideways, anchorWidth)
     }
 }
 

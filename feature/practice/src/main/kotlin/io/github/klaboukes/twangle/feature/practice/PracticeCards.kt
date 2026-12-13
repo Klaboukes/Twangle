@@ -59,7 +59,9 @@ import io.github.klaboukes.twangle.core.designsystem.koreanWordsKeptWhole
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
+import io.github.klaboukes.twangle.core.designsystem.rememberFocusOnShow
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.chord.ChordQuality
 import io.github.klaboukes.twangle.core.dsp.music.Notation
@@ -87,7 +89,8 @@ import io.github.klaboukes.twangle.core.settings.PracticeTool
  * low card under them, which looked like another kind of thing ([history](docs/architecture/history.md)).
  *
  * TalkBack hears each row as one button ("Chords, Every shape, left-handed too"), the title as a heading and the
- * shortcut as one button ("Last used, Chords, C major").
+ * shortcut as one button ("Last used, Chords, C major"). Back from a tool ([returnedFrom]), TalkBack's focus is put on
+ * that tool's row (Phase 99), not left on the tab bar.
  */
 @Composable
 fun PracticeCards(
@@ -101,7 +104,9 @@ fun PracticeCards(
     onOpen: (PracticeTool) -> Unit,
     modifier: Modifier = Modifier,
     settingsButton: (@Composable () -> Unit)? = null,
+    returnedFrom: PracticeTool? = null,
 ) {
+    val returnFocus = if (returnedFrom != null) rememberFocusOnShow() else null
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(PracticeTestTags.CARDS)) {
         val layout = practiceLayoutFor(maxWidth.value, maxHeight.value)
         // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
@@ -144,7 +149,16 @@ fun PracticeCards(
                         // The rows of a line one height: the tallest's (a row's line wraps where its words need it).
                         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
                             for (tool in line) {
-                                ToolRow(tool, picture = picture, short = short, onClick = { onOpen(tool) }, modifier = Modifier.width(rowWidth).fillMaxHeight())
+                                ToolRow(
+                                    tool,
+                                    picture = picture,
+                                    short = short,
+                                    onClick = { onOpen(tool) },
+                                    modifier = Modifier
+                                        .width(rowWidth)
+                                        .fillMaxHeight()
+                                        .then(if (tool == returnedFrom && returnFocus != null) Modifier.screenReaderFocus(returnFocus) else Modifier),
+                                )
                             }
                         }
                         Spacer(Modifier.height(gap))

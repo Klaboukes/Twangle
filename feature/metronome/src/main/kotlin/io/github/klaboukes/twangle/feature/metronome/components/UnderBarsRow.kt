@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import io.github.klaboukes.twangle.core.designsystem.ScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.StyleButton
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_FACE
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_ICON
@@ -53,7 +55,8 @@ import io.github.klaboukes.twangle.feature.metronome.R
  * Vibrate ([vibrate], [onVibrateChange]) at the start, Listen ([listen], [onListen]) at the end and the
  * line between them: Listen's words ([onTryAgain], [onOpenSettings]) while it listens or has something to
  * say (a found tempo too, whose balloon says it), otherwise the speed trainer's while it is on ([trainer],
- * null while off; a tap opens its settings, [onTrainerOpen], from [onTrainerPlaced]'s place). They
+ * null while off; a tap opens its settings, [onTrainerOpen], from [onTrainerPlaced]'s place, and TalkBack's focus comes
+ * back to it, [trainerFocus], as they close). They
  * crossfade as Listen's words do. The buttons' outlines line up with the top row's gear and ⋯ over them,
  * and the row is their 48 dp touch area tall at any font size, so nothing moves when the line changes.
  * [onListenPlaced] gives the Listen button's face, for the found tempo's balloon to point at.
@@ -71,6 +74,7 @@ internal fun UnderBarsRow(
     trainer: TrainerStatus? = null,
     onTrainerOpen: () -> Unit = {},
     onTrainerPlaced: (Rect) -> Unit = {},
+    trainerFocus: ScreenReaderFocus? = null,
 ) {
     Row(
         modifier.fillMaxWidth().heightIn(min = ROW_HEIGHT),
@@ -80,7 +84,7 @@ internal fun UnderBarsRow(
         VibrateButton(vibrate, onVibrateChange, Modifier.offset(x = -TOP_BAR_OUTLINE_INSET))
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             ListenLine(listen, onTryAgain = onTryAgain, onOpenSettings = onOpenSettings)
-            TrainerOnTheLine(trainer, shown = trainer != null && listen.phase == ListenPhase.IDLE, onTrainerOpen, onTrainerPlaced)
+            TrainerOnTheLine(trainer, shown = trainer != null && listen.phase == ListenPhase.IDLE, onTrainerOpen, onTrainerPlaced, trainerFocus)
         }
         ListenButton(listen.listening, onListen, onListenPlaced, Modifier.offset(x = TOP_BAR_OUTLINE_INSET))
     }
@@ -88,7 +92,7 @@ internal fun UnderBarsRow(
 
 /** The trainer's words ([trainer]) over Listen's empty line while [shown], crossfading as Listen's words do; the last stay drawn while they fade out. */
 @Composable
-private fun TrainerOnTheLine(trainer: TrainerStatus?, shown: Boolean, onOpen: () -> Unit, onPlaced: (Rect) -> Unit) {
+private fun TrainerOnTheLine(trainer: TrainerStatus?, shown: Boolean, onOpen: () -> Unit, onPlaced: (Rect) -> Unit, focus: ScreenReaderFocus?) {
     var last by remember { mutableStateOf(trainer) }
     if (trainer != null) last = trainer
     AnimatedVisibility(
@@ -96,7 +100,7 @@ private fun TrainerOnTheLine(trainer: TrainerStatus?, shown: Boolean, onOpen: ()
         enter = fadeIn(tween(LINE_FADE_MILLIS, delayMillis = LINE_FADE_MILLIS)),
         exit = fadeOut(tween(LINE_FADE_MILLIS)),
     ) {
-        last?.let { TrainerLine(it, onOpen, onPlaced = onPlaced) }
+        last?.let { TrainerLine(it, onOpen, modifier = if (focus != null) Modifier.screenReaderFocus(focus) else Modifier, onPlaced = onPlaced) }
     }
 }
 

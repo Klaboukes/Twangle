@@ -56,12 +56,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.klaboukes.twangle.app.R
+import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
 import io.github.klaboukes.twangle.core.designsystem.LocalScreenTint
 import io.github.klaboukes.twangle.core.designsystem.NAV_MARK_HEIGHT
 import io.github.klaboukes.twangle.core.designsystem.NAV_MARK_WIDTH
 import io.github.klaboukes.twangle.core.designsystem.NavMark
 import io.github.klaboukes.twangle.core.designsystem.PressIndication
+import io.github.klaboukes.twangle.core.designsystem.hiddenUnderPanels
 import io.github.klaboukes.twangle.core.designsystem.over
+import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
 import io.github.klaboukes.twangle.core.designsystem.steadySafeDrawing
 import kotlin.math.min
 
@@ -101,53 +104,57 @@ fun AppNavigationFrame(
     // One gear for the whole frame, so a screen holding it doesn't recompose for a new lambda.
     val currentOpenSettings by rememberUpdatedState(onOpenSettings)
     val gear = remember { @Composable { SettingsGear(onClick = { currentOpenSettings?.invoke() }) } }
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val rail = useRail(maxWidth.value, maxHeight.value)
-        val withGear = onOpenSettings != null
-        // They only fade: the screen beside them takes or gives up their room at once ([shown] below), so it is laid out
-        // once, not again on every frame of a rail growing or shrinking (focus mode's turn jumped in steps, 2026-12-03).
-        val navigation = @Composable {
-            if (rail) {
-                AnimatedVisibility(visible = shown, enter = fadeIn(), exit = fadeOut()) {
-                    AppNavigationRail(tab, onSelect, destinations = destinations, onReselect = onReselect, gear = if (withGear) gear else null)
-                }
-            } else {
-                AnimatedVisibility(visible = shown, enter = fadeIn(), exit = fadeOut()) {
-                    AppNavigationBar(tab, onSelect, destinations = destinations, onReselect = onReselect)
-                }
-            }
-        }
-        val taken = when {
-            !shown -> Modifier
-            rail -> Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
-            else -> Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-        }
-        // [content] sits at the same place in the composition upright and on its side: rememberSaveable
-        // keys follow that place, so a different place (a Row for the rail, a Column for the bar) lost
-        // every screen's saved state on turning the phone, and brought back the state from the last time
-        // in the other orientation on turning back.
-        val body = @Composable { Box(taken) { content(if (withGear && shown && !rail) gear else null) } }
-        Layout(contents = listOf(navigation, body), modifier = Modifier.fillMaxSize()) { (navs, bodies), constraints ->
-            val width = constraints.maxWidth
-            val height = constraints.maxHeight
-            val navPlaceables = navs.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-            // While it fades out it takes no room: the screen has it already.
-            val navWidth = if (shown) navPlaceables.maxOfOrNull { it.width } ?: 0 else 0
-            val navHeight = if (shown) navPlaceables.maxOfOrNull { it.height } ?: 0 else 0
-            val bodyConstraints = if (rail) {
-                Constraints.fixed((width - navWidth).coerceAtLeast(0), height)
-            } else {
-                Constraints.fixed(width, (height - navHeight).coerceAtLeast(0))
-            }
-            val bodyPlaceables = bodies.map { it.measure(bodyConstraints) }
-            layout(width, height) {
-                // Relative placement mirrors in right-to-left languages, as a Row puts the rail at the start.
+    // A floating panel open in a screen hides the bar or the rail from TalkBack too (Phase 99).
+    val cover = rememberPanelCover()
+    CompositionLocalProvider(LocalPanelCover provides cover) {
+        BoxWithConstraints(modifier.fillMaxSize()) {
+            val rail = useRail(maxWidth.value, maxHeight.value)
+            val withGear = onOpenSettings != null
+            // They only fade: the screen beside them takes or gives up their room at once ([shown] below), so it is laid out
+            // once, not again on every frame of a rail growing or shrinking (focus mode's turn jumped in steps, 2026-12-03).
+            val navigation = @Composable {
                 if (rail) {
-                    navPlaceables.forEach { it.placeRelative(0, 0) }
-                    bodyPlaceables.forEach { it.placeRelative(navWidth, 0) }
+                    AnimatedVisibility(visible = shown, modifier = Modifier.hiddenUnderPanels(cover), enter = fadeIn(), exit = fadeOut()) {
+                        AppNavigationRail(tab, onSelect, destinations = destinations, onReselect = onReselect, gear = if (withGear) gear else null)
+                    }
                 } else {
-                    bodyPlaceables.forEach { it.placeRelative(0, 0) }
-                    navPlaceables.forEach { it.placeRelative(0, height - it.height) }
+                    AnimatedVisibility(visible = shown, modifier = Modifier.hiddenUnderPanels(cover), enter = fadeIn(), exit = fadeOut()) {
+                        AppNavigationBar(tab, onSelect, destinations = destinations, onReselect = onReselect)
+                    }
+                }
+            }
+            val taken = when {
+                !shown -> Modifier
+                rail -> Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
+                else -> Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+            }
+            // [content] sits at the same place in the composition upright and on its side: rememberSaveable
+            // keys follow that place, so a different place (a Row for the rail, a Column for the bar) lost
+            // every screen's saved state on turning the phone, and brought back the state from the last time
+            // in the other orientation on turning back.
+            val body = @Composable { Box(taken) { content(if (withGear && shown && !rail) gear else null) } }
+            Layout(contents = listOf(navigation, body), modifier = Modifier.fillMaxSize()) { (navs, bodies), constraints ->
+                val width = constraints.maxWidth
+                val height = constraints.maxHeight
+                val navPlaceables = navs.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+                // While it fades out it takes no room: the screen has it already.
+                val navWidth = if (shown) navPlaceables.maxOfOrNull { it.width } ?: 0 else 0
+                val navHeight = if (shown) navPlaceables.maxOfOrNull { it.height } ?: 0 else 0
+                val bodyConstraints = if (rail) {
+                    Constraints.fixed((width - navWidth).coerceAtLeast(0), height)
+                } else {
+                    Constraints.fixed(width, (height - navHeight).coerceAtLeast(0))
+                }
+                val bodyPlaceables = bodies.map { it.measure(bodyConstraints) }
+                layout(width, height) {
+                    // Relative placement mirrors in right-to-left languages, as a Row puts the rail at the start.
+                    if (rail) {
+                        navPlaceables.forEach { it.placeRelative(0, 0) }
+                        bodyPlaceables.forEach { it.placeRelative(navWidth, 0) }
+                    } else {
+                        bodyPlaceables.forEach { it.placeRelative(0, 0) }
+                        navPlaceables.forEach { it.placeRelative(0, height - it.height) }
+                    }
                 }
             }
         }

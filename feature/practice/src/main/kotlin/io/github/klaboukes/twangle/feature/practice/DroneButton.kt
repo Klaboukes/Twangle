@@ -65,12 +65,14 @@ import io.github.klaboukes.twangle.core.designsystem.PANEL_ROW_INSET
 import io.github.klaboukes.twangle.core.designsystem.PanelEdge
 import io.github.klaboukes.twangle.core.designsystem.PanelLabel
 import io.github.klaboukes.twangle.core.designsystem.R as DesignR
+import io.github.klaboukes.twangle.core.designsystem.ScreenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.SwitchRow
 import io.github.klaboukes.twangle.core.designsystem.WholeWordsAutoSize
 import io.github.klaboukes.twangle.core.designsystem.controlOutline
 import io.github.klaboukes.twangle.core.designsystem.faceFill
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSound
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSynth
 import io.github.klaboukes.twangle.core.dsp.drone.DroneVoicing
@@ -120,6 +122,7 @@ internal fun DroneButton(
     onPlayStop: () -> Unit,
     onOpenPanel: () -> Unit,
     modifier: Modifier = Modifier,
+    soundFocus: ScreenReaderFocus? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val line = controlOutline(scheme)
@@ -160,6 +163,7 @@ internal fun DroneButton(
                 .weight(1f)
                 .fillMaxHeight()
                 .testTag(PracticeTestTags.DRONE_SOUND)
+                .then(if (soundFocus != null) Modifier.screenReaderFocus(soundFocus) else Modifier)
                 .pressFeedback(open, END_HALF, fill = faceFill(picked = false), outline = null)
                 .clickable(interactionSource = open, indication = null) {
                     open.pressFlash()
@@ -207,6 +211,7 @@ internal fun DronePanel(
     width: Dp,
     choice: DroneChoice,
     onChoiceChange: (DroneChoice) -> Unit,
+    opener: ScreenReaderFocus? = null,
 ) {
     val sounds = @Composable { Sounds(choice.sound) { onChoiceChange(choice.copy(sound = it)) } }
     val notes = @Composable {
@@ -229,6 +234,7 @@ internal fun DronePanel(
         width = if (wide) PANEL_WIDTH_WIDE else width,
         edge = PanelEdge.START,
         tag = PracticeTestTags.DRONE_PANEL,
+        opener = opener,
     ) {
         if (wide) {
             Row(horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP)) {

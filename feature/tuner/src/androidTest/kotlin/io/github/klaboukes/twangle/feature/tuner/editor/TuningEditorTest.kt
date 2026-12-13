@@ -1,9 +1,11 @@
 package io.github.klaboukes.twangle.feature.tuner.editor
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.Locales
@@ -12,6 +14,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -26,6 +29,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
@@ -46,6 +50,7 @@ import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import org.junit.Assert.assertFalse
 
 @RunWith(AndroidJUnit4::class)
 class TuningEditorTest {
@@ -72,6 +77,7 @@ class TuningEditorTest {
         editingId: String? = null,
         fontScale: Float = 1f,
         locale: String? = null,
+        screenReader: Boolean = false,
     ) {
         repository = FakeSettingsRepository(settings)
         val override = DeviceConfigurationOverride.FontScale(fontScale).let { scale ->
@@ -81,7 +87,9 @@ class TuningEditorTest {
             DeviceConfigurationOverride(override) {
                 TwangleTheme(darkTheme = false, animate = false) {
                     val current by repository.settings.collectAsStateWithLifecycle()
-                    TuningEditorScreen(repository, current, instrument, editingId, onClose = { closed++ })
+                    CompositionLocalProvider(LocalTouchExplorationOverride provides screenReader) {
+                        TuningEditorScreen(repository, current, instrument, editingId, onClose = { closed++ })
+                    }
                 }
             }
         }
@@ -100,6 +108,25 @@ class TuningEditorTest {
     private fun raise(string: String) = compose.onNodeWithContentDescription(string(R.string.tuning_editor_raise, string))
     private val name get() = compose.onNodeWithTag(TuningEditorTestTags.NAME)
     private val save get() = compose.onNodeWithTag(TuningEditorTestTags.SAVE)
+
+    /**
+     * Phase 99: with TalkBack on the editor says its name as it opens, from its title, and its notes are no live
+     * regions until a string is stepped (all six were said as it opened, over the title); with none, nothing moves the focus.
+     */
+    @Test
+    fun withTalkBackTheEditorStartsFromItsTitle() {
+        show(screenReader = true)
+        val title = compose.onNodeWithTag(TuningEditorTestTags.TITLE).assertTextEquals(string(R.string.tuner_new_tuning))
+        compose.waitUntil(5_000) { title.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true }
+        val note = noteOf(spokenString("E", 2), "E 2")
+        assertFalse("not live before a step", note.fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+        raise(spokenString("E", 2)).performScrollTo().performClick()
+        assertTrue("live once stepped", noteOf(spokenString("E", 2), "F 2").fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+
+        show(screenReader = false)
+        compose.mainClock.advanceTimeBy(2_000)
+        assertFalse("no focus without a screen reader", compose.onNodeWithTag(TuningEditorTestTags.TITLE).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true)
+    }
 
     @Test
     fun aNewTuningStartsFromTheStandardNotes() {
