@@ -67,6 +67,7 @@ WORDS = {
         "tools": "Tools",
         "help": "Help",
         "press": "Press",
+        "accessibility": "Accessibility",
         "privacy": "Privacy",
         "privacy_page": "twangle-privacy/",
         "made_by": "Made by one person. Free forever.",
@@ -81,6 +82,7 @@ WORDS = {
         "tools": "Functies",
         "help": "Hulp",
         "press": "Pers",
+        "accessibility": "Toegankelijkheid",
         "privacy": "Privacy",
         "privacy_page": "twangle-privacy/nl.html",
         "made_by": "Gemaakt door één persoon. Voor altijd gratis.",
@@ -235,6 +237,9 @@ def build(out):
             footer = []
             if (PAGES / lang / "help.html").exists():
                 footer.append(f'<a href="{href(root, folder, "help.html", folder)}">{w["help"]}</a>')
+            # The accessibility page (2026-12-13): every help for blind and low-vision players in one place.
+            if (PAGES / lang / "accessibility.html").exists():
+                footer.append(f'<a href="{href(root, folder, "accessibility.html", folder)}">{w["accessibility"]}</a>')
             # The press page (Phase 92): in the footer only, for whoever writes about Twangle.
             if (PAGES / lang / "press.html").exists():
                 footer.append(f'<a href="{href(root, folder, "press.html", folder)}">{w["press"]}</a>')

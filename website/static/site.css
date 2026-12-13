@@ -219,6 +219,12 @@ details[open] { padding-bottom: 10px; }
 .help details [id] { scroll-margin-top: 4em; }
 .ask { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-radius: 18px; padding: 18px 20px; margin-top: 36px; }
 
+/* ---- Accessibility (2026-12-13): one page with every help for blind and low-vision players, linked from the
+   footer, the home page and Help; plain sections like the press page's, a link to a section lands under the top bar. */
+.access { max-width: 780px; }
+.access h2 { font-size: 24px; margin-top: 40px; scroll-margin-top: 4em; }
+.access li { margin-bottom: 10px; }
+
 /* ---- Press (Phase 92): the facts in a two-column list, then the pictures to download ------------------------- */
 .press { max-width: 780px; }
 .press h2 { font-size: 24px; margin-top: 40px; }
