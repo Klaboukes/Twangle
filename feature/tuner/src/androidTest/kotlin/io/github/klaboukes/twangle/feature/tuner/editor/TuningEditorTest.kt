@@ -122,7 +122,10 @@ class TuningEditorTest {
         assertFalse("not live before a step", note.fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
         raise(spokenString("E", 2)).performScrollTo().performClick()
         assertTrue("live once stepped", noteOf(spokenString("E", 2), "F 2").fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+    }
 
+    @Test
+    fun withoutAScreenReaderTheEditorMovesNoFocus() {
         show(screenReader = false)
         compose.mainClock.advanceTimeBy(2_000)
         assertFalse("no focus without a screen reader", compose.onNodeWithTag(TuningEditorTestTags.TITLE).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true)
