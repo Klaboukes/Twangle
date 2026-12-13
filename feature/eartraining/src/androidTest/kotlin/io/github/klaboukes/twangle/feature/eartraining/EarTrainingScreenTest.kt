@@ -245,7 +245,7 @@ class EarTrainingScreenTest {
         compose.waitForIdle()
         node(EarTrainingTestTags.EXERCISE_PANEL)
             .assertIsDisplayed()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Exercise"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Exercise")))
         assertPanelUnder(pill, node(EarTrainingTestTags.EXERCISE_PANEL), node(WINDOW), "the exercises")
         val panel = node(EarTrainingTestTags.EXERCISE_PANEL).getBoundsInRoot()
         assertEquals("from the pill's start", at.left.value, panel.left.value, 0.5f)
@@ -490,7 +490,7 @@ class EarTrainingScreenTest {
         // row; TalkBack hears it by its name.
         node(EarTrainingTestTags.CHOICES_PANEL)
             .assertIsDisplayed()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "What is asked"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("What is asked")))
         assertPanelUnder(node(EarTrainingTestTags.CHOICES), node(EarTrainingTestTags.CHOICES_PANEL), node(WINDOW), "What is asked")
         val panel = node(EarTrainingTestTags.CHOICES_PANEL).getBoundsInRoot()
         assertEquals("its end under the ⋯'s", node(EarTrainingTestTags.CHOICES).getBoundsInRoot().right.value, panel.right.value, 0.5f)

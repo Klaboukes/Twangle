@@ -444,7 +444,7 @@ class MetronomeScreenTest {
         show()
         panel.assertDoesNotExist()
         openPanel()
-        panel.assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Options"))
+        panel.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Options")))
         compose.onNodeWithContentDescription("Between the beats").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
         for ((subdivision, name) in listOf(
             Subdivision.NONE to "None",
@@ -684,7 +684,7 @@ class MetronomeScreenTest {
         panel.assertDoesNotExist()
         // The trainer's settings, from its row, every control wholly shown.
         openTrainer()
-        trainerPanel.assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Tempotrainer"))
+        trainerPanel.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Tempotrainer")))
         for (name in listOf("Lager begintempo", "Hoger begintempo", "Lager doel", "Hoger doel")) {
             assertWhollyShown(compose.onNodeWithContentDescription(name).performScrollTo(), "$case $name")
         }
@@ -727,7 +727,7 @@ class MetronomeScreenTest {
         // The settings take the options panel's place, under the options button, their ends in line.
         panel.assertDoesNotExist()
         compose.onNodeWithTag(MetronomeTestTags.TRAINER_SETTINGS).assertIsDisplayed()
-        trainerPanel.assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Speed trainer"))
+        trainerPanel.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Speed trainer")))
         compose.onNodeWithTag(MetronomeTestTags.TRAINER_SETTINGS_SWITCH).assertContentDescriptionEquals("Speed trainer").assertIsOn()
         val button = optionsButton.getBoundsInRoot()
         val shownPanel = trainerPanel.getBoundsInRoot()

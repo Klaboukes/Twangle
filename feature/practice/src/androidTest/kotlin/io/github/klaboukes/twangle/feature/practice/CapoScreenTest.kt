@@ -233,7 +233,7 @@ class CapoScreenTest {
         compose.waitForIdle()
         val pill = node(PracticeTestTags.CAPO_SHAPES).getBoundsInRoot()
         val panel = node(PracticeTestTags.CAPO_SHAPES_PANEL).assertIsDisplayed()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Shapes I play"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Shapes I play")))
             .getBoundsInRoot()
         assertPanelUnder(node(PracticeTestTags.CAPO_SHAPES), node(PracticeTestTags.CAPO_SHAPES_PANEL), node(WINDOW), "the shapes")
         val caption = compose.onNodeWithText("Shapes I play").getBoundsInRoot()
