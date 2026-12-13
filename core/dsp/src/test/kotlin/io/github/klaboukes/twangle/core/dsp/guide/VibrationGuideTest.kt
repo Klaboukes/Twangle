@@ -44,6 +44,18 @@ class VibrationGuideTest {
     }
 
     @Test
+    fun `closeness goes from 0 far off to 1 at the window's edge, on the pace's line`() {
+        assertEquals(0f, VibrationGuide.closeness(30f), 1e-6f)
+        assertEquals(0f, VibrationGuide.closeness(-80f), 1e-6f)
+        assertEquals(0.5f, VibrationGuide.closeness(-16f), 1e-6f)
+        assertEquals(1f, VibrationGuide.closeness(2f), 1e-6f)
+        assertEquals(1f, VibrationGuide.closeness(0.5f), 1e-6f)
+        assertEquals("relaxed tuning's own edge", 1f, VibrationGuide.closeness(5f, edgeCents = 5f), 1e-6f)
+        assertEquals(0.5f, VibrationGuide.closeness(17.5f, edgeCents = 5f), 1e-6f)
+        assertEquals("no reading", 0f, VibrationGuide.closeness(Float.NaN), 1e-6f)
+    }
+
+    @Test
     fun `a flat string taps once per group, at once and then every interval`() {
         val played = run(GuideCue.TIGHTEN, -40f, 3f)
         assertEquals(GuidePulse.TIGHTEN, played.first().second)

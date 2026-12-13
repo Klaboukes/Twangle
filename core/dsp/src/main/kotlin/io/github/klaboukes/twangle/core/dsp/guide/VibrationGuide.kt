@@ -187,6 +187,19 @@ class VibrationGuide(val timing: GuideTiming = GuideTiming.PHONE) {
         /** After the buzz, this much stillness before a tap, so the two are felt apart. */
         const val BUZZ_GAP_SECONDS = 0.15f
 
+        /**
+         * How close [cents] is to the target whose in-tune window ends at [edgeCents], for the sound guide's narrowing
+         * step (Phase 98): 0 at [FAR_CENTS] off or further (or no reading), 1 at the edge or nearer, a straight line
+         * between, the same line the taps' pace follows ([GuideTiming.intervalSeconds]).
+         */
+        fun closeness(cents: Float, edgeCents: Float = DEFAULT_EDGE_CENTS): Float {
+            val off = abs(cents)
+            if (off.isNaN()) return 0f
+            val span = FAR_CENTS - edgeCents
+            if (span <= 0f) return 0f
+            return 1f - ((off - edgeCents) / span).coerceIn(0f, 1f)
+        }
+
         /** The phone's time between tap groups [cents] off ([GuideTiming.intervalSeconds] with [GuideTiming.PHONE]). */
         fun intervalSeconds(cents: Float, edgeCents: Float = DEFAULT_EDGE_CENTS): Float =
             GuideTiming.PHONE.intervalSeconds(cents, edgeCents)
@@ -221,11 +234,7 @@ data class GuideTiming(
      * a Geiger counter's way of saying "closer" (the mock-up's rule, docs/design/tuning-guide-preview.html).
      */
     fun intervalSeconds(cents: Float, edgeCents: Float = VibrationGuide.DEFAULT_EDGE_CENTS): Float {
-        val off = abs(cents)
-        if (off.isNaN()) return farIntervalSeconds
-        val span = VibrationGuide.FAR_CENTS - edgeCents
-        if (span <= 0f) return farIntervalSeconds
-        val t = ((off - edgeCents) / span).coerceIn(0f, 1f)
+        val t = 1f - VibrationGuide.closeness(cents, edgeCents)
         return nearIntervalSeconds + t * (farIntervalSeconds - nearIntervalSeconds)
     }
 

@@ -39,14 +39,17 @@ class AndroidGuideSoundPlayerTest {
 
     @Test
     fun aStepSoundsFromPlayUntilItHasBeenPlayed() = runBlocking {
-        for (pulse in listOf(GuidePulse.LOOSEN, GuidePulse.TIGHTEN)) {
-            val started = SystemClock.uptimeMillis()
-            player.play(pulse, GuideSounds.SHORT_IN_TUNE_SECONDS)
-            assertTrue("$pulse: sounding at once", player.isSounding.value)
-            withTimeout(SLACK_MILLIS) { player.isSounding.first { !it } }
-            val took = SystemClock.uptimeMillis() - started
-            assertTrue("$pulse ended after $took ms, before its 145 ms could be played", took >= STEP_MILLIS)
-            delay(300)
+        // Far off (the widest step) and near (a semitone, Phase 98): each step as long, whatever its width.
+        for (closeness in listOf(0f, 1f)) {
+            for (pulse in listOf(GuidePulse.LOOSEN, GuidePulse.TIGHTEN)) {
+                val started = SystemClock.uptimeMillis()
+                player.play(pulse, GuideSounds.SHORT_IN_TUNE_SECONDS, closeness)
+                assertTrue("$pulse at $closeness: sounding at once", player.isSounding.value)
+                withTimeout(SLACK_MILLIS) { player.isSounding.first { !it } }
+                val took = SystemClock.uptimeMillis() - started
+                assertTrue("$pulse at $closeness ended after $took ms, before its 145 ms could be played", took >= STEP_MILLIS)
+                delay(300)
+            }
         }
     }
 
