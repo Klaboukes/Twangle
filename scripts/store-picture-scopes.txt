@@ -63,3 +63,4 @@
 #142 none   Ear training's Next question shows only with a screen reader on (the screenshots run without one); nothing else on the screen changes
 #143 none   Chords and Scales: invisible TalkBack stops laid over the chart and the neck, words only TalkBack hears; nothing drawn changes
 #144 none   the metronome: the tempo said and the slider by fives, words and steps only TalkBack meets; nothing drawn changes
+#146 none   How it works said once TalkBack can hear it: words only TalkBack hears, later; nothing drawn changes
