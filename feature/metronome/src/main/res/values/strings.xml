@@ -9,6 +9,11 @@
         <item quantity="one">%1$d beat per minute, %2$s</item>
         <item quantity="other">%1$d beats per minute, %2$s</item>
     </plurals>
+    <!-- TalkBack, said once the player stops pressing the − or + beside the big tempo number or tapping "Tap the beat" (and when TalkBack lands on the number): the new tempo. %1$d is the number of beats per minute. -->
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d beat per minute</item>
+        <item quantity="other">%1$d beats per minute</item>
+    </plurals>
     <string name="metronome_bpm" translatable="false">BPM</string>
     <!-- Under the big tempo number at the top of the metronome: what the number counts, then the Italian tempo marking (%1$s, e.g. "Allegro", not translated). A label for the number, so it needn't agree with it grammatically. Example: "beats per minute · Allegro". -->
     <string name="metronome_tempo_line">beats per minute · %1$s</string>
@@ -131,6 +136,11 @@
     <string name="metronome_listening_bpm">Listening… %1$s %2$s</string>
     <!-- The suggestion balloon's heading over the tempo heard; also its TalkBack title. -->
     <string name="metronome_heard">Heard</string>
+    <!-- TalkBack: the suggestion balloon's title and its tempo, said as the balloon opens and again when ½×, 1× or 2× changes the tempo. "Heard" as in metronome_heard. %1$d is the number of beats per minute. -->
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Heard: %1$d beat per minute</item>
+        <item quantity="other">Heard: %1$d beats per minute</item>
+    </plurals>
     <!-- The balloon's button that sets the suggested tempo. -->
     <string name="metronome_use">Use</string>
     <!-- The balloon's button that closes it without changing anything. -->

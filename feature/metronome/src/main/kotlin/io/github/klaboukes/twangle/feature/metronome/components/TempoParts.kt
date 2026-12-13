@@ -30,7 +30,11 @@ import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -85,7 +89,9 @@ internal fun markingName(marking: TempoMarking): String = stringResource(
  * "beats per minute · Andante". The figures do not grow with the font size, like the tuner's note; the
  * words under them do, and shrink to one line where they must. [glow] (0..1, read while drawing) is the
  * soft accent glow behind the figures when a tempo Listen found is used. TalkBack hears − and + by
- * name; the figures and words are the ruler's to say ([TempoRuler]), so they are hidden from it here.
+ * name and, between them, the figures as [said] ("92 beats per minute", Phase 99), a polite live region that speaks
+ * once the presses of − and + or the taps of Tap the beat stop ([SaidTempo]); the words under them are the ruler's to
+ * say ([TempoRuler]), so they are hidden from it here.
  */
 @Composable
 internal fun TempoHeading(
@@ -94,7 +100,9 @@ internal fun TempoHeading(
     room: Dp,
     modifier: Modifier = Modifier,
     glow: () -> Float = { 0f },
+    said: SaidTempo? = null,
 ) {
+    val spoken = said?.let { pluralStringResource(R.plurals.metronome_tempo_said, it.said, it.said) }
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -155,7 +163,14 @@ internal fun TempoHeading(
                                     )
                                 }
                             }
-                            .clearAndSetSemantics {},
+                            .testTag(MetronomeTestTags.TEMPO_SAID)
+                            // TalkBack hears the tempo the presses settled on, not the figures as they count.
+                            .clearAndSetSemantics {
+                                if (spoken != null) {
+                                    contentDescription = spoken
+                                    if (said?.live == true) liveRegion = LiveRegionMode.Polite
+                                }
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(

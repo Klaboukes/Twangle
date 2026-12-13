@@ -75,8 +75,9 @@ import kotlin.math.roundToInt
  * the tempo it is settling on ([ringBpm], 0 for none, at [ringAlpha]); while the speed trainer is on a
  * small accent dot under the scale marks its goal ([goalBpm], 0 for none).
  *
- * TalkBack hears one slider "Tempo", "96 beats per minute, Andante", 30–250 in 1 BPM steps, which its own
- * gestures move. The ruler is a drawing: its height and numbers do not grow with the font size, and
+ * TalkBack hears one slider "Tempo", "96 beats per minute, Andante", 30–250 in [SLIDER_STEP] BPM steps (Phase 99; one
+ * BPM a swipe until then, so 120 to 92 took 28 swipes): its own gestures move it to the next multiple of 5 up or down
+ * ([sliderTarget]), and − and + beside the figures are there for single beats. The ruler is a drawing: its height and numbers do not grow with the font size, and
  * drawing allocates nothing (the numbers are measured once).
  */
 @Composable
@@ -139,9 +140,9 @@ internal fun TempoRuler(
             .semantics {
                 contentDescription = description
                 stateDescription = spoken
-                progressBarRangeInfo = ProgressBarRangeInfo(bpm.toFloat(), MIN..MAX, steps = ClickTrack.MAX_BPM - ClickTrack.MIN_BPM - 1)
+                progressBarRangeInfo = ProgressBarRangeInfo(bpm.toFloat(), MIN..MAX, steps = SLIDER_STEPS)
                 setProgress { target ->
-                    currentOnChange(target.roundToInt())
+                    currentOnChange(sliderTarget(currentBpm, target))
                     currentOnFinished()
                     true
                 }
@@ -250,6 +251,29 @@ internal fun TempoRuler(
             },
     )
 }
+
+/** How far a screen reader's swipe moves the tempo (Phase 99), and the steps between 30 and 250 that makes. */
+internal const val SLIDER_STEP = 5
+private const val SLIDER_STEPS = (ClickTrack.MAX_BPM - ClickTrack.MIN_BPM) / SLIDER_STEP - 1
+
+/**
+ * The tempo a screen reader's [target] for the slider at [current] sets. A swipe asks for [current] ± [SLIDER_STEP]
+ * (Compose's slider actions add one step of the range to the value), and goes to the next multiple of 5 that way
+ * instead, so 92 goes to 95 and 90, then by fives; any other target (a value set outright) is taken as it is,
+ * rounded. Always within 30–250.
+ */
+internal fun sliderTarget(current: Int, target: Float): Int {
+    val delta = target - current
+    val to = when {
+        abs(abs(delta) - SLIDER_STEP) > SWIPE_TOLERANCE -> target.roundToInt()
+        delta > 0f -> (Math.floorDiv(current, SLIDER_STEP) + 1) * SLIDER_STEP
+        else -> (Math.floorDiv(current + SLIDER_STEP - 1, SLIDER_STEP) - 1) * SLIDER_STEP
+    }
+    return ClickTrack.clampBpm(to)
+}
+
+/** A swipe's target is [SLIDER_STEP] from the tempo, give or take float rounding. */
+private const val SWIPE_TOLERANCE = 0.01f
 
 private val MIN = ClickTrack.MIN_BPM.toFloat()
 private val MAX = ClickTrack.MAX_BPM.toFloat()

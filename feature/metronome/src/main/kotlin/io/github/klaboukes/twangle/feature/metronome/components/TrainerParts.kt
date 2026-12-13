@@ -34,6 +34,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.contentDescription
@@ -308,8 +310,9 @@ private fun FaceRow(title: String, modifier: Modifier = Modifier, choices: @Comp
 
 /**
  * A tempo of the trainer's: its [label] at the start, then − [bpm] + at the end, the number in the
- * style's number face. TalkBack hears the label and number as one ("Start, 80 BPM") and − and + by
- * [slower] and [faster]; one that can't move further is dimmed and does nothing.
+ * style's number face. TalkBack hears the label and number as one ("Start, 80 BPM"), a polite live region that says
+ * the new tempo once the presses of − or + stop (Phase 99, [SaidTempo]), and − and + by [slower] and [faster]; one
+ * that can't move further is dimmed and does nothing.
  */
 @Composable
 private fun TempoStepper(
@@ -323,18 +326,28 @@ private fun TempoStepper(
     onSlower: () -> Unit,
     onFaster: () -> Unit,
 ) {
-    val digits = localDigits(bpm, appLocale())
-    val spoken = stringResource(R.string.metronome_trainer_spoken_tempo, label, digits)
+    val locale = appLocale()
+    val digits = localDigits(bpm, locale)
+    // Said once − or + stop (Phase 99): "Start tempo, 85 BPM".
+    val said = rememberSaidTempo(bpm)
+    val spoken = stringResource(R.string.metronome_trainer_spoken_tempo, label, localDigits(said.said, locale))
     Row(Modifier.fillMaxWidth().heightIn(min = ROW_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
                 .weight(1f)
-                .semantics(mergeDescendants = true) { contentDescription = spoken },
+                .testTag("${tag}_said")
+                .semantics(mergeDescendants = true) {
+                    contentDescription = spoken
+                    if (said.live) liveRegion = LiveRegionMode.Polite
+                },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RowName(label, Modifier.weight(1f).padding(start = ROW_PADDING))
         }
-        TrainerStepper(faster = false, name = slower, enabled = canSlower, tag = "${tag}_slower", onClick = onSlower)
+        TrainerStepper(faster = false, name = slower, enabled = canSlower, tag = "${tag}_slower") {
+            said.pressed(TempoPress.STEP)
+            onSlower()
+        }
         val numbers = NumberFont
         val style = TextStyle(fontFamily = numbers, fontSize = 18.sp, fontFeatureSettings = "$LINING_FIGURES, tnum")
         val smallest = with(LocalDensity.current) { MIN_NAME_SIZE.toSp() }
@@ -351,7 +364,10 @@ private fun TempoStepper(
                 .widthIn(min = NUMBER_WIDTH, max = NUMBER_WIDTH)
                 .semantics { hideFromAccessibility() },
         )
-        TrainerStepper(faster = true, name = faster, enabled = canFaster, tag = "${tag}_faster", onClick = onFaster)
+        TrainerStepper(faster = true, name = faster, enabled = canFaster, tag = "${tag}_faster") {
+            said.pressed(TempoPress.STEP)
+            onFaster()
+        }
     }
 }
 

@@ -6,6 +6,10 @@
         <item quantity="one">%1$d slag per minuut, %2$s</item>
         <item quantity="other">%1$d slagen per minuut, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d slag per minuut</item>
+        <item quantity="other">%1$d slagen per minuut</item>
+    </plurals>
     <string name="metronome_slower">Langzamer</string>
     <string name="metronome_faster">Sneller</string>
     <string name="metronome_tap">Tik de tel</string>
@@ -65,6 +69,10 @@
     <string name="metronome_listening">Luisteren…</string>
     <string name="metronome_listening_bpm">Luisteren… %1$s %2$s</string>
     <string name="metronome_heard">Gehoord</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Gehoord: %1$d slag per minuut</item>
+        <item quantity="other">Gehoord: %1$d slagen per minuut</item>
+    </plurals>
     <string name="metronome_use">Gebruiken</string>
     <string name="metronome_not_now">Niet nu</string>
     <string name="metronome_listen_speed">Snelheid</string>
