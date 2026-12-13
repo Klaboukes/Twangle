@@ -1,0 +1,145 @@
+package io.github.klaboukes.twangle.feature.tuner
+
+import io.github.klaboukes.twangle.core.dsp.music.Tunings
+import io.github.klaboukes.twangle.core.settings.TunerMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** [StringOrder] and [RingingString] (Phase 98, *One string at a time*). */
+class StringByStringTest {
+
+    private val frame = 0.02f
+    private val tuning = Tunings.STANDARD
+    private val listening = TunerUiState.Listening(TunerMode.AUTO, tuning)
+
+    private fun detected(string: Int, inTune: Boolean) = TunerUiState.Detected(
+        mode = TunerMode.AUTO,
+        tuning = tuning,
+        noteName = "E",
+        octave = 2,
+        frequencyHz = 82.4f,
+        cents = if (inTune) 0f else -30f,
+        targetString = string,
+        lockedString = string,
+        inTune = inTune,
+    )
+
+    @Test
+    fun `the next string is the next one up not ticked off, then from the lowest`() {
+        assertEquals(0, StringOrder.nextNotTuned(0L, 6, after = StringOrder.NO_STRING))
+        assertEquals(1, StringOrder.nextNotTuned(0b1L, 6, after = 0))
+        assertEquals(4, StringOrder.nextNotTuned(0b001111L, 6, after = 2))
+        // After the highest, back to the lowest left: a tap on the 4th string, then 5 and 6, then 1 to 3.
+        assertEquals(0, StringOrder.nextNotTuned(0b111000L, 6, after = 5))
+        assertEquals(2, StringOrder.nextNotTuned(0b111011L, 6, after = 5))
+        assertEquals(StringOrder.NO_STRING, StringOrder.nextNotTuned(0b111111L, 6, after = 3))
+    }
+
+    @Test
+    fun `it locks the lowest string first, and moves on once that one was in tune and falls quiet`() {
+        val order = StringOrder(frame)
+        assertEquals(0, order.update(listening, tuning, locked = null, tuned = 0L, resting = false))
+        assertEquals(StringOrder.KEEP, order.update(detected(0, inTune = false), tuning, 0, 0L, false))
+        assertEquals("in tune, not yet for a second", StringOrder.KEEP, order.update(detected(0, inTune = true), tuning, 0, 0b1L, false))
+        assertEquals(1, order.update(listening, tuning, 0, 0b1L, false))
+        assertEquals(0, order.movedFrom)
+        assertEquals(StringOrder.KEEP, order.update(listening, tuning, 1, 0b1L, false))
+        assertEquals(StringOrder.NO_STRING, order.movedFrom)
+    }
+
+    @Test
+    fun `a string still ringing in tune is moved on from after a second`() {
+        val order = StringOrder(frame)
+        order.update(listening, tuning, null, 0L, false)
+        val frames = (StringOrder.MOVE_ON_SECONDS / frame).toInt()
+        repeat(frames - 1) { assertEquals(StringOrder.KEEP, order.update(detected(0, inTune = true), tuning, 0, 0b1L, false)) }
+        assertEquals(1, order.update(detected(0, inTune = true), tuning, 0, 0b1L, false))
+    }
+
+    @Test
+    fun `a tapped string ticked off already moves on only once it is in tune again`() {
+        val order = StringOrder(frame)
+        order.update(listening, tuning, null, 0L, false)
+        // The player taps the 4th string, ticked off already, to check it: it stays locked while nothing is heard.
+        assertEquals(StringOrder.KEEP, order.update(listening, tuning, 3, 0b001111L, false))
+        assertEquals(StringOrder.KEEP, order.update(detected(3, inTune = false), tuning, 3, 0b001111L, false))
+        order.update(detected(3, inTune = true), tuning, 3, 0b001111L, false)
+        assertEquals("the order goes on from it", 4, order.update(listening, tuning, 3, 0b001111L, false))
+    }
+
+    @Test
+    fun `with every string in tune the lock lets go, and a string that lost its tick is locked again`() {
+        val order = StringOrder(frame)
+        order.update(listening, tuning, null, 0b011111L, false)
+        order.update(detected(5, inTune = true), tuning, 5, 0b111111L, false)
+        assertEquals(StringOrder.NO_LOCK, order.update(listening, tuning, 5, 0b111111L, false))
+        assertEquals(StringOrder.KEEP, order.update(listening, tuning, null, 0b111111L, false))
+        assertEquals(2, order.update(listening, tuning, null, 0b111011L, false))
+    }
+
+    @Test
+    fun `let go by hand, it rests until the player taps a string`() {
+        val order = StringOrder(frame)
+        order.update(listening, tuning, null, 0L, false)
+        assertEquals(StringOrder.KEEP, order.update(listening, tuning, null, 0L, resting = true))
+        assertEquals(StringOrder.KEEP, order.update(detected(1, inTune = true), tuning, null, 0b10L, resting = true))
+    }
+
+    @Test
+    fun `the strum check lets the order's own lock go, never the player's`() {
+        val order = StringOrder(frame)
+        assertEquals(0, order.update(listening, tuning, null, 0L, false))
+        assertEquals(StringOrder.NO_LOCK, order.pause(0))
+        assertEquals(StringOrder.KEEP, order.pause(null))
+        assertEquals(0, order.update(listening, tuning, null, 0L, false))
+        assertEquals("a tapped string", StringOrder.KEEP, order.pause(3))
+    }
+
+    @Test
+    fun `a new session or tuning starts from the lowest string`() {
+        val order = StringOrder(frame)
+        order.update(listening, tuning, null, 0L, false)
+        order.start()
+        assertEquals(0, order.update(listening, tuning, 4, 0L, false))
+        assertEquals(0, order.update(listening, Tunings.DROP_D, 2, 0L, false))
+        assertEquals(StringOrder.KEEP, order.update(listening, Tunings.DROP_D, 0, 0L, false))
+    }
+
+    private fun reading(hz: Float, settling: Boolean = false) =
+        PitchReading(frequencyHz = hz, confidence = if (hz > 0f) 0.9f else 0f, levelDbfs = -30f, gateOpen = hz > 0f, settling = settling)
+
+    @Test
+    fun `the string just tuned is set aside while it rings, in any octave`() {
+        val ringing = RingingString(frame)
+        ringing.start(82.41f)
+        assertTrue(ringing.holds(reading(82.5f)))
+        assertTrue("read an octave up", ringing.holds(reading(164.6f)))
+        assertTrue("a frame without a pitch", ringing.holds(reading(0f)))
+        assertTrue(ringing.holds(reading(82.3f)))
+    }
+
+    @Test
+    fun `another note, a new pluck or a quiet string ends the wait`() {
+        val ringing = RingingString(frame)
+        ringing.start(82.41f)
+        assertFalse("the A string", ringing.holds(reading(110f)))
+        assertFalse(ringing.holding)
+
+        ringing.start(82.41f)
+        assertFalse("a new pluck's attack", ringing.holds(reading(82.41f, settling = true)))
+
+        ringing.start(82.41f)
+        val quiet = (RingingString.QUIET_SECONDS / frame).toInt()
+        repeat(quiet - 1) { assertTrue(ringing.holds(reading(0f))) }
+        assertFalse("fallen quiet", ringing.holds(reading(0f)))
+    }
+
+    @Test
+    fun `cents are folded into one octave`() {
+        assertEquals(0f, RingingString.octaveCents(220f, 110f), 0.01f)
+        assertEquals(500f, RingingString.octaveCents(110f, 82.407f), 0.5f)
+        assertEquals(-500f, RingingString.octaveCents(82.407f, 110f), 0.5f)
+    }
+}

@@ -1158,4 +1158,115 @@ class TunerViewModelTest {
         advanceTimeBy(100)
         assertEquals("kept meanwhile, so turning it on shows them", TunedStrings(Tunings.STANDARD, 0b10L), vm.tunedStrings.value)
     }
+
+    // --- String by string (Phase 98) ---------------------------------------------------------------
+
+    private val e2Hz = 82.40689f
+    private val a2Hz = 110f
+
+    /** [seconds] of a steady note at [hz], then [gap] seconds of silence. */
+    private fun note(hz: Float, seconds: Float, gap: Float = 0f): FloatArray =
+        TestSignals.sawtooth(hz, length = (seconds * 48_000).toInt()) + FloatArray((gap * 48_000).toInt())
+
+    private fun TunerViewModel.lock(): Int? = when (val shown = state.value) {
+        is TunerUiState.Detected -> shown.lockedString
+        is TunerUiState.Listening -> shown.lockedString
+        else -> error("no lock in $shown")
+    }
+
+    @Test
+    fun `string by string locks the lowest string, moves on once it is in tune, and waits while it rings on`() = runTest(dispatcher) {
+        settings.setStringByString(true)
+        // The low E in tune, ringing on for 3 s, then the A string in tune, then quiet.
+        val vm = viewModel(FakeAudioRecorder(note(e2Hz, 3f) + note(a2Hz, 3f, gap = 2f)))
+        vm.onPermissionChanged(true)
+        val seen = mutableListOf<TunerUiState>()
+        backgroundScope.launch { vm.state.collect { seen += it } }
+        backgroundScope.launch { vm.tunedStrings.collect {} }
+
+        advanceTimeBy(300)
+        assertTrue(vm.stringByString.value)
+        assertEquals("the lowest string first", 0, vm.lock())
+        advanceTimeBy(2_000)
+        assertEquals(TunedStrings(Tunings.STANDARD, 0b1L), vm.tunedStrings.value)
+        assertEquals("on to the A string", 1, vm.lock())
+        assertTrue("the low E ringing on is not read against the A string", vm.state.value is TunerUiState.Listening)
+        assertFalse(seen.any { it is TunerUiState.Detected && it.targetString == 1 && it.frequencyHz < 100f })
+
+        advanceTimeBy(3_000)
+        assertEquals(TunedStrings(Tunings.STANDARD, 0b11L), vm.tunedStrings.value)
+        assertEquals("on to the D string", 2, vm.lock())
+        assertTrue(seen.any { it is TunerUiState.Detected && it.targetString == 1 && it.inTune })
+    }
+
+    @Test
+    fun `string by string reads a slack string against the string it waits for, not its neighbour`() = runTest(dispatcher) {
+        settings.setStringByString(true)
+        // The low E in tune, a pause, then the A string far too slack: 87 Hz, nearest the low E's 82 Hz.
+        val vm = viewModel(FakeAudioRecorder(note(e2Hz, 1.5f, gap = 0.6f) + note(87f, 3f)))
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        backgroundScope.launch { vm.tunedStrings.collect {} }
+
+        advanceTimeBy(3_500)
+        val slack = vm.detected()
+        assertEquals(1, slack.targetString)
+        assertEquals("tighten", TunerHint.TUNE_UP, slack.hint)
+        assertTrue("${slack.cents} c", slack.cents < -400f)
+        assertEquals("the low E keeps its tick", TunedStrings(Tunings.STANDARD, 0b1L), vm.tunedStrings.value)
+    }
+
+    @Test
+    fun `string by string goes on from a tapped string, and lets go with every string in tune`() = runTest(dispatcher) {
+        settings.setStringByString(true)
+        // Quiet, then the top E in tune, then quiet again.
+        val vm = viewModel(FakeAudioRecorder(FloatArray(24_000) + note(329.6276f, 2f, gap = 2f)))
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(300)
+        assertEquals(0, vm.lock())
+
+        // The top E tapped and tuned: the order goes on from it, back to the lowest left.
+        vm.toggleString(5)
+        advanceTimeBy(100)
+        assertEquals(5, vm.lock())
+        advanceTimeBy(2_500)
+        assertEquals(0, vm.lock())
+
+        // A tap on the locked string lets it go: the order rests.
+        vm.toggleString(0)
+        advanceTimeBy(500)
+        assertNull(vm.lock())
+    }
+
+    @Test
+    fun `string by string follows the screen reader until set, and turned off lets its lock go`() = runTest(dispatcher) {
+        val speech = io.github.klaboukes.twangle.core.audio.FakeScreenReaderSpeech(on = true)
+        val vm = TunerViewModel(a2Recorder(), settings, tones, StandardTestDispatcher(testScheduler), screenReaderSpeech = speech)
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        backgroundScope.launch { vm.stringTickOff.collect {} }
+        advanceTimeBy(300)
+        assertTrue(vm.stringByString.value)
+        assertTrue("the ticks show with it", vm.stringTickOff.value)
+        assertEquals(0, vm.lock())
+
+        settings.setStringByString(false)
+        advanceTimeBy(500)
+        assertFalse(vm.stringByString.value)
+        assertNull(vm.lock())
+        assertEquals("the A string heard by itself again", 1, vm.detected().targetString)
+    }
+
+    @Test
+    fun `string by string leaves chromatic mode alone`() = runTest(dispatcher) {
+        settings.setStringByString(true)
+        val vm = viewModel(a2Recorder())
+        vm.setMode(TunerMode.CHROMATIC)
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(1_000)
+        assertNull(vm.detected().lockedString)
+        assertNull(vm.detected().targetString)
+    }
 }
