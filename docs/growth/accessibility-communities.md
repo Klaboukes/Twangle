@@ -35,14 +35,14 @@ Be honest that you are sighted and tested it with TalkBack yourself; that is why
 - The metronome and the Practice tools work without the microphone; the permission screen says so.
 - On the watch: the dial in words, "Tighten, A 2, 12 cents flat".
 
-**The vibration guide** (Settings → *While tuning* → *Vibration guide*; on by itself while TalkBack is
+**The vibration guide** (Settings → *Without looking* → *Vibration guide*; on by itself while TalkBack is
 on): while the tuner hears a string the phone taps, **one tap to tighten, two to loosen**, quicker as
 the string gets close (from about every 0.7 s to every 0.3 s), and **one long buzz when it's in
 tune**. The taps make no sound, so the tuner isn't disturbed; best felt with
 the phone on your lap or in a pocket. The watch does the same on the wrist, with stronger, slower
 taps. Explained on the website: https://klaboukes.github.io/help.html#without-looking
 
-**The sound guide** (2.3.0; Settings → *While tuning* → *Sound guide*, off until turned on; the
+**The sound guide** (2.3.0; Settings → *Without looking* → *Sound guide*, off until turned on; the
 phone only): the same rule and pace as the vibration guide, in sound: two short notes step up while
 the string is too high and down while it is too low, quicker as it gets close, and a soft bell rings
 when it is in tune; *In-tune bell* under the switch sets how long (short, 1 s, 2 s). While a sound
@@ -138,7 +138,7 @@ goes into [IDEAS.md](../../IDEAS.md).
   > Hello, and thank you for your review of Twangle. It shaped the next version: Twangle 2.3.0, on
   > Google Play now, has three things you asked for.
   >
-  > First, a sound guide: Settings, While tuning, Sound guide (off until you turn it on). While the
+  > First, a sound guide: Settings, Without looking, Sound guide (off until you turn it on). While the
   > tuner hears a string, two short notes step up while the string is too high and down while it is
   > too low, quicker as it gets close, and a soft bell rings when it is in tune. Under the switch,
   > In-tune bell sets how long the bell rings: short, 1 second or 2 seconds. While a sound plays the

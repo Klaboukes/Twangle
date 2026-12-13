@@ -824,22 +824,24 @@ class SettingsContentTest {
     }
 
     @Test
-    fun settingsComeInFourHeadedGroupsTheLastEndingInTheAboutLink() {
+    fun settingsComeInFiveHeadedGroupsTheLastEndingInTheAboutLink() {
         show(AppSettings(), languages = listOf("de", "nl"))
         val headings = listOf(
             R.string.settings_group_look,
             R.string.settings_group_while_tuning,
+            R.string.settings_group_without_looking,
             R.string.settings_group_tuning,
             R.string.settings_group_twangle,
         )
         val isHeading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
         headings.forEach { compose.onNodeWithText(context.getString(it)).assert(isHeading) }
-        // No other heading but the page's title (every tab's top row, 2026-11-04): the four groups are all there is
-        // (Phase 75; five until then).
+        // No other heading but the page's title (every tab's top row, 2026-11-04): the five groups are all there is
+        // (Phase 75 made them four, the helpers for tuning without looking the fifth on 2026-12-13).
         compose.onNodeWithText(context.getString(R.string.settings_title)).assert(isHeading)
         compose.onAllNodes(isHeading).assertCountEquals(headings.size + 1)
 
         // Top to bottom: each heading, then the settings of its group (2.0, Phase 75, the first mock-up's four groups;
+        // the fifth since 2026-12-13;
         // Look first and the reference pitch last since the owner's look of 2026-11-05: what most players change first).
         // Unclipped positions: most of these rows are below the fold.
         fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
@@ -855,9 +857,15 @@ class SettingsContentTest {
             top(context.getString(R.string.settings_group_while_tuning)),
             top(context.getString(R.string.settings_keep_screen_on_title)),
             top(context.getString(R.string.settings_vibrate_in_tune_title)),
-            // Right after its neighbour (Phase 85): no Accessibility group of its own.
-            top(context.getString(R.string.settings_vibration_guide_title)),
             top(context.getString(R.string.settings_string_tick_off_title)),
+            // The helpers for tuning without looking (2026-12-13), a group of their own right under While tuning: the
+            // three guides, then the two that set how the strings come.
+            top(context.getString(R.string.settings_group_without_looking)),
+            top(context.getString(R.string.settings_vibration_guide_title)),
+            top(context.getString(R.string.settings_sound_guide_title)),
+            top(context.getString(R.string.settings_spoken_guide_title)),
+            top(context.getString(R.string.settings_string_by_string_title)),
+            top(context.getString(R.string.settings_repeat_tone_title)),
             top(context.getString(R.string.settings_group_tuning)),
             top(context.getString(R.string.settings_notation_title)),
             top(context.getString(R.string.settings_relaxed_title)),
@@ -1172,7 +1180,7 @@ class SettingsContentTest {
     }
 
     /**
-     * The rows phase 8 added to settings, with Phase 75's four group headings: the headings, the note-name choices and the
+     * The rows phase 8 added to settings, with the five group headings: the headings, the note-name choices and the
      * About link. Each can be scrolled to and is then wholly on screen, inside the window, and its
      * text isn't cut short.
      */
@@ -1188,6 +1196,7 @@ class SettingsContentTest {
             R.string.settings_relaxed_title,
             R.string.settings_relaxed_summary,
             R.string.settings_group_while_tuning,
+            R.string.settings_group_without_looking,
             R.string.settings_group_look,
             R.string.settings_group_twangle,
             R.string.about_title,
