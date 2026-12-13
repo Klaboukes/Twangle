@@ -55,3 +55,4 @@
 #129 none   TalkBack text and a default that changes only with a screen reader on; nothing on screen changes
 #130 none   TalkBack semantics only: the picker's handle is drawn the same, in the sheet's content
 #131 none   a new Settings row below the store pictures' fold and a tone option; the tuner's screen is unchanged
+#133 none   sound only: the guide's steps narrow near pitch; nothing on screen changes
