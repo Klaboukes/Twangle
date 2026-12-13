@@ -73,8 +73,6 @@
         <item quantity="one">Dakikada %1$d vuruş</item>
         <item quantity="other">Dakikada %1$d vuruş</item>
     </plurals>
-    <string name="wear_metronome_playing">Çalıyor</string>
-    <string name="wear_metronome_stopped">Durduruldu</string>
     <string name="wear_metronome_start">Başlat</string>
     <string name="wear_metronome_stop">Durdur</string>
     <string name="wear_metronome_click">Tık sesi</string>

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +43,7 @@ import kotlin.math.hypot
 
 /**
  * The watch metronome's page on a watch or the Wear OS emulator (English): the tempo, ▶ / ■, the speaker, the bezel,
- * TalkBack (Phase 80), the beats per bar (Phase 95).
+ * TalkBack (Phase 80; the tempo's words and slider, Phase 99), the beats per bar (Phase 95).
  */
 @RunWith(AndroidJUnit4::class)
 class WatchMetronomeTest {
@@ -104,30 +105,79 @@ class WatchMetronomeTest {
         assertTrue("BPM under the tempo", bpm.top >= number.center.y)
     }
 
+    private fun isLive(tag: String): Boolean =
+        compose.onNodeWithTag(tag).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion)
+
+    /** The tempo is a slider "Tempo" with the tempo in words as its value (Phase 99: "Stopped" or "Playing" until then). */
     @Test
-    fun talkBackHearsTheTempoAndWhetherItPlays() {
+    fun talkBackHearsTheTempoAsASliderInWords() {
         show()
-        assertEquals("120 beats per minute", description(WatchMetronomeDial.TEMPO_TAG))
-        assertEquals("Stopped", stateOf(WatchMetronomeDial.TEMPO_TAG))
-        tempo.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        assertEquals("Tempo", description(WatchMetronomeDial.TEMPO_TAG))
+        assertEquals("120 beats per minute", stateOf(WatchMetronomeDial.TEMPO_TAG))
+        assertFalse("nothing to announce yet", isLive(WatchMetronomeDial.TEMPO_TAG))
         assertEquals("Start", description(WatchMetronomeDial.PLAY_TAG))
         play.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
 
+        // A tempo from elsewhere (the page opening with the one kept) is stated, not announced.
         state = state.copy(bpm = 96, playing = true)
         compose.waitForIdle()
-        assertEquals("96 beats per minute", description(WatchMetronomeDial.TEMPO_TAG))
-        assertEquals("Playing", stateOf(WatchMetronomeDial.TEMPO_TAG))
+        assertEquals("96 beats per minute", stateOf(WatchMetronomeDial.TEMPO_TAG))
+        assertFalse(isLive(WatchMetronomeDial.TEMPO_TAG))
         assertEquals("Stop", description(WatchMetronomeDial.PLAY_TAG))
     }
 
+    /** TalkBack's swipes move the tempo by fives (Phase 99; 1 BPM until then), and a value set outright is taken. */
     @Test
-    fun talkBackCanSetTheTempoAsASlider() {
+    fun talkBackSetsTheTempoAsASliderByFives() {
         show()
         val range = tempo.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
         assertEquals(30f..250f, range.range)
-        assertEquals(219, range.steps)
+        assertEquals("one step of the range is 5 BPM", 5f, (range.range.endInclusive - range.range.start) / (range.steps + 1), 0f)
         tempo.performSemanticsAction(SemanticsActions.SetProgress) { it(150f) }
         assertEquals(listOf(150), tempos)
+
+        state = state.copy(bpm = 92)
+        compose.waitForIdle()
+        tempo.performSemanticsAction(SemanticsActions.SetProgress) { it(97f) }
+        tempo.performSemanticsAction(SemanticsActions.SetProgress) { it(87f) }
+        assertEquals("a swipe goes to the next multiple of 5", listOf(150, 95, 90), tempos)
+
+        // TalkBack says its slider's value itself: the words follow at once, and no live region says them again.
+        state = state.copy(bpm = 95)
+        compose.waitForIdle()
+        assertEquals("95 beats per minute", stateOf(WatchMetronomeDial.TEMPO_TAG))
+        assertFalse(isLive(WatchMetronomeDial.TEMPO_TAG))
+    }
+
+    /** The bezel's turns are said once, a second after the last, never as a count running past (Phase 99). */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun bezelTurnsAreSaidOnceTheyStop() {
+        show()
+        compose.mainClock.autoAdvance = false
+        repeat(6) {
+            compose.onNodeWithTag(WatchMetronomeDial.TAG).performRotaryScrollInput { rotateToScrollVertically(STEP) }
+            state = state.copy(bpm = state.bpm + 1)
+            compose.mainClock.advanceTimeBy(300)
+            assertEquals("held while the turns go on", "120 beats per minute", stateOf(WatchMetronomeDial.TEMPO_TAG))
+            assertFalse(isLive(WatchMetronomeDial.TEMPO_TAG))
+        }
+        compose.mainClock.advanceTimeBy(WatchSaidTempo.QUIET_MILLIS + 100)
+        assertEquals("126 beats per minute", stateOf(WatchMetronomeDial.TEMPO_TAG))
+        tempo.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.mainClock.autoAdvance = true
+    }
+
+    /** "BPM" and "4/4" under the tempo are no stops of their own: the listen on the watch heard both (2026-12-13). */
+    @Test
+    fun bpmAndTheMeterUnderTheTempoAreForTheEyeOnly() {
+        show()
+        for (node in listOf(
+            compose.onNodeWithText("BPM", useUnmergedTree = true),
+            compose.onNodeWithTag(WatchMetronomeDial.METER_TAG, useUnmergedTree = true),
+        )) {
+            assertTrue(node.fetchSemanticsNode().config.contains(SemanticsProperties.HideFromAccessibility))
+        }
     }
 
     @Test
@@ -251,7 +301,7 @@ class WatchMetronomeTest {
         }
         // The meter's label itself is left to the lights: TalkBack doesn't hear "6/8" as a date.
         val label = compose.onNodeWithTag(WatchMetronomeDial.METER_TAG, useUnmergedTree = true).fetchSemanticsNode()
-        assertTrue("hidden from TalkBack", label.parent?.config?.contains(SemanticsProperties.HideFromAccessibility) == true)
+        assertTrue("hidden from TalkBack", label.config.contains(SemanticsProperties.HideFromAccessibility))
     }
 
     @Test
@@ -269,8 +319,8 @@ class WatchMetronomeTest {
     @Test
     fun inDutchTheTempoIsSaidInDutch() {
         show(language = "nl")
-        assertEquals("120 slagen per minuut", description(WatchMetronomeDial.TEMPO_TAG))
-        assertEquals("Gestopt", stateOf(WatchMetronomeDial.TEMPO_TAG))
+        assertEquals("Tempo", description(WatchMetronomeDial.TEMPO_TAG))
+        assertEquals("120 slagen per minuut", stateOf(WatchMetronomeDial.TEMPO_TAG))
         assertEquals("Klikgeluid", description(WatchMetronomeDial.SPEAKER_TAG))
         assertEquals("Tellen per maat", description(WatchMetronomeDial.LIGHTS_TAG))
         assertEquals("Vierkwartsmaat", stateOf(WatchMetronomeDial.LIGHTS_TAG))

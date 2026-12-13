@@ -68,8 +68,6 @@
     <plurals name="wear_metronome_tempo">
         <item quantity="other">တစ်မိနစ်လျှင် စည်းချက် %1$d</item>
     </plurals>
-    <string name="wear_metronome_playing">ဖွင့်နေသည်</string>
-    <string name="wear_metronome_stopped">ရပ်ထားသည်</string>
     <string name="wear_metronome_start">စတင်ရန်</string>
     <string name="wear_metronome_stop">ရပ်ရန်</string>
     <string name="wear_metronome_click">ကလစ် အသံ</string>

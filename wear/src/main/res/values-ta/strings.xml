@@ -72,8 +72,6 @@
         <item quantity="one">நிமிடத்திற்கு %1$d பீட்</item>
         <item quantity="other">நிமிடத்திற்கு %1$d பீட்கள்</item>
     </plurals>
-    <string name="wear_metronome_playing">இயங்குகிறது</string>
-    <string name="wear_metronome_stopped">நின்றது</string>
     <string name="wear_metronome_start">தொடங்கு</string>
     <string name="wear_metronome_stop">நிறுத்து</string>
     <string name="wear_metronome_click">கிளிக் ஒலி</string>

@@ -74,8 +74,8 @@ import androidx.wear.compose.material3.ScreenScaffold
 import io.github.klaboukes.twangle.core.dsp.metronome.BeatAccent
 import io.github.klaboukes.twangle.core.dsp.metronome.ClickTrack
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
+import io.github.klaboukes.twangle.core.dsp.metronome.TempoSlider
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * The metronome page (Phase 80), a swipe left from the tuner: [WatchMetronome] for [viewModel]'s state. The
@@ -140,10 +140,11 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
  * is the one shown. Stateless but for the lights' easing. Nothing moves or changes size with the meter but
  * the lights.
  *
- * TalkBack hears the tempo as one polite live region, "96 beats per minute" with "Playing" or "Stopped" as
- * its state, and can change it as a slider (1 BPM a step); ▶ / ■ is "Start" or "Stop", the speaker a switch,
- * and last the beat lights a button, "Beats per bar" with the meter in words as its state ("Three-four
- * time"), a double tap the next meter.
+ * TalkBack hears the tempo as a slider, "Tempo" with the tempo in words as its state ("96 beats per minute"), which its
+ * swipes move by 5 BPM ([TempoSlider], Phase 99; 1 BPM until then) and say themselves; the bezel's or crown's turns are
+ * said once they stop, through a polite live region ([WatchSaidTempo]). ▶ / ■ is "Start" or "Stop", the speaker a
+ * switch, and last the beat lights a button, "Beats per bar" with the meter in words as its state ("Three-four time"),
+ * a double tap the next meter. "BPM" and "4/4" under the tempo are drawn for the eye only.
  */
 @Composable
 fun WatchMetronome(
@@ -171,8 +172,12 @@ fun WatchMetronome(
             }
         }
     }
-    val spokenTempo = pluralStringResource(R.plurals.wear_metronome_tempo, state.bpm, state.bpm)
-    val playingWord = stringResource(if (state.playing) R.string.wear_metronome_playing else R.string.wear_metronome_stopped)
+    val said = rememberWatchSaidTempo(state.bpm)
+    val saidBpm = said.shown(state.bpm)
+    val spokenTempo = pluralStringResource(R.plurals.wear_metronome_tempo, saidBpm, saidBpm)
+    val tempoName = stringResource(R.string.wear_metronome_tempo_name)
+    val currentBpm by rememberUpdatedState(state.bpm)
+    val setTempo by rememberUpdatedState(onTempo)
     val playLabel = stringResource(if (state.playing) R.string.wear_metronome_stop else R.string.wear_metronome_start)
     val clickLabel = stringResource(R.string.wear_metronome_click)
     val meterName = stringResource(R.string.wear_metronome_beats_per_bar)
@@ -185,7 +190,10 @@ fun WatchMetronome(
             .requestFocusOnHierarchyActive()
             .onRotaryScrollEvent { event ->
                 val n = steps.of(event.verticalScrollPixels)
-                if (n != 0) turn(n)
+                if (n != 0) {
+                    said.turned()
+                    turn(n)
+                }
                 true
             }
             .focusTarget(),
@@ -249,28 +257,32 @@ fun WatchMetronome(
             modifier = Modifier
                 .absoluteOffset(y = dial * WatchMetronomeDial.TEMPO_Y)
                 .testTag(WatchMetronomeDial.TEMPO_TAG)
-                // Said in words in place of the number ("96 beats per minute").
+                // A slider "Tempo", said in words in place of the number ("96 beats per minute"): its swipes go by fives
+                // and TalkBack says them itself; the bezel's turns are announced once they stop.
                 .semantics {
-                    contentDescription = spokenTempo
-                    stateDescription = playingWord
-                    liveRegion = LiveRegionMode.Polite
+                    contentDescription = tempoName
+                    stateDescription = spokenTempo
+                    if (said.live) liveRegion = LiveRegionMode.Polite
+                    // Held with the words while turns go on: a value moving under them had TalkBack say the held
+                    // tempo again at the first click (the watch, 2026-12-14).
                     progressBarRangeInfo = ProgressBarRangeInfo(
-                        state.bpm.toFloat(),
+                        saidBpm.toFloat(),
                         ClickTrack.MIN_BPM.toFloat()..ClickTrack.MAX_BPM.toFloat(),
-                        steps = ClickTrack.MAX_BPM - ClickTrack.MIN_BPM - 1,
+                        steps = TempoSlider.STEPS,
                     )
                     setProgress { value ->
-                        onTempo(value.roundToInt())
+                        val to = TempoSlider.target(currentBpm, value)
+                        said.followed(to)
+                        setTempo(to)
                         true
                     }
                 },
         )
         // "BPM" and the meter side by side under the tempo, each in a box of its own width, so neither
-        // moves when the meter changes. TalkBack hears the meter from the lights.
+        // moves when the meter changes. TalkBack hears the tempo's words and the meter from the lights: each text is
+        // hidden itself, since hiding the row left "BPM" and "4/4" as stops (the listen on the watch, 2026-12-13).
         Row(
-            Modifier
-                .absoluteOffset(y = dial * WatchMetronomeDial.BPM_Y)
-                .semantics { hideFromAccessibility() },
+            Modifier.absoluteOffset(y = dial * WatchMetronomeDial.BPM_Y),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(dial * WatchMetronomeDial.UNDER_TEMPO_HALF), contentAlignment = Alignment.CenterEnd) {
@@ -284,6 +296,7 @@ fun WatchMetronome(
                     ),
                     maxLines = 1,
                     softWrap = false,
+                    modifier = Modifier.semantics { hideFromAccessibility() },
                 )
             }
             Spacer(Modifier.width(dial * WatchMetronomeDial.UNDER_TEMPO_GAP))
@@ -298,7 +311,7 @@ fun WatchMetronome(
                     ),
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.testTag(WatchMetronomeDial.METER_TAG),
+                    modifier = Modifier.testTag(WatchMetronomeDial.METER_TAG).semantics { hideFromAccessibility() },
                 )
             }
         }

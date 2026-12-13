@@ -76,8 +76,6 @@
         <item quantity="few">%1$d bătăi pe minut</item>
         <item quantity="other">%1$d de bătăi pe minut</item>
     </plurals>
-    <string name="wear_metronome_playing">Pornit</string>
-    <string name="wear_metronome_stopped">Oprit</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Sunet de clic</string>

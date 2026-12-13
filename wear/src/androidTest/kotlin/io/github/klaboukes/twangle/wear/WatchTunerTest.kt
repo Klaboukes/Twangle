@@ -444,9 +444,12 @@ class WatchTunerTest {
         val switch = openListAt(WatchDial.GUIDE_TAG)
         switch
             .assertIsDisplayed()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
-            .assert(hasText("Vibration guide"))
+            // Its name and what its taps mean, said once (Phase 99); Wear's switch inside gives TalkBack the role.
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Vibration guide. One tap: tighten. Two: loosen. Long: in tune")))
+            .assert(hasText("Vibration guide").not())
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off))
+        val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+        compose.onNodeWithTag(WatchDial.GUIDE_TAG, useUnmergedTree = true).assert(isSwitch or hasAnyDescendant(isSwitch))
         switch.performClick()
         assertEquals(listOf(true), guideFlips)
 
@@ -494,8 +497,12 @@ class WatchTunerTest {
     @Test
     fun theListsEndsAreWholeOnTheRoundScreenWithReducedMotion() = listsEndsAreWhole(reduceMotion = true)
 
-    private fun listsEndsAreWhole(reduceMotion: Boolean) {
-        show(WatchTunerState.Listening, reduceMotion = reduceMotion)
+    /** And at the watch's largest text (Phase 99: a line drawn under the guide's name failed this, so TalkBack alone says it). */
+    @Test
+    fun theListsEndsAreWholeAtTheLargestText() = listsEndsAreWhole(reduceMotion = true, fontScale = 1.24f)
+
+    private fun listsEndsAreWhole(reduceMotion: Boolean, fontScale: Float? = null) {
+        show(WatchTunerState.Listening, reduceMotion = reduceMotion, fontScale = fontScale)
         openListAt(WatchDial.GUIDE_TAG)
         val list = compose.onNodeWithTag(WatchDial.LIST_TAG)
         list.performTouchInput { swipeUp() }

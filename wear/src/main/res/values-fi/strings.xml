@@ -73,8 +73,6 @@
         <item quantity="one">%1$d isku minuutissa</item>
         <item quantity="other">%1$d iskua minuutissa</item>
     </plurals>
-    <string name="wear_metronome_playing">Käynnissä</string>
-    <string name="wear_metronome_stopped">Pysäytetty</string>
     <string name="wear_metronome_start">Käynnistä</string>
     <string name="wear_metronome_stop">Pysäytä</string>
     <string name="wear_metronome_click">Napsautusääni</string>

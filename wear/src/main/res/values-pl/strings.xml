@@ -81,8 +81,6 @@
         <item quantity="many">%1$d uderzeń na minutę</item>
         <item quantity="other">%1$d uderzenia na minutę</item>
     </plurals>
-    <string name="wear_metronome_playing">Gra</string>
-    <string name="wear_metronome_stopped">Zatrzymany</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Dźwięk kliknięcia</string>

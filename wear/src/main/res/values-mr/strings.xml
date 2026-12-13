@@ -73,8 +73,6 @@
         <item quantity="one">%1$d बीट प्रति मिनिट</item>
         <item quantity="other">%1$d बीट प्रति मिनिट</item>
     </plurals>
-    <string name="wear_metronome_playing">चालू आहे</string>
-    <string name="wear_metronome_stopped">थांबले आहे</string>
     <string name="wear_metronome_start">सुरू करा</string>
     <string name="wear_metronome_stop">थांबवा</string>
     <string name="wear_metronome_click">क्लिकचा आवाज</string>

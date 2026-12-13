@@ -72,8 +72,6 @@
         <item quantity="one">প্রতি মিনিটে %1$d বিট</item>
         <item quantity="other">প্রতি মিনিটে %1$d বিট</item>
     </plurals>
-    <string name="wear_metronome_playing">বাজছে</string>
-    <string name="wear_metronome_stopped">থেমে আছে</string>
     <string name="wear_metronome_start">শুরু করুন</string>
     <string name="wear_metronome_stop">থামান</string>
     <string name="wear_metronome_click">ক্লিক সাউন্ড</string>

@@ -72,8 +72,6 @@
         <item quantity="one">%1$d slag per minut</item>
         <item quantity="other">%1$d slag per minut</item>
     </plurals>
-    <string name="wear_metronome_playing">Spelar</string>
-    <string name="wear_metronome_stopped">Stoppad</string>
     <string name="wear_metronome_start">Starta</string>
     <string name="wear_metronome_stop">Stoppa</string>
     <string name="wear_metronome_click">Klickljud</string>

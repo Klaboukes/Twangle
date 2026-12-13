@@ -204,7 +204,8 @@ private fun spokenTuningName(tuning: Tuning?): String {
  * with its instrument's name and, under it, the tuning's name and open strings ("Drop D · D A D G B E"), turned with
  * the crown or bezel. A pick ([onPick]) closes it. At its end a small settings part under a quiet header, as the phone's
  * settings groups: the pitch of A ([a4Hz], "A = 440 Hz", a tap opening its picker, [A4Picker], [onStepA4]) and the
- * vibration guide's switch ([guideOn], [onGuide]), moved here from the dial in Phase 95.
+ * vibration guide's switch ([guideOn], [onGuide]), moved here from the dial in Phase 95, with what its taps mean in a
+ * small line under its name (Phase 99).
  */
 @Composable
 internal fun TuningList(
@@ -226,6 +227,7 @@ internal fun TuningList(
             val spec = rememberTransformationSpec()
             val notation = Notation.forLanguage(LocalConfiguration.current.locales[0].language)
             val names = rememberWatchNoteNameSpeech()
+            val guideSpoken = stringResource(R.string.wear_vibration_guide) + ". " + stringResource(R.string.wear_vibration_guide_line)
             ScreenScaffold(scrollState = state) { padding ->
                 TransformingLazyColumn(
                     state = state,
@@ -300,7 +302,8 @@ internal fun TuningList(
                         SwitchButton(
                             checked = guideOn,
                             onCheckedChange = onGuide,
-                            // A switch to TalkBack too, as the dial's button was ("Vibration guide, switch, off").
+                            // A switch to TalkBack by itself ("On, Vibration guide, One tap: tighten…, Switch"); a role of
+                            // our own on top had it say "Switch" twice (the listen on the watch, 2026-12-14).
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .transformedHeight(this, spec)
@@ -308,9 +311,12 @@ internal fun TuningList(
                                 // 2.4.0 away because its corners were cut off.
                                 .minimumVerticalContentPadding(top = 0.dp, bottom = ButtonDefaults.minimumVerticalListContentPadding)
                                 .testTag(WatchDial.GUIDE_TAG)
-                                .semantics { role = Role.Switch },
+                                // TalkBack hears what the taps mean after the name (Phase 99). Not drawn: a line under the
+                                // name made the row too tall for the list's end to stay whole on the round screen.
+                                .semantics { contentDescription = guideSpoken },
                             transformation = SurfaceTransformation(spec),
-                            label = { Text(stringResource(R.string.wear_vibration_guide), maxLines = 2) },
+                            // Its words are in the row's description above, so TalkBack says the name once.
+                            label = { Text(stringResource(R.string.wear_vibration_guide), Modifier.clearAndSetSemantics {}, maxLines = 2) },
                         )
                     }
                 }

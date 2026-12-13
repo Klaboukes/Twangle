@@ -72,8 +72,6 @@
         <item quantity="one">%1$d slag i minuttet</item>
         <item quantity="other">%1$d slag i minuttet</item>
     </plurals>
-    <string name="wear_metronome_playing">Spiller</string>
-    <string name="wear_metronome_stopped">Stoppet</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stopp</string>
     <string name="wear_metronome_click">Klikkelyd</string>

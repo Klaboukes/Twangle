@@ -73,8 +73,6 @@
         <item quantity="one">%1$d Schlag pro Minute</item>
         <item quantity="other">%1$d Schläge pro Minute</item>
     </plurals>
-    <string name="wear_metronome_playing">Läuft</string>
-    <string name="wear_metronome_stopped">Gestoppt</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stopp</string>
     <string name="wear_metronome_click">Klickton</string>
