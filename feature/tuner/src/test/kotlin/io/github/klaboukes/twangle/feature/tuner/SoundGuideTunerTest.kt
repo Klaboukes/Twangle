@@ -97,6 +97,28 @@ class SoundGuideTunerTest {
     }
 
     @Test
+    fun `the step is widest far off and narrows near pitch`() = runTest(dispatcher) {
+        // 108 Hz is about 32 cents flat: the widest step (closeness 0). 109.5 Hz is about 8 cents flat: 1 − (8 − 2) / 28,
+        // about 0.79, the step two levels short of a semitone (GuideSounds.stepLevel 5 of 0..6).
+        val far = FakeGuideSoundPlayer(backgroundScope)
+        val farVm = viewModel(recorder(108f), far)
+        val collecting = backgroundScope.launch { farVm.state.collect {} }
+        advanceTimeBy(3_000)
+        collecting.cancel()
+        assertTrue("sounds: ${far.played}", far.played.size >= 3)
+        assertTrue("far off: ${far.closenesses}", far.closenesses.all { GuideSounds.stepLevel(it) == 0 })
+
+        val near = FakeGuideSoundPlayer(backgroundScope)
+        val nearVm = viewModel(recorder(109.5f), near)
+        backgroundScope.launch { nearVm.state.collect {} }
+        advanceTimeBy(3_000)
+        assertTrue("sounds: ${near.played}", near.played.size >= 3)
+        assertTrue(near.played.all { it == GuidePulse.TIGHTEN })
+        // The first reading of a pluck may still be settling: the later ones are 8 cents off.
+        assertTrue("near: ${near.closenesses}", near.closenesses.drop(1).all { GuideSounds.stepLevel(it) == 5 })
+    }
+
+    @Test
     fun `far off, the sounds keep the vibration guide's pace`() = runTest(dispatcher) {
         // 40 cents flat: one every 0.7 s, as the taps; the sound and its set-aside (about 0.35 s) fit between.
         val sounds = FakeGuideSoundPlayer(backgroundScope)

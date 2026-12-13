@@ -16,6 +16,10 @@ import kotlin.math.sin
  * - [sharp] (the string too high, [GuidePulse.LOOSEN]) steps **up**, [flat] (too low, [GuidePulse.TIGHTEN]) steps
  *   **down**: the direction of the sound is where the string is, as the blind reviewer of 2026-11-23 asked (a tone that
  *   goes up while the string is sharp, down while it is flat).
+ * - The step **narrows as the string nears its note** (Phase 98, for blind players who asked how close, not only which
+ *   way): a major third (F♯5 to A♯5, [FAR_STEP_CENTS]) from [VibrationGuide.FAR_CENTS] off and further, narrowing to a
+ *   semitone (F♯5 to G5, [NEAR_STEP_CENTS]) at the in-tune window's edge, the lower blip always on F♯5. Made in
+ *   [STEP_LEVELS] steps (half a semitone apart), so the player can keep each one ready and play it without making it.
  * - [inTune] is a soft bell, as long as the player picked (0.3, 1 or 2 s).
  *
  * **A stand-in:** these are round 2's pair C and its bell, exactly as `scripts/guide-sounds.py` makes them for the
@@ -23,9 +27,10 @@ import kotlin.math.sin
  * (a function per pair, as [stepsC]) and perhaps [inTune]; nothing else in the app needs to know.
  *
  * Every sound is mono in −1..1, its peak at [PEAK_DB] dBFS, and starts and ends on exactly 0 with raised-cosine fades,
- * so it never clicks. None holds a note on an open guitar string's pitch (E A D G B): F♯5, A♯5 and C5 are all at least
- * a semitone from one. They are all inside what the tuner listens for (up to 1,500 Hz), so the tuner sets each sound's
- * frames aside while it plays (`TunerViewModel`).
+ * so it never clicks. The far step and the bell hold no note on an open guitar string's pitch (E A D G B): F♯5, A♯5 and
+ * C5 are all at least a semitone from one; the narrower steps' upper blips pass A5 and end on G5 (octaves of the A and
+ * G strings), 60 ms each. They are all inside what the tuner listens for (up to 1,500 Hz), so the tuner sets each
+ * sound's frames aside while it plays (`TunerViewModel`), whatever its notes.
  */
 object GuideSounds {
 
@@ -49,30 +54,60 @@ object GuideSounds {
     /** The in-tune bell's shortest and default length. */
     const val SHORT_IN_TUNE_SECONDS = 0.3f
 
-    /** The sound for "too high, loosen": the stand-in steps up. */
-    fun sharp(sampleRate: Int): FloatArray = stepsC(up = true, sampleRate)
+    /** The step's width far off (a major third, F♯5 to A♯5) and at the in-tune window's edge (a semitone, F♯5 to G5). */
+    const val FAR_STEP_CENTS = 400f
+    const val NEAR_STEP_CENTS = 100f
 
-    /** The sound for "too low, tighten": the stand-in steps down. */
-    fun flat(sampleRate: Int): FloatArray = stepsC(up = false, sampleRate)
+    /**
+     * How many widths the step comes in, from [FAR_STEP_CENTS] (level 0) to [NEAR_STEP_CENTS] (the last level), evenly
+     * apart: 7, half a semitone apart, about 4.7 cents of the string's way each (from 30 cents off to 2).
+     */
+    const val STEP_LEVELS = 7
+
+    /**
+     * The step's level for a [closeness] from 0 (30 cents off or further, [VibrationGuide.closeness]) to 1 (at the
+     * in-tune window's edge): the nearest of [STEP_LEVELS], so the step narrows smoothly as the string nears.
+     */
+    fun stepLevel(closeness: Float): Int {
+        if (closeness.isNaN()) return 0
+        return (closeness.coerceIn(0f, 1f) * (STEP_LEVELS - 1)).roundToInt()
+    }
+
+    /** The step's width at [level] (0 to [STEP_LEVELS] − 1), in cents. */
+    fun stepCents(level: Int): Float {
+        require(level in 0 until STEP_LEVELS) { "level must be 0 to ${STEP_LEVELS - 1}, was $level" }
+        return FAR_STEP_CENTS + (NEAR_STEP_CENTS - FAR_STEP_CENTS) * level / (STEP_LEVELS - 1)
+    }
+
+    /** The step's upper note at [level]: [stepCents] above F♯5 (equal temperament), A♯5 far off, G5 near. */
+    fun upperHz(level: Int): Float = (FS5_HZ * 2.0.pow(stepCents(level) / 1200.0)).toFloat()
+
+    /** The sound for "too high, loosen" at [level] (0 far off, the widest): the stand-in steps up. */
+    fun sharp(sampleRate: Int, level: Int = 0): FloatArray = stepsC(up = true, sampleRate, upperHz(level))
+
+    /** The sound for "too low, tighten" at [level] (0 far off, the widest): the stand-in steps down. */
+    fun flat(sampleRate: Int, level: Int = 0): FloatArray = stepsC(up = false, sampleRate, upperHz(level))
 
     /** The sound for "in tune", [lengthSeconds] long: the stand-in bell. */
     fun inTune(lengthSeconds: Float, sampleRate: Int): FloatArray = bell(lengthSeconds, sampleRate)
 
-    /** The sound for [pulse] ([GuidePulse.NONE] has none: an empty array). */
-    fun of(pulse: GuidePulse, sampleRate: Int, inTuneSeconds: Float = SHORT_IN_TUNE_SECONDS): FloatArray = when (pulse) {
-        GuidePulse.NONE -> FloatArray(0)
-        GuidePulse.LOOSEN -> sharp(sampleRate)
-        GuidePulse.TIGHTEN -> flat(sampleRate)
-        GuidePulse.IN_TUNE -> inTune(inTuneSeconds, sampleRate)
-    }
+    /** The sound for [pulse] ([GuidePulse.NONE] has none: an empty array), a step at [level]. */
+    fun of(pulse: GuidePulse, sampleRate: Int, inTuneSeconds: Float = SHORT_IN_TUNE_SECONDS, level: Int = 0): FloatArray =
+        when (pulse) {
+            GuidePulse.NONE -> FloatArray(0)
+            GuidePulse.LOOSEN -> sharp(sampleRate, level)
+            GuidePulse.TIGHTEN -> flat(sampleRate, level)
+            GuidePulse.IN_TUNE -> inTune(inTuneSeconds, sampleRate)
+        }
 
     /**
-     * Round 2's pair C (`steps_c`): two soft blips a major third apart, F♯5 then A♯5 when [up], A♯5 then F♯5 when not,
-     * each [BLIP_SECONDS] long, the second [STEP_SECONDS] after the first, [STEPS_SECONDS] in all.
+     * Round 2's pair C (`steps_c`): two soft blips, F♯5 then [upperHz] when [up], [upperHz] then F♯5 when not (a major
+     * third, A♯5, as round 2's), each [BLIP_SECONDS] long, the second [STEP_SECONDS] after the first, [STEPS_SECONDS]
+     * in all.
      */
-    fun stepsC(up: Boolean, sampleRate: Int): FloatArray {
-        val first = if (up) FS5_HZ else AS5_HZ
-        val second = if (up) AS5_HZ else FS5_HZ
+    fun stepsC(up: Boolean, sampleRate: Int, upperHz: Float = AS5_HZ): FloatArray {
+        val first = if (up) FS5_HZ else upperHz
+        val second = if (up) upperHz else FS5_HZ
         val step = samples(STEP_SECONDS, sampleRate)
         // As long as the second blip ends (STEPS_SECONDS, give or take a sample's rounding), so it is never cut short.
         val out = DoubleArray(step + samples(BLIP_SECONDS, sampleRate))

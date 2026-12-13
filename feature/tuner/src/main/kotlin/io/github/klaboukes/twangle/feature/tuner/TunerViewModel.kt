@@ -87,8 +87,8 @@ import kotlin.math.ceil
  * while the screen is [setShown] and the tuner listens.
  *
  * With the sound guide on (Phase 94, [AppSettings.soundGuide], a switch of its own: either or both can be on),
- * [guideSounds] plays the same rule's pulses as sounds: steps up while the string is too high, down while too low, a
- * soft bell in tune, [AppSettings.inTuneSoundLength] long. The guide never reads itself: while its sound plays, and
+ * [guideSounds] plays the same rule's pulses as sounds: steps up while the string is too high, down while too low (the
+ * step narrowing from a major third to a semitone as the string nears, Phase 98), a soft bell in tune, [AppSettings.inTuneSoundLength] long. The guide never reads itself: while its sound plays, and
  * for a reading's window and a short echo after ([GUIDE_ECHO_SECONDS]), the microphone's frames are set aside as a
  * reference tone's are, but the tuner holds what it showed and its smoothing carries on afterwards, as the string
  * still rings; the guide then waits until the tuner has heard the string for [GUIDE_LISTEN_SECONDS] before its next
@@ -692,7 +692,8 @@ class TunerViewModel(
     /**
      * Feeds the guide (the vibration guide, Phase 85, and the sound guide, Phase 94: one rule, [VibrationGuide]) one
      * state [shown] on the DSP thread and plays what it asks for on what [switches] has on: taps or sounds while a note
-     * is heard and its direction settled (the word's own [TunerHint]), the long buzz or the bell on becoming in tune.
+     * is heard and its direction settled (the word's own [TunerHint]), the sound's step narrower the closer the string
+     * is ([VibrationGuide.closeness]), the long buzz or the bell on becoming in tune.
      * Anything but a note (listening, the 12th-fret check, the strum check, a reference tone or TalkBack's voice set
      * aside) is a silence to it. Both off, it starts afresh. Allocates nothing.
      */
@@ -701,14 +702,19 @@ class TunerViewModel(
             guide.reset()
             return
         }
+        val edge = InTuneDetector.enterCentsFor(precision)
         val pulse = if (shown is TunerUiState.Detected) {
-            guide.update(guideCueOf(shown.hint), shown.cents, shown.targetMidi, pipeline.frameSeconds, InTuneDetector.enterCentsFor(precision))
+            guide.update(guideCueOf(shown.hint), shown.cents, shown.targetMidi, pipeline.frameSeconds, edge)
         } else {
             guide.update(GuideCue.NONE, Float.NaN, NO_GUIDE_TARGET, pipeline.frameSeconds)
         }
         if (pulse == GuidePulse.NONE) return
         if (switches.vibration) guideVibrator.play(pulse)
-        if (switches.sound) guideSounds.play(pulse, switches.inTuneSeconds)
+        if (switches.sound) {
+            // A pulse comes only with a note (Detected): its step narrows as the string nears (Phase 98).
+            val cents = (shown as? TunerUiState.Detected)?.cents ?: Float.NaN
+            guideSounds.play(pulse, switches.inTuneSeconds, VibrationGuide.closeness(cents, edge))
+        }
     }
 
     /** Publishes [allInTune]'s strings in tune as [tunedStrings], only when they changed (a few times a session). */
