@@ -76,19 +76,8 @@ class AndroidScreenReaderSpeech(context: Context) : ScreenReaderSpeech {
     }.conflate().distinctUntilChanged()
 
     private fun anyAccessibility(configs: List<AudioPlaybackConfiguration>): Boolean =
-        configs.any { it.audioAttributes.usage == AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY } && voiceIntoTheRoom()
-
-    /**
-     * Whether the screen reader's voice plays where the microphone can hear it. From Android 13 the system says where
-     * a sound with the voice's usage goes now; before, a connected earbud or headphone counts as where it goes, as
-     * Android sends media and speech there when one is connected.
-     */
-    private fun voiceIntoTheRoom(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            routedIntoTheRoom(audioManager.getAudioDevicesForAttributes(voiceAttributes).map { it.type })
-        } else {
-            connectedIntoTheRoom(audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.type })
-        }
+        configs.any { it.audioAttributes.usage == AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY } &&
+            audioManager.voiceIntoTheRoom(voiceAttributes)
 
     internal companion object {
         /**
@@ -114,3 +103,15 @@ class AndroidScreenReaderSpeech(context: Context) : ScreenReaderSpeech {
         fun connectedIntoTheRoom(types: List<Int>): Boolean = types.none { it in IN_EAR }
     }
 }
+
+/**
+ * Whether a voice played with [attributes] (the screen reader's, or Twangle's own spoken guide's) goes where the
+ * microphone can hear it. From Android 13 the system says where a sound with those attributes goes now; before, a
+ * connected earbud or headphone counts as where it goes, as Android sends media and speech there when one is connected.
+ */
+internal fun AudioManager.voiceIntoTheRoom(attributes: AudioAttributes): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        AndroidScreenReaderSpeech.routedIntoTheRoom(getAudioDevicesForAttributes(attributes).map { it.type })
+    } else {
+        AndroidScreenReaderSpeech.connectedIntoTheRoom(getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.type })
+    }
