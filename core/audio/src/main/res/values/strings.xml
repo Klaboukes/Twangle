@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Said by TalkBack (never shown) when a sound Twangle starts (a reference tone, the metronome, the drone, an Ear
+         training question) is silent because the phone's media volume is at 0, so a player who can't see the screen
+         knows why they hear nothing. Short; use the words the phone's own volume settings use for "media volume". -->
+    <string name="media_volume_off">Media volume is off</string>
+</resources>
