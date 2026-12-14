@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import io.github.klaboukes.twangle.feature.settings.rowTitleStyle
 import androidx.compose.ui.Alignment
@@ -22,7 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,15 +34,24 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.designsystem.StepperButton
 import io.github.klaboukes.twangle.core.designsystem.TwangleTextButton
+import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.feature.settings.R
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
  * A4 calibration: a slider over 415–466 Hz in 1 Hz steps (low on the left in every language), − and +
  * for single steps (the shared stepper, [StepperButton]), and a reset to 440 Hz, always shown in full. A drag is saved once the finger lifts; until the
  * saved value comes back the slider keeps showing where it was dropped, so it doesn't jump back.
+ *
+ * TalkBack (Phase 99) hears the title and the value once, from the slider ("Reference pitch (A4), 441 Hz"): the row
+ * above it shows them but isn't said. The slider says its new value itself as TalkBack moves it; − and + and the reset
+ * have it said once the presses stop ([SaidValue]: the slider's polite live region, one "445 Hz" for five presses), and
+ * the reset keeps TalkBack's focus.
  */
 @Composable
 fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier = Modifier) {
@@ -46,15 +59,19 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
     var pending by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(a4Hz) { pending = null }
     val shown = pending ?: a4Hz
+    val said = rememberSaidValue(shown.roundToInt())
+    val resetFocus = rememberScreenReaderFocus()
+    val scope = rememberCoroutineScope()
 
     val a4Title = stringResource(R.string.settings_a4_title)
     val a4Value = stringResource(R.string.settings_a4_value, shown.roundToInt())
+    val a4Said = stringResource(R.string.settings_a4_value, said.said)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = a4Title,
                 style = rowTitleStyle(),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).shownNotSaid(),
             )
             // "442 Hz" stays on one line (the strings also join number and unit with a no-break space).
             Text(
@@ -63,7 +80,7 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.padding(start = 8.dp).shownNotSaid(),
             )
         }
         Text(
@@ -78,7 +95,10 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
                 StepperButton(
                     more = false,
                     label = stringResource(R.string.settings_a4_lower),
-                    onClick = { onA4Change(AppSettings.normalizeA4(shown - 1f)) },
+                    onClick = {
+                        said.pressed()
+                        onA4Change(AppSettings.normalizeA4(shown - 1f))
+                    },
                     enabled = shown > MIN_HZ,
                 )
                 Slider(
@@ -90,18 +110,24 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
                     steps = (MAX_HZ - MIN_HZ).toInt() - 1,
                     // 50 stops would draw a row of dots; the value above says where the thumb is.
                     colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
-                    // TalkBack would otherwise read the position as a percentage.
+                    // TalkBack would otherwise read the position as a percentage. It hears the value the presses
+                    // settled on, not each step as they count; a move of the slider itself it hears at once.
                     modifier = Modifier
                         .weight(1f)
+                        .testTag(A4_SLIDER_TAG)
                         .semantics {
                             contentDescription = a4Title
-                            stateDescription = a4Value
+                            stateDescription = a4Said
+                            if (said.live) liveRegion = LiveRegionMode.Polite
                         },
                 )
                 StepperButton(
                     more = true,
                     label = stringResource(R.string.settings_a4_raise),
-                    onClick = { onA4Change(AppSettings.normalizeA4(shown + 1f)) },
+                    onClick = {
+                        said.pressed()
+                        onA4Change(AppSettings.normalizeA4(shown + 1f))
+                    },
                     enabled = shown < MAX_HZ,
                 )
             }
@@ -109,13 +135,23 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
         // Always in the accent, at 440 Hz too (where a tap changes nothing): greyed out it was too faint to
         // find on a dimmed screen, and lit up only once the slider moved (owner, 2026-11-05).
         TwangleTextButton(
-            onClick = { if (shown != NoteMapper.DEFAULT_A4_HZ) onA4Change(NoteMapper.DEFAULT_A4_HZ) },
-            modifier = Modifier.align(Alignment.End),
+            onClick = {
+                if (shown != NoteMapper.DEFAULT_A4_HZ) {
+                    said.pressed()
+                    onA4Change(NoteMapper.DEFAULT_A4_HZ)
+                    // TalkBack's focus stays on the button (it went off it as the section changed).
+                    scope.launch { resetFocus.bring() }
+                }
+            },
+            modifier = Modifier.align(Alignment.End).screenReaderFocus(resetFocus),
         ) {
             Text(stringResource(R.string.settings_a4_reset, NoteMapper.DEFAULT_A4_HZ.roundToInt()))
         }
     }
 }
+
+/** The A4 slider's test tag. */
+const val A4_SLIDER_TAG = "settings_a4_slider"
 
 private const val MIN_HZ = NoteMapper.MIN_A4_HZ
 private const val MAX_HZ = NoteMapper.MAX_A4_HZ

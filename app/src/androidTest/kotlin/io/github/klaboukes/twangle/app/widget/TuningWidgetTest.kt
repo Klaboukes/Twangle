@@ -238,7 +238,12 @@ class TuningWidgetTest {
                 val case = "${scale}× text in a tile $heightDp dp high"
                 val tile = drawn(AppSettings(), fontScale = scale, heightDp = heightDp)
                 val line = tile.findViewById<TextView>(R.id.widget_subtitle)
-                if (line.visibility != View.VISIBLE) continue
+                if (line.visibility != View.VISIBLE) {
+                    // Left out, it is still said (Phase 99): TalkBack hears what a tap does.
+                    val said = tile.findViewById<TextView>(R.id.widget_title).contentDescription.toString()
+                    assertTrue("$case: \"$said\" says what a tap does", said.endsWith(context.getString(R.string.widget_open_tuner)))
+                    continue
+                }
                 shown += case
                 val top = topIn(tile, line)
                 val bottom = top + line.height
@@ -255,6 +260,7 @@ class TuningWidgetTest {
         }
         val room = TuningWidget.roomForBothLines(phone(1f), widgetState(AppSettings()))
         assertTrue("shown at 1× in a tile 70 dp high (room $room dp): $shown", "1.0× text in a tile 70 dp high" in shown)
+        assertTrue("left out at 2× in the shortest tile: $shown", "2.0× text in a tile ${ONE_ROW_HEIGHTS_DP.min()} dp high" !in shown)
     }
 
     @Test

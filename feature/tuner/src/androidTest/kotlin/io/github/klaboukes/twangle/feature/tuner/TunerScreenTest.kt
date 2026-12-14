@@ -3,9 +3,13 @@ package io.github.klaboukes.twangle.feature.tuner
 import android.Manifest
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -22,6 +26,7 @@ import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.SystemBars
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -92,6 +97,21 @@ class TunerScreenTest {
         compose.onNodeWithTag(TunerTestTags.WIDE).assertExists()
         compose.onNodeWithTag(TunerTestTags.GAUGE).assertExists()
         pickerChip.assertDoesNotExist()
+    }
+
+    /**
+     * TalkBack comes to focus mode's button last on the tuner (Phase 99), after the strings, not as its third stop: the
+     * tuner is a traversal group of its own (so the button stays before the tab bar), the button last in it.
+     */
+    @Test
+    fun talkBackComesToFocusModeAfterTheStrings() {
+        show(FakeSettingsRepository())
+        compose.onNode(hasTestTag(TunerTestTags.ENTER_FOCUS) and SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f)).assertExists()
+        val button = hasAnyDescendant(hasTestTag(TunerTestTags.ENTER_FOCUS))
+        val group = SemanticsMatcher.expectValue(SemanticsProperties.IsTraversalGroup, true)
+        // The tuner's own group (a scrolling column round the controls is one too, inside it).
+        val tuner = group and button and hasAnyDescendant(hasTestTag(TunerTestTags.PEG)) and hasAnyDescendant(hasTestTag(TunerTestTags.PICKER_CHIP))
+        assertTrue(compose.onAllNodes(tuner).fetchSemanticsNodes().isNotEmpty())
     }
 
     /** The button turns focus mode on, its exit twin off; nothing is saved (the app holds it, 2.0 Phase 73). */

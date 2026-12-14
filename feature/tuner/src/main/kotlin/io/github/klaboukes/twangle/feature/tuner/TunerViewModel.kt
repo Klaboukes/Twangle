@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -786,6 +787,7 @@ class TunerViewModel(
             if (ratingWait?.isActive != true) {
                 ratingWait = viewModelScope.launch {
                     delay(RatingMoment.QUIET_MILLIS)
+                    untilScreenReaderQuiet()
                     if (mayAskRating()) ratingDueNow.value = true
                 }
             }
@@ -794,6 +796,24 @@ class TunerViewModel(
             ratingWait = null
         }
         return true
+    }
+
+    /**
+     * With a screen reader on, returns once its voice has been quiet for [RatingMoment.SPEECH_QUIET_MILLIS] (Phase 99):
+     * TalkBack saying "In tune, E 4, all strings in tune" is never talked over by Google's rating window, which
+     * TalkBack would start to read at once. The tuner shows no note while the voice plays (its frames set aside), so
+     * the quiet wait before it can end in the middle of the speech. Without a screen reader, returns at once.
+     */
+    private suspend fun untilScreenReaderQuiet() {
+        if (!screenReaderSpeech.screenReaderOn.first()) return
+        screenReaderSpeech.speaking
+            .transformLatest { speaking ->
+                if (!speaking) {
+                    delay(RatingMoment.SPEECH_QUIET_MILLIS)
+                    emit(Unit)
+                }
+            }
+            .first()
     }
 
     /**

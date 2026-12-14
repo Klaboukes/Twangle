@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.designsystem.NameTooltip
 import io.github.klaboukes.twangle.core.designsystem.StyleButton
@@ -31,6 +33,10 @@ internal enum class FocusAction {
  * where the way in was. The app's button ([StyleButton]), the same face and size as the gear across from it in the
  * top start corner (owner, 2026-10-19: a bare icon in a corner was hardly visible). No word, only the icon for its
  * [action]; TalkBack and the long-press tooltip say its name.
+ *
+ * TalkBack comes to it last on the tuner (Phase 99; the tuner is a traversal group of its own), after the strings:
+ * a big meter on its side is nothing for a player who can't see the screen, and it was the third stop, before the
+ * tuning and the strings. Its place on the screen and for a finger is the same.
  */
 @Composable
 internal fun FocusModeButton(action: FocusAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -45,6 +51,8 @@ internal fun FocusModeButton(action: FocusAction, onClick: () -> Unit, modifier:
         StyleButton(
             onClick = onClick,
             label = label,
+            // On the button's own stop: a box of its own round it would be a nameless stop of the same size.
+            modifier = Modifier.semantics { traversalIndex = LAST_ON_THE_TUNER },
             face = TUNER_BUTTON_FACE,
             faceModifier = Modifier
                 .testTag(
@@ -65,3 +73,6 @@ internal fun FocusModeButton(action: FocusAction, onClick: () -> Unit, modifier:
 }
 
 private val FOCUS_ICON_SIZE = 24.dp
+
+/** After everything else on the tuner (whose stops have 0), for TalkBack. */
+private const val LAST_ON_THE_TUNER = 1f

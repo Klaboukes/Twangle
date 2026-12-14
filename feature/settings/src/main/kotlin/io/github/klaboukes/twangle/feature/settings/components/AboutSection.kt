@@ -129,10 +129,11 @@ private fun NameAndVersion(appVersion: String) {
 /** The name's capitals: the word about 115 dp across and the icon 50 dp, a heading's size beside the rows under it. */
 private val NAME_CAP_HEIGHT = 20.dp
 
+/** A section of About: its [title], a heading for TalkBack too (Phase 99: its headings move from one to the next), over its [body]. */
 @Composable
 private fun AboutText(title: String, body: String) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = title, style = headingStyle(rowTitleStyle()))
+        Text(text = title, style = headingStyle(rowTitleStyle()), modifier = Modifier.semantics { heading() })
         Text(text = body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

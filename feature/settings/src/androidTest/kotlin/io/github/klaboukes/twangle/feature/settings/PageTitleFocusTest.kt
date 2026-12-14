@@ -17,7 +17,8 @@ import org.junit.Test
 /**
  * Settings and About say their name as they open (Phase 99): with TalkBack on, the title in the top row takes
  * TalkBack's focus, so the page starts from its name, not from wherever TalkBack landed (the Back button); with no
- * screen reader on, nothing moves the focus. Settings' title is the same [TopBarTitle] in the same scaffold.
+ * screen reader on, nothing moves the focus. Settings' title is the same [TopBarTitle] in the same scaffold. About's
+ * section titles are headings too.
  */
 class PageTitleFocusTest {
 
@@ -44,6 +45,20 @@ class PageTitleFocusTest {
     fun aboutStartsFromItsTitle() {
         show()
         compose.waitUntil(5_000) { titleFocused() }
+    }
+
+    @Test
+    fun aboutsSectionTitlesAreHeadings() {
+        // Phase 99: TalkBack's headings move from one section to the next ("Fonts and open-source software" was plain text).
+        show()
+        for (title in listOf(
+            R.string.settings_about_name_title,
+            R.string.settings_about_free_title,
+            R.string.settings_about_privacy_title,
+            R.string.settings_about_credits_title,
+        )) {
+            compose.onNode(hasText(context.getString(title)) and isHeading()).assertExists()
+        }
     }
 
     @Test
