@@ -352,7 +352,7 @@ class AndroidMetronomePlayer(context: Context) : MetronomePlayer {
             }
             listening = true
             // Silent clicks need no volume; a preview always sounds.
-            if (synchronized(lock) { wantedPreview || !wantedSilent }) AudioOutput.showVolumeIfSilent(audioManager)
+            if (synchronized(lock) { wantedPreview || !wantedSilent }) AudioOutput.showVolumeIfSilent(appContext, audioManager)
             framesWritten = 0L
             // The first requests always start the click track over, at frame 0.
             seenRestarts = synchronized(lock) { restarts } - 1

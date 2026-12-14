@@ -83,10 +83,8 @@ import io.github.klaboukes.twangle.core.designsystem.PressTone
 import io.github.klaboukes.twangle.core.designsystem.appLocale
 import io.github.klaboukes.twangle.core.designsystem.localDigits
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
-import io.github.klaboukes.twangle.core.designsystem.pacedSpeech
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
-import io.github.klaboukes.twangle.core.designsystem.rememberPacedSpeech
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.metronome.TempoMarking
 import io.github.klaboukes.twangle.feature.metronome.ListenPhase
@@ -134,9 +132,9 @@ private fun lineFor(listen: ListenUi): LineText = when (listen.phase) {
  * "Listening…", then "Listening… 96 BPM" with the number in ink (the Listen button beside it is Stop
  * then; until 2026-11-04 the line had a Stop of its own after the words); "No steady beat heard  Try
  * again"; "Microphone is busy  Try again"; "Microphone is off" (with "Open settings" when only Settings
- * can allow it). TalkBack hears it as a polite live region; the tempo, which can change many times a
- * second while Listen settles, is passed on paced ([pacedSpeech]: at most every 2 s), and a new number
- * takes the old one's place without the crossfade. While Listen has nothing to say it is empty.
+ * can allow it). TalkBack hears its words from a polite live region of their own ([SaidLine]); while listening that
+ * says "Listening…" once and never the tempo settling (Phase 99: the tempo is said once, by the balloon, "Heard: 96
+ * beats per minute"). While Listen has nothing to say it is empty.
  */
 @Composable
 fun ListenLine(
@@ -148,21 +146,20 @@ fun ListenLine(
     val text = TextStyle(fontSize = 14.sp, lineHeight = 1.2.em)
     val body = MaterialTheme.typography.bodyMedium.merge(text)
     val shown = lineFor(listen)
-    // Each listening starts its pacing afresh, so its "Listening…" is said at once.
-    val speech = rememberPacedSpeech(listen.startedAtNanos)
-    val spokenTempo = (shown as? LineText.Listening)?.let { line ->
-        pacedSpeech(listeningText(line.estimate), key = line.estimate > 0, speech = speech)
-    }
     Box(modifier.fillMaxWidth().heightIn(min = LINE_HEIGHT), contentAlignment = Alignment.Center) {
-        ListenWords(shown, spokenTempo, body, onTryAgain, onOpenSettings)
+        ListenWords(shown, body, onTryAgain, onOpenSettings)
     }
 }
 
-/** Listen's words on the line: the polite live region. */
+/**
+ * Listen's words on the line, shown, and [SaidLine] under them saying them. The shown words are hidden from TalkBack:
+ * a change inside a live region makes TalkBack say it again, and the tempo shown while listening changes many times a
+ * second (Phase 99: "Listening…" was said three times in 7 s, and "Listening… 38 BPM" just before the balloon's "Heard:
+ * 38 beats per minute"). The line's action (Try again, Open settings) stays a stop of its own after the words.
+ */
 @Composable
 private fun ListenWords(
     shown: LineText,
-    spokenTempo: String?,
     body: TextStyle,
     onTryAgain: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -171,23 +168,16 @@ private fun ListenWords(
         Modifier
             .fillMaxWidth()
             .heightIn(min = LINE_HEIGHT)
-            .testTag(MetronomeTestTags.LINE)
-            // The line holds its text, so the live region itself changes and TalkBack says it. While
-            // listening it says the paced words instead of the ones shown.
-            .semantics(mergeDescendants = true) {
-                liveRegion = LiveRegionMode.Polite
-                if (spokenTempo != null) contentDescription = spokenTempo
-                // Empty, it is no stop for TalkBack: a stop with nothing to say is "Unlabeled" (Phase 94).
-                if (shown == LineText.Nothing) hideFromAccessibility()
-            },
+            .testTag(MetronomeTestTags.LINE),
         contentAlignment = Alignment.Center,
     ) {
         // Keeps one line's room at any font size.
         Text(" ", style = body, modifier = Modifier.alpha(0f).clearAndSetSemantics {})
+        SaidLine(saidWords(shown), Modifier.matchParentSize())
         AnimatedContent(
             targetState = shown,
             // A new tempo while listening is the same line: the number changes in place, without the
-            // crossfade, and TalkBack hears it paced (above).
+            // crossfade.
             contentKey = { line -> (line as? LineText.Listening)?.let { it.estimate > 0 } ?: line },
             transitionSpec = { fadeIn(tween(LINE_FADE_MILLIS, delayMillis = LINE_FADE_MILLIS)) togetherWith fadeOut(tween(LINE_FADE_MILLIS)) },
             contentAlignment = Alignment.Center,
@@ -201,13 +191,30 @@ private fun ListenWords(
 }
 
 /**
- * "Listening…", or "Listening… 96 BPM" once there is an [estimate] (one text with the tempo and its unit as
- * placeholders, so each language puts them in its own order): the words the line shows.
+ * What TalkBack hears of the line, [words], as a polite live region of its own: a leaf the line's size whose bounds
+ * never change, with nothing inside it, so it is said when its words change and at no other time. With no [words] it
+ * is hidden.
  */
 @Composable
-private fun listeningText(estimate: Int): String {
-    if (estimate <= 0) return stringResource(R.string.metronome_listening)
-    return stringResource(R.string.metronome_listening_bpm, localDigits(estimate, appLocale()), stringResource(R.string.metronome_bpm))
+private fun SaidLine(words: String?, modifier: Modifier) {
+    Box(
+        modifier
+            .testTag(MetronomeTestTags.LINE_SAID)
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (words != null) contentDescription = words else hideFromAccessibility()
+            },
+    )
+}
+
+/** The words [SaidLine] says for [line]: "Listening…" all through listening, the tempo never (the balloon says it). */
+@Composable
+private fun saidWords(line: LineText): String? = when (line) {
+    LineText.Nothing -> null
+    is LineText.Listening -> stringResource(R.string.metronome_listening)
+    LineText.NoBeat -> stringResource(R.string.metronome_no_beat)
+    LineText.MicBusy -> stringResource(R.string.metronome_mic_busy)
+    is LineText.MicOff -> stringResource(R.string.metronome_mic_off)
 }
 
 /** Stands in the tempo's place while the line's words are split around it, to set the number in its own font. */
@@ -236,9 +243,7 @@ private fun LineContent(line: LineText, body: TextStyle, onTryAgain: () -> Unit,
                     append(listening)
                 }
             }
-            // The tempo shown is left to the line's paced words; hidden, not cleared, so the language
-            // checks still find it.
-            LineWithAction(words, action = null, body, onAction = {}, textHidden = true)
+            LineWithAction(words, action = null, body, onAction = {})
         }
         LineText.NoBeat -> LineWithAction(AnnotatedString(stringResource(R.string.metronome_no_beat)), stringResource(R.string.metronome_try_again), body, onTryAgain)
         LineText.MicBusy -> LineWithAction(AnnotatedString(stringResource(R.string.metronome_mic_busy)), stringResource(R.string.metronome_try_again), body, onTryAgain)
@@ -254,8 +259,8 @@ private fun LineContent(line: LineText, body: TextStyle, onTryAgain: () -> Unit,
 /**
  * The line's words and, after them, an action in the accent with a 48 dp touch area. Both keep their
  * size while they fit side by side; where they don't (large text, long languages) both are set
- * smaller by the same factor, measured from their full widths, to stay on one line. [textHidden]
- * hides the words from TalkBack (the line says them its own way).
+ * smaller by the same factor, measured from their full widths, to stay on one line. The words are hidden from
+ * TalkBack, not cleared, so the language checks still find them: [SaidLine] says them.
  */
 @Composable
 private fun LineWithAction(
@@ -263,7 +268,6 @@ private fun LineWithAction(
     action: String?,
     body: TextStyle,
     onAction: () -> Unit,
-    textHidden: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val actionStyle = body.copy(fontWeight = FontWeight.Medium)
@@ -294,7 +298,7 @@ private fun LineWithAction(
                 maxLines = 1,
                 softWrap = false,
                 onTextLayout = fit,
-                modifier = if (textHidden) Modifier.semantics { hideFromAccessibility() } else Modifier,
+                modifier = Modifier.semantics { hideFromAccessibility() },
             )
             if (action != null) {
                 val source = remember { MutableInteractionSource() }

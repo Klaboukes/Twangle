@@ -47,7 +47,6 @@ import io.github.klaboukes.twangle.core.dsp.metronome.ClickSound
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
 import io.github.klaboukes.twangle.core.dsp.metronome.SpeedTrainer
 import io.github.klaboukes.twangle.core.dsp.metronome.Subdivision
-import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingThrottle
 import io.github.klaboukes.twangle.core.settings.FakeSettingsRepository
 import io.github.klaboukes.twangle.core.settings.ToolSwitches
 import io.github.klaboukes.twangle.core.testing.Navigation
@@ -432,7 +431,7 @@ class MetronomeScreenTest {
         assertTrue(settings.current.metronomeVibrate)
         // Nothing else changed for it: no panel opened, and the line under the bars says nothing.
         panel.assertDoesNotExist()
-        compose.onNodeWithTag(MetronomeTestTags.LINE).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+        compose.onNodeWithTag(MetronomeTestTags.LINE_SAID).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
         vibrateButton.performClick()
         compose.waitForIdle()
         vibrateButton.assertIsOff()
@@ -1070,40 +1069,42 @@ class MetronomeScreenTest {
                 }
             }
         }
-        val line = compose.onNodeWithTag(MetronomeTestTags.LINE)
-        line.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        val said = compose.onNodeWithTag(MetronomeTestTags.LINE_SAID)
+        said.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         lineSaysSoon("Listening…")
+        // The tempo settling is shown, but TalkBack hears "Listening…" once and the tempo once, from the balloon (Phase 99).
         listen.value = listen.value.copy(estimate = 96)
-        lineSaysSoon("Listening… 96 BPM")
-        // A tempo still settling is passed on to TalkBack at most every 2 s, not with every change.
+        compose.waitForIdle()
+        compose.onNode(hasText("Listening… 96 BPM") and hasAnyAncestor(hasTestTag(MetronomeTestTags.LINE)), useUnmergedTree = true).assertExists()
+        said.assert(hasContentDescription("Listening…"))
         listen.value = listen.value.copy(estimate = 97)
         compose.waitForIdle()
-        line.assert(hasContentDescription("Listening… 96 BPM"))
-        listen.value = listen.value.copy(estimate = 98)
-        lineSaysSoon("Listening… 98 BPM")
+        said.assert(hasContentDescription("Listening…"))
+        // Nothing inside the live region changes with it: the words shown are no part of it.
+        assertTrue("a leaf", said.fetchSemanticsNode().children.isEmpty())
         compose.onNodeWithTag(MetronomeTestTags.LINE_ACTION).assertDoesNotExist()
         compose.onNodeWithTag(MetronomeTestTags.LISTEN).assertContentDescriptionEquals("Stop listening").performClick()
         assertEquals(1, stops)
         listen.value = ListenUi(ListenPhase.NO_BEAT)
         compose.waitForIdle()
-        line.assert(hasText("No steady beat heard", substring = true))
+        said.assert(hasContentDescription("No steady beat heard"))
         compose.onNodeWithTag(MetronomeTestTags.LINE_ACTION).assert(hasText("Try again")).performClick()
         assertEquals(1, again)
         listen.value = ListenUi(ListenPhase.MIC_BUSY)
         compose.waitForIdle()
-        line.assert(hasText("Microphone is busy", substring = true))
+        said.assert(hasContentDescription("Microphone is busy"))
         compose.onNodeWithTag(MetronomeTestTags.LINE_ACTION).assert(hasText("Try again")).performClick()
         assertEquals(2, again)
         listen.value = ListenUi(ListenPhase.MIC_OFF_SETTINGS)
         compose.waitForIdle()
-        line.assert(hasText("Microphone is off", substring = true))
+        said.assert(hasContentDescription("Microphone is off"))
         compose.onNodeWithTag(MetronomeTestTags.LINE_ACTION).assert(hasText("Open settings"))
     }
 
-    /** TalkBack is given [words] for the status line within the pacing's longest wait. */
+    /** TalkBack is given [words] for the status line soon. */
     private fun lineSaysSoon(words: String) {
-        compose.waitUntil(SpokenReadingThrottle.DEFAULT_REPEAT_MILLIS + 1_000) {
-            compose.onAllNodes(hasTestTag(MetronomeTestTags.LINE) and hasContentDescription(words)).fetchSemanticsNodes().isNotEmpty()
+        compose.waitUntil(TIMEOUT_MILLIS) {
+            compose.onAllNodes(hasTestTag(MetronomeTestTags.LINE_SAID) and hasContentDescription(words)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

@@ -729,13 +729,17 @@ class TunerContentTest {
         // Under the list: below the first tuning, and still there without scrolling to the list's end.
         val standard = compose.onNodeWithText(text(R.string.tuning_standard)).getBoundsInRoot()
         assertTrue(row.getBoundsInRoot().top > standard.bottom)
+        // As the sheet opens the amount is no live region, so TalkBack doesn't say "Lower by, None" before the sheet's
+        // title (Phase 99); once − or + was pressed it is, and says the new amount.
         compose.onNodeWithTag(TunerTestTags.LOWERED_AMOUNT)
             .assert(hasText(text(R.string.tuner_lowered_none)))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
         compose.onNodeWithTag(TunerTestTags.LOWER_LESS).assertIsNotEnabled()
         compose.onNodeWithContentDescription(text(R.string.tuner_lower_more)).assertIsEnabled().performClick()
         compose.waitForIdle()
         assertEquals(listOf(1), loweredChanges)
+        compose.onNodeWithTag(TunerTestTags.LOWERED_AMOUNT)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         assertEquals(emptyList<Tuning>(), tuningChanges)
         compose.onNodeWithTag(TunerTestTags.PICKER_PANEL).assertExists()
     }

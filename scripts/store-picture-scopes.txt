@@ -72,3 +72,4 @@
 #152 none   a string far off: TalkBack's and the spoken guide's words only, and an octave-slack picked string reads 1200 cents flat (no store picture shows one); nothing drawn changes
 #153 none   Play it back's words for TalkBack only (said once a hold is over, the line unchanged without a screen reader); nothing drawn in the store pictures changes
 #154 none   small things for TalkBack: the screen-off warning's words and length only with a screen reader on, A4's and About's TalkBack semantics, focus mode's TalkBack order, the widget's spoken text; nothing drawn in the store pictures changes
+#155 none   small things for TalkBack: Ear training's verdict before the tally, Listen's line said once from a layer of its own, the tuning sheet's Lower by live only after a step, no volume panel with a screen reader on; nothing drawn changes

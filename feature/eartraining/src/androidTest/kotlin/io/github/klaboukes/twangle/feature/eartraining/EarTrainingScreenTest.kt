@@ -344,6 +344,8 @@ class EarTrainingScreenTest {
         compose.waitForIdle()
         node(EarTrainingTestTags.TALLY).assert(hasText("7 of 9")).assertIsDisplayed()
         assertEquals("7 right of 9", spoken(EarTrainingTestTags.TALLY))
+        // No live region of its own: the verdict says it after itself (Phase 99).
+        node(EarTrainingTestTags.TALLY).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
         assertEquals("nothing moves", before, tags.map { node(it).getBoundsInRoot() })
         assertEquals("What is asked", spoken(EarTrainingTestTags.CHOICES))
         node(EarTrainingTestTags.CHOICES).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList))
@@ -484,10 +486,11 @@ class EarTrainingScreenTest {
 
         // The right one: "Right", then the note.
         shownHeard.value = g3
-        shownState.value = shownState.value.copy(wrongHeld = false, found = 1, answered = true, holdEnd = HoldEnd(g3, HoldEnd.Kind.FOUND))
+        shownState.value = shownState.value.copy(wrongHeld = false, found = 1, answered = true, holdEnd = HoldEnd(g3, HoldEnd.Kind.FOUND), tally = Tally(right = 2, asked = 3))
         compose.waitForIdle()
         node(EarTrainingTestTags.HEARD_LINE).assert(hasText("Right"))
-        assertEquals("Right. Heard: G 3", spoken(EarTrainingTestTags.HEARD_LINE))
+        // The tally last (Phase 99).
+        assertEquals("Right. Heard: G 3. 2 right of 3", spoken(EarTrainingTestTags.HEARD_LINE))
         assertEquals("nothing moves", line.top, node(EarTrainingTestTags.HEARD_LINE).getBoundsInRoot().top)
 
         // Notes in a row: the note found, then the one looked for now.
@@ -676,7 +679,7 @@ class EarTrainingScreenTest {
         shownState.value = INTERVALS_ASKED.copy(answered = true, picked = Interval.PERFECT_FIFTH, tally = Tally(right = 1, asked = 1))
         compose.waitForIdle()
         node(EarTrainingTestTags.INTERVAL_LINE).assert(hasText("Right"))
-        assertEquals("Right", spoken(EarTrainingTestTags.INTERVAL_LINE))
+        assertEquals("Right. 1 right of 1", spoken(EarTrainingTestTags.INTERVAL_LINE))
         node(EarTrainingTestTags.answer(Interval.PERFECT_FOURTH)).assertIsNotEnabled().performClick()
         compose.waitForIdle()
         assertEquals("answered once", emptyList<Interval>(), intervalPicks)
@@ -686,7 +689,8 @@ class EarTrainingScreenTest {
         shownState.value = INTERVALS_ASKED.copy(answered = true, picked = Interval.PERFECT_FOURTH, tally = Tally(right = 0, asked = 1))
         compose.waitForIdle()
         node(EarTrainingTestTags.INTERVAL_LINE).assert(hasText("Not that one"))
-        assertEquals("Not that one. The answer: 5th", spoken(EarTrainingTestTags.INTERVAL_LINE))
+        // The verdict first, then the tally (Phase 99: the tally's own live region came first).
+        assertEquals("Not that one. The answer: 5th. 0 right of 1", spoken(EarTrainingTestTags.INTERVAL_LINE))
         assertEquals("nothing moves", before, tags.map { node(it).getBoundsInRoot() })
 
         // The next question: every button answers again.
@@ -874,7 +878,8 @@ class EarTrainingScreenTest {
         shownState.value = ALL_CHORDS_ASKED.copy(answered = true, pickedType = ChordQuality.MAJOR, tally = Tally(right = 0, asked = 1))
         compose.waitForIdle()
         node(EarTrainingTestTags.CHORD_LINE).assert(hasText("Not that one"))
-        assertEquals("Not that one. The answer: augmented", spoken(EarTrainingTestTags.CHORD_LINE))
+        // The verdict first, then the tally (Phase 99: the tally's own live region came first).
+        assertEquals("Not that one. The answer: augmented. 0 right of 1", spoken(EarTrainingTestTags.CHORD_LINE))
         assertWhollyShown(node(EarTrainingTestTags.chordAnswer(ChordQuality.AUGMENTED)), "the answer in view", scroll = false)
         node(EarTrainingTestTags.chordAnswer(ChordQuality.MINOR)).assertIsNotEnabled().performClick()
         compose.waitForIdle()
@@ -884,7 +889,7 @@ class EarTrainingScreenTest {
         shownState.value = ALL_CHORDS_ASKED.copy(answered = true, pickedType = ChordQuality.AUGMENTED, tally = Tally(right = 1, asked = 1))
         compose.waitForIdle()
         node(EarTrainingTestTags.CHORD_LINE).assert(hasText("Right"))
-        assertEquals("Right", spoken(EarTrainingTestTags.CHORD_LINE))
+        assertEquals("Right. 1 right of 1", spoken(EarTrainingTestTags.CHORD_LINE))
         assertEquals("nothing moves", before, tags.map { node(it).getBoundsInRoot() })
     }
 
