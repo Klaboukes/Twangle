@@ -2,14 +2,17 @@ package io.github.klaboukes.twangle.feature.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -24,14 +27,17 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
@@ -41,6 +47,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_FACE
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
 import io.github.klaboukes.twangle.core.designsystem.bundledFontCredits
@@ -55,18 +62,19 @@ import io.github.klaboukes.twangle.core.settings.UnderMeter
 import io.github.klaboukes.twangle.core.testing.Navigation
 import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.SystemBars
-import io.github.klaboukes.twangle.core.testing.isCutOffAtTheBottom
 import io.github.klaboukes.twangle.core.testing.Thorough
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
+import io.github.klaboukes.twangle.core.testing.isCutOffAtTheBottom
 import io.github.klaboukes.twangle.feature.settings.components.LANGUAGE_SETTING_TAG
 import io.github.klaboukes.twangle.feature.settings.components.LICENCE_TEXT_TAG
 import io.github.klaboukes.twangle.feature.settings.components.RATE_TAG
 import io.github.klaboukes.twangle.feature.settings.components.WEBSITE_TAG
-import io.github.klaboukes.twangle.feature.settings.components.languageOptionTag
-import io.github.klaboukes.twangle.feature.settings.components.lensLookCardTag
 import io.github.klaboukes.twangle.feature.settings.components.creditTag
 import io.github.klaboukes.twangle.feature.settings.components.credits
+import io.github.klaboukes.twangle.feature.settings.components.languageOptionTag
+import io.github.klaboukes.twangle.feature.settings.components.lensLookCardTag
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -139,6 +147,7 @@ class SettingsContentTest {
         screenReaderOn: Boolean = false,
         phoneHighContrast: Boolean = false,
         speechEngine: Boolean = true,
+        touchExploration: Boolean? = null,
     ) {
         shownArea = size ?: PHONE
         shownBars = SystemBars.tab(onItsSide = shownArea.width > shownArea.height, Navigation.BUTTONS)
@@ -188,7 +197,10 @@ class SettingsContentTest {
                     )
                 }
             }
-            PhoneScreen(shownArea, shownBars, fontScale ?: 1f, locale, content)
+            // TalkBack faked for the panel's focus and cover (they follow touch exploration, not screenReaderOn).
+            CompositionLocalProvider(LocalTouchExplorationOverride provides touchExploration) {
+                PhoneScreen(shownArea, shownBars, fontScale ?: 1f, locale, content)
+            }
         }
     }
 
@@ -946,7 +958,7 @@ class SettingsContentTest {
             // The helpers for tuning without looking (2026-12-13), a group of their own right under While tuning: the
             // three guides, then the three that go by the strings (the tick-off from While tuning since Phase 99).
             top(context.getString(R.string.settings_group_without_looking)),
-            // How this works first (Phase 99): the website's Accessibility page.
+            // How this works first (Phase 99): a short panel on the helpers since 2026-12-14.
             top(context.getString(R.string.settings_how_it_works_title)),
             top(context.getString(R.string.settings_vibration_guide_title)),
             top(context.getString(R.string.settings_sound_guide_title)),
@@ -1105,27 +1117,43 @@ class SettingsContentTest {
     }
 
     /**
-     * Phase 99: *Without looking* starts with "How this works", a row TalkBack hears as a button with its name and line,
-     * which opens the website's Accessibility page once, in the app's language where the site has it, else in English.
+     * Phase 99: *Without looking* starts with "How this works", a row TalkBack hears as a button with its name and line.
+     * Since 2026-12-14 it opens a short panel in the app (no internet needed): its title, what the taps mean, where the
+     * helpers are, and a button that opens the website's Accessibility page once, in the app's language where the site
+     * has it, else in English. The panel stays open meanwhile.
      */
     @Test
-    fun howThisWorksOpensTheAccessibilityPage() {
-        show(AppSettings(), screenReaderOn = true)
+    fun howThisWorksOpensAShortPanelWithTheWebsiteBelow() {
+        show(AppSettings())
         compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assert(hasText(context.getString(R.string.settings_how_it_works_title)))
             .assert(hasText(context.getString(R.string.settings_how_it_works_summary)))
             .assertHasClickAction()
             .assertHeightIsAtLeast(48.dp)
-        assertEquals(emptyList<String>(), websiteLinks)
+        compose.onAllNodesWithTag(HOW_IT_WORKS_PANEL_TAG).assertCountEquals(0)
         compose.onNodeWithTag(HOW_IT_WORKS_TAG).performClick()
+        compose.onNodeWithTag(HOW_IT_WORKS_PANEL_TAG).assertIsDisplayed()
+            .assertContentDescriptionEquals(context.getString(R.string.settings_how_it_works_title))
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
+        val panel = hasAnyAncestor(hasTestTag(HOW_IT_WORKS_PANEL_TAG))
+        compose.onNode(panel and hasText(context.getString(R.string.settings_how_it_works_taps))).assertIsDisplayed()
+        compose.onNode(panel and hasText(context.getString(R.string.settings_how_it_works_helpers))).assertIsDisplayed()
+        // Opening the panel opens no web page.
+        assertEquals(emptyList<String>(), websiteLinks)
+        compose.onNodeWithTag(HOW_IT_WORKS_WEBSITE_TAG).assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assert(hasText(context.getString(R.string.settings_how_it_works_website)))
+            .performClick()
         assertEquals(listOf("https://klaboukes.github.io/accessibility.html"), websiteLinks)
+        compose.onNodeWithTag(HOW_IT_WORKS_PANEL_TAG).assertIsDisplayed()
     }
 
     @Test
     fun howThisWorksOpensTheDutchPageInDutch() {
         show(AppSettings(), locale = "nl")
         compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().assert(hasText("Zo werkt het")).performClick()
+        compose.onNodeWithTag(HOW_IT_WORKS_WEBSITE_TAG).assert(hasText("Meer op de website van Twangle")).performClick()
         assertEquals(listOf("https://klaboukes.github.io/nl/accessibility.html"), websiteLinks)
     }
 
@@ -1134,8 +1162,82 @@ class SettingsContentTest {
     fun howThisWorksOpensTheEnglishPageInGerman() {
         show(AppSettings(), locale = "de")
         compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(HOW_IT_WORKS_WEBSITE_TAG).performClick()
         assertEquals(listOf("https://klaboukes.github.io/accessibility.html"), websiteLinks)
     }
+
+    /**
+     * With TalkBack on (faked), the panel takes the focus as it opens, so TalkBack says its title first; the page behind
+     * it is hidden from TalkBack while it is open; closed with TalkBack's Dismiss, the focus is back on its row.
+     */
+    @Test
+    fun withTalkBackHowThisWorksTakesTheFocusAndGivesItBackToItsRow() {
+        show(AppSettings(), screenReaderOn = true, touchExploration = true)
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().performClick()
+        compose.waitUntil(FOCUS_WAIT_MS) { focused(HOW_IT_WORKS_PANEL_TAG) }
+        compose.onNodeWithTag(HOW_IT_WORKS_PANEL_TAG)
+            .assertContentDescriptionEquals(context.getString(R.string.settings_how_it_works_title))
+        // Nothing behind it is in TalkBack's reach: the row, the group's heading, the next switch.
+        compose.onAllNodesWithTag(HOW_IT_WORKS_TAG).assertCountEquals(0)
+        compose.onAllNodesWithText(context.getString(R.string.settings_group_without_looking)).assertCountEquals(0)
+        compose.onAllNodesWithText(context.getString(R.string.settings_vibration_guide_title)).assertCountEquals(0)
+        // Its title shows, but TalkBack hears it once, as the panel's name; then the two texts and the button, in order.
+        compose.onNode(hasAnyAncestor(hasTestTag(HOW_IT_WORKS_PANEL_TAG)) and hasText(context.getString(R.string.settings_how_it_works_title)))
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))
+        val tops = listOf(R.string.settings_how_it_works_taps, R.string.settings_how_it_works_helpers)
+            .map { compose.onNodeWithText(context.getString(it)).fetchSemanticsNode().positionInRoot.y } +
+            compose.onNodeWithTag(HOW_IT_WORKS_WEBSITE_TAG).fetchSemanticsNode().positionInRoot.y
+        assertEquals(tops.sorted(), tops)
+        compose.onNodeWithTag(HOW_IT_WORKS_PANEL_TAG).performSemanticsAction(SemanticsActions.Dismiss)
+        compose.waitUntil(FOCUS_WAIT_MS) { compose.onAllNodesWithTag(HOW_IT_WORKS_PANEL_TAG).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(FOCUS_WAIT_MS) { focused(HOW_IT_WORKS_TAG) }
+        compose.onNodeWithText(context.getString(R.string.settings_vibration_guide_title)).assertExists()
+    }
+
+    /** With no screen reader on, the panel takes no focus and hides nothing (the UI tests measure what is behind it). */
+    @Test
+    fun withoutTalkBackHowThisWorksMovesNoFocusAndHidesNothing() {
+        show(AppSettings(), touchExploration = false)
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().performClick()
+        compose.onNodeWithTag(HOW_IT_WORKS_PANEL_TAG).assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(2_000)
+        assertFalse(focused(HOW_IT_WORKS_PANEL_TAG))
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).assertExists()
+    }
+
+    /** At 2× text, on a phone upright and on its side, in English and Dutch: every text of the panel is wholly shown. */
+    @Test
+    fun howThisWorksFitsAtTwiceTheFontSize() = assertHowItWorksFits(fontScale = 2f)
+
+    @Test
+    fun howThisWorksFitsAtTwiceTheFontSizeOnAPhoneOnItsSide() = assertHowItWorksFits(size = PHONE_ON_ITS_SIDE, fontScale = 2f)
+
+    @Test
+    fun howThisWorksFitsInDutchAtTwiceTheFontSizeOnAPhoneOnItsSide() =
+        assertHowItWorksFits(size = PHONE_ON_ITS_SIDE, fontScale = 2f, locale = "nl")
+
+    private fun assertHowItWorksFits(size: DpSize? = null, fontScale: Float? = null, locale: String? = null) {
+        show(AppSettings(), size = size, fontScale = fontScale, locale = locale)
+        val res = resourcesIn(locale)
+        compose.onNodeWithTag(HOW_IT_WORKS_TAG).performScrollTo().performClick()
+        val panel = hasAnyAncestor(hasTestTag(HOW_IT_WORKS_PANEL_TAG))
+        listOf(
+            R.string.settings_how_it_works_title,
+            R.string.settings_how_it_works_taps,
+            R.string.settings_how_it_works_helpers,
+            R.string.settings_how_it_works_website,
+        ).map { res.getString(it) }.forEach {
+            assertWhollyShown(compose.onNode(panel and hasText(it), useUnmergedTree = true), it)
+        }
+        // The panel itself stays inside the window.
+        val window = safeArea()
+        val bounds = compose.onNodeWithTag(HOW_IT_WORKS_PANEL_TAG).windowBounds()
+        assertTrue("the panel fits across", bounds.left >= window.left - EDGE_TOLERANCE.dp && bounds.right <= window.right + EDGE_TOLERANCE.dp)
+        assertTrue("the panel fits down", bounds.top >= window.top - EDGE_TOLERANCE.dp && bounds.bottom <= window.bottom + EDGE_TOLERANCE.dp)
+    }
+
+    private fun focused(tag: String): Boolean =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().firstOrNull()?.config?.getOrNull(SemanticsProperties.Focused) == true
 
     @Test
     fun helpAndWebsiteOpensTheDutchSiteInDutch() {
@@ -1397,6 +1499,9 @@ class SettingsContentTest {
         const val WINDOW = "window"
         const val VERSION = "1.2.3-test"
         const val TEST_TIMEOUT_SECONDS = 10L
+
+        /** How long a panel or its row may take to get TalkBack's focus (300 ms after it shows, and a moment more). */
+        const val FOCUS_WAIT_MS = 3_000L
 
         /** A phone on its side, as the S26 (780 × 360 dp) with a little to spare. */
         val PHONE_ON_ITS_SIDE = DpSize(800.dp, 360.dp)
