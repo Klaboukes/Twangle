@@ -234,9 +234,13 @@ internal fun TrainerSettings(
     modifier: Modifier = Modifier,
 ) {
     val name = stringResource(R.string.metronome_trainer)
-    Column(modifier.testTag(MetronomeTestTags.TRAINER_SETTINGS)) {
+    // No test tag here (the panel's own is TRAINER_PANEL): TalkBack lands on a part straight inside a scrolling panel
+    // that has words in it and no action of its own, here the hidden labels ("Step. List. Bars. List", the listen on
+    // the Galaxy S26, 2026-12-14), so this column stays no node of its own.
+    Column(modifier) {
         Row(Modifier.fillMaxWidth().heightIn(min = ROW_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
-            RowName(name, Modifier.weight(1f).padding(start = ROW_PADDING), bold = true)
+            // The panel says the name as it opens and the switch says it again: the bold name over them isn't said.
+            RowName(name, Modifier.weight(1f).padding(start = ROW_PADDING).shownNotSaid(), bold = true)
             Spacer(Modifier.width(8.dp))
             TrainerSwitch(on, name, onOnChange, MetronomeTestTags.TRAINER_SETTINGS_SWITCH)
             Spacer(Modifier.width(6.dp))

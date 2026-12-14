@@ -51,6 +51,13 @@ import org.junit.rules.Timeout
  * of every part inside it that is no stop of its own, so a spoken name with the words shown beside it was said twice
  * ("Tap the beat. Tap the beat", "C minor. Cm"). It walks the panels too: the metronome's options and speed trainer,
  * each Practice tool's panels, and each Ear training exercise with its menu and *What is asked*.
+ *
+ * And on a stop TalkBack makes by its own rule (the listen on the Galaxy S26, 2026-12-14, TalkBack 17.2): a part
+ * straight inside something TalkBack can scroll (a scrolling panel or page, a slider) that has words to say and is no
+ * list of its own is a stop too, though nothing marks it one. It said "Intervals" and "Played" (a group of tick boxes
+ * named by its description), "Step. List. Bars. List" (a tagged column round the speed trainer's settings, its only
+ * words the hidden labels inside it) and "Reference pitch (A4)" after the slider (the slider's description, which
+ * Compose hands over as a part inside it). A plain text in a scrolling page is a stop on purpose and isn't counted.
  */
 class ScreenReaderStopsTest {
 
@@ -160,7 +167,7 @@ class ScreenReaderStopsTest {
             device.wait(Until.gone(By.res(NavigationTestTags.BAR)), WAIT_MS)
             found += nameless("Settings")
         }
-        if (found.isNotEmpty()) fail("TalkBack stops with no name or said twice:\n" + found.joinToString("\n"))
+        if (found.isNotEmpty()) fail("TalkBack stops with no name, said twice or of TalkBack's own making:\n" + found.joinToString("\n"))
     }
 
     /** The findings in the panel [opener] opens ([panel] its tag; [screen] names it in the message), closed again with Back after. */
@@ -177,6 +184,15 @@ class ScreenReaderStopsTest {
     private fun nameless(screen: String): List<String> {
         // Not waitForIdle: the tuner's and the pitch trail's lens draw on every frame while they hear the hiss.
         SystemClock.sleep(SETTLE_MS)
+        val first = findings(screen)
+        if (first.isEmpty()) return first
+        // Read once more a moment later: on the Galaxy S26 a panel's first rows sometimes had no names yet 0.7 s after
+        // it opened (2026-12-14, on main too), while TalkBack, there with the panel open, heard every row named.
+        SystemClock.sleep(SETTLE_MS)
+        return findings(screen)
+    }
+
+    private fun findings(screen: String): List<String> {
         val root = checkNotNull(instrumentation.uiAutomation.rootInActiveWindow) { "no window on $screen" }
         val found = mutableListOf<String>()
         check(root, screen, found)
@@ -197,7 +213,40 @@ class ScreenReaderStopsTest {
                 stops.size == 1 && sameBounds(node, stops[0]) -> found += "$screen: ${describe(node)} is a nameless twin round ${describe(stops[0])}"
             }
         }
+        talkBacksOwnStop(node)?.let { found += "$screen: ${describe(node)} $it" }
         for (i in 0 until node.childCount) node.getChild(i)?.let { check(it, screen, found) }
+    }
+
+    /**
+     * What is wrong with [node] if TalkBack makes it a stop of its own (see the class): no stop itself and no list, straight
+     * inside a part TalkBack can scroll, and either inside a stop (a slider's description) or a group whose words are its
+     * own name or hidden ones; null if TalkBack leaves it alone.
+     */
+    private fun talkBacksOwnStop(node: AccessibilityNodeInfo): String? {
+        val parent = node.parent ?: return null
+        if (isStop(node) || node.collectionInfo != null || !scrolls(parent)) return null
+        val ownWords = !node.text.isNullOrBlank() || !node.contentDescription.isNullOrBlank()
+        return when {
+            ownWords && isStop(parent) -> "is said as a stop of its own beside ${describe(parent)}"
+            node.childCount > 0 && ownWords -> "is a group TalkBack lands on to say only its name"
+            node.childCount > 0 && hasHiddenWords(node) -> "is a group TalkBack lands on to say the hidden words inside it"
+            else -> null
+        }
+    }
+
+    /** Whether TalkBack takes [node] for something it can scroll, whose parts it lands on: a scrolling page or panel, a slider. */
+    private fun scrolls(node: AccessibilityNodeInfo): Boolean =
+        node.isScrollable || node.className?.toString()?.endsWith("ScrollView") == true
+
+    /** Whether a part inside [node] that is no stop has words but is hidden from TalkBack (`shownNotSaid`, a panel's label). */
+    private fun hasHiddenWords(node: AccessibilityNodeInfo): Boolean {
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            if (isStop(child)) continue
+            if (!child.isVisibleToUser && (!child.text.isNullOrBlank() || !child.contentDescription.isNullOrBlank())) return true
+            if (hasHiddenWords(child)) return true
+        }
+        return false
     }
 
     /** Whether TalkBack may land on [node]. */

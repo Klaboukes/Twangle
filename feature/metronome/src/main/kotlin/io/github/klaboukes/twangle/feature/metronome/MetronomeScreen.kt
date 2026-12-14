@@ -781,7 +781,6 @@ object MetronomeTestTags {
     const val TRAINER_OPTION_SWITCH = "metronome_trainer_option_switch"
     const val TRAINER_OPTION_TEXT = "metronome_trainer_option_text"
     const val TRAINER_PANEL = "metronome_trainer_panel"
-    const val TRAINER_SETTINGS = "metronome_trainer_settings"
     const val TRAINER_START = "metronome_trainer_start"
     const val TRAINER_GOAL = "metronome_trainer_goal"
 

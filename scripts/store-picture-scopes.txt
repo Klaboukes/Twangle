@@ -73,3 +73,4 @@
 #153 none   Play it back's words for TalkBack only (said once a hold is over, the line unchanged without a screen reader); nothing drawn in the store pictures changes
 #154 none   small things for TalkBack: the screen-off warning's words and length only with a screen reader on, A4's and About's TalkBack semantics, focus mode's TalkBack order, the widget's spoken text; nothing drawn in the store pictures changes
 #155 none   small things for TalkBack: Ear training's verdict before the tally, Listen's line said once from a layer of its own, the tuning sheet's Lower by live only after a step, no volume panel with a screen reader on; nothing drawn changes
+#157 none   TalkBack's words and stops only (roots said in lower case, tick-box groups as lists, the speed trainer's and A4's spoken names); nothing drawn changes

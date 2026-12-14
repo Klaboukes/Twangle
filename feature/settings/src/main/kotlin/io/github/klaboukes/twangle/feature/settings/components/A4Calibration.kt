@@ -25,7 +25,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -48,8 +47,11 @@ import kotlin.math.roundToInt
  * for single steps (the shared stepper, [StepperButton]), and a reset to 440 Hz, always shown in full. A drag is saved once the finger lifts; until the
  * saved value comes back the slider keeps showing where it was dropped, so it doesn't jump back.
  *
- * TalkBack (Phase 99) hears the title and the value once, from the slider ("Reference pitch (A4), 441 Hz"): the row
- * above it shows them but isn't said. The slider says its new value itself as TalkBack moves it; − and + and the reset
+ * TalkBack (Phase 99) hears the title once, from the row above ("Reference pitch (A4)"), and the value once, from the
+ * slider ("441 Hz, slider"); the value beside the title isn't said. Until 2026-12-14 the slider carried the title as its
+ * description, which Compose hands TalkBack as a part inside the slider, and TalkBack, taking a slider for a list it
+ * can scroll, made that part a stop of its own after the slider (the listen on the Galaxy S26: "440 Hz. Slider",
+ * then "Reference pitch (A4)"). The slider says its new value itself as TalkBack moves it; − and + and the reset
  * have it said once the presses stop ([SaidValue]: the slider's polite live region, one "445 Hz" for five presses), and
  * the reset keeps TalkBack's focus.
  */
@@ -71,7 +73,7 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
             Text(
                 text = a4Title,
                 style = rowTitleStyle(),
-                modifier = Modifier.weight(1f).shownNotSaid(),
+                modifier = Modifier.weight(1f),
             )
             // "442 Hz" stays on one line (the strings also join number and unit with a no-break space).
             Text(
@@ -116,7 +118,6 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
                         .weight(1f)
                         .testTag(A4_SLIDER_TAG)
                         .semantics {
-                            contentDescription = a4Title
                             stateDescription = a4Said
                             if (said.live) liveRegion = LiveRegionMode.Polite
                         },

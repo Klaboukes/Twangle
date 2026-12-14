@@ -25,7 +25,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * A4 for TalkBack (Phase 99): the title and the value are said once, by the slider; − and + have the new value said
+ * A4 for TalkBack (Phase 99): the title is said once by its row and the value once by the slider; − and + have the new value said
  * once the presses stop, not each step; Reset to 440 Hz says it too and keeps TalkBack's focus.
  */
 class A4SpokenTest {
@@ -53,11 +53,13 @@ class A4SpokenTest {
     private val hidden = SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility)
 
     @Test
-    fun theTitleAndTheValueAreSaidOnceByTheSlider() {
+    fun theTitleIsSaidByItsRowAndTheValueByTheSlider() {
         show()
-        compose.onNodeWithText(context.getString(R.string.settings_a4_title)).assert(hidden)
+        // The title is a stop of its own before the slider; the slider carries no description, which TalkBack made a
+        // stop of its own after it (the listen on the Galaxy S26, 2026-12-14).
+        compose.onNodeWithText(context.getString(R.string.settings_a4_title)).assert(!hidden)
         compose.onNodeWithText(hz(440)).assert(hidden)
-        assertEquals(listOf(context.getString(R.string.settings_a4_title)), slider()[SemanticsProperties.ContentDescription])
+        assertNull(slider().getOrNull(SemanticsProperties.ContentDescription))
         assertEquals(hz(440), slider()[SemanticsProperties.StateDescription])
     }
 

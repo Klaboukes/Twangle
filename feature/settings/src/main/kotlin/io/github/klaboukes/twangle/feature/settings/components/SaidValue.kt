@@ -35,9 +35,15 @@ internal class SaidValue(initial: Int) {
     /** A press is waiting to be said: until then the region keeps the value it said. */
     private var waiting = false
 
-    /** The player pressed: the value is said once they stop. */
+    /**
+     * The player pressed: the value is said once they stop. The region is quiet until then: it is the slider itself,
+     * whose position changes with each press, and while still live from the last presses TalkBack said the value it
+     * still stated at each change ("442 Hz" as Reset to 440 Hz was pressed, then "440 Hz"; the listen on the Galaxy
+     * S26, 2026-12-14).
+     */
     fun pressed() {
         waiting = true
+        live = false
         presses++
     }
 

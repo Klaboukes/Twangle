@@ -62,6 +62,17 @@ class NoteNameSpeech(
     }
 
     /**
+     * One note name as the whole of a control's spoken name (Chords' and Scales' roots, "C", "B flat"): as [name], but a
+     * name that comes out as one capital letter is given in lower case. TalkBack says a text of one capital letter as
+     * "capital C" (TalkBack 17.2, heard on the Galaxy S26, 2026-12-14: "Selected. capital C. Radio button"); a voice
+     * says the lower-case letter the same way. Only a name alone: inside a longer text ("C major") no screen reader
+     * spells it.
+     */
+    fun alone(name: String): String = name(name).let { said ->
+        if (said.length == 1 && said[0].isUpperCase()) said.lowercase() else said
+    }
+
+    /**
      * [text] with every note name in it spoken, e.g. "Sharps: C, C♯, D …" → "Sharps: C, C sharp,
      * D …" or, in Dutch, "Kruisen: C, C♯, D …" → "Kruisen: c, cis, d …". A note name is a single
      * capital A to H or a solfège syllable with a sign, on its own; other words stay (a bare "La"
