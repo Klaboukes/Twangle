@@ -66,3 +66,4 @@
 #146 none   How it works said once TalkBack can hear it: words only TalkBack hears, later; nothing drawn changes
 #147 none   panels and pages take TalkBack's focus: focus, hiding and live regions only TalkBack meets (no store picture is taken with a screen reader on); nothing drawn changes
 #148 none   the watch for TalkBack: the phone's ruler only uses TempoSlider from core:dsp now, same steps; nothing drawn on the phone changes
+#149 none   said once: words hidden from TalkBack only (hideFromAccessibility), and a test; nothing drawn changes
