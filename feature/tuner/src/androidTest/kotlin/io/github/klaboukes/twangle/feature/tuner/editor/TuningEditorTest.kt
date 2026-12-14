@@ -360,8 +360,8 @@ class TuningEditorTest {
         compose.onNodeWithText("Nieuwe stemming").assert(isHeading())
         compose.onNodeWithText("Instrument: Gitaar").assertIsDisplayed()
         compose.onNodeWithText("Opslaan").assertIsDisplayed()
-        // "e 2-snaar, halve toon lager": note names the Dutch way.
-        val lowE = "e 2-snaar"
+        // "zesde snaar, halve toon lager": the string by its number (Phase 99), its note the Dutch way.
+        val lowE = "zesde snaar"
         compose.onNodeWithText("E2-snaar").assertIsDisplayed()
         compose.onNodeWithContentDescription("$lowE, halve toon lager").performClick()
         compose.onNodeWithContentDescription("$lowE, dis 2").assertIsDisplayed()
@@ -407,8 +407,9 @@ class TuningEditorTest {
         assertWhollyShown(compose.onNodeWithTag(TuningEditorTestTags.CLOSE), "close", scroll = false)
         assertWhollyShown(compose.onNodeWithText("Nieuwe stemming"), "title")
         assertWhollyShown(name, "name")
+        val numbers = listOf("achtste", "zevende", "zesde", "vijfde", "vierde", "derde", "tweede", "eerste")
         for ((index, note) in instrument.defaultTuning.strings.withIndex()) {
-            val spoken = "${dutch(note)}-snaar"
+            val spoken = "${numbers[index]} snaar"
             assertWhollyShown(compose.onNodeWithTag(TuningEditorTestTags.string(index)), "string $index")
             assertWhollyShown(compose.onNodeWithText("${Notation.SHARPS.nameOf(note.pitchClass)}${note.octave}-snaar"), "caption $index")
             assertWhollyShown(compose.onNodeWithContentDescription("$spoken, halve toon lager"), "− $index")

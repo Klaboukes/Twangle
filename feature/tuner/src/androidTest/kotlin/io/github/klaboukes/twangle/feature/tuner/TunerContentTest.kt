@@ -867,7 +867,7 @@ class TunerContentTest {
     fun dutchTalkBackCanPlayAStringAndStopIt() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), locale = "nl")
         val play = dutch.getString(R.string.tuner_string_play, "a 2")
-        compose.onNode(hasContentDescription("a 2"))
+        compose.onNode(peg("a 2", 5, dutch))
             .assert(SemanticsMatcher("long-click label is \"$play\"") { it.config.getOrNull(SemanticsActions.OnLongClick)?.label == play })
             .performSemanticsAction(SemanticsActions.OnLongClick)
         assertEquals(listOf(1), stringLongClicks)
@@ -875,9 +875,9 @@ class TunerContentTest {
         shownSounding.value = 1
         compose.waitForIdle()
         val stop = dutch.getString(R.string.tuner_string_stop_tone)
-        compose.onNode(hasContentDescription("a 2"))
+        compose.onNode(peg("a 2", 5, dutch))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
-        compose.onNode(hasContentDescription("e 2"))
+        compose.onNode(peg("e 2", 6, dutch))
             .assert(SemanticsMatcher("click label is \"$stop\"") { it.config.getOrNull(SemanticsActions.OnClick)?.label == stop })
     }
 
@@ -905,8 +905,8 @@ class TunerContentTest {
 
         assertEquals(before, labels.map { stringChip(it).getBoundsInRoot() })
         val tuned = context.getString(R.string.tuner_string_tuned)
-        for (name in listOf("A 2", "D 3")) {
-            compose.onNode(hasContentDescription(name)).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, tuned))
+        for ((name, number) in listOf("A 2" to 5, "D 3" to 4)) {
+            compose.onNode(peg(name, number)).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, tuned))
         }
         compose.onNode(peg("E 2", 6)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
         val ticked = stringChip("A2").captureToImage().toPixelMap()
@@ -927,7 +927,7 @@ class TunerContentTest {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), locale = "nl", stringTickOff = true)
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b1L)
         compose.waitForIdle()
-        compose.onNode(hasContentDescription("e 2"))
+        compose.onNode(peg("e 2", 6, dutch))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, dutch.getString(R.string.tuner_string_tuned)))
     }
 
@@ -1768,7 +1768,7 @@ class TunerContentTest {
         show(listening.copy(lockedString = 1), stringTickOff = true, stringByString = true, locale = "nl")
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b1L)
         compose.onNodeWithText("Volgende: A2").assertIsDisplayed()
-        assertSpokenSoon("Volgende: a 2")
+        assertSpokenSoon("Volgende: vijfde snaar, a 2")
     }
 
     @Test
