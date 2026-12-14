@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.sp
  * a 320 dp phone with 48 dp each; all of one steady size whatever their labels say.
  *
  * Pick one (the default): a tap calls [onPick], and TalkBack hears a radio group named [groupLabel], each button a
- * radio button by its [spoken] name. With [toggles] (pick several): each is a checkbox a tap turns on or off, in a
+ * radio button by its [spoken] name alone (the [label] shown is hidden from it). With [toggles] (pick several): each is a checkbox a tap turns on or off, in a
  * group named [groupLabel]. [tag] gives each its test tag.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -157,6 +157,8 @@ private fun PickLabel(text: String, lines: Int, color: Color) {
             // off (Classic's La♭maj7 at 2× text on a 320 dp phone fits at 7.5 sp).
             TextAutoSize.StepBased(minFontSize = LAST_RESORT_LABEL_SIZE, maxFontSize = LABEL_SIZE, stepSize = 0.5.sp)
         },
+        // The button's spoken name says it ("C minor", not "C minor. Cm").
+        modifier = Modifier.shownNotSaid(),
     )
 }
 

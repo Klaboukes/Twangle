@@ -159,7 +159,10 @@ fun <T> SegmentedSwitch(
                     Text(
                         text,
                         style = labelStyle,
-                        modifier = Modifier.segmentLabel(whole, give = if (crowded) 0.dp else GIVING_PADDING),
+                        modifier = Modifier
+                            .segmentLabel(whole, give = if (crowded) 0.dp else GIVING_PADDING)
+                            // The segment's spoken name says it ("Two-four time", not "Two-four time. 2/4").
+                            .then(if (name != null) Modifier.shownNotSaid() else Modifier),
                         // One line, never wrapped: a word too wide overflows in width, which the auto-size sees and
                         // shrinks (as every one-line auto-sized text; Ear training's AnswerButton in IntervalsPart.kt
                         // says why).

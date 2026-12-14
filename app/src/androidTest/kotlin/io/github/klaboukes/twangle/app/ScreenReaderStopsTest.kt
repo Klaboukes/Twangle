@@ -17,7 +17,9 @@ import io.github.klaboukes.twangle.core.audio.FakeAudioRecorder
 import io.github.klaboukes.twangle.core.audio.FakeDronePlayer
 import io.github.klaboukes.twangle.core.audio.FakeMetronomePlayer
 import io.github.klaboukes.twangle.core.audio.FakeTonePlayer
+import io.github.klaboukes.twangle.core.dsp.eartraining.Exercise
 import io.github.klaboukes.twangle.core.settings.PracticeTool
+import io.github.klaboukes.twangle.feature.eartraining.EarTrainingTestTags
 import io.github.klaboukes.twangle.feature.metronome.MetronomeTestTags
 import io.github.klaboukes.twangle.feature.practice.PracticeTestTags
 import io.github.klaboukes.twangle.feature.settings.SETTINGS_BACK_TAG
@@ -107,6 +109,12 @@ class ScreenReaderStopsTest {
             tap(NavigationTestTags.tab(Destination.METRONOME))
             waitFor(MetronomeTestTags.RULER)
             found += nameless("the metronome")
+            found += inPanel("the metronome's options", MetronomeTestTags.OPTIONS, MetronomeTestTags.OPTIONS_PANEL)
+            // The speed trainer's settings, from its row in the options.
+            tap(MetronomeTestTags.OPTIONS)
+            waitFor(MetronomeTestTags.OPTIONS_PANEL)
+            found += inPanel("the speed trainer", MetronomeTestTags.TRAINER_OPTION, MetronomeTestTags.TRAINER_PANEL)
+            device.wait(Until.gone(By.res(MetronomeTestTags.OPTIONS_PANEL)), WAIT_MS)
 
             tap(NavigationTestTags.tab(Destination.PRACTICE))
             waitFor(PracticeTestTags.CARDS)
@@ -116,7 +124,27 @@ class ScreenReaderStopsTest {
                 if (!device.wait(Until.hasObject(By.res(PracticeTestTags.card(tool))), SHORT_WAIT_MS)) continue
                 tap(PracticeTestTags.card(tool))
                 waitFor(PracticeTestTags.BACK)
-                found += nameless(tool.name.lowercase())
+                val name = tool.name.lowercase()
+                found += nameless(name)
+                when (tool) {
+                    PracticeTool.CHORDS -> found += inPanel("$name' name", PracticeTestTags.NAME_PICKER, PracticeTestTags.NAME_PANEL)
+                    PracticeTool.SCALES -> {
+                        found += inPanel("$name' name", PracticeTestTags.NAME_PICKER, PracticeTestTags.NAME_PANEL)
+                        found += inPanel("$name' drone", PracticeTestTags.DRONE_SOUND, PracticeTestTags.DRONE_PANEL)
+                    }
+                    PracticeTool.CAPO -> found += inPanel("$name' shapes", PracticeTestTags.CAPO_SHAPES, PracticeTestTags.CAPO_SHAPES_PANEL)
+                    PracticeTool.EAR_TRAINING -> for (exercise in Exercise.entries) {
+                        // Each exercise from its menu (the last one stays picked), then its own screen and "What is asked".
+                        tap(EarTrainingTestTags.EXERCISE)
+                        tap(EarTrainingTestTags.exercise(exercise))
+                        device.wait(Until.gone(By.res(EarTrainingTestTags.EXERCISE_PANEL)), WAIT_MS)
+                        val exerciseName = "$name, ${exercise.name.lowercase()}"
+                        found += nameless(exerciseName)
+                        found += inPanel("$exerciseName, its menu", EarTrainingTestTags.EXERCISE, EarTrainingTestTags.EXERCISE_PANEL)
+                        found += inPanel("$exerciseName, what is asked", EarTrainingTestTags.CHOICES, EarTrainingTestTags.CHOICES_PANEL)
+                    }
+                    PracticeTool.PITCH_TRAIL -> Unit
+                }
                 tap(PracticeTestTags.BACK)
                 waitFor(PracticeTestTags.CARDS)
             }
@@ -127,7 +155,17 @@ class ScreenReaderStopsTest {
             device.wait(Until.gone(By.res(NavigationTestTags.BAR)), WAIT_MS)
             found += nameless("Settings")
         }
-        if (found.isNotEmpty()) fail("TalkBack stops with no name:\n" + found.joinToString("\n"))
+        if (found.isNotEmpty()) fail("TalkBack stops with no name or said twice:\n" + found.joinToString("\n"))
+    }
+
+    /** The findings in the panel [opener] opens ([panel] its tag; [screen] names it in the message), closed again with Back after. */
+    private fun inPanel(screen: String, opener: String, panel: String): List<String> {
+        tap(opener)
+        waitFor(panel)
+        val found = nameless(screen)
+        device.pressBack()
+        device.wait(Until.gone(By.res(panel)), WAIT_MS)
+        return found
     }
 
     /** The nameless stops on the screen shown now ([screen] names it in the message), once it has settled. */
@@ -142,6 +180,11 @@ class ScreenReaderStopsTest {
 
     private fun check(node: AccessibilityNodeInfo, screen: String, found: MutableList<String>) {
         if (!node.isVisibleToUser) return
+        if (isStop(node)) {
+            val parts = mutableListOf<Part>()
+            spokenParts(node, parts, root = true)
+            if (saidTwice(parts)) found += "$screen: ${describe(node)} says " + parts.joinToString(". ") { "\"${it.words}\"" }
+        }
         if (!hasName(node)) {
             val stops = stopsInside(node)
             when {
@@ -164,6 +207,37 @@ class ScreenReaderStopsTest {
             if (child.isVisibleToUser && !isStop(child) && hasName(child)) return true
         }
         return false
+    }
+
+    /** One thing TalkBack says of a stop: [words], from a description given in code ([described]) or a text shown. */
+    private data class Part(val words: String, val described: Boolean)
+
+    /**
+     * What TalkBack says of a stop, in order: the stop's description (else its text), then the same for each part inside
+     * it that isn't a stop of its own (heard on the Xiaomi, 2026-12-13: "Tap the beat. Tap the beat", the button's
+     * description and the word on it).
+     */
+    private fun spokenParts(node: AccessibilityNodeInfo, parts: MutableList<Part>, root: Boolean) {
+        if (!node.isVisibleToUser || (!root && isStop(node))) return
+        val description = node.contentDescription?.toString()?.takeIf { it.isNotBlank() }
+        val text = node.text?.toString()?.takeIf { it.isNotBlank() }
+        when {
+            description != null -> parts += Part(description, described = true)
+            text != null -> parts += Part(text, described = false)
+        }
+        for (i in 0 until node.childCount) node.getChild(i)?.let { spokenParts(it, parts, root = false) }
+    }
+
+    /**
+     * Whether a stop saying [parts] says its name twice: a name given in code (a description) with words shown beside it,
+     * which say the same in other words where they don't repeat it ("Two-four time. 2/4", "C minor. Cm"), or the same
+     * words twice.
+     */
+    private fun saidTwice(parts: List<Part>): Boolean {
+        if (parts.size < 2) return false
+        if (parts.any { it.described }) return true
+        val words = parts.map { part -> part.words.lowercase().filter { it.isLetterOrDigit() } }
+        return words.size != words.toSet().size
     }
 
     /** The stops inside [node], not counting those inside another stop. */
@@ -195,7 +269,7 @@ class ScreenReaderStopsTest {
     }
 
     private companion object {
-        const val TEST_TIMEOUT_SECONDS = 60L
+        const val TEST_TIMEOUT_SECONDS = 180L
         const val WAIT_MS = 5_000L
         const val SHORT_WAIT_MS = 1_000L
         const val SAME_PX = 2

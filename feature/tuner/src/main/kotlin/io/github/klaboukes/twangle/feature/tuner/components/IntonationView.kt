@@ -1,6 +1,7 @@
 package io.github.klaboukes.twangle.feature.tuner.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.designsystem.NameTooltip
 import io.github.klaboukes.twangle.core.designsystem.StyleButton
 import io.github.klaboukes.twangle.core.designsystem.controlOutline
@@ -563,7 +564,8 @@ fun IntonationStatus(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Column(
-            // One item: TalkBack says the spoken version (note names as words), the texts stay for tests.
+            // One item: TalkBack says the spoken version (note names as words) alone, the texts shown hidden from it
+            // (Phase 99: it said them after the description) and kept for the tests.
             Modifier.semantics(mergeDescendants = true) {
                 contentDescription = spoken
                 liveRegion = LiveRegionMode.Polite
@@ -572,9 +574,13 @@ fun IntonationStatus(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             TallestOf(titles, title) {
-                if (it === titles[0]) WaitingLine(it, compact) else Text(it, style = titleStyle, color = titleColour, textAlign = TextAlign.Center)
+                if (it === titles[0]) {
+                    WaitingLine(it, compact, Modifier.shownNotSaid())
+                } else {
+                    Text(it, style = titleStyle, color = titleColour, textAlign = TextAlign.Center, modifier = Modifier.shownNotSaid())
+                }
             }
-            TallestOf(details, detail) { Text(it, style = detailStyle, color = detailColour, textAlign = TextAlign.Center) }
+            TallestOf(details, detail) { Text(it, style = detailStyle, color = detailColour, textAlign = TextAlign.Center, modifier = Modifier.shownNotSaid()) }
         }
         Kept(shown = state.step == IntonationStep.VERDICT) {
             val again = stringResource(R.string.tuner_intonation_check_again)

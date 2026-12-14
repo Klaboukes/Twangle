@@ -82,6 +82,7 @@ import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.pressSink
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Notation
@@ -613,7 +614,7 @@ private fun InstrumentChip(name: String, selected: Boolean, onClick: () -> Unit,
 
 /**
  * A tuning in the panel: its [name] over its open strings on the shared [ChoiceRow], the [selected]
- * one in the container colour with the accent outline and ticked. TalkBack says the name and the strings ("Half step down, E flat, A flat …"). The
+ * one in the container colour with the accent outline and ticked. TalkBack says the name and the strings ("Half step down, E flat, A flat …") once, the words shown hidden from it. The
  * player's own tunings put their ⋯ button in [trailing], at the end, outside the part that picks it.
  */
 @Composable
@@ -642,6 +643,8 @@ internal fun TuningRow(
                 musicText(name),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 color = LocalContentColor.current,
+                // The spoken name says the name and the strings.
+                modifier = Modifier.shownNotSaid(),
             )
             // Lowest string first, left to right, in right-to-left languages too (else "E♭ … E♭"
             // would put its last ♭ in front).
@@ -649,6 +652,7 @@ internal fun TuningRow(
                 openStrings(tuning, notation),
                 style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
                 color = scheme.onSurfaceVariant,
+                modifier = Modifier.shownNotSaid(),
             )
         }
     }

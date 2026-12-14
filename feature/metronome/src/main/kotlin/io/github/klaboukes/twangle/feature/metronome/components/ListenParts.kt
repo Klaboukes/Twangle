@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.designsystem.LINING_FIGURES
 import io.github.klaboukes.twangle.core.designsystem.NavMark
 import io.github.klaboukes.twangle.core.designsystem.PressTone
@@ -545,6 +546,8 @@ private fun PickChip(option: TempoPick, picked: Boolean, onPick: () -> Unit) {
             label,
             style = TextStyle(fontFamily = NumberFont, fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = LINING_FIGURES),
             color = if (picked) scheme.primary else scheme.onPrimary,
+            // The chip's spoken name says it.
+            modifier = Modifier.shownNotSaid(),
         )
     }
 }

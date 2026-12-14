@@ -49,6 +49,7 @@ import io.github.klaboukes.twangle.core.designsystem.appLocale
 import io.github.klaboukes.twangle.core.designsystem.buttonLook
 import io.github.klaboukes.twangle.core.designsystem.localDigits
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.designsystem.styleButtonFace
 import io.github.klaboukes.twangle.core.designsystem.R as DesignR
 import io.github.klaboukes.twangle.core.dsp.metronome.ClickSound
@@ -237,7 +238,8 @@ private fun RowScope.BigWords(words: String, color: Color, style: androidx.compo
         maxLines = 1,
         softWrap = false,
         autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-        modifier = Modifier.weight(1f, fill = false),
+        // The button's name says them ("Start", not "Start. Start").
+        modifier = Modifier.weight(1f, fill = false).shownNotSaid(),
     )
 }
 

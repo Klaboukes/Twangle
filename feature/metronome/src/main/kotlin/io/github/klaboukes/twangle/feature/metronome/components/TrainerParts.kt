@@ -52,6 +52,7 @@ import io.github.klaboukes.twangle.core.designsystem.NumberFont
 import io.github.klaboukes.twangle.core.designsystem.PanelLabel
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.dsp.metronome.ClickTrack
 import io.github.klaboukes.twangle.core.dsp.metronome.SpeedTrainer
 import io.github.klaboukes.twangle.feature.metronome.MetronomeTestTags
@@ -120,8 +121,9 @@ internal fun TrainerRow(
                 modifier = Modifier.size(ROW_ICON),
             )
             Spacer(Modifier.width(ROW_PADDING))
+            // The row's spoken status says its name and plan ("Speed trainer, from 120 to 140 BPM, …").
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                RowName(name)
+                RowName(name, Modifier.shownNotSaid())
                 val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontFeatureSettings = "$LINING_FIGURES, tnum")
                 val smallest = with(LocalDensity.current) { MIN_NAME_SIZE.toSp() }
                 Text(
@@ -131,7 +133,7 @@ internal fun TrainerRow(
                     maxLines = 1,
                     softWrap = false,
                     autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-                    modifier = Modifier.testTag(MetronomeTestTags.TRAINER_OPTION_TEXT),
+                    modifier = Modifier.testTag(MetronomeTestTags.TRAINER_OPTION_TEXT).shownNotSaid(),
                 )
             }
         }
@@ -179,7 +181,7 @@ internal fun TrainerLine(status: TrainerStatus, onOpen: () -> Unit, modifier: Mo
             maxLines = 1,
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-            modifier = Modifier.weight(1f, fill = false).testTag(MetronomeTestTags.TRAINER_TEXT),
+            modifier = Modifier.weight(1f, fill = false).testTag(MetronomeTestTags.TRAINER_TEXT).shownNotSaid(),
         )
     }
 }
@@ -342,7 +344,8 @@ private fun TempoStepper(
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RowName(label, Modifier.weight(1f).padding(start = ROW_PADDING))
+            // "Start tempo, 85 BPM" says it.
+            RowName(label, Modifier.weight(1f).padding(start = ROW_PADDING).shownNotSaid())
         }
         TrainerStepper(faster = false, name = slower, enabled = canSlower, tag = "${tag}_slower") {
             said.pressed(TempoPress.STEP)

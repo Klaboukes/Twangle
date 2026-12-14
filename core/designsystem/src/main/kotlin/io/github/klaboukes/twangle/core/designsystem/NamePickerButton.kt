@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.sp
  * name pills came to stand in one place under the top row: under it, the box's top is where every other pill's is),
  * hidden from TalkBack, so [spoken] should say it. TalkBack hears the box as a drop-down list called [spoken], a [heading]
  * where it names what the screen shows, a polite [live] region where a new pick isn't said otherwise.
- * The name's text stays in the semantics tree for the tests. [faceModifier] goes on the box (a test tag).
+ * The name's text is hidden from TalkBack, which said it after [spoken] (Phase 99), and stays in the semantics tree for the tests. [faceModifier] goes on the box (a test tag).
  */
 @Composable
 fun NamePickerButton(
@@ -104,7 +104,8 @@ fun NamePickerButton(
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = MOST_LINES,
                 autoSize = remember(title.fontSize) { NameAutoSize(title.fontSize, SMALLEST_NAME, LAST_RESORT_NAME) },
-                modifier = Modifier.weight(1f, fill = false),
+                // [spoken] says it.
+                modifier = Modifier.weight(1f, fill = false).shownNotSaid(),
             )
             Icon(
                 painterResource(R.drawable.ic_expand_more),
