@@ -119,6 +119,8 @@
     <string name="settings_string_tick_off_title">Tick off tuned strings</string>
     <!-- The line under the Tick off tuned strings switch. The quoted words are the tuner's own line once every string is in tune (tuner_hint_all_in_tune): use the same translation. -->
     <string name="settings_string_tick_off_summary">A check on each string once it\'s in tune, and “In tune. Play.” when all are</string>
+    <!-- The line under the Tick off tuned strings switch instead of the one above while TalkBack (or another screen reader) is on: what TalkBack then says as strings come in tune. The quoted words are TalkBack's own words on the tuner: "4 of 6 tuned" is tuner_spoken_strings_tuned with 4 and 6, "all strings in tune" is tuner_spoken_all_strings_tuned; use the same translations. -->
+    <string name="settings_string_tick_off_summary_spoken">Says “4 of 6 tuned” as each string comes in tune, and “all strings in tune” with the last</string>
     <!-- Settings, While tuning: a switch. With it on, the tuner listens for one string at a time in guitar mode, the lowest not yet in tune first, and moves on to the next by itself once that one is in tune. Short. -->
     <string name="settings_string_by_string_title">One string at a time</string>
     <!-- The line under the One string at a time switch: the tuner reads every note as the string it waits for (lowest first), and once it is in tune goes on to the next string. -->
@@ -133,6 +135,11 @@
     <string name="settings_spoken_guide_summary">Says the reading aloud while you tune: which way, how far, and when it\'s in tune</string>
     <!-- The line under the Spoken guide switch on a phone without a text-to-speech engine (the part of the phone that reads text aloud): the switch stays off and can't be turned on. Use the phone's own name for text-to-speech in this language. -->
     <string name="settings_spoken_guide_no_engine">Needs text-to-speech, which this phone doesn\'t have</string>
+
+    <!-- An extra line under a switch that is on by itself while TalkBack (or another screen reader) is on, until the player switches it themselves (Vibration guide, Tick off tuned strings, One string at a time, Repeat a string's note): TalkBack is why it is on, and it goes off again when TalkBack does. Keep "TalkBack" as is. Short. -->
+    <string name="settings_on_with_talkback">On while TalkBack is on</string>
+    <!-- An extra line under the Spoken guide switch while TalkBack (or another screen reader) is on: TalkBack already says the tuner's reading aloud, so the spoken guide says nothing then, even when switched on. Keep "TalkBack" as is. Short. -->
+    <string name="settings_spoken_guide_talkback">TalkBack says the reading already, so this stays quiet</string>
 
     <!-- About (the last group). -->
     <string name="settings_language_title">Language</string>

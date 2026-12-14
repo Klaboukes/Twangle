@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.dp
 
 /**
  * An on/off setting: title and summary on the left, a switch on the right. The whole row toggles it; not while
- * [enabled] is false, when the switch shows greyed (the spoken guide on a phone without text-to-speech).
+ * [enabled] is false, when the switch shows greyed (the spoken guide on a phone without text-to-speech). A [note], when
+ * given, is a line of its own under the summary, which TalkBack says after it with a pause (Phase 99: "On while TalkBack
+ * is on" under the rows a screen reader turns on).
  */
 @Composable
 fun SwitchSetting(
@@ -28,6 +30,7 @@ fun SwitchSetting(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    note: String? = null,
 ) {
     Row(
         modifier = modifier
@@ -40,6 +43,9 @@ fun SwitchSetting(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text = title, style = rowTitleStyle())
             Text(text = summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (note != null) {
+                Text(text = note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         // The row handles the click, so the switch itself doesn't.
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)

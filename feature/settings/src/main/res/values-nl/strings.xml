@@ -66,6 +66,7 @@
     <string name="settings_in_tune_sound_two_seconds">2 seconden</string>
     <string name="settings_string_tick_off_title">Gestemde snaren afvinken</string>
     <string name="settings_string_tick_off_summary">Een vinkje op elke snaar zodra die zuiver is, en “Zuiver. Speel maar.” als ze allemaal zuiver zijn</string>
+    <string name="settings_string_tick_off_summary_spoken">Zegt “4 van 6 gestemd” als een snaar zuiver wordt, en “alle snaren zuiver” bij de laatste</string>
     <string name="settings_string_by_string_title">Eén snaar tegelijk</string>
     <string name="settings_string_by_string_summary">Luistert naar één snaar, de laagste eerst, en gaat door naar de volgende zodra die zuiver is</string>
     <string name="settings_repeat_tone_title">Snaartoon herhalen</string>
@@ -73,6 +74,9 @@
     <string name="settings_spoken_guide_title">Gesproken hulp</string>
     <string name="settings_spoken_guide_summary">Zegt de meting hardop tijdens het stemmen: welke kant op, hoe ver, en wanneer het zuiver is</string>
     <string name="settings_spoken_guide_no_engine">Hiervoor is tekst-naar-spraak nodig, en dat heeft deze telefoon niet</string>
+
+    <string name="settings_on_with_talkback">Aan zolang TalkBack aan staat</string>
+    <string name="settings_spoken_guide_talkback">TalkBack zegt de meting al, dus deze hulp blijft stil</string>
 
     <!-- About (the last group). -->
     <string name="settings_language_title">Taal</string>

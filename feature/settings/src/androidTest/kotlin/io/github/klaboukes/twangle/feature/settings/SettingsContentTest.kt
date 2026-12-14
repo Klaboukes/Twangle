@@ -504,7 +504,7 @@ class SettingsContentTest {
     }
 
     /**
-     * The string tick-off's switch (2.0, Phase 71), off by default, in While tuning: its words name the ticks and
+     * The string tick-off's switch (2.0, Phase 71), off by default, in Without looking since Phase 99: its words name the ticks and
      * "In tune. Play.", in Dutch too. 1.1's "Show tuning help" is gone (the word under the lens always shows).
      */
     @Test
@@ -528,6 +528,91 @@ class SettingsContentTest {
         compose.onAllNodesWithText("Stemhulp tonen").assertCountEquals(0)
         switch.performClick()
         assertEquals(listOf(true), tickOffChanges)
+    }
+
+    /**
+     * Phase 99, *Settings says what a screen reader changes*: with TalkBack on, each row it turns on by itself (never set
+     * by the player) says why on a line of its own, which TalkBack says with the row; the spoken guide's row says that
+     * TalkBack says the reading already; and the tick-off's line is what TalkBack then says, the count.
+     */
+    @Test
+    fun withTalkBackTheRowsItTurnsOnSaySo() {
+        show(AppSettings(), screenReaderOn = true)
+        val note = context.getString(R.string.settings_on_with_talkback)
+        for (title in listOf(
+            R.string.settings_vibration_guide_title,
+            R.string.settings_string_tick_off_title,
+            R.string.settings_string_by_string_title,
+            R.string.settings_repeat_tone_title,
+        )) {
+            // One stop: the switch with its name, its line and the note, on.
+            val row = compose.onNode(
+                hasText(context.getString(title)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch),
+            )
+            row.performScrollTo().assertIsOn().assert(hasText(note))
+        }
+        compose.onAllNodesWithText(note).assertCountEquals(4)
+        compose.onAllNodesWithText(note, useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
+            assertTrue("the note is drawn", node.size.height > 0)
+        }
+        // Not under the sound guide, which stays off with TalkBack, nor the switches of While tuning.
+        compose.onNodeWithTag(SOUND_GUIDE_SETTING_TAG).assert(!hasText(note))
+        val spoken = compose.onNode(
+            hasText(context.getString(R.string.settings_spoken_guide_title)) and
+                SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch),
+        )
+        spoken.performScrollTo().assertIsOff().assertIsEnabled()
+            .assert(hasText(context.getString(R.string.settings_spoken_guide_summary)))
+            .assert(hasText(context.getString(R.string.settings_spoken_guide_talkback)))
+            .assert(!hasText(note))
+        val tickOff = compose.onNodeWithText(context.getString(R.string.settings_string_tick_off_title))
+        tickOff.assert(hasText(context.getString(R.string.settings_string_tick_off_summary_spoken)))
+            .assert(!hasText(context.getString(R.string.settings_string_tick_off_summary)))
+        assertTrue("names the count", "4 of 6 tuned" in context.getString(R.string.settings_string_tick_off_summary_spoken))
+    }
+
+    /** Without TalkBack no row says a word of it, and the tick-off's line names its check marks. */
+    @Test
+    fun withoutTalkBackNoRowSpeaksOfIt() {
+        show(AppSettings())
+        compose.onAllNodesWithText(context.getString(R.string.settings_on_with_talkback)).assertCountEquals(0)
+        compose.onAllNodesWithText(context.getString(R.string.settings_spoken_guide_talkback)).assertCountEquals(0)
+        compose.onAllNodesWithText(context.getString(R.string.settings_string_tick_off_summary_spoken)).assertCountEquals(0)
+        compose.onNodeWithText(context.getString(R.string.settings_string_tick_off_summary)).performScrollTo().assertIsDisplayed()
+    }
+
+    /**
+     * A row the player set themselves isn't TalkBack's doing, on or off: no note under it, whatever TalkBack does. The
+     * spoken guide's line stays (it is quiet with TalkBack however it was set), but not without a speech engine, whose
+     * own line says why it is off.
+     */
+    @Test
+    fun aRowThePlayerSetSaysNothingOfTalkBack() {
+        show(
+            AppSettings(vibrationGuide = true, stringTickOff = false, stringByString = true, repeatTone = false),
+            screenReaderOn = true,
+            speechEngine = false,
+        )
+        compose.onAllNodesWithText(context.getString(R.string.settings_on_with_talkback)).assertCountEquals(0)
+        compose.onAllNodesWithText(context.getString(R.string.settings_spoken_guide_talkback)).assertCountEquals(0)
+        compose.onNodeWithText(context.getString(R.string.settings_spoken_guide_no_engine)).performScrollTo().assertIsDisplayed()
+        // The tick-off's line is still what TalkBack says, as that is what it does with TalkBack when on.
+        compose.onNodeWithText(context.getString(R.string.settings_string_tick_off_title)).performScrollTo().assertIsOff()
+            .assert(hasText(context.getString(R.string.settings_string_tick_off_summary_spoken)))
+    }
+
+    /** In Dutch, plain and short: "Aan zolang TalkBack aan staat", and the tuner's own spoken words for the count. */
+    @Test
+    fun dutchRowsSayWhatTalkBackChanges() {
+        show(AppSettings(), locale = "nl", screenReaderOn = true)
+        val res = resourcesIn("nl")
+        assertEquals("Aan zolang TalkBack aan staat", res.getString(R.string.settings_on_with_talkback))
+        compose.onNodeWithText("Stemmen op gevoel").performScrollTo().assertIsOn().assert(hasText("Aan zolang TalkBack aan staat"))
+        val tickOff = res.getString(R.string.settings_string_tick_off_summary_spoken)
+        assertTrue("the tuner's spoken count: $tickOff", "4 van 6 gestemd" in tickOff && "alle snaren zuiver" in tickOff)
+        compose.onNodeWithText("Gestemde snaren afvinken").performScrollTo().assertIsOn().assert(hasText(tickOff))
+        compose.onNodeWithText("Gesproken hulp").performScrollTo()
+            .assert(hasText("TalkBack zegt de meting al, dus deze hulp blijft stil"))
     }
 
     /**
@@ -858,15 +943,15 @@ class SettingsContentTest {
             top(context.getString(R.string.settings_group_while_tuning)),
             top(context.getString(R.string.settings_keep_screen_on_title)),
             top(context.getString(R.string.settings_vibrate_in_tune_title)),
-            top(context.getString(R.string.settings_string_tick_off_title)),
             // The helpers for tuning without looking (2026-12-13), a group of their own right under While tuning: the
-            // three guides, then the two that set how the strings come.
+            // three guides, then the three that go by the strings (the tick-off from While tuning since Phase 99).
             top(context.getString(R.string.settings_group_without_looking)),
             // How this works first (Phase 99): the website's Accessibility page.
             top(context.getString(R.string.settings_how_it_works_title)),
             top(context.getString(R.string.settings_vibration_guide_title)),
             top(context.getString(R.string.settings_sound_guide_title)),
             top(context.getString(R.string.settings_spoken_guide_title)),
+            top(context.getString(R.string.settings_string_tick_off_title)),
             top(context.getString(R.string.settings_string_by_string_title)),
             top(context.getString(R.string.settings_repeat_tone_title)),
             top(context.getString(R.string.settings_group_tuning)),

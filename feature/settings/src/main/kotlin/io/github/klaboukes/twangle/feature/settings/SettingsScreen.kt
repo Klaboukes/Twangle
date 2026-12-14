@@ -94,7 +94,9 @@ import kotlinx.coroutines.flow.flowOf
  * follows, for what lives outside them (the home-screen widget).
  *
  * [screenReaderOn] says whether TalkBack (or another screen reader) is on: the vibration guide's switch shows on while
- * it is, until the player sets the guide themselves (Phase 85). [phoneHighContrast] says whether the phone asks for high
+ * it is, until the player sets the guide themselves (Phase 85), as do the tick-off, one string at a time and the repeating
+ * note (Phase 98); each of them then says "On while TalkBack is on", and the spoken guide that TalkBack says the reading
+ * already (Phase 99). [phoneHighContrast] says whether the phone asks for high
  * contrast: the high-contrast switch shows on while it does, until the player sets it (Phase 86). [speechEngine] says
  * whether the phone has a text-to-speech engine: without one the spoken guide's switch says so and stays off (Phase 98).
  * [onOpenWebsite] opens a page of the website in the browser ([openWebsite]): *Without looking*'s first row, "How this
@@ -466,13 +468,6 @@ private fun SettingsGroups(
                     checked = settings.vibrateInTune,
                     onCheckedChange = onVibrateInTuneChange,
                 )
-                // The beginner's help (2.0, Phase 71), off by default: 1.1's "Show tuning help" went, as the word always shows.
-                SwitchSetting(
-                    title = stringResource(R.string.settings_string_tick_off_title),
-                    summary = stringResource(R.string.settings_string_tick_off_summary),
-                    checked = settings.stringTickOffOn(screenReaderOn),
-                    onCheckedChange = onStringTickOffChange,
-                )
             }
         }
         // The helpers for tuning without looking at the screen (2026-12-13, when While tuning had grown to eight
@@ -480,6 +475,10 @@ private fun SettingsGroups(
         // dark stage, a pocket, eyes on the guitar), and as a heading of their own TalkBack reaches them in one swipe.
         SettingsGroup(title = stringResource(R.string.settings_group_without_looking)) {
             Rows {
+                // Phase 99, *Settings says what a screen reader changes*: under a screen reader each row TalkBack turns
+                // on says so on a line of its own, while the player hasn't set it themselves (then TalkBack isn't why).
+                val byTalkBack = stringResource(R.string.settings_on_with_talkback)
+                val onByItself = { choice: Boolean? -> if (screenReaderOn && choice == null) byTalkBack else null }
                 // Phase 99: how the helpers work, on the website's Accessibility page in the app's language (English
                 // where the site lacks it), first in the group so a TalkBack user who jumps to its heading finds it.
                 val language = LocalConfiguration.current.locales[0].language
@@ -496,6 +495,7 @@ private fun SettingsGroups(
                     summary = stringResource(R.string.settings_vibration_guide_summary),
                     checked = settings.vibrationGuideOn(screenReaderOn),
                     onCheckedChange = onVibrationGuideChange,
+                    note = onByItself(settings.vibrationGuide),
                 )
                 // The sound guide (Phase 94): the same pace and rule in sound, a switch of its own so either or both can
                 // be on. Off until the player turns it on, TalkBack or not: a sound from the speaker is what blind
@@ -516,8 +516,8 @@ private fun SettingsGroups(
                     ) { stringResource(inTuneSoundLengthLabel(it)) }
                 }
                 // Phase 98: Twangle says the reading's words itself, through the phone's text-to-speech, for players
-                // without TalkBack (quiet while a screen reader is on, which says them). Off until turned on; without a
-                // speech engine it says so and stays off.
+                // without TalkBack (quiet while a screen reader is on, which says them, and its row says so: Phase 99).
+                // Off until turned on; without a speech engine it says so and stays off.
                 SwitchSetting(
                     title = stringResource(R.string.settings_spoken_guide_title),
                     summary = stringResource(
@@ -526,6 +526,20 @@ private fun SettingsGroups(
                     checked = settings.spokenGuide && speechEngine,
                     onCheckedChange = onSpokenGuideChange,
                     enabled = speechEngine,
+                    note = if (screenReaderOn && speechEngine) stringResource(R.string.settings_spoken_guide_talkback) else null,
+                )
+                // The beginner's help (2.0, Phase 71), off by default: 1.1's "Show tuning help" went, as the word always
+                // shows. On by itself while a screen reader is (Phase 98), when TalkBack's "In tune" counts the strings
+                // done, which its line then says (Phase 99). Here, not in While tuning, since Phase 99: with the other
+                // rows TalkBack turns on, and before One string at a time, which goes by its ticks.
+                SwitchSetting(
+                    title = stringResource(R.string.settings_string_tick_off_title),
+                    summary = stringResource(
+                        if (screenReaderOn) R.string.settings_string_tick_off_summary_spoken else R.string.settings_string_tick_off_summary,
+                    ),
+                    checked = settings.stringTickOffOn(screenReaderOn),
+                    onCheckedChange = onStringTickOffChange,
+                    note = onByItself(settings.stringTickOff),
                 )
                 // Phase 98: the tuner locks itself to the lowest string not yet ticked off and moves on once it is in
                 // tune, so a slack string is never read as its neighbour; on by itself while a screen reader is.
@@ -534,6 +548,7 @@ private fun SettingsGroups(
                     summary = stringResource(R.string.settings_string_by_string_summary),
                     checked = settings.stringByStringOn(screenReaderOn),
                     onCheckedChange = onStringByStringChange,
+                    note = onByItself(settings.stringByString),
                 )
                 // Phase 98: a held string's tone again every few seconds, for tuning by ear with both hands on the
                 // guitar; on by itself while a screen reader is.
@@ -542,6 +557,7 @@ private fun SettingsGroups(
                     summary = stringResource(R.string.settings_repeat_tone_summary),
                     checked = settings.repeatToneOn(screenReaderOn),
                     onCheckedChange = onRepeatToneChange,
+                    note = onByItself(settings.repeatTone),
                 )
             }
         }
