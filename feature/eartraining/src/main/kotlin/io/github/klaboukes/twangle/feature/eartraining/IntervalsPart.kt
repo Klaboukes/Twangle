@@ -84,7 +84,9 @@ internal fun IntervalsPart(state: EarTrainingState, question: IntervalQuestion, 
         wrong -> stringResource(R.string.ear_not_that_one)
         else -> stringResource(R.string.ear_interval_prompt)
     }
-    val spoken = if (wrong) line + ". " + stringResource(R.string.ear_answer_was, stringResource(question.interval.label)) else line
+    val verdict = if (wrong) line + ". " + stringResource(R.string.ear_answer_was, stringResource(question.interval.label)) else line
+    // Answered, the verdict and then the tally (Phase 99: the tally's own live region came first).
+    val spoken = if (state.answered) withTally(verdict, state.tally) else verdict
     Text(
         line,
         style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (right) FontWeight.Medium else FontWeight.Normal),

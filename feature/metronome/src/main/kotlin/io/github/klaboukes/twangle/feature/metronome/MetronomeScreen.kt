@@ -791,6 +791,9 @@ object MetronomeTestTags {
     /** The trainer's bars choice of [bars], e.g. "metronome_trainer_bars_4". */
     fun trainerBars(bars: Int): String = "metronome_trainer_bars_$bars"
 
+    /** What TalkBack hears of Listen's status line: its polite live region ("Listening…", "No steady beat heard"). */
+    const val LINE_SAID = "metronome_listen_line_said"
+
     /** Listen's status line, its action (Try again, Open settings), and the found tempo's balloon with its parts. */
     const val LINE = "metronome_listen_line"
     const val LINE_ACTION = "metronome_listen_line_action"

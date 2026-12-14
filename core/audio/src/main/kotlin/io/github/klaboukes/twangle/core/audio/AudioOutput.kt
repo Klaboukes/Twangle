@@ -1,9 +1,11 @@
 package io.github.klaboukes.twangle.core.audio
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.view.accessibility.AccessibilityManager
 
 /**
  * What the app's sound players (reference tone, drone, metronome) share: a mono float `AudioTrack`
@@ -75,13 +77,21 @@ internal object AudioOutput {
 
     /**
      * At media volume 0 a sound would be silent: show the phone's volume panel (at its level, not
-     * changing it), so the player sees why and can turn it up with the volume keys.
+     * changing it), so the player sees why and can turn it up with the volume keys ([showsVolumePanel]).
      */
-    fun showVolumeIfSilent(audioManager: AudioManager) {
+    fun showVolumeIfSilent(context: Context, audioManager: AudioManager) {
         runCatching {
-            if (audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) {
+            val screenReader = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+            if (showsVolumePanel(audioManager.getStreamVolume(AudioManager.STREAM_MUSIC), screenReader)) {
                 audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_SAME, AudioManager.FLAG_SHOW_UI)
             }
         }
     }
+
+    /**
+     * Whether a sound starting at media [volume] shows the volume panel: only at 0, and never while a [screenReader] is
+     * on (Phase 99). The panel is a window of its own that takes the focus; as it went, TalkBack put its focus on the
+     * screen's first stop (Ear training's Back, seconds after the player picked an exercise) and said the app's name.
+     */
+    fun showsVolumePanel(volume: Int, screenReader: Boolean): Boolean = volume == 0 && !screenReader
 }

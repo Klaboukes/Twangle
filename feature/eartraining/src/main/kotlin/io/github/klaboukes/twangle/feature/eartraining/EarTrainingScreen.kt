@@ -561,13 +561,24 @@ private fun ReplayRow(onReplay: () -> Unit, tally: Tally) {
                     .widthIn(max = ((maxWidth - REPLAY_SIZE) / 2 - TALLY_GAP).coerceAtLeast(0.dp))
                     .padding(end = 4.dp)
                     .testTag(EarTrainingTestTags.TALLY)
-                    .semantics {
-                        contentDescription = spoken
-                        liveRegion = LiveRegionMode.Polite
-                    },
+                    // No live region (Phase 99): the verdict says the new tally after itself ([withTally]), since two
+                    // regions changing at once were said in the screen's order, the tally first.
+                    .semantics { contentDescription = spoken },
             )
         }
     }
+}
+
+/**
+ * [verdict] with this visit's [tally] after it, as TalkBack says an answered question (Phase 99): "Not that one. The
+ * answer: 6th. 0 right of 1". The tally beside the ▶ is no live region of its own: changed in the same moment as the
+ * verdict, TalkBack said the two in the screen's order, the tally first.
+ */
+@Composable
+internal fun withTally(verdict: String, tally: Tally): String {
+    if (tally.asked == 0) return verdict
+    val said = pluralStringResource(R.plurals.ear_tally_spoken, tally.right, tally.right, tally.asked)
+    return stringResource(R.string.ear_spoken_two, verdict, said)
 }
 
 /**
@@ -813,8 +824,10 @@ private fun SaidHeardLine(state: EarTrainingState, question: NoteQuestion, notat
     val heard = end?.let { spokenHeard(it.note, notation) }
     val spoken = when {
         state.micStopped || heard == null -> text
-        // The verdict first, then the note it was on; the note first where what follows is what to do next.
-        state.allFound || end.kind == HoldEnd.Kind.WRONG && state.wrongHeld -> stringResource(R.string.ear_spoken_two, text, heard)
+        // The verdict first, then the note it was on; the note first where what follows is what to do next. Answered,
+        // the tally after them.
+        state.allFound -> withTally(stringResource(R.string.ear_spoken_two, text, heard), state.tally)
+        end.kind == HoldEnd.Kind.WRONG && state.wrongHeld -> stringResource(R.string.ear_spoken_two, text, heard)
         end.kind == HoldEnd.Kind.LET_GO -> stringResource(R.string.ear_spoken_two, heard, stringResource(R.string.ear_hold))
         else -> stringResource(R.string.ear_spoken_two, heard, text)
     }

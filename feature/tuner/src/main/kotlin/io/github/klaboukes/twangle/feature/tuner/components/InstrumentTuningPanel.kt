@@ -42,8 +42,12 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -323,10 +327,16 @@ private fun Instrument.ownsTuning(tuning: Tuning, mine: List<CustomTuning>): Boo
  * lowered ("None", "½ step" … "2½ steps") and + (a half step lower, at most to [lowest]): the shared
  * stepper ([StepperButton]), as it changes a number, left to right in every language. The amount
  * takes the room of the widest one, so the buttons never move; TalkBack hears the label with the
- * amount, and again when it changes.
+ * amount, and again when − or + changes it. It is a live region only once one of them was pressed (Phase 99): as the
+ * sheet opened, TalkBack said "Lower by, None" before the sheet's title.
  */
 @Composable
 internal fun LowerByRow(loweredBy: Int, lowest: Int, onChange: (Int) -> Unit) {
+    var stepped by rememberSaveable { mutableStateOf(false) }
+    val step: (Int) -> Unit = {
+        stepped = true
+        onChange(it)
+    }
     val scheme = MaterialTheme.colorScheme
     val label = stringResource(R.string.tuner_lower_by)
     val amount = stringResource(loweredAmountRes(loweredBy))
@@ -353,7 +363,7 @@ internal fun LowerByRow(loweredBy: Int, lowest: Int, onChange: (Int) -> Unit) {
                 StepperButton(
                     more = false,
                     label = stringResource(R.string.tuner_lower_less),
-                    onClick = { onChange(loweredBy - 1) },
+                    onClick = { step(loweredBy - 1) },
                     modifier = Modifier.testTag(TunerTestTags.LOWER_LESS),
                     enabled = loweredBy > 0,
                 )
@@ -378,14 +388,14 @@ internal fun LowerByRow(loweredBy: Int, lowest: Int, onChange: (Int) -> Unit) {
                             .testTag(TunerTestTags.LOWERED_AMOUNT)
                             .semantics {
                                 contentDescription = spoken
-                                liveRegion = LiveRegionMode.Polite
+                                if (stepped) liveRegion = LiveRegionMode.Polite
                             },
                     )
                 }
                 StepperButton(
                     more = true,
                     label = stringResource(R.string.tuner_lower_more),
-                    onClick = { onChange(loweredBy + 1) },
+                    onClick = { step(loweredBy + 1) },
                     modifier = Modifier.testTag(TunerTestTags.LOWER_MORE),
                     enabled = loweredBy < lowest,
                 )

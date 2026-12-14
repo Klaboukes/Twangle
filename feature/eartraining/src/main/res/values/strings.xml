@@ -18,7 +18,7 @@
     <string name="ear_play_prompt">Play it on your instrument</string>
     <!-- TalkBack: the note the microphone hears as the player plays, %1$s its name ("F sharp 3"). -->
     <string name="ear_spoken_heard">Heard: %1$s</string>
-    <!-- TalkBack, Play it back: two sentences said as one, in this order, once the player's note was held or let go, e.g. %1$s "Not that one" and %2$s "Heard: G 3", or %1$s "Heard: G 3" and %2$s "Hold the note you heard". Only the punctuation between them is to be translated. -->
+    <!-- TalkBack, Ear training: two sentences said as one, in this order, e.g. %1$s "Not that one" and %2$s "Heard: G 3" (Play it back, once the player's note was held or let go), %1$s "Heard: G 3" and %2$s "Hold the note you heard", or once a question is answered %1$s the verdict ("Not that one. The answer: 5th") and %2$s the count ("3 right of 4"). Only the punctuation between them is to be translated. -->
     <string name="ear_spoken_two">%1$s. %2$s</string>
     <!-- The quiet count of this visit only, beside the play button: %1$d right answers of %2$d questions answered. Never saved. -->
     <string name="ear_tally">%1$d of %2$d</string>

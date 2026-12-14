@@ -173,7 +173,7 @@ internal class PlayerSessions<R : Any>(
                 }
                 listening = true
             }
-            if (showsVolume()) AudioOutput.showVolumeIfSilent(audioManager)
+            if (showsVolume()) AudioOutput.showVolumeIfSilent(appContext, audioManager)
             val sound = startSession()
             val opened = AudioOutput.openTrack(sampleRate, attributes, trackFrames)
             track = opened
