@@ -175,7 +175,7 @@ class WatchTunerTest {
     fun inTuneSaysInTune() {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), 1, inTune = true))
         word.assertTextEquals("In tune")
-        assertSpoken("In tune, E 2")
+        assertSpoken("In tune, E 2", announced = false)
     }
 
     /** A reading wobbling to the other side near the note keeps its word: it never swaps Tighten and Loosen there. */
@@ -194,7 +194,9 @@ class WatchTunerTest {
     /** TalkBack hears the reading in words from one polite live region, with the word on screen. */
     @Test
     fun talkBackHearsFlatAndTheWord() {
-        show(WatchTunerState.Detected(Note.of(PitchClass.A_SHARP, 2), -12))
+        show(WatchTunerState.Listening)
+        assertSpoken("Play a note", announced = false)
+        state = WatchTunerState.Detected(Note.of(PitchClass.A_SHARP, 2), -12)
         assertSpoken("Tighten, A sharp 2, 12 cents flat")
         compose.onAllNodes(polite).assertCountEquals(1)
         compose.onNodeWithText("A♯").assert(hiddenFromTalkBack)
@@ -204,13 +206,13 @@ class WatchTunerTest {
     @Test
     fun talkBackHearsSharpAndLoosen() {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), 7))
-        assertSpoken("Loosen, E 2, 7 cents sharp")
+        assertSpoken("Loosen, E 2, 7 cents sharp", announced = false)
     }
 
     @Test
     fun rightOnTheNoteBeforeItCountsSaysNoWord() {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), 0))
-        assertSpoken("E 2, 0 cents")
+        assertSpoken("E 2, 0 cents", announced = false)
         word.assertTextEquals("")
     }
 
@@ -218,7 +220,7 @@ class WatchTunerTest {
     @Test
     fun turningPastTheNoteIsSaidSoon() {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), -12))
-        assertSpoken("Tighten, E 2, 12 cents flat")
+        assertSpoken("Tighten, E 2, 12 cents flat", announced = false)
         state = WatchTunerState.Detected(Note.of(PitchClass.E, 2), 6)
         awaitSpoken(SpokenReadingThrottle.DEFAULT_SETTLE_MILLIS + 900, "Loosen, E 2, 6 cents sharp")
         assertEquals("Loosen, E 2, 6 cents sharp", spoken())
@@ -231,7 +233,7 @@ class WatchTunerTest {
     @Test
     fun onlyTheCentsMovingIsNeverSaidAgain() {
         show(WatchTunerState.Detected(Note.of(PitchClass.E, 2), -12))
-        assertSpoken("Tighten, E 2, 12 cents flat")
+        assertSpoken("Tighten, E 2, 12 cents flat", announced = false)
         for (cents in listOf(-9, -14, -3, 2, -1)) {
             state = WatchTunerState.Detected(Note.of(PitchClass.E, 2), cents)
             compose.mainClock.advanceTimeBy(SpokenReadingThrottle.DEFAULT_REPEAT_MILLIS + 500)
@@ -244,7 +246,7 @@ class WatchTunerTest {
     @Test
     fun playANoteAfterANoteIsHeldForATouch() {
         show(WatchTunerState.Listening)
-        assertSpoken("Play a note")
+        assertSpoken("Play a note", announced = false)
         state = WatchTunerState.Detected(Note.of(PitchClass.G, 3), 0, inTune = true)
         assertSpoken("In tune, G 3")
         state = WatchTunerState.Listening
@@ -252,11 +254,26 @@ class WatchTunerTest {
         word.assert(hiddenFromTalkBack)
     }
 
+    /**
+     * The tuner's first words are stated, not announced: TalkBack's focus lands on the spoken layer as the page appears
+     * and says them, so a live region too said "Play a string" twice as the watch tuner opened (2026-12-14). The layer
+     * holds them from the first frame (never empty, "Unlabelled"), and the next reading is announced as before.
+     */
+    @Test
+    fun theFirstWordsAreLeftToTalkBacksFocusAndTheNextAreAnnounced() {
+        tuning = Tunings.STANDARD
+        show(WatchTunerState.Listening)
+        assertEquals("Play a string", spoken())
+        assertSpoken("Play a string", announced = false)
+        state = WatchTunerState.Detected(Note.of(PitchClass.E, 2), -12, string = 0)
+        assertSpoken("Tighten, E 2, 12 cents flat")
+    }
+
     /** In Dutch the note is said the Dutch way, the cents as on the phone and the word in Dutch. */
     @Test
     fun dutchSaysAisTeLaagAndStrakker() {
         show(WatchTunerState.Detected(Note.of(PitchClass.A_SHARP, 2), -12), language = "nl")
-        assertSpoken("Strakker, ais 2, 12 cent te laag")
+        assertSpoken("Strakker, ais 2, 12 cent te laag", announced = false)
         word.assertTextEquals("Strakker")
     }
 
@@ -408,6 +425,8 @@ class WatchTunerTest {
         val dropD = compose.onNodeWithTag(WatchDial.LIST_ROW_TAG + Tunings.DROP_D.id)
         dropD.assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Guitar, Drop D, D, A, D, G, B, E")))
+            // Said once: the texts on the row are not said after its description (2026-12-14).
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
             .performClick()
         compose.waitForIdle()
@@ -418,7 +437,10 @@ class WatchTunerTest {
         tuning = Tunings.DROP_D
         openListAt(WatchDial.LIST_ROW_TAG + Tunings.DROP_D.id).assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
         compose.onNodeWithTag(WatchDial.LIST_TAG).performScrollToNode(hasTestTag(WatchDial.LIST_ROW_TAG + WatchDial.ANY_NOTE_ID))
-        compose.onNodeWithTag(WatchDial.LIST_ROW_TAG + WatchDial.ANY_NOTE_ID).performClick()
+        compose.onNodeWithTag(WatchDial.LIST_ROW_TAG + WatchDial.ANY_NOTE_ID)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Any note")))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+            .performClick()
         compose.waitForIdle()
         assertEquals(listOf(Tunings.DROP_D, null), picks)
     }
@@ -588,7 +610,7 @@ class WatchTunerTest {
         show(WatchTunerState.Detected(Note.of(PitchClass.G_SHARP, 2), -18, string = 1))
         compose.onNodeWithText("A♭", useUnmergedTree = true).assertIsDisplayed()
         word.assertTextEquals("Tighten")
-        assertSpoken("Tighten, A flat 2, 18 cents flat")
+        assertSpoken("Tighten, A flat 2, 18 cents flat", announced = false)
     }
 
     /** The strings' letters are drawn only; TalkBack hears them as the bar's state, one line, the tuned ones marked. */
