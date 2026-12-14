@@ -442,6 +442,62 @@ class EarTrainingScreenTest {
     }
 
     /**
+     * With a screen reader on (Phase 99), nothing is said while the player holds a note: TalkBack's voice from the speaker
+     * would set the microphone aside and start the hold afresh. The note heard is no live region then, and the line
+     * under it neither changes nor is said until the hold is over; then it says the verdict and the note it was on.
+     */
+    @Test
+    fun withAScreenReaderTheNoteHeardIsSaidOnlyOnceItsHoldIsOver() {
+        val g3 = Note.of(PitchClass.G, 3)
+        val a3 = Note.of(PitchClass.A, 3)
+        shownState.value = shownState.value.copy(screenReaderOn = true)
+        show()
+        assertTrue("nothing to say yet", node(EarTrainingTestTags.HEARD_LINE).fetchSemanticsNode().config.contains(SemanticsProperties.HideFromAccessibility))
+        val line = node(EarTrainingTestTags.HEARD_LINE).getBoundsInRoot()
+
+        // A note held: shown, and TalkBack hears it when it lands on it, but nothing is announced.
+        shownHeard.value = a3
+        compose.waitForIdle()
+        assertEquals("Heard: A 3", spoken(EarTrainingTestTags.HEARD))
+        node(EarTrainingTestTags.HEARD).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        assertEquals("no \"Hold the note you heard\" during the hold", "", textOf(EarTrainingTestTags.HEARD_LINE))
+
+        // Held a second, wrong: the verdict, then the note.
+        shownState.value = shownState.value.copy(wrongHeld = true, holdEnd = HoldEnd(a3, HoldEnd.Kind.WRONG))
+        compose.waitForIdle()
+        node(EarTrainingTestTags.HEARD_LINE).assert(hasText("Not that one"))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        assertEquals("Not that one. Heard: A 3", spoken(EarTrainingTestTags.HEARD_LINE))
+        // TalkBack's voice sets the microphone aside: the note goes and comes back, and the line stays as it was.
+        shownHeard.value = null
+        compose.waitForIdle()
+        shownHeard.value = a3
+        compose.waitForIdle()
+        assertEquals("Not that one. Heard: A 3", spoken(EarTrainingTestTags.HEARD_LINE))
+
+        // Another wrong note let go before its second: the note, then what to do.
+        shownHeard.value = null
+        shownState.value = shownState.value.copy(holdEnd = HoldEnd(Note.of(PitchClass.B, 3), HoldEnd.Kind.LET_GO))
+        compose.waitForIdle()
+        node(EarTrainingTestTags.HEARD_LINE).assert(hasText("Hold the note you heard"))
+        assertEquals("Heard: B 3. Hold the note you heard", spoken(EarTrainingTestTags.HEARD_LINE))
+
+        // The right one: "Right", then the note.
+        shownHeard.value = g3
+        shownState.value = shownState.value.copy(wrongHeld = false, found = 1, answered = true, holdEnd = HoldEnd(g3, HoldEnd.Kind.FOUND))
+        compose.waitForIdle()
+        node(EarTrainingTestTags.HEARD_LINE).assert(hasText("Right"))
+        assertEquals("Right. Heard: G 3", spoken(EarTrainingTestTags.HEARD_LINE))
+        assertEquals("nothing moves", line.top, node(EarTrainingTestTags.HEARD_LINE).getBoundsInRoot().top)
+
+        // Notes in a row: the note found, then the one looked for now.
+        shownState.value = EarTrainingState(notes = FOUR_NOTES, notesInRow = 4, screenReaderOn = true, found = 1, holdEnd = HoldEnd(FOUR_NOTES.notes[0], HoldEnd.Kind.FOUND))
+        compose.waitForIdle()
+        node(EarTrainingTestTags.HEARD_LINE).assert(hasText("Note 2 of 4"))
+        assertEquals("Heard: E 3. Note 2 of 4", spoken(EarTrainingTestTags.HEARD_LINE))
+    }
+
+    /**
      * The note looked for is a ring with a dot in it (◉), a found one a filled disc: they differ by shape,
      * not by colour alone (Phase 65: both were filled discs). Between the ring and its dot the background
      * shows; a found disc is filled there.
@@ -697,9 +753,9 @@ class EarTrainingScreenTest {
         shownState.value = EarTrainingState(notes = FOUR_NOTES, notesInRow = 4, screenReaderOn = true)
         compose.waitForIdle()
         assertEquals(before[1], node(EarTrainingTestTags.NEXT).getBoundsInRoot())
-        // A new question's "Note 1 of 4" comes as its notes sound: not said; "Note 2 of 4" is.
+        // A new question's "Note 1 of 4" comes as its notes sound: not said; "Note 2 of 4" is, once the first is found.
         node(EarTrainingTestTags.HEARD_LINE).assert(hasText("Note 1 of 4")).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
-        shownState.value = shownState.value.copy(found = 1)
+        shownState.value = shownState.value.copy(found = 1, holdEnd = HoldEnd(FOUR_NOTES.notes[0], HoldEnd.Kind.FOUND))
         compose.waitForIdle()
         node(EarTrainingTestTags.HEARD_LINE).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         shownState.value = CHORD_ASKED.copy(screenReaderOn = true)

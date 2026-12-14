@@ -70,3 +70,4 @@
 #150 none   Settings' rows say what TalkBack changes (lines only with a screen reader on) and the tick-off row moves within Settings (no store picture shows Settings); the tuner screen is unchanged
 #151 none   which string: TalkBack's words only (each string said with its number); nothing drawn changes
 #152 none   a string far off: TalkBack's and the spoken guide's words only, and an octave-slack picked string reads 1200 cents flat (no store picture shows one); nothing drawn changes
+#153 none   Play it back's words for TalkBack only (said once a hold is over, the line unchanged without a screen reader); nothing drawn in the store pictures changes
