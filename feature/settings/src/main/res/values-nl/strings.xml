@@ -8,7 +8,10 @@
     <string name="settings_group_without_looking">Zonder te kijken</string>
     <string name="settings_group_look">Uiterlijk</string>
     <string name="settings_how_it_works_title">Zo werkt het</string>
-    <string name="settings_how_it_works_summary">Op de website van Twangle: elke hulp, en Twangle met TalkBack</string>
+    <string name="settings_how_it_works_summary">Wat de tikjes betekenen, en de hulp hier</string>
+    <string name="settings_how_it_works_taps">Staat Stemmen op gevoel aan, dan tikt de telefoon tijdens het stemmen: één tik voor strakker, twee voor losser, een lange trilling als het zuiver is.</string>
+    <string name="settings_how_it_works_helpers">Alle hulp om te stemmen zonder te kijken staat hier, in deze groep. Zet elke hulp aan of uit zoals je wilt.</string>
+    <string name="settings_how_it_works_website">Meer op de website van Twangle</string>
 
     <!-- A4 calibration. -->
     <string name="settings_a4_title">Stemtoon (A4)</string>

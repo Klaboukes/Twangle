@@ -31,6 +31,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +55,12 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.klaboukes.twangle.core.designsystem.BackButton
+import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
+import io.github.klaboukes.twangle.core.designsystem.hiddenUnderPanels
+import io.github.klaboukes.twangle.core.designsystem.panelAnchor
+import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
+import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.LocalTopScale
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_MARGIN
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_TOP
@@ -100,7 +108,8 @@ import kotlinx.coroutines.flow.flowOf
  * contrast: the high-contrast switch shows on while it does, until the player sets it (Phase 86). [speechEngine] says
  * whether the phone has a text-to-speech engine: without one the spoken guide's switch says so and stays off (Phase 98).
  * [onOpenWebsite] opens a page of the website in the browser ([openWebsite]): *Without looking*'s first row, "How this
- * works", gives it the Accessibility page in the app's language (Phase 99).
+ * works", opens a short panel ([HowItWorksPanel], 2026-12-14) whose button gives it the Accessibility page in the app's
+ * language (Phase 99; until 2026-12-14 the row itself did).
  */
 @Composable
 fun SettingsScreen(
@@ -205,38 +214,60 @@ fun SettingsContent(
     onBack: (() -> Unit)? = null,
     onOpenWebsite: (link: String) -> Unit = {},
 ) {
-    SettingsPage(title = stringResource(R.string.settings_title), onBack = onBack, modifier = modifier) {
-        if (settings != null) {
-            SettingsGroups(
-                settings = settings,
-                appVersion = appVersion,
-                onOpenAbout = onOpenAbout,
-                languages = languages,
-                appLanguage = appLanguage,
-                onAppLanguageChange = onAppLanguageChange,
-                onA4Change = onA4Change,
-                onNotationChange = onNotationChange,
-                onInTunePrecisionChange = onInTunePrecisionChange,
-                onThemeChange = onThemeChange,
-                onDynamicColorChange = onDynamicColorChange,
-                onKeepScreenOnChange = onKeepScreenOnChange,
-                onVibrateInTuneChange = onVibrateInTuneChange,
-                onStringTickOffChange = onStringTickOffChange,
-                onUnderMeterChange = onUnderMeterChange,
-                onLensLookChange = onLensLookChange,
-                onLeftHandedChange = onLeftHandedChange,
-                dynamicColorAvailable = dynamicColorAvailable,
-                screenReaderOn = screenReaderOn,
-                onVibrationGuideChange = onVibrationGuideChange,
-                onSoundGuideChange = onSoundGuideChange,
-                onInTuneSoundLengthChange = onInTuneSoundLengthChange,
-                onRepeatToneChange = onRepeatToneChange,
-                onStringByStringChange = onStringByStringChange,
-                speechEngine = speechEngine,
-                onSpokenGuideChange = onSpokenGuideChange,
-                phoneHighContrast = phoneHighContrast,
-                onHighContrastChange = onHighContrastChange,
-                onOpenWebsite = onOpenWebsite,
+    // *Without looking*'s "How this works" opens a short panel over the page (2026-12-14): while it is open the page
+    // behind it is hidden from TalkBack, and once closed TalkBack's focus is back on its row.
+    val cover = rememberPanelCover()
+    var howItWorksOpen by rememberSaveable { mutableStateOf(false) }
+    var howItWorksRow by remember { mutableStateOf<Rect?>(null) }
+    val howItWorksFocus = rememberScreenReaderFocus()
+    val language = LocalConfiguration.current.locales[0].language
+    CompositionLocalProvider(LocalPanelCover provides cover) {
+        Box(modifier.fillMaxSize()) {
+            SettingsPage(title = stringResource(R.string.settings_title), onBack = onBack, modifier = Modifier.hiddenUnderPanels(cover)) {
+                if (settings != null) {
+                    SettingsGroups(
+                        settings = settings,
+                        appVersion = appVersion,
+                        onOpenAbout = onOpenAbout,
+                        languages = languages,
+                        appLanguage = appLanguage,
+                        onAppLanguageChange = onAppLanguageChange,
+                        onA4Change = onA4Change,
+                        onNotationChange = onNotationChange,
+                        onInTunePrecisionChange = onInTunePrecisionChange,
+                        onThemeChange = onThemeChange,
+                        onDynamicColorChange = onDynamicColorChange,
+                        onKeepScreenOnChange = onKeepScreenOnChange,
+                        onVibrateInTuneChange = onVibrateInTuneChange,
+                        onStringTickOffChange = onStringTickOffChange,
+                        onUnderMeterChange = onUnderMeterChange,
+                        onLensLookChange = onLensLookChange,
+                        onLeftHandedChange = onLeftHandedChange,
+                        dynamicColorAvailable = dynamicColorAvailable,
+                        screenReaderOn = screenReaderOn,
+                        onVibrationGuideChange = onVibrationGuideChange,
+                        onSoundGuideChange = onSoundGuideChange,
+                        onInTuneSoundLengthChange = onInTuneSoundLengthChange,
+                        onRepeatToneChange = onRepeatToneChange,
+                        onStringByStringChange = onStringByStringChange,
+                        speechEngine = speechEngine,
+                        onSpokenGuideChange = onSpokenGuideChange,
+                        phoneHighContrast = phoneHighContrast,
+                        onHighContrastChange = onHighContrastChange,
+                        onOpenHowItWorks = { howItWorksOpen = true },
+                        howItWorksModifier = Modifier
+                            .screenReaderFocus(howItWorksFocus)
+                            .panelAnchor { howItWorksRow = it },
+                    )
+                }
+            }
+            HowItWorksPanel(
+                open = howItWorksOpen && settings != null,
+                anchor = howItWorksRow,
+                onDismiss = { howItWorksOpen = false },
+                // The website's Accessibility page in the app's language (English where the site lacks it).
+                onOpenWebsite = { onOpenWebsite(websiteLink(language, ACCESSIBILITY_PAGE)) },
+                opener = howItWorksFocus,
             )
         }
     }
@@ -390,7 +421,8 @@ private fun SettingsGroups(
     onSpokenGuideChange: (Boolean) -> Unit,
     phoneHighContrast: Boolean,
     onHighContrastChange: (Boolean) -> Unit,
-    onOpenWebsite: (link: String) -> Unit,
+    onOpenHowItWorks: () -> Unit,
+    howItWorksModifier: Modifier,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
@@ -479,14 +511,14 @@ private fun SettingsGroups(
                 // on says so on a line of its own, while the player hasn't set it themselves (then TalkBack isn't why).
                 val byTalkBack = stringResource(R.string.settings_on_with_talkback)
                 val onByItself = { choice: Boolean? -> if (screenReaderOn && choice == null) byTalkBack else null }
-                // Phase 99: how the helpers work, on the website's Accessibility page in the app's language (English
-                // where the site lacks it), first in the group so a TalkBack user who jumps to its heading finds it.
-                val language = LocalConfiguration.current.locales[0].language
+                // Phase 99: how the helpers work, first in the group so a TalkBack user who jumps to its heading finds
+                // it. Since 2026-12-14 a short panel in the app ([HowItWorksPanel], with a button to the website's
+                // Accessibility page), not straight to the website: no internet needed to hear it again.
                 LinkSetting(
                     title = stringResource(R.string.settings_how_it_works_title),
                     summary = stringResource(R.string.settings_how_it_works_summary),
-                    onClick = { onOpenWebsite(websiteLink(language, ACCESSIBILITY_PAGE)) },
-                    modifier = Modifier.testTag(HOW_IT_WORKS_TAG),
+                    onClick = onOpenHowItWorks,
+                    modifier = howItWorksModifier.testTag(HOW_IT_WORKS_TAG),
                 )
                 // The vibration guide (Phase 85): taps while tuning. On by itself while a screen reader is, until the
                 // player sets it.
@@ -654,7 +686,7 @@ private fun Rows(content: @Composable ColumnScope.() -> Unit) {
 /** Space between two groups, so each heading clearly starts a new one. */
 private val GROUP_GAP = 32.dp
 
-/** Test tag of the row that opens the website's Accessibility page (Phase 99). */
+/** Test tag of *Without looking*'s "How this works" row (Phase 99), which opens [HowItWorksPanel]. */
 const val HOW_IT_WORKS_TAG = "settings_how_it_works"
 
 /** Test tag of the sound guide's switch row. */
