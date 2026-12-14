@@ -64,4 +64,16 @@ class SpokenReadingKeyTest {
             throttle.delayFor("Loosen, E 2, 9 cents sharp", spokenReadingKey(readout(9f), TuneWord.LOOSEN), 6_000),
         )
     }
+
+    /** Phase 99: far off its string, each count of half steps is its own situation, said again at the steady pace. */
+    @Test
+    fun `a far-off string's half steps are a situation of their own, said no oftener than every 2 s`() {
+        val seven = spokenReadingKey(readout(-700f), TuneWord.TIGHTEN, farOff = 7)
+        val six = spokenReadingKey(readout(-590f), TuneWord.TIGHTEN, farOff = 6)
+        assertEquals(seven, spokenReadingKey(readout(-660f), TuneWord.TIGHTEN, farOff = 7))
+        assertNotEquals(seven, six)
+        val throttle = SpokenReadingThrottle()
+        throttle.publish("Tighten, E 2, about 7 half steps flat", seven, 0)
+        assertEquals(1_500L, throttle.delayFor("Tighten, E 2, about 6 half steps flat", six, 500))
+    }
 }

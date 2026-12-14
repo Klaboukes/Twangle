@@ -115,6 +115,18 @@
         <item quantity="one">%1$d cent</item>
         <item quantity="other">%1$d cent</item>
     </plurals>
+    <string name="tuner_half_step_flat">ongeveer een halve toon te laag</string>
+    <string name="tuner_half_step_sharp">ongeveer een halve toon te hoog</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">ongeveer %1$d halve toon te laag</item>
+        <item quantity="other">ongeveer %1$d halve tonen te laag</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">ongeveer %1$d halve toon te hoog</item>
+        <item quantity="other">ongeveer %1$d halve tonen te hoog</item>
+    </plurals>
+    <string name="tuner_octave_flat">ongeveer een octaaf te laag</string>
+    <string name="tuner_octave_sharp">ongeveer een octaaf te hoog</string>
     <string name="tuner_tip_too_soft">Speel wat harder</string>
     <string name="tuner_tip_too_noisy">Te veel lawaai, leg de telefoon dichterbij</string>
     <string name="tuner_tip_too_loud">Te hard, leg de telefoon verder weg</string>

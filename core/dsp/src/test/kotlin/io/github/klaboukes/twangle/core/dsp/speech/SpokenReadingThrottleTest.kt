@@ -261,4 +261,24 @@ class SpokenReadingThrottleTest {
         throttle.publish("Listening, 121 beats a minute", true, 2_000)
         assertFalse(throttle.sameNote)
     }
+    /**
+     * Phase 99, *A string far off*: a reading far off its string whose half steps alone moved is said again once it has
+     * held the settle time, and no sooner than 2 s after the reading before it; the cents alone still never.
+     */
+    @Test
+    fun `a far-off string a half step nearer is said again at the steady pace`() {
+        val seven = SpokenReadingKey("D3", SpokenSide.FLAT, farOff = 7)
+        val six = seven.copy(farOff = 6)
+        publishAt("Tighten, D 3, about 7 half steps flat", seven, 0)
+        assertNull("the cents alone", throttle.delayFor("Tighten, D 3, about 7 half steps flat ", seven, 900))
+        // Six half steps at 1 s: not before 2 s after the last.
+        assertEquals(1_000L, throttle.delayFor("Tighten, about 6 half steps flat", six, 1_000))
+        // At 5 s, long after: once it has held the settle time.
+        val later = SpokenReadingThrottle(settleMillis = 400, repeatMillis = 2_000)
+        later.publish("Tighten, D 3, about 7 half steps flat", seven, 0)
+        assertEquals(400L, later.delayFor("Tighten, about 6 half steps flat", six, 5_000))
+        assertTrue(six.onlyFarOffMovedFrom(seven))
+        assertFalse("another side is a new situation", six.copy(side = SpokenSide.SHARP).onlyFarOffMovedFrom(seven))
+        assertFalse(seven.onlyFarOffMovedFrom(seven))
+    }
 }

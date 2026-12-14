@@ -431,6 +431,29 @@ class TunerInterpreterTest {
         assertEquals(-500f, detected.cents, 0.5f)
     }
 
+    /**
+     * Phase 99, *A string far off*: with the D string picked (one string at a time, or a tap), a new D string barely wound
+     * up to D2, a whole octave slack, read 0 cents and *In tune* until then (an octave below was folded onto the string).
+     * Now it reads its 1,200 cents flat and says Tighten, with everyone's window and with relaxed tuning alike; the
+     * string an octave high (a faint fundamental) still reads on the string, in tune.
+     */
+    @Test
+    fun `a picked string an octave slack is never in tune, relaxed tuning or not`() {
+        for (precision in listOf(InTunePrecision.DEFAULT, InTunePrecision.RELAXED)) {
+            val locked = TunerOptions(TunerMode.AUTO, standard, lockedString = 2, inTunePrecision = precision)
+            var state: TunerUiState? = null
+            repeat(60) { state = interpreter.interpret(pitched(hz(38.01f)), locked) }
+            val slack = state!!.detected()
+            assertEquals("$precision", -1199f, slack.cents, 0.5f)
+            assertFalse("$precision", slack.inTune)
+            assertEquals(TunerHint.TUNE_UP, slack.hint)
+            repeat(10) { interpreter.interpret(silent, locked) }
+            repeat(60) { state = interpreter.interpret(pitched(hz(62.01f)), locked) }
+            assertTrue("$precision, an octave high", state!!.detected().inTune)
+            repeat(10) { interpreter.interpret(silent, locked) }
+        }
+    }
+
     @Test
     fun `releasing the lock goes back to the nearest string`() {
         repeat(40) { interpreter.interpret(pitched(hz(40f)), TunerOptions(TunerMode.AUTO, standard, lockedString = 1)) }

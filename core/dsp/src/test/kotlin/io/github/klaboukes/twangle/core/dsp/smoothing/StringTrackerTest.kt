@@ -82,6 +82,33 @@ class StringTrackerTest {
         }
     }
 
+    /**
+     * Phase 99, *A string far off*: a string a whole octave slack (a new string being wound up, the D string at D2) is not
+     * that string in tune. Until then a reading within 50 cents of the octave below was folded onto the string as well as
+     * the one above, so with the string picked (one string at a time) it read 0 cents and the word said *In tune*. Only an
+     * octave up is folded now (a weak fundamental read high, a 12-string's octave string, a 12th-fret harmonic); an
+     * octave down reads its true 1,200 cents flat. Synthetic plucks through YIN (hard rule 6), within a cent.
+     */
+    @Test
+    fun `a string an octave slack reads an octave flat, not in tune`() {
+        val mapper = NoteMapper()
+        val detector = YinPitchDetector(48_000, 4096)
+        for (index in listOf(2, 3, 4, 5)) { // D3, G3, B3, E4: an octave down is still in the standard range (from 62 Hz)
+            for (cents in listOf(-1200f, -1190f, -1215f)) {
+                val hz = mapper.frequencyOf(standard.strings[index]) * Math.pow(2.0, cents / 1200.0).toFloat()
+                val midi = mapper.midiOf(detector.detect(TestSignals.sawtooth(hz, length = 4096)).frequencyHz)
+                val read = standard.centsFromString(StringTracker.onString(midi, standard.strings[index].midi), index)
+                assertEquals("string $index at $cents", cents, read, 1f)
+            }
+        }
+    }
+
+    @Test
+    fun `a reading an octave below a string is left as it is, one above is folded`() {
+        assertEquals(38.1f, StringTracker.onString(38.1f, 50), 0f)
+        assertEquals(50.1f, StringTracker.onString(62.1f, 50), 1e-4f)
+    }
+
     @Test
     fun `tracking allocates nothing`() {
         val bytes = allocatedBytes {

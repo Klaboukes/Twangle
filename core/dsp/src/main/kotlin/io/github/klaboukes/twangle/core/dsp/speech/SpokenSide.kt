@@ -33,5 +33,13 @@ enum class SpokenSide {
  * from (on the phone a tip, "Play a bit louder", and the pitch trail's motion, "wavering"; null for none).
  * A reading is said once per situation: the cents moving inside it never make TalkBack speak again, so a
  * reading it misheard can't set off the next one (Phase 81). The phone and the watch key their readings alike.
+ *
+ * [farOff] is how many half steps a reading far off its string is said as ([FarOffSteps], held steady there; 0 for a
+ * reading said in cents): a new count is a new situation, but [SpokenReadingThrottle] says it no oftener than its
+ * steady rate, so a string being wound up is told its progress every half step (Phase 99). The watch keeps 0.
  */
-data class SpokenReadingKey(val note: String, val side: SpokenSide?, val words: String? = null)
+data class SpokenReadingKey(val note: String, val side: SpokenSide?, val words: String? = null, val farOff: Int = 0) {
+    /** Whether this is [other] with only the half steps said ([farOff]) changed. */
+    fun onlyFarOffMovedFrom(other: SpokenReadingKey): Boolean =
+        farOff != other.farOff && note == other.note && side == other.side && words == other.words
+}
