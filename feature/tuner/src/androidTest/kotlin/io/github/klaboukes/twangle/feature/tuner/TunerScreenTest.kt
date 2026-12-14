@@ -106,8 +106,8 @@ class TunerScreenTest {
     @Test
     fun talkBackComesToFocusModeAfterTheStrings() {
         show(FakeSettingsRepository())
+        compose.onNode(hasTestTag(TunerTestTags.ENTER_FOCUS) and SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f)).assertExists()
         val button = hasAnyDescendant(hasTestTag(TunerTestTags.ENTER_FOCUS))
-        compose.onNode(button and SemanticsMatcher.expectValue(SemanticsProperties.TraversalIndex, 1f)).assertExists()
         val group = SemanticsMatcher.expectValue(SemanticsProperties.IsTraversalGroup, true)
         // The tuner's own group (a scrolling column round the controls is one too, inside it).
         val tuner = group and button and hasAnyDescendant(hasTestTag(TunerTestTags.PEG)) and hasAnyDescendant(hasTestTag(TunerTestTags.PICKER_CHIP))

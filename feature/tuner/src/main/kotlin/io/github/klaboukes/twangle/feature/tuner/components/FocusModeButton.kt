@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
@@ -48,17 +47,12 @@ internal fun FocusModeButton(action: FocusAction, onClick: () -> Unit, modifier:
             FocusAction.HIDE_CONTROLS -> R.string.tuner_hide_controls
         },
     )
-    NameTooltip(
-        label,
-        above = true,
-        modifier = modifier.semantics {
-            isTraversalGroup = true
-            traversalIndex = LAST_ON_THE_TUNER
-        },
-    ) {
+    NameTooltip(label, above = true, modifier = modifier) {
         StyleButton(
             onClick = onClick,
             label = label,
+            // On the button's own stop: a box of its own round it would be a nameless stop of the same size.
+            modifier = Modifier.semantics { traversalIndex = LAST_ON_THE_TUNER },
             face = TUNER_BUTTON_FACE,
             faceModifier = Modifier
                 .testTag(
