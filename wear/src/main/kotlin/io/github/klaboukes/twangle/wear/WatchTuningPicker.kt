@@ -267,13 +267,16 @@ internal fun TuningList(
                                 .testTag(WatchDial.LIST_ROW_TAG + (choiceTuning?.id ?: WatchDial.ANY_NOTE_ID))
                                 .semantics { contentDescription = spoken },
                             transformation = SurfaceTransformation(spec),
+                            // The row's words are in its description above, so TalkBack says them once: with the texts too
+                            // it said "Any note. Any note" and "Guitar, Drop D, D, A, …. Guitar. Drop D · D A D G B E" (the
+                            // listen on the watch, 2026-12-14).
                             secondaryLabel = if (tuningName != null && strings != null) {
                                 // The strings kept on one line (no-break spaces): a long name moves them to the next.
-                                { Text(stringResource(R.string.wear_tuning_strings, tuningName, strings.joinToString(" ")), maxLines = 2) }
+                                { Text(stringResource(R.string.wear_tuning_strings, tuningName, strings.joinToString(" ")), Modifier.clearAndSetSemantics {}, maxLines = 2) }
                             } else {
                                 null
                             },
-                            label = { Text(name, maxLines = 2) },
+                            label = { Text(name, Modifier.clearAndSetSemantics {}, maxLines = 2) },
                         )
                     }
                     item {

@@ -29,6 +29,11 @@ import kotlin.math.abs
  * is held for a touch, not announced ([announced]). The phone's `PacedSpeech` does the same; this one
  * keeps the watch free of the phone's design system. Remember it above the tuner's states, so the
  * pacing carries over from a note to "Play a note".
+ *
+ * **The first text is stated, not announced** (2026-12-14): the spoken layer is the tuner's first stop, and TalkBack
+ * puts its focus there as the page appears and says it, so announcing it too said "Play a string" twice as the tuner
+ * opened (heard on the Galaxy Watch 5: the live region, the window's name "Twangle", then the focus). Everything
+ * after it is announced as before.
  */
 @Stable
 class WatchPacedSpeech {
@@ -38,16 +43,20 @@ class WatchPacedSpeech {
     var spoken by mutableStateOf("")
         private set
 
-    /** Whether the live region should announce [spoken]: set the live region only while this is true. */
-    var announced by mutableStateOf(true)
+    /**
+     * Whether the live region should announce [spoken]: set the live region only while this is true. False for the
+     * first text, which TalkBack's focus says as the page appears.
+     */
+    var announced by mutableStateOf(false)
         private set
 
     /** Waits as long as the throttle says, then gives TalkBack [text]; nothing if it already has it. */
     suspend fun offer(text: String, key: Any?) {
         val wait = throttle.delayFor(text, key, SystemClock.uptimeMillis()) ?: return
         if (wait > 0) delay(wait)
+        val first = spoken.isEmpty()
         throttle.publish(text, key, SystemClock.uptimeMillis())
-        announced = throttle.announced
+        announced = throttle.announced && !first
         spoken = text
     }
 }
@@ -55,11 +64,15 @@ class WatchPacedSpeech {
 @Composable
 fun rememberWatchPacedSpeech(): WatchPacedSpeech = remember { WatchPacedSpeech() }
 
-/** [text] passed on to TalkBack through [speech] ([key] as [SpokenReadingThrottle] takes it): what to say now. */
+/**
+ * [text] passed on to TalkBack through [speech] ([key] as [SpokenReadingThrottle] takes it): what to say now. Until the
+ * first text has been passed on (the first frame) it is [text] itself, so the layer TalkBack's focus lands on as the
+ * page appears is never empty ("Unlabelled"), as on the phone.
+ */
 @Composable
 fun watchPacedSpeech(text: String, key: Any?, speech: WatchPacedSpeech): String {
     LaunchedEffect(speech, text, key) { speech.offer(text, key) }
-    return speech.spoken
+    return speech.spoken.ifEmpty { text }
 }
 
 /**

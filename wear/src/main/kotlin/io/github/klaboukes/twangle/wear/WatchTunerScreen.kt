@@ -280,7 +280,8 @@ fun WatchTuner(
                 .testTag(WatchDial.SPOKEN_TAG)
                 .semantics {
                     contentDescription = spoken
-                    // Not for "Play a note" said again after a pluck dies away (WatchPacedSpeech.announced).
+                    // Not for the first text, which TalkBack's focus says as the page appears, nor for "Play a note"
+                    // said again after a pluck dies away (WatchPacedSpeech.announced).
                     if (speech.announced) liveRegion = LiveRegionMode.Polite
                 },
         )
