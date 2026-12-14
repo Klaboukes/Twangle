@@ -227,7 +227,8 @@ class TunerStylesTest {
             assertNull("$case: TalkBack reads the meter", node.config.getOrNull(SemanticsProperties.Text))
             assertTrue("$case: something inside the meter for TalkBack", node.children.isEmpty())
             pickerChip.assertHasClickAction().assert(hasContentDescription(context.getString(R.string.tuner_spoken_picker, context.getString(R.string.instrument_guitar), context.getString(R.string.tuning_standard))))
-            listOf("E 2", "A 2", "D 3", "G 3", "B 3", "E 4").forEachIndexed { index, name ->
+            // Each with its number first, as guitarists count (Phase 99).
+            listOf("sixth string, E 2", "fifth string, A 2", "fourth string, D 3", "third string, G 3", "second string, B 3", "first string, E 4").forEachIndexed { index, name ->
                 val chip = compose.onNode(hasContentDescription(name)).assertHasClickAction()
                 if (index == 1) chip.assertIsSelected() else chip.assert(notMarked)
             }

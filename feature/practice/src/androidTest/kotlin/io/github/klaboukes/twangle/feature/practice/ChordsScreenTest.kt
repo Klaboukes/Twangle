@@ -201,8 +201,8 @@ class ChordsScreenTest {
     fun opensOnTheSavedChordAndThePanelPicksAnother() {
         show(PitchClass.A, ChordQuality.MINOR)
         assertEquals(
-            "A minor, shape 1 of 6, E 2 string, not played, A 2 string, open, D 3 string, fret 2, finger 2, E, " +
-                "G 3 string, fret 2, finger 3, A, B 3 string, fret 1, finger 1, C, E 4 string, open",
+            "A minor, shape 1 of 6, sixth string, E 2, not played, fifth string, A 2, open, fourth string, D 3, fret 2, finger 2, E, " +
+                "third string, G 3, fret 2, finger 3, A, second string, B 3, fret 1, finger 1, C, first string, E 4, open",
             awaitChart("A minor, shape 1 of"),
         )
         assertName("A minor")
@@ -253,7 +253,7 @@ class ChordsScreenTest {
         node(PracticeTestTags.type(ChordQuality.POWER_CHORD)).performClick()
         awaitPanelClosed()
         assertName("D power chord")
-        assertTrue("D5 on the D, A and D strings, the rest not played", awaitChart("D power chord, shape 1 of").contains("E 2 string, not played"))
+        assertTrue("D5 on the D, A and D strings, the rest not played", awaitChart("D power chord, shape 1 of").contains("sixth string, E 2, not played"))
         assertEquals(listOf(ChordQuality.MINOR, ChordQuality.POWER_CHORD), savedQualities)
     }
 
@@ -300,8 +300,8 @@ class ChordsScreenTest {
         assertTrue(name, name!!.matches(Regex("B flat major, shape 1 of \\d+")))
         assertTrue("the chart's name is a polite live region", node(PracticeTestTags.SPOKEN_NAME).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
         assertEquals("a stop per string", 6, (0 until 8).count { exists(PracticeTestTags.spokenString(it)) })
-        assertTrue(said(PracticeTestTags.spokenString(0)), said(PracticeTestTags.spokenString(0))!!.startsWith("E 2 string, "))
-        assertTrue(said(PracticeTestTags.spokenString(5)), said(PracticeTestTags.spokenString(5))!!.startsWith("E 4 string, "))
+        assertTrue(said(PracticeTestTags.spokenString(0)), said(PracticeTestTags.spokenString(0))!!.startsWith("sixth string, E 2, "))
+        assertTrue(said(PracticeTestTags.spokenString(5)), said(PracticeTestTags.spokenString(5))!!.startsWith("first string, E 4, "))
         node(PracticeTestTags.NEXT).performClick()
         compose.waitUntil(WAIT_MS) { said(PracticeTestTags.SPOKEN_NAME)!!.startsWith("B flat major, shape 2 of ") }
         assertFalse("no string is live", (0 until 6).any { node(PracticeTestTags.spokenString(it)).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion) })
@@ -336,12 +336,12 @@ class ChordsScreenTest {
         show(PitchClass.D, ChordQuality.MAJOR)
         awaitChart("D major")
         shownTuning.value = Tunings.DADGAD
-        compose.waitUntil(WAIT_MS) { spokenChart().contains("D 2 string") && spokenChart().contains("A 3 string") }
+        compose.waitUntil(WAIT_MS) { spokenChart().contains("sixth string, D 2") && spokenChart().contains("second string, A 3") }
         shownTuning.value = Instruments.UKULELE.defaultTuning
         compose.waitUntil(WAIT_MS) { Regex(" string, ").findAll(spokenChart()).count() == 4 }
         // A tuning of the player's own (open C, low to high C G C G C E): its shapes, not standard's.
         shownTuning.value = Tuning("custom_open_c", listOf(36, 43, 48, 55, 60, 64).map { Note(it) })
-        compose.waitUntil(WAIT_MS) { spokenChart().contains("C 2 string") }
+        compose.waitUntil(WAIT_MS) { spokenChart().contains("sixth string, C 2") }
         shownNotation.value = Notation.SOLFEGE
         awaitChart("Re major")
         assertName("Re major")
@@ -355,7 +355,7 @@ class ChordsScreenTest {
 
     /**
      * The banjo (Phase 59, the owner's picks A in docs/design/banjo-charts-preview.html): Chords charts it with its short
-     * fifth string, and TalkBack calls that one the "short G 4 string", its frets counted on the neck. The first three
+     * fifth string, and TalkBack calls that one the "short fifth string, G 4", its frets counted on the neck. The first three
      * chords a beginner learns, G, C and D7, then D, whose first shape is barred at the 7th fret over all five strings.
      * Upright and on its side, at normal and 2x text; another instrument and back changes only the strings.
      */
@@ -371,7 +371,7 @@ class ChordsScreenTest {
             pick(PracticeTestTags.root(PitchClass.G), PracticeTestTags.type(ChordQuality.MAJOR))
             assertEquals(
                 "$case: G",
-                "G major, shape 1 of 6, short G 4 string, open, D 3 string, open, G 3 string, open, B 3 string, open, D 4 string, open",
+                "G major, shape 1 of 6, short fifth string, G 4, open, fourth string, D 3, open, third string, G 3, open, second string, B 3, open, first string, D 4, open",
                 awaitChart("G major, shape 1 of"),
             )
             assertFalse("$case: no line in the chart's place", exists(PracticeTestTags.SHORT_STRING))
@@ -379,27 +379,27 @@ class ChordsScreenTest {
             pick(PracticeTestTags.root(PitchClass.C))
             assertEquals(
                 "$case: C",
-                "C major, shape 1 of 6, short G 4 string, open, D 3 string, fret 2, finger 2, E, G 3 string, open, " +
-                    "B 3 string, fret 1, finger 1, C, D 4 string, fret 2, finger 3, E",
+                "C major, shape 1 of 6, short fifth string, G 4, open, fourth string, D 3, fret 2, finger 2, E, third string, G 3, open, " +
+                    "second string, B 3, fret 1, finger 1, C, first string, D 4, fret 2, finger 3, E",
                 awaitChart("C major, shape 1 of"),
             )
             pick(PracticeTestTags.root(PitchClass.D), PracticeTestTags.type(ChordQuality.DOMINANT_SEVENTH))
             assertEquals(
                 "$case: D7, the open g no D7 note",
-                "D seventh, shape 1 of 6, short G 4 string, not played, D 3 string, open, G 3 string, fret 2, finger 2, A, " +
-                    "B 3 string, fret 1, finger 1, C, D 4 string, fret 4, finger 4, F sharp",
+                "D seventh, shape 1 of 6, short fifth string, G 4, not played, fourth string, D 3, open, third string, G 3, fret 2, finger 2, A, " +
+                    "second string, B 3, fret 1, finger 1, C, first string, D 4, fret 4, finger 4, F sharp",
                 awaitChart("D seventh, shape 1 of"),
             )
             pick(PracticeTestTags.type(ChordQuality.MAJOR))
             assertTrue(
                 "$case: D barred over the short string at the 7th fret, as banjo tab counts it",
-                awaitChart("D major, shape 1 of").contains("barre, fret 7, finger 1, strings G 4 to D 4, short G 4 string, fret 7, finger 1, A"),
+                awaitChart("D major, shape 1 of").contains("barre, fret 7, finger 1, strings G 4 to D 4, short fifth string, G 4, fret 7, finger 1, A"),
             )
             node(PracticeTestTags.COUNT).assertTextEquals("1 of 6")
         }
         // Another instrument: its strings as they always were, no short one; the banjo again: the chart straight back.
         shownTuning.value = Tunings.STANDARD
-        assertFalse(awaitChart("D major, shape 1 of 6, E 2 string").contains("short"))
+        assertFalse(awaitChart("D major, shape 1 of 6, sixth string, E 2").contains("short"))
         shownTuning.value = Instruments.BANJO_5.defaultTuning
         awaitChart("D major, shape 1 of 6, barre, fret 7")
         shownFontScale.value = 1f

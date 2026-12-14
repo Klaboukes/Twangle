@@ -86,15 +86,15 @@
     <string name="practice_spoken_separator">", "</string>
     <!-- TalkBack, a chart: %1$s the chord in words ("C major"), then which shape of how many. -->
     <string name="practice_spoken_shape">%1$s, shape %2$d of %3$d</string>
-    <!-- TalkBack: a string by its open note, %1$s e.g. "E 2", as the tuning editor says it. -->
-    <string name="practice_spoken_string">%1$s string</string>
-    <!-- TalkBack: the 5-string banjo's short fifth string (it starts at the fifth fret) by its open note, %1$s e.g. "G 4", as practice_spoken_string with the word "short": "short G 4 string". -->
-    <string name="practice_spoken_short_string">short %1$s string</string>
-    <!-- TalkBack, each string of the shape: %1$s the string ("E 2 string"); played strings add the fret, the finger and the note sounded. A barre: its finger, its fret and the first and last string's notes ("A 2", "E 4"). -->
+    <!-- TalkBack: a string by its number as guitarists count, the thinnest the first, then its open note, as the tuner's string buttons say it: %1$s the number as an ordinal word ("sixth"), %2$s the note ("E 2"): "sixth string, E 2". -->
+    <string name="practice_spoken_numbered_string">%1$s string, %2$s</string>
+    <!-- TalkBack: the 5-string banjo's short fifth string (it starts at the fifth fret), as practice_spoken_numbered_string with the word "short": %1$s the number as an ordinal word ("fifth"), %2$s its open note ("G 4"): "short fifth string, G 4". -->
+    <string name="practice_spoken_short_numbered_string">short %1$s string, %2$s</string>
+    <!-- TalkBack, each string of the shape: %1$s the string ("sixth string, E 2"); played strings add the fret, the finger and the note sounded. A barre: its finger, its fret and the first and last string's notes ("A 2", "E 4"). -->
     <string name="practice_spoken_muted">%1$s, not played</string>
-    <!-- TalkBack, a string of the chord shape played open: %1$s is the string ("E 2 string"). -->
+    <!-- TalkBack, a string of the chord shape played open: %1$s is the string ("sixth string, E 2"). -->
     <string name="practice_spoken_open">%1$s, open</string>
-    <!-- TalkBack, a string of the chord shape: %1$s the string ("E 2 string"), %2$d the fret, %3$d the finger (1 index to 4 little finger), %4$s the note it sounds ("C"). -->
+    <!-- TalkBack, a string of the chord shape: %1$s the string ("sixth string, E 2"), %2$d the fret, %3$d the finger (1 index to 4 little finger), %4$s the note it sounds ("C"). -->
     <string name="practice_spoken_fret">%1$s, fret %2$d, finger %3$d, %4$s</string>
     <!-- TalkBack, a barre (one finger across several strings): %1$d the finger, %2$d the fret, %3$s and %4$s the first and last string's notes ("A 2", "E 4"). Note %2$d comes before %1$d in English. -->
     <string name="practice_spoken_barre">barre, fret %2$d, finger %1$d, strings %3$s to %4$s</string>

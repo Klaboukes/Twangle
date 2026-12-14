@@ -64,6 +64,16 @@ data class Tuning(
     /** The highest-pitched string's note. */
     val highestNote: Note = Note(stringMidis.max())
 
+    /**
+     * String [stringIndex]'s number as players count them (Phase 99): the thinnest is the 1st, the thickest the highest
+     * number, so standard guitar's E2 is the 6th string. It goes by the strings' places, not their pitch: the re-entrant
+     * ukulele's G4 is its 4th string and the banjo's short fifth its 5th.
+     */
+    fun stringNumber(stringIndex: Int): Int {
+        require(stringIndex in strings.indices) { "Tuning '$id' has no string $stringIndex" }
+        return strings.size - stringIndex
+    }
+
     /** Whether string [stringIndex] is a course with a second string an octave up ([octaveCourses]). */
     fun hasOctaveString(stringIndex: Int): Boolean = octaveUp[stringIndex]
 

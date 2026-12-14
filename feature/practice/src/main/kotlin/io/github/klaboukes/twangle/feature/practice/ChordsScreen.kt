@@ -133,7 +133,7 @@ import kotlinx.coroutines.withContext
  * A [tuning] with a short string ([Tuning.shortStrings], the 5-string banjo's fifth, which starts at
  * the fifth fret) is charted with that string from its own small nut (Phase 59, [ChordChart]) and drawn
  * on the neck the whole length, faded below its start with no notes there ([ScaleNeck]); TalkBack calls
- * it the "short G 4 string" ([spokenChart], [spokenScale]).
+ * it the "short fifth string, G 4" ([spokenChart], [spokenScale]).
  *
  * With [leftHanded] (Phase 57, a setting) the chart and the neck are drawn mirrored ([ChordChart], [ScaleNeck]) for a
  * guitar held the other way round; nothing else moves and TalkBack hears the same words.

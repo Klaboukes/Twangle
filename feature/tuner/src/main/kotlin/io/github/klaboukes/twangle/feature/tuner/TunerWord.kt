@@ -11,15 +11,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
-import io.github.klaboukes.twangle.core.dsp.music.Note
-import io.github.klaboukes.twangle.core.dsp.speech.NoteNameSpeech
 import io.github.klaboukes.twangle.core.dsp.strum.StrumVerdict
 import io.github.klaboukes.twangle.core.settings.TunerMode
 import io.github.klaboukes.twangle.core.settings.UnderMeter
 import io.github.klaboukes.twangle.feature.tuner.components.IntonationStatus
 import io.github.klaboukes.twangle.feature.tuner.components.NoteReadout
+import io.github.klaboukes.twangle.feature.tuner.components.SpokenStrings
 import io.github.klaboukes.twangle.feature.tuner.components.TuneWordLine
+import io.github.klaboukes.twangle.feature.tuner.components.rememberSpokenStrings
 import io.github.klaboukes.twangle.feature.tuner.components.strumCountText
 import io.github.klaboukes.twangle.feature.tuner.components.strumHasLessSure
 import kotlinx.coroutines.delay
@@ -92,7 +91,7 @@ internal fun TunerWord(
     val progress = detected?.takeIf { tickOff && it.inTune && mode != TunerMode.CHROMATIC }?.let { stringsDoneSpeech(it, ticks) }
     // While no string is heard (and no reference tone says which plays) the strum's count stands in the word's
     // place (Phase 74).
-    val noteSpeech = rememberNoteNameSpeech()
+    val noteSpeech = rememberSpokenStrings()
     // The strum check's button on and no strum read yet: what to do.
     val strumWaiting = stringResource(R.string.tuner_strum_waiting)
     // A string read less surely is drawn pale; the line under the count says what to do about it (TalkBack hears
@@ -191,41 +190,41 @@ private fun howItWorksSpeech(howItWorks: HowItWorks, hint: String): String = whe
 private class HeardWords(val shown: String, val spoken: String, val small: String? = null)
 
 /**
- * The hint while listening; with [speech], as TalkBack says it ("Play the E flat 2 string"). [next]: the locked string
- * is the one string by string went on to ("Next: A2").
+ * The hint while listening; with [speech], as TalkBack says it, the string with its number too (Phase 99: "Play the
+ * sixth string, E 2", "Next: fifth string, A 2"; a guitar has two E's). [next]: the locked string is the one string by
+ * string went on to ("Next: A2").
  */
 @Composable
 private fun listeningHint(
     mode: TunerMode,
     state: TunerUiState.Listening,
     sounding: Int? = null,
-    speech: NoteNameSpeech? = null,
+    speech: SpokenStrings? = null,
     allTuned: Boolean = false,
     next: Boolean = false,
 ): String {
     val locked = state.lockedString
-    // The string whose reference tone sounds now: "Playing D3", in the player's note names.
-    val playing = sounding?.let { state.tuning.strings.getOrNull(it) }
+    // The string whose reference tone sounds now: "Playing D3", in the player's note names (not announced: hushed).
+    val playing = sounding?.takeIf { it in state.tuning.strings.indices }
     return when {
         playing != null -> stringResource(R.string.tuner_hint_playing, stringName(state, playing, speech))
         mode == TunerMode.CHROMATIC -> stringResource(R.string.tuner_hint_play_note)
         // Every string ticked off (the string tick-off): the guitar is tuned, a locked string too.
         allTuned -> stringResource(R.string.tuner_hint_all_in_tune)
-        locked != null && next -> stringResource(R.string.tuner_hint_next_string, stringName(state, state.tuning.strings[locked], speech))
-        locked != null -> stringResource(R.string.tuner_hint_play_locked_string, stringName(state, state.tuning.strings[locked], speech))
+        locked != null && speech != null -> stringResource(
+            if (next) R.string.tuner_spoken_hint_next_string else R.string.tuner_spoken_hint_play_locked_string,
+            speech.ordinal(state.tuning, locked),
+            speech.note(state.tuning, state.notation, locked),
+        )
+        locked != null && next -> stringResource(R.string.tuner_hint_next_string, stringName(state, locked, null))
+        locked != null -> stringResource(R.string.tuner_hint_play_locked_string, stringName(state, locked, null))
         else -> stringResource(R.string.tuner_hint_play_string)
     }
 }
 
-/** [string] of [state]'s tuning named in the player's notation: "D3", or with [speech] as TalkBack says it ("D 3"). */
-@Composable
-private fun stringName(state: TunerUiState.Listening, string: Note, speech: NoteNameSpeech?): String =
-    if (speech == null) {
-        state.notation.nameIn(state.tuning, string)
-    } else {
-        val spokenName = speech.name(state.notation.nameIn(state.tuning, string.pitchClass))
-        stringResource(R.string.tuner_spoken_string, spokenName, string.octave)
-    }
+/** String [index] of [state]'s tuning named in the player's notation: "D3", or with [speech] as TalkBack says it ("D 3"). */
+private fun stringName(state: TunerUiState.Listening, index: Int, speech: SpokenStrings?): String =
+    speech?.note(state.tuning, state.notation, index) ?: state.notation.nameIn(state.tuning, state.tuning.strings[index])
 
 /**
  * Whether [listening]'s locked string is one string by string went on to (Phase 98): these ticks are of its tuning, at

@@ -73,6 +73,7 @@ import io.github.klaboukes.twangle.core.designsystem.appLanguage
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.rememberFocusOnShow
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
+import io.github.klaboukes.twangle.core.designsystem.rememberStringOrdinals
 import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
@@ -275,6 +276,7 @@ internal fun TuningEditor(
                 )
                 draft.midi.forEachIndexed { index, midi ->
                     StringStepper(
+                        number = instrument.defaultTuning.stringNumber(index),
                         standard = instrument.defaultTuning.strings[index],
                         note = Note(midi),
                         notation = notation,
@@ -358,11 +360,13 @@ private fun NameField(name: String, problem: NameProblem?, notSaved: Boolean, on
 }
 
 /**
- * One string: which string it is (its [standard] note, "E2 string"), then − [note] +. TalkBack hears
- * "E 2 string, D 2" on the note, said again when it changes, and each button with the string's name.
+ * One string: which string it is (its [standard] note, "E2 string"), then − [note] +. TalkBack names the string by its
+ * [number] as players count, the thinnest the first (Phase 99): "sixth string, D 2" on the note, said again when it
+ * changes, and each button with the string's number ("sixth string, a semitone lower").
  */
 @Composable
 private fun StringStepper(
+    number: Int,
     standard: Note,
     note: Note,
     notation: Notation,
@@ -379,7 +383,7 @@ private fun StringStepper(
     // The standard tuning's own spelling (Open D's F♯), the note now in the notation's.
     val standardName = notation.nameIn(instrument.defaultTuning, standard.pitchClass)
     val noteName = notation.nameOf(note.pitchClass)
-    val spokenString = stringResource(R.string.tuning_editor_string, spokenNote.format(speech.name(standardName), standard.octave))
+    val spokenString = stringResource(R.string.tuner_spoken_string_number, rememberStringOrdinals().of(number))
     val spoken = stringResource(R.string.tuning_editor_spoken_note, spokenString, spokenNote.format(speech.name(noteName), note.octave))
     // "E2 string" with the note's sign and octave set like the string buttons'.
     val template = stringResource(R.string.tuning_editor_string, PLACEHOLDER)

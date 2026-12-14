@@ -9,4 +9,25 @@
     <!-- TalkBack: what double-tapping the picker chip does (the pill naming the instrument and tuning, e.g.
          "Guitar · Standard", at the top of the tuner and the Practice tools; "Double-tap to …" is added by Android). -->
     <string name="instrument_button_action">Change instrument or tuning</string>
+
+    <!-- TalkBack names a string by its number as guitarists count, the thinnest string the 1st, so a player who can't
+         see the strings knows which one is meant ("sixth string, E 2"). These eight are the numbers 1 to 8 as ordinal
+         words, each said before the word for "string" in the patterns that use it (e.g. "%1$s string, %2$s"): write
+         each in the form it takes there. Only heard, never shown. -->
+    <!-- The 1st string, as in "first string" (see the note above). -->
+    <string name="spoken_string_ordinal_1">first</string>
+    <!-- The 2nd string, as in "second string" (see the note above). -->
+    <string name="spoken_string_ordinal_2">second</string>
+    <!-- The 3rd string, as in "third string" (see the note above). -->
+    <string name="spoken_string_ordinal_3">third</string>
+    <!-- The 4th string, as in "fourth string" (see the note above). -->
+    <string name="spoken_string_ordinal_4">fourth</string>
+    <!-- The 5th string, as in "fifth string" (see the note above). -->
+    <string name="spoken_string_ordinal_5">fifth</string>
+    <!-- The 6th string, as in "sixth string" (see the note above). -->
+    <string name="spoken_string_ordinal_6">sixth</string>
+    <!-- The 7th string, as in "seventh string" (see the note above). -->
+    <string name="spoken_string_ordinal_7">seventh</string>
+    <!-- The 8th string, as in "eighth string" (see the note above). -->
+    <string name="spoken_string_ordinal_8">eighth</string>
 </resources>

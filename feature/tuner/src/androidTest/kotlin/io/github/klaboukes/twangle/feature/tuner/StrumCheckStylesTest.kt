@@ -154,7 +154,7 @@ class StrumCheckStylesTest {
         }
     }
 
-    /** The button tapped, no strum yet: the panel waits, empty, and the word says what to do; TalkBack hears "E 2, not strummed yet". */
+    /** The button tapped, no strum yet: the panel waits, empty, and the word says what to do; TalkBack hears "sixth string, E 2, not strummed yet". */
     @Test
     fun theButtonOpensThePanelWaitingForTheStrum() {
         shownHeard.value = HeardStrum.None
@@ -248,12 +248,15 @@ class StrumCheckStylesTest {
         assertEquals(count(3, 6), wordText.text())
     }
 
-    /** TalkBack hears each column: "A 2, 12 cents flat, Tighten", "B 3, not heard", "E 4, in tune, less sure". */
+    /** TalkBack hears each column: "fifth string, A 2, 12 cents flat, Tighten", "second string, B 3, not heard", …. */
     @Test
     fun talkBackHearsEveryColumn() {
         show()
         assertTrue(description(1), description(1).contains(context.getString(R.string.tuner_word_tighten)))
         assertTrue(description(3), description(3).contains(context.getString(R.string.tuner_word_loosen)))
+        // Each with its number first, as guitarists count (Phase 99).
+        assertTrue(description(1), description(1).startsWith("fifth string, A 2, "))
+        assertTrue(description(4), description(4).startsWith("second string, B 3"))
         assertTrue(description(4), description(4).endsWith(context.getString(R.string.tuner_strum_spoken_not_heard, "")))
         assertTrue(description(5), description(5).endsWith(context.getString(R.string.tuner_strum_spoken_less_sure, "")))
     }

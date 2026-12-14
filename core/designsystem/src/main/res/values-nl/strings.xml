@@ -4,4 +4,13 @@
     <string name="spoken_flat">%1$s mol</string>
 
     <string name="instrument_button_action">Instrument of stemming wijzigen</string>
+
+    <string name="spoken_string_ordinal_1">eerste</string>
+    <string name="spoken_string_ordinal_2">tweede</string>
+    <string name="spoken_string_ordinal_3">derde</string>
+    <string name="spoken_string_ordinal_4">vierde</string>
+    <string name="spoken_string_ordinal_5">vijfde</string>
+    <string name="spoken_string_ordinal_6">zesde</string>
+    <string name="spoken_string_ordinal_7">zevende</string>
+    <string name="spoken_string_ordinal_8">achtste</string>
 </resources>

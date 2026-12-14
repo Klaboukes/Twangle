@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.tuner
 
+import android.content.Context
 import android.content.res.Configuration
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -838,7 +839,7 @@ class TunerContentTest {
     fun talkBackCanPlayAStringByName() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD))
         val play = context.getString(R.string.tuner_string_play, "A 2")
-        compose.onNode(hasContentDescription("A 2"))
+        compose.onNode(peg("A 2", 5))
             .assert(SemanticsMatcher("long-click label is \"$play\"") { it.config.getOrNull(SemanticsActions.OnLongClick)?.label == play })
             .performSemanticsAction(SemanticsActions.OnLongClick)
         assertEquals(listOf(1), stringLongClicks)
@@ -851,11 +852,11 @@ class TunerContentTest {
         shownSounding.value = 1
         compose.waitForIdle()
         val stop = context.getString(R.string.tuner_string_stop_tone)
-        compose.onNode(hasContentDescription("A 2"))
+        compose.onNode(peg("A 2", 5))
             .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
-        compose.onNode(hasContentDescription("G 3"))
+        compose.onNode(peg("G 3", 3))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.tuner_string_locked)))
-        compose.onNode(hasContentDescription("E 2"))
+        compose.onNode(peg("E 2", 6))
             .assert(SemanticsMatcher("click label is \"$stop\"") { it.config.getOrNull(SemanticsActions.OnClick)?.label == stop })
             .performClick()
         assertEquals(listOf(0), stringClicks)
@@ -907,7 +908,7 @@ class TunerContentTest {
         for (name in listOf("A 2", "D 3")) {
             compose.onNode(hasContentDescription(name)).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, tuned))
         }
-        compose.onNode(hasContentDescription("E 2")).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNode(peg("E 2", 6)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
         val ticked = stringChip("A2").captureToImage().toPixelMap()
         assertTrue("the check is drawn on the button", differs(plain, ticked))
     }
@@ -917,7 +918,7 @@ class TunerContentTest {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD, lockedString = 1), stringTickOff = true)
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b11L)
         compose.waitForIdle()
-        compose.onNode(hasContentDescription("A 2"))
+        compose.onNode(peg("A 2", 5))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.tuner_string_locked_tuned)))
     }
 
@@ -935,12 +936,12 @@ class TunerContentTest {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), stringTickOff = true)
         shownTuned.value = TunedStrings(Tunings.DROP_D, 0b10L)
         compose.waitForIdle()
-        compose.onNode(hasContentDescription("A 2")).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNode(peg("A 2", 5)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
 
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b10L)
         shownState.value = TunerUiState.IntonationCheck(Tunings.STANDARD)
         compose.waitForIdle()
-        compose.onNode(hasContentDescription("A 2")).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNode(peg("A 2", 5)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
     /** The string tick-off off (its default, 2.0): no check on any peg, TalkBack hears no "Tuned", and no "In tune. Play.". */
@@ -950,8 +951,8 @@ class TunerContentTest {
         val plain = stringChip("A2").captureToImage().toPixelMap()
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b11L)
         compose.waitForIdle()
-        compose.onNode(hasContentDescription("E 2")).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
-        compose.onNode(hasContentDescription("A 2"))
+        compose.onNode(peg("E 2", 6)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNode(peg("A 2", 5))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.tuner_string_locked)))
         assertFalse("no check drawn", differs(plain, stringChip("A2").captureToImage().toPixelMap()))
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b111111L)
@@ -1029,13 +1030,14 @@ class TunerContentTest {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD, lockedString = 1))
         val lock = context.getString(R.string.tuner_string_lock)
         val unlock = context.getString(R.string.tuner_string_unlock)
-        for ((spoken, tap) in listOf("E 2" to lock, "A 2" to unlock, "D 3" to lock)) {
+        for ((spoken, number, tap) in listOf(Triple("E 2", 6, lock), Triple("A 2", 5, unlock), Triple("D 3", 4, lock))) {
+            // The actions name the note; the peg its number too (Phase 99).
             val play = context.getString(R.string.tuner_string_play, spoken)
-            compose.onNode(hasContentDescription(spoken))
+            compose.onNode(peg(spoken, number))
                 .assert(SemanticsMatcher("$spoken: tap \"$tap\"") { it.config.getOrNull(SemanticsActions.OnClick)?.label == tap })
                 .assert(SemanticsMatcher("$spoken: hold \"$play\"") { it.config.getOrNull(SemanticsActions.OnLongClick)?.label == play })
         }
-        compose.onNode(hasContentDescription("A 2"))
+        compose.onNode(peg("A 2", 5))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, context.getString(R.string.tuner_string_locked)))
     }
 
@@ -1154,8 +1156,18 @@ class TunerContentTest {
     @Test
     fun stringsAreSpokenWithTheirOctave() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD))
-        compose.onNode(hasContentDescription("A 2")).assertExists()
+        compose.onNode(peg("A 2", 5)).assertExists()
     }
+
+    /** A peg as TalkBack names it (Phase 99): its number as guitarists count, the thinnest the first, then its note. */
+    private fun pegSaid(note: String, number: Int, texts: Context = context): String =
+        texts.getString(R.string.tuner_spoken_numbered_string, texts.getString(ORDINALS[number - 1]), note)
+
+    private fun peg(note: String, number: Int, texts: Context = context) = hasContentDescription(pegSaid(note, number, texts))
+
+    /** "Play the E2 string" as TalkBack hears it (Phase 99): "Play the sixth string, E 2". */
+    private fun spokenLockedHint(note: String, number: Int): String =
+        context.getString(R.string.tuner_spoken_hint_play_locked_string, context.getString(ORDINALS[number - 1]), note)
 
     /** The app's texts in Dutch, for the expected TalkBack sentences. */
     private val dutch by lazy {
@@ -1179,7 +1191,7 @@ class TunerContentTest {
     @Test
     fun dutchTalkBackSaysNaturalsAsPlainLetters() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), locale = "nl")
-        listOf("e 2", "a 2", "d 3", "g 3", "b 3", "e 4").forEach { compose.onNode(hasContentDescription(it)).assertExists() }
+        listOf("e 2", "a 2", "d 3", "g 3", "b 3", "e 4").forEachIndexed { i, note -> compose.onNode(peg(note, 6 - i, dutch)).assertExists() }
     }
 
     /**
@@ -1193,8 +1205,10 @@ class TunerContentTest {
             TunerUiState.Listening(TunerMode.AUTO, Tunings.HALF_STEP_DOWN, lockedString = 0, notation = Notation.SHARPS),
             locale = "nl",
         )
-        listOf("es 2", "as 2", "des 3", "ges 3", "bes 3", "es 4").forEach { compose.onNode(hasContentDescription(it)).assertExists() }
-        compose.onNode(hasContentDescription(dutch.getString(R.string.tuner_hint_play_locked_string, "es 2"))).assertExists()
+        listOf("es 2", "as 2", "des 3", "ges 3", "bes 3", "es 4").forEachIndexed { i, note -> compose.onNode(peg(note, 6 - i, dutch)).assertExists() }
+        // Phase 99: the string's number first, as guitarists count: "Speel de zesde snaar, es 2".
+        compose.onNode(hasContentDescription("Speel de zesde snaar, es 2")).assertExists()
+        compose.onNode(peg("es 2", 6, dutch)).assert(hasContentDescription("zesde snaar, es 2"))
         // What's on screen doesn't change.
         stringChip("E♭2").assertIsDisplayed()
         stringChip("B♭3").assertIsDisplayed()
@@ -1203,15 +1217,15 @@ class TunerContentTest {
     @Test
     fun dutchTalkBackKeepsSolfegeSignsAsWords() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.HALF_STEP_DOWN, notation = Notation.SOLFEGE), locale = "nl")
-        compose.onNode(hasContentDescription("Mi mol 2")).assertExists()
-        compose.onNode(hasContentDescription("La mol 2")).assertExists()
+        compose.onNode(peg("Mi mol 2", 6, dutch)).assertExists()
+        compose.onNode(peg("La mol 2", 5, dutch)).assertExists()
     }
 
     @Test
     fun englishTalkBackSaysSignsInStringsHintAndMenuAsWords() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.HALF_STEP_DOWN, lockedString = 0, notation = Notation.SHARPS))
-        compose.onNode(hasContentDescription("E flat 2")).assertExists()
-        compose.onNode(hasContentDescription("Play the E flat 2 string")).assertExists()
+        compose.onNode(hasContentDescription("sixth string, E flat 2")).assertExists()
+        compose.onNode(hasContentDescription("Play the sixth string, E flat 2")).assertExists()
         openPanel()
         compose.onNode(hasContentDescription("Half step down, E flat, A flat, D flat, G flat, B flat, E flat")).assertExists()
         compose.onNode(hasContentDescription("${context.getString(R.string.tuning_standard)}, E, A, D, G, B, E")).assertExists()
@@ -1572,7 +1586,7 @@ class TunerContentTest {
      */
     @Test
     fun theFirstOpeningWithTalkBackSaysHowTheHelpersWork() {
-        val hint = context.getString(R.string.tuner_hint_play_locked_string, "E 2")
+        val hint = spokenLockedHint("E 2", 6)
         val first = context.getString(R.string.tuner_how_it_works_taps, hint)
         val locked = listening.copy(lockedString = 0)
         show(locked, stringByString = true, howItWorks = HowItWorks.TAPS)
@@ -1601,7 +1615,7 @@ class TunerContentTest {
     fun theHowItWorksWordsWaitForTheHintToSettle() {
         show(listening, stringByString = true, howItWorks = HowItWorks.TAPS)
         compose.mainClock.advanceTimeBy(HowItWorksLatch.SETTLE_MILLIS / 2)
-        val hint = context.getString(R.string.tuner_hint_play_locked_string, "E 2")
+        val hint = spokenLockedHint("E 2", 6)
         shownState.value = listening.copy(lockedString = 0)
         val first = context.getString(R.string.tuner_how_it_works_taps, hint)
         assertSpokenSoon(first)
@@ -1617,7 +1631,7 @@ class TunerContentTest {
      */
     @Test
     fun howItWorksCutShortIsNotRemembered() {
-        val hint = context.getString(R.string.tuner_hint_play_locked_string, "E 2")
+        val hint = spokenLockedHint("E 2", 6)
         val first = context.getString(R.string.tuner_how_it_works_taps, hint)
         val locked = listening.copy(lockedString = 0)
         show(locked, stringByString = true, howItWorks = HowItWorks.TAPS)
@@ -1734,9 +1748,10 @@ class TunerContentTest {
         assertSpokenSoon("In tune, E 2, 1 of 6 tuned")
         shownState.value = listening.copy(lockedString = 1)
         compose.onNodeWithText(context.getString(R.string.tuner_hint_next_string, "A2")).assertIsDisplayed()
-        assertSpokenSoon("Next: A 2")
+        // Phase 99: with the string's number, as guitarists count.
+        assertSpokenSoon("Next: fifth string, A 2")
         compose.runOnIdle {
-            assertTrue("the spoken guide's words: $voiced", voiced.containsAll(listOf("In tune, E 2, 1 of 6 tuned", "Next: A 2")))
+            assertTrue("the spoken guide's words: $voiced", voiced.containsAll(listOf("In tune, E 2, 1 of 6 tuned", "Next: fifth string, A 2")))
         }
     }
 
@@ -1784,7 +1799,7 @@ class TunerContentTest {
         show(listening)
         shownState.value = detected(-12.3f)
         assertSpokenSoon("Tighten, E 2, 12 cents flat")
-        val locked = context.getString(R.string.tuner_hint_play_locked_string, "A 2")
+        val locked = spokenLockedHint("A 2", 5)
         shownState.value = TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD, lockedString = 1)
         assertSpokenSoon(locked)
         reading(locked).assert(polite)
@@ -2658,6 +2673,18 @@ class TunerContentTest {
 
         /** Long enough for the compact layout's cross-fade to finish. */
         const val FADE_MS = 1_000L
+
+        /** The strings' numbers as TalkBack says them, 1 to 8 (Phase 99). */
+        val ORDINALS = listOf(
+            DesignR.string.spoken_string_ordinal_1,
+            DesignR.string.spoken_string_ordinal_2,
+            DesignR.string.spoken_string_ordinal_3,
+            DesignR.string.spoken_string_ordinal_4,
+            DesignR.string.spoken_string_ordinal_5,
+            DesignR.string.spoken_string_ordinal_6,
+            DesignR.string.spoken_string_ordinal_7,
+            DesignR.string.spoken_string_ordinal_8,
+        )
     }
 }
 

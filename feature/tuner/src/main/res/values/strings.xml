@@ -154,9 +154,13 @@
     <string name="tuner_hint_play_locked_string">Play the %1$s string</string>
     <!-- Tuner, under the meter while nothing is heard, with Settings' One string at a time on: the string the tuner went on to by itself once the one before was in tune, the one to play next. TalkBack says it as it comes ("Next: A 2"). %1$s is the string's note and octave, e.g. "A2". Short. -->
     <string name="tuner_hint_next_string">Next: %1$s</string>
-    <!-- Heard only with TalkBack (a screen reader), once per install, the first time the tuner opens: what the vibration guide's taps mean, where its switches are, then what to play. "Settings" and "Without looking" must match the Settings screen's title and its group heading in your language. %1$s is the hint that follows, e.g. "Play the E 2 string". Keep it to two short sentences before the hint. -->
+    <!-- What TalkBack says for "Play the E2 string" (tuner_hint_play_locked_string): the string by its number as guitarists count, the thinnest the first, then its note, so a player who can't see the strings knows which E is meant. %1$s is the number as an ordinal word ("sixth"), %2$s the note as read aloud ("E 2"): "Play the sixth string, E 2". Short: said often while tuning. -->
+    <string name="tuner_spoken_hint_play_locked_string">Play the %1$s string, %2$s</string>
+    <!-- What TalkBack says for "Next: A2" (tuner_hint_next_string): the string one string at a time went on to, by its number (the thinnest the first) and its note. %1$s is the number as an ordinal word ("fifth"), %2$s the note as read aloud ("A 2"): "Next: fifth string, A 2". Short. -->
+    <string name="tuner_spoken_hint_next_string">Next: %1$s string, %2$s</string>
+    <!-- Heard only with TalkBack (a screen reader), once per install, the first time the tuner opens: what the vibration guide's taps mean, where its switches are, then what to play. "Settings" and "Without looking" must match the Settings screen's title and its group heading in your language. %1$s is the hint that follows, e.g. "Play the sixth string, E 2". Keep it to two short sentences before the hint. -->
     <string name="tuner_how_it_works_taps">While you tune, the phone taps: one tap to tighten, two to loosen, a long buzz in tune. To change this, go to Settings, Without looking. %1$s</string>
-    <!-- Heard only with TalkBack, once per install, the first time the tuner opens, when the player has turned the vibration guide off: where the helpers for tuning without looking are, then what to play. "Settings" and "Without looking" must match the Settings screen's title and its group heading. %1$s is the hint that follows, e.g. "Play the E 2 string". -->
+    <!-- Heard only with TalkBack, once per install, the first time the tuner opens, when the player has turned the vibration guide off: where the helpers for tuning without looking are, then what to play. "Settings" and "Without looking" must match the Settings screen's title and its group heading. %1$s is the hint that follows, e.g. "Play the sixth string, E 2". -->
     <string name="tuner_how_it_works_switches">Helpers for tuning without looking are in Settings, Without looking. %1$s</string>
     <!-- While a string's reference tone sounds (a long-press on the string). %1$s is its note and octave, e.g. "D3". -->
     <string name="tuner_hint_playing">Playing %1$s</string>
@@ -224,6 +228,10 @@
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <!-- A 12-string's string button with a second string an octave up (its small "8"), as TalkBack says it: %1$s the string, e.g. "E 2". -->
     <string name="tuner_spoken_octave_course">%1$s, with octave string</string>
+    <!-- TalkBack: a string by its number as guitarists count, the thinnest the first, then its note, so a player who can't see the pegs knows which of a guitar's two E's is meant. Each string button says it, and the strum check's and 12th-fret check's columns. %1$s is the number as an ordinal word ("sixth"), %2$s the note as read aloud ("E 2"): "sixth string, E 2". -->
+    <string name="tuner_spoken_numbered_string">%1$s string, %2$s</string>
+    <!-- TalkBack: a string by its number alone, as guitarists count, the thinnest the first; the tuning editor names each string so ("sixth string, D 2", "sixth string, a semitone lower"). %1$s is the number as an ordinal word ("sixth"). -->
+    <string name="tuner_spoken_string_number">%1$s string</string>
     <!-- A tuning in the instrument and tuning panel as TalkBack says it: %1$s its name, %2$s its open strings, e.g.
          "Half step down, E flat, A flat, D flat, G flat, B flat, E flat". -->
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
@@ -261,13 +269,13 @@
     <string name="tuning_editor_keep_editing">Keep editing</string>
     <!-- Tuning editor: heading over the list of strings with their − and + buttons. -->
     <string name="tuning_editor_strings">Strings</string>
-    <!-- A string by its note in the standard tuning, e.g. "E2 string"; as TalkBack says it, "E 2 string". -->
+    <!-- Tuning editor: a string by its note in the standard tuning, e.g. "E2 string" (TalkBack names it by its number instead, tuner_spoken_string_number). -->
     <string name="tuning_editor_string">%1$s string</string>
-    <!-- The − and + buttons beside a string's note. %1$s is the string as TalkBack says it, e.g. "E 2 string". -->
+    <!-- The − and + buttons beside a string's note. %1$s is the string as TalkBack says it, e.g. "sixth string". -->
     <string name="tuning_editor_lower">%1$s, a semitone lower</string>
-    <!-- TalkBack name of the + button beside a string's note: one semitone higher. %1$s is the string ("E 2 string"). -->
+    <!-- TalkBack name of the + button beside a string's note: one semitone higher. %1$s is the string ("sixth string"). -->
     <string name="tuning_editor_raise">%1$s, a semitone higher</string>
-    <!-- A string's note as TalkBack says it: %1$s the string ("E 2 string"), %2$s its note now ("D 2"). -->
+    <!-- A string's note as TalkBack says it: %1$s the string ("sixth string"), %2$s its note now ("D 2"). -->
     <string name="tuning_editor_spoken_note" translatable="false">%1$s, %2$s</string>
 
     <!-- The small heading over the player's own tunings in the instrument and tuning panel. -->
@@ -326,10 +334,14 @@
     <string name="tuner_intonation_choose_detail">Tune it first, then check it</string>
     <!-- %1$s is the string with its octave, e.g. "A2". -->
     <string name="tuner_intonation_play_open">Play the open %1$s string</string>
+    <!-- What TalkBack says for "Play the open A2 string" (12th-fret check): the string by its number (the thinnest the first), then its note. %1$s is the number as an ordinal word ("fifth"), %2$s the note as read aloud ("A 2"): "Play the open fifth string, A 2". -->
+    <string name="tuner_intonation_spoken_play_open">Play the open %1$s string, %2$s</string>
     <!-- 12th-fret check, the line under "Play the open … string": let the string sound until it is heard. -->
     <string name="tuner_intonation_let_ring">Let it ring</string>
     <!-- 12th-fret check, the title line when the open string is out of tune. %1$s is the string with its octave ("A2"). -->
     <string name="tuner_intonation_tune_first">Tune the %1$s string first</string>
+    <!-- What TalkBack says for "Tune the A2 string first" (12th-fret check): the string by its number (the thinnest the first), then its note. %1$s is the number as an ordinal word ("fifth"), %2$s the note as read aloud ("A 2"): "Tune the fifth string first, A 2". -->
+    <string name="tuner_intonation_spoken_tune_first">Tune the %1$s string first, %2$s</string>
     <!-- 12th-fret check, the title line after the open string: now play it pressed down at the 12th fret. -->
     <string name="tuner_intonation_press_fret">Now press it at the 12th fret</string>
     <!-- A light touch at the 12th fret gives a harmonic, which always sounds the exact octave. -->

@@ -128,8 +128,8 @@ class ChordsListenTest {
         // are there to go to, each a stop of its own.
         compose.waitUntil(STEP_WAIT_MS) { said(PracticeTestTags.SPOKEN_NAME) == "A minor" }
         assertTrue("the name is a polite live region", compose.onNodeWithTag(PracticeTestTags.SPOKEN_NAME).fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
-        assertEquals("E 2 string, not played", said(PracticeTestTags.spokenString(0)))
-        assertEquals("A 2 string, open", said(PracticeTestTags.spokenString(1)))
+        assertEquals("sixth string, E 2, not played", said(PracticeTestTags.spokenString(0)))
+        assertEquals("fifth string, A 2, open", said(PracticeTestTags.spokenString(1)))
         picture("chords-listen-a-minor")
         // A shape stepped to by hand is said with its number again.
         compose.onNodeWithTag(PracticeTestTags.NEXT).performClick()

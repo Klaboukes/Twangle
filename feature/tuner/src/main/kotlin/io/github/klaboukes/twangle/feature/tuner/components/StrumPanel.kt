@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
 import io.github.klaboukes.twangle.core.designsystem.musicText
-import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.strum.StrumVerdict
 import io.github.klaboukes.twangle.feature.tuner.R
@@ -93,8 +92,7 @@ fun StrumPanel(state: TunerUiState.StrumCheck, modifier: Modifier = Modifier, on
     val nameStyle = MaterialTheme.typography.displayLarge.copy(lineHeight = TextUnit.Unspecified)
     val numberStyle = TextStyle(fontFamily = NumberFont, fontFeatureSettings = "lnum")
     val measurer = rememberTextMeasurer()
-    val speech = rememberNoteNameSpeech()
-    val spokenString = stringResource(R.string.tuner_spoken_string)
+    val spokenStrings = rememberSpokenStrings()
     val sharpSign = musicText("♯")
     val flatSign = musicText("♭")
     val faded = state.phase == StrumPhase.HEARING
@@ -127,7 +125,7 @@ fun StrumPanel(state: TunerUiState.StrumCheck, modifier: Modifier = Modifier, on
             state.tuning.strings.forEachIndexed { index, note ->
                 val name = state.notation.nameIn(state.tuning, note.pitchClass)
                 val string = state.strings.getOrNull(index)
-                val spoken = spokenStrumString(spokenString.format(speech.name(name), note.octave), string)
+                val spoken = spokenStrumString(spokenStrings.numbered(state.tuning, state.notation, index), string)
                 StrumCell(
                     name = buildAnnotatedString {
                         append(musicText(name))
