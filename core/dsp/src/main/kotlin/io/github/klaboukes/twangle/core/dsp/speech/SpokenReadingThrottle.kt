@@ -16,6 +16,9 @@ import kotlin.math.max
  *   move, TalkBack keeps the text it was given, cents included, until the note, the word (Tighten ↔
  *   Loosen, in tune) or what else it says in words changes, so a sound TalkBack's own voice slipped
  *   into a reading can't set off the next one in a loop (Phase 81; the watch's "calmly" rule);
+ * - a reading far off its string whose half steps alone moved ([SpokenReadingKey.farOff], held steady by
+ *   [FarOffSteps]) once it has lasted [readingSettleMillis] and at most every [repeatMillis]: a string being wound
+ *   up hears its progress at a steady pace (Phase 99), however fast the peg turns;
  * - any other text within the same situation (Listen's tempo, the tuner's waiting line) at most
  *   every [repeatMillis].
  *
@@ -79,6 +82,9 @@ class SpokenReadingThrottle(
             // Only the cents of a reading moved: said already, held as it was.
             key is SpokenReadingKey && key == publishedKey -> return null
             key == publishedKey -> publishedAtMillis + repeatMillis
+            // A far-off string a half step nearer (or further): said again, at the steady pace.
+            key is SpokenReadingKey && publishedKey is SpokenReadingKey && key.onlyFarOffMovedFrom(publishedKey as SpokenReadingKey) ->
+                max(candidateSinceMillis + readingSettleMillis, publishedAtMillis + repeatMillis)
             key == null -> candidateSinceMillis + listeningSettleMillis
             key is SpokenReadingKey && key.side == null -> candidateSinceMillis + unsettledMillis
             key is SpokenReadingKey -> candidateSinceMillis + readingSettleMillis

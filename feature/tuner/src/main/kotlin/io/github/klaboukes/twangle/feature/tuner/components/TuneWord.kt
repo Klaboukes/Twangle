@@ -51,6 +51,7 @@ import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.designsystem.rememberPacedSpeech
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.designsystem.tintedBackground
+import io.github.klaboukes.twangle.core.dsp.speech.FarOffSteps
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingKey
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenSide
 import io.github.klaboukes.twangle.feature.tuner.R
@@ -100,7 +101,9 @@ data class NoteReadout(
  * are done: "In tune, A 2, 4 of 6 tuned", Phase 98), shorter for the note said last
  * ("Tighten, 12 cents", "In tune": [shortSpokenReading]), or [spokenQuiet] without a note, paced by [speech] so it
  * doesn't talk over itself (pass the screen's one [PacedSpeech]): a reading once its note has settled, then again
- * only for in tune, Tighten ↔ Loosen or another note, never while only its cents move ([spokenReadingKey]). Each line keeps its height whatever it says, and
+ * only for in tune, Tighten ↔ Loosen or another note, never while only its cents move ([spokenReadingKey]); far off its
+ * string in half steps, "Tighten, D 3, about 7 half steps flat", said again each half step at most every 2 s ([farOffText],
+ * Phase 99). Each line keeps its height whatever it says, and
  * keeps to one line, set smaller where it doesn't fit, so nothing under it moves. [compact] sets both smaller.
  * [start] sets both lines at the start, not centred (the wide layout's word in its bottom start corner, Phase 73).
  *
@@ -145,8 +148,13 @@ fun TuneWordLine(
     // While a heard note's word hasn't settled, "Play a string" stays as it was said, not an empty line.
     val quietShown = if (readout == null) quiet else held.quiet
     val quietInTuneShown = if (readout == null) quietInTune else held.quietInTune
+    // A reading far off its string is said in half steps, the count held steady per string (Phase 99).
+    val noteKey = readout?.let { "${it.noteName}${it.octave}" }
+    val farOff = if (readout == null || readout.inTune) 0 else FarOffSteps.of(readout.cents, if (noteKey == held.farOffNote) held.farOff else 0)
     SideEffect {
         held.word = word
+        held.farOff = farOff
+        held.farOffNote = noteKey
         if (readout == null) {
             held.quiet = quiet
             held.quietInTune = quietInTune
@@ -173,10 +181,10 @@ fun TuneWordLine(
     val separator = stringResource(R.string.tuner_spoken_separator)
     val after = listOfNotNull(motion, progress).takeIf { it.isNotEmpty() }?.joinToString(separator)
     val spoken = pacedSpeech(
-        text = if (readout != null) spokenReading(readout, directionText, tipText, after) else tipText ?: spokenQuiet,
-        key = readout?.let { spokenReadingKey(it, word, tipText, after) },
+        text = if (readout != null) spokenReading(readout, directionText, tipText, after, farOff) else tipText ?: spokenQuiet,
+        key = readout?.let { spokenReadingKey(it, word, tipText, after, farOff) },
         speech = speech,
-        short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after) else null,
+        short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after, farOff) else null,
         voice = voice.takeIf { !hushed },
         standsFor = spokenQuietStandsFor.takeIf { readout == null && tipText == null },
     )
@@ -306,6 +314,10 @@ fun TuneWordLine(
 /** The word and the quiet text last shown, so a heard note's word that hasn't settled keeps them (not state: nothing redraws for it). */
 private class HeldWord {
     var word: TuneWord? = null
+
+    /** The half steps the last reading was said as ([FarOffSteps]), for the note [farOffNote]. */
+    var farOff: Int = 0
+    var farOffNote: String? = null
     var quiet: String = ""
     var quietInTune: Boolean = false
 }
@@ -438,6 +450,24 @@ internal fun centsText(cents: Float): String {
 }
 
 /**
+ * How far off a reading far from its string is said (Phase 99, *A string far off*), [farOff] half steps from
+ * [FarOffSteps], flat for negative [cents]: "about a half step flat", "about 7 half steps flat", "about an octave flat".
+ */
+@Composable
+internal fun farOffText(cents: Float, farOff: Int): String {
+    val flat = cents < 0
+    return when (farOff) {
+        1 -> stringResource(if (flat) R.string.tuner_half_step_flat else R.string.tuner_half_step_sharp)
+        FarOffSteps.OCTAVE -> stringResource(if (flat) R.string.tuner_octave_flat else R.string.tuner_octave_sharp)
+        else -> pluralStringResource(if (flat) R.plurals.tuner_half_steps_flat else R.plurals.tuner_half_steps_sharp, farOff, farOff)
+    }
+}
+
+/** How far off a reading is said: in half steps when [farOff] has a count ([farOffText]), otherwise in cents ([centsText]). */
+@Composable
+private fun spokenOffText(cents: Float, farOff: Int): String = if (farOff > 0) farOffText(cents, farOff) else centsText(cents)
+
+/**
  * The cents big in the word's place (Settings' *Under the meter: Cents*): rounded to whole cents, flat with a minus
  * sign (U+2212, as wide as the plus), "−12", sharp with a plus, "+8", none at 0; the digits in [locale]'s own.
  */
@@ -498,10 +528,17 @@ internal val ReceptionTip.label: Int
  * again while only its cents move (Phase 81): a new note, in tune, Tighten ↔ Loosen, or a tip or motion coming or
  * going is a new situation. Each is held steady where it comes from (the word near the note by [SteadyHint] with
  * [TuningCue]'s margins), so a reading wobbling across the note doesn't make TalkBack speak. The watch keys its
- * reading the same way.
+ * reading the same way. A reading far off its string is said in half steps, [farOff] of them ([FarOffSteps], held
+ * steady there): each new count is said again, no oftener than every 2 s, so a string being wound up hears its
+ * progress (Phase 99).
  */
-internal fun spokenReadingKey(readout: NoteReadout, word: TuneWord, tip: String? = null, motion: String? = null): SpokenReadingKey =
-    SpokenReadingKey("${readout.noteName}${readout.octave}", word.spokenSide, words = if (tip == null && motion == null) null else "$tip/$motion")
+internal fun spokenReadingKey(readout: NoteReadout, word: TuneWord, tip: String? = null, motion: String? = null, farOff: Int = 0): SpokenReadingKey =
+    SpokenReadingKey(
+        "${readout.noteName}${readout.octave}",
+        word.spokenSide,
+        words = if (tip == null && motion == null) null else "$tip/$motion",
+        farOff = farOff,
+    )
 
 /** Which side of the note the word says the string is, as TalkBack's pacing takes it; null for no direction yet. */
 private val TuneWord.spokenSide: SpokenSide?
@@ -517,19 +554,20 @@ private val TuneWord.spokenSide: SpokenSide?
  * can't see the lens. What to do comes first (Phase 94: a blind player hears it at once, not after the note and the
  * cents): the [word] (a direction), or a [tip] in its place, "Play a bit louder, E 2, 12 cents flat", or "In tune";
  * then the trail's [motion] last: "Tighten, E 2, 12 cents flat, wavering". A note whose word hasn't settled yet is
- * "E 2, 12 cents flat" (`SpokenReadingThrottle` holds that back a second, so it is hardly ever said).
+ * "E 2, 12 cents flat" (`SpokenReadingThrottle` holds that back a second, so it is hardly ever said). Far off its
+ * string, [farOff] half steps ([FarOffSteps]), the cents are said in half steps: "Tighten, D 3, about 7 half steps flat".
  */
 @Composable
-private fun spokenReading(readout: NoteReadout, word: String?, tip: String?, motion: String?): String {
+private fun spokenReading(readout: NoteReadout, word: String?, tip: String?, motion: String?, farOff: Int = 0): String {
     val note = rememberNoteNameSpeech().name(readout.noteName)
     val first = tip ?: word
     val reading = when {
         first != null -> {
-            val state = if (readout.inTune) stringResource(R.string.tuner_in_tune) else centsText(readout.cents)
+            val state = if (readout.inTune) stringResource(R.string.tuner_in_tune) else spokenOffText(readout.cents, farOff)
             stringResource(R.string.tuner_spoken_reading_hint, note, readout.octave, state, first)
         }
         readout.inTune -> stringResource(R.string.tuner_spoken_reading_in_tune, note, readout.octave, inTuneLabel())
-        else -> stringResource(R.string.tuner_spoken_reading, note, readout.octave, centsText(readout.cents))
+        else -> stringResource(R.string.tuner_spoken_reading, note, readout.octave, spokenOffText(readout.cents, farOff))
     }
     return if (motion == null) reading else reading + stringResource(R.string.tuner_spoken_separator) + motion
 }
@@ -539,13 +577,18 @@ private fun spokenReading(readout: NoteReadout, word: String?, tip: String?, mot
  * many cents, "Tighten, 12 cents", or "In tune", the trail's [motion] last as in [spokenReading]; null for a note whose
  * word hasn't settled, which is said whole. A blind player's review on Accessible Android: each whole reading took
  * TalkBack 1.5 to 2.4 s on the Xiaomi, and the tuner doesn't listen while it talks; the note was said with the first
- * reading of the string, and the way to turn says flat or sharp already.
+ * reading of the string, and the way to turn says flat or sharp already. Far off its string the half steps are said
+ * whole, "Tighten, about 6 half steps flat" ([farOffText]; Phase 99).
  */
 @Composable
-private fun shortSpokenReading(readout: NoteReadout, word: String?, motion: String?): String? {
+private fun shortSpokenReading(readout: NoteReadout, word: String?, motion: String?, farOff: Int = 0): String? {
     val separator = stringResource(R.string.tuner_spoken_separator)
     val reading = when {
-        word != null -> word + separator + if (readout.inTune) stringResource(R.string.tuner_in_tune) else centsAmountText(readout.cents)
+        word != null -> word + separator + when {
+            readout.inTune -> stringResource(R.string.tuner_in_tune)
+            farOff > 0 -> farOffText(readout.cents, farOff)
+            else -> centsAmountText(readout.cents)
+        }
         readout.inTune -> inTuneLabel()
         else -> return null
     }

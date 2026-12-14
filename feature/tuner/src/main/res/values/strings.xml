@@ -209,6 +209,24 @@
         <item quantity="one">%1$d cent</item>
         <item quantity="other">%1$d cents</item>
     </plurals>
+    <!-- TalkBack, how far off a string is when it is about a half step (a semitone, 100 cents) low, in place of "112 cents flat": "Tighten, D 3, about a half step flat". -->
+    <string name="tuner_half_step_flat">about a half step flat</string>
+    <!-- TalkBack, how far off a string is when it is about a half step (a semitone, 100 cents) high, in place of "112 cents sharp". -->
+    <string name="tuner_half_step_sharp">about a half step sharp</string>
+    <!-- TalkBack, how far off a string far from its note is (a new or slack string being wound up), in place of "700 cents flat": "Tighten, D 3, about 7 half steps flat". %1$d is how many half steps (semitones) too low, 2 to 11 and more. -->
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">about %1$d half step flat</item>
+        <item quantity="other">about %1$d half steps flat</item>
+    </plurals>
+    <!-- TalkBack, how far off a string far from its note is, in place of "300 cents sharp": "Loosen, E 4, about 3 half steps sharp". %1$d is how many half steps (semitones) too high. -->
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">about %1$d half step sharp</item>
+        <item quantity="other">about %1$d half steps sharp</item>
+    </plurals>
+    <!-- TalkBack, a string about a whole octave (12 half steps) too low, e.g. a new string barely wound up: "Tighten, D 3, about an octave flat". -->
+    <string name="tuner_octave_flat">about an octave flat</string>
+    <!-- TalkBack, a string about a whole octave (12 half steps) too high. -->
+    <string name="tuner_octave_sharp">about an octave sharp</string>
     <!-- Tips shown only when the player can fix how the tuner hears them (also read out by TalkBack). -->
     <string name="tuner_tip_too_soft">Play a bit louder</string>
     <!-- Tip under the note when there is too much background noise to hear the note well: says what to do, hold the phone closer to the instrument (as tuner_tip_too_loud says the opposite). Short, one line. -->

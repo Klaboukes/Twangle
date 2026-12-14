@@ -1189,6 +1189,12 @@ class TunerContentTest {
     }
 
     @Test
+    fun dutchTalkBackSaysAFarOffStringInHalfSteps() {
+        show(detected(-300f), locale = "nl")
+        compose.onNode(hasContentDescription("Strakker, e 2, ongeveer 3 halve tonen te laag")).assertExists()
+    }
+
+    @Test
     fun dutchTalkBackSaysNaturalsAsPlainLetters() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), locale = "nl")
         listOf("e 2", "a 2", "d 3", "g 3", "b 3", "e 4").forEachIndexed { i, note -> compose.onNode(peg(note, 6 - i, dutch)).assertExists() }
@@ -1846,6 +1852,64 @@ class TunerContentTest {
         shownState.value = detected(-12.3f, targetString = 1, noteName = "A")
         assertSpokenSoon("Tighten, A 2, 12 cents flat")
         reading("Tighten, A 2, 12 cents flat").assert(polite)
+    }
+
+    /**
+     * Phase 99, *A string far off*: a new or slack string is said in half steps, not "700 cents flat", and said again each
+     * half step nearer, no oftener than every 2 s (the paced speech's steady rate), while a wobble near a half-step line
+     * says nothing; within a half step it goes back to cents, said once, and about an octave off says the octave. The
+     * spoken guide (Phase 98) says the same, as it comes.
+     */
+    @Test
+    fun aFarOffStringIsSaidInHalfStepsAndAgainAsItComesNearer() {
+        val first = "Tighten, E 2, about 7 half steps flat"
+        show(detected(-700f))
+        assertSpokenSoon(first)
+        for (cents in listOf(-660f, -640f, -720f, -655f)) {
+            shownState.value = detected(cents)
+            compose.mainClock.advanceTimeBy(SpokenReadingThrottle.DEFAULT_REPEAT_MILLIS + 500)
+            compose.waitForIdle()
+            compose.onAllNodes(hasContentDescription(first)).assertCountEquals(1)
+        }
+        shownState.value = detected(-590f)
+        assertSpokenSoon("Tighten, about 6 half steps flat")
+        reading("Tighten, about 6 half steps flat").assert(polite)
+        shownState.value = detected(-110f)
+        assertSpokenSoon("Tighten, about a half step flat")
+        shownState.value = detected(-80f)
+        assertSpokenSoon("Tighten, 80 cents")
+        shownState.value = detected(-1190f)
+        assertSpokenSoon("Tighten, about an octave flat")
+        shownState.value = detected(250f)
+        assertSpokenSoon("Loosen, about 3 half steps sharp")
+        compose.runOnIdle {
+            assertEquals(
+                listOf(
+                    first,
+                    "Tighten, about 6 half steps flat",
+                    "Tighten, about a half step flat",
+                    "Tighten, 80 cents",
+                    "Tighten, about an octave flat",
+                    "Loosen, about 3 half steps sharp",
+                ),
+                voiced,
+            )
+        }
+    }
+
+    /** Far off, the half steps moving are held back up to 2 s after the reading before, the latest said. */
+    @Test
+    fun aFarOffStringWoundUpFastIsSaidNoOftenerThanEveryTwoSeconds() {
+        show(detected(-700f))
+        assertSpokenSoon("Tighten, E 2, about 7 half steps flat")
+        for (cents in listOf(-600f, -500f, -400f)) {
+            shownState.value = detected(cents)
+            compose.mainClock.advanceTimeBy(400)
+            compose.waitForIdle()
+        }
+        compose.onAllNodes(hasContentDescription("Tighten, about 6 half steps flat")).assertCountEquals(0)
+        compose.onAllNodes(hasContentDescription("Tighten, about 5 half steps flat")).assertCountEquals(0)
+        assertSpokenSoon("Tighten, about 4 half steps flat")
     }
 
     /**

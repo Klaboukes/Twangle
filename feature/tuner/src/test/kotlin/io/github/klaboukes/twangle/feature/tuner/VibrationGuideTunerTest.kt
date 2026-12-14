@@ -100,6 +100,21 @@ class VibrationGuideTunerTest {
         assertFalse("never both: the click is off", vm.vibrateInTune.value)
     }
 
+    /**
+     * Phase 99, *A string far off*: the G string picked and a new G string at G2, a whole octave slack, taps Tighten and
+     * never buzzes in tune (until then the octave below was folded onto the string, 0 cents).
+     */
+    @Test
+    fun `a picked string an octave slack taps tighten, never in tune`() = runTest(dispatcher) {
+        val vibrator = FakeGuideVibrator()
+        val vm = viewModel(recorder(98f), vibrator)
+        vm.toggleString(3)
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(4_000)
+        assertTrue("taps: ${vibrator.played}", vibrator.played.size >= 3)
+        assertTrue("taps: ${vibrator.played}", vibrator.played.all { it == GuidePulse.TIGHTEN })
+    }
+
     @Test
     fun `nothing while no note is heard`() = runTest(dispatcher) {
         val vibrator = FakeGuideVibrator()
