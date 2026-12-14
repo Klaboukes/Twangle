@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.dsp.strum.StrumVerdict
 import io.github.klaboukes.twangle.feature.tuner.StrumString
 import androidx.compose.ui.platform.LocalDensity
@@ -503,6 +504,8 @@ private fun StringChip(
                 // auto-size sees a name too wide (Ear training's AnswerButton in IntervalsPart.kt says why).
                 softWrap = false,
                 autoSize = TextAutoSize.StepBased(minFontSize = MIN_LABEL, maxFontSize = textStyle.fontSize, stepSize = 0.5.sp),
+                // The button's spoken name says it ("E 2", not "E 2. E2").
+                modifier = Modifier.shownNotSaid(),
             )
             // A 12-string's octave pair: a small "8" in the top left corner, as an octave is marked in
             // music (8va), across from a tick's badge; TalkBack has it in the button's name.

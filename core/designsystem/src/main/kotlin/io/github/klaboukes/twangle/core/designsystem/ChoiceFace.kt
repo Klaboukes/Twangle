@@ -77,7 +77,7 @@ fun ChoiceFace(
 
 /**
  * A [ChoiceFace] showing a short [text] ("+5", "4"), set smaller where it doesn't fit (very large
- * text), never cut. TalkBack hears [name].
+ * text), never cut. TalkBack hears [name] alone.
  */
 @Composable
 fun TextChoiceFace(text: String, name: String, picked: Boolean, onPick: () -> Unit, modifier: Modifier = Modifier) {
@@ -93,7 +93,8 @@ fun TextChoiceFace(text: String, name: String, picked: Boolean, onPick: () -> Un
             // Never wrapped, so the auto-size sees a text too wide.
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-            modifier = Modifier.padding(horizontal = 4.dp),
+            // [name] says it ("4 bars", not "4 bars. 4").
+            modifier = Modifier.padding(horizontal = 4.dp).shownNotSaid(),
         )
     }
 }

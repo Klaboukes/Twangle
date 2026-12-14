@@ -43,7 +43,8 @@ import androidx.compose.ui.unit.dp
  * at the end when [selected]; the ✓'s room is kept on every row, so a name never moves when picked.
  * The whole row but [trailing] picks it ([onClick]); [trailing] (the tuning sheet's ⋯ for the player's
  * own tunings) sits at the very end, outside the part that picks. At least [minHeight] tall (48 dp).
- * [spoken] replaces what TalkBack hears of [content].
+ * [spoken] is what TalkBack hears of the row: hide the words in [content] from it ([shownNotSaid]), or it says them
+ * after [spoken].
  */
 @Composable
 fun ChoiceRow(
@@ -112,7 +113,13 @@ fun ChoiceRow(
     spoken: String? = null,
 ) {
     ChoiceRow(selected = selected, onClick = onClick, modifier = modifier, spoken = spoken) {
-        Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = LocalContentColor.current)
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            color = LocalContentColor.current,
+            // [spoken] says it in its place.
+            modifier = if (spoken != null) Modifier.shownNotSaid() else Modifier,
+        )
     }
 }
 

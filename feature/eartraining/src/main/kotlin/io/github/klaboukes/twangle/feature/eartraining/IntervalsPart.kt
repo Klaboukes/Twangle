@@ -51,6 +51,7 @@ import io.github.klaboukes.twangle.core.designsystem.faceOutline
 import io.github.klaboukes.twangle.core.designsystem.meter.meterGlowSpec
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.eartraining.Interval
 import io.github.klaboukes.twangle.core.dsp.eartraining.IntervalDirection
@@ -187,7 +188,8 @@ internal fun AnswerButton(
                 source.pressFlash()
                 onClick()
             }
-            // TalkBack says the name; the sign and name stay in the tree for the tests' checks.
+            // TalkBack says the name alone ("minor 3rd", once: Phase 99); the sign and name shown are hidden from it
+            // (shownNotSaid) and stay in the tree for the tests' checks.
             .semantics { contentDescription = spoken }
             // Clear of the pill's round ends.
             .padding(horizontal = ANSWER_SIDE_PADDING, vertical = 6.dp),
@@ -203,6 +205,7 @@ internal fun AnswerButton(
             // A long word ("Maggiore" at 2× text in a narrow column) set smaller, never cut off; not wrapped (the name says why).
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = with(density) { NAME_MIN_SIZE.toSp() }, maxFontSize = signStyle.fontSize, stepSize = 0.5.sp),
+            modifier = Modifier.shownNotSaid(),
         )
         val nameStyle = MaterialTheme.typography.labelSmall
         Text(
@@ -217,6 +220,7 @@ internal fun AnswerButton(
             // 2026-10-29); unwrapped, a name too wide overflows its box instead, which the auto-size sees and sets smaller.
             softWrap = false,
             autoSize = TextAutoSize.StepBased(minFontSize = with(density) { NAME_MIN_SIZE.toSp() }, maxFontSize = nameStyle.fontSize, stepSize = 0.5.sp),
+            modifier = Modifier.shownNotSaid(),
         )
     }
 }
