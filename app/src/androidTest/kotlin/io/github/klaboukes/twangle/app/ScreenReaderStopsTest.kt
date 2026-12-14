@@ -46,6 +46,11 @@ import org.junit.rules.Timeout
  *   focusable) with no text or description of its own or in the parts inside it that aren't stops themselves;
  * - a nameless twin: a node with nothing to say round exactly one stop of its own size, which a screen reader may
  *   take for a stop of its own (the word line's box, a tooltip's anchor round its button).
+ *
+ * And on a stop that says its name twice (Phase 99, *Said twice*): TalkBack says a stop's description, then the words
+ * of every part inside it that is no stop of its own, so a spoken name with the words shown beside it was said twice
+ * ("Tap the beat. Tap the beat", "C minor. Cm"). It walks the panels too: the metronome's options and speed trainer,
+ * each Practice tool's panels, and each Ear training exercise with its menu and *What is asked*.
  */
 class ScreenReaderStopsTest {
 
@@ -91,7 +96,7 @@ class ScreenReaderStopsTest {
     }
 
     @Test
-    fun everyStopHasAName() {
+    fun everyStopHasANameSaidOnce() {
         val found = mutableListOf<String>()
         ActivityScenario.launch(MainActivity::class.java).use {
             waitFor(TunerTestTags.PICKER_CHIP)
