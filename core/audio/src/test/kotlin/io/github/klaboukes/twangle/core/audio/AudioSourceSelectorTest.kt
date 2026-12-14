@@ -22,7 +22,8 @@ class AudioSourceSelectorTest {
 
     @Test
     fun `with a screen reader on unprocessed is tried first even where the device doesn't report it`() {
-        // TalkBack keeps quiet while another app records with voice recognition (found on the Galaxy S26).
+        // TalkBack keeps quiet while another app records with voice recognition (found on the Galaxy S26), and on the
+        // Galaxy Watch 5 it cut its speech as the tuner's microphone opened.
         assertEquals(
             listOf(AudioInput.UNPROCESSED, AudioInput.VOICE_RECOGNITION),
             AudioSourceSelector.candidates(supportsUnprocessed = false, screenReaderOn = true),
