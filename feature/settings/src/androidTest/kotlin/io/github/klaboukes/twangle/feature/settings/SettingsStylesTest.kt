@@ -8,10 +8,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -72,6 +74,9 @@ class SettingsStylesTest {
     private val shownDark = mutableStateOf(false)
     private val shownLocale = mutableStateOf<String?>(null)
 
+    /** With a screen reader on: the rows it turns on say so, and the tick-off's and spoken guide's lines change (Phase 99). */
+    private val shownScreenReader = mutableStateOf(false)
+
     /**
      * Settings or, with [about], the About page, made anew for each language as the app's own language change
      * makes the screen anew: a text whose words change in place can keep its old height (Compose's text, on stock
@@ -101,6 +106,7 @@ class SettingsStylesTest {
                             onLeftHandedChange = {},
                             modifier = Modifier.testTag(WINDOW),
                             dynamicColorAvailable = true,
+                            screenReaderOn = shownScreenReader.value,
                         )
                     }
                 } }
@@ -192,6 +198,25 @@ class SettingsStylesTest {
         assertWhollyShown(compose.onNodeWithTag(NOTATION_SETTING_TAG), "$case note names row")
     }
 
+    /** With TalkBack on (Phase 99): the lines that say what it changes, at 2× upright, the narrowest width. */
+    @Test
+    fun uprightWithTalkBackEveryLineOfItIsWhollyShownAtTwiceTheTextSize() {
+        shownScreenReader.value = true
+        atTwiceTheTextSize(PHONE_UPRIGHT, dark = false) { case -> assertTalkBackLinesWhollyShown("$case with TalkBack") }
+    }
+
+    private fun assertTalkBackLinesWhollyShown(case: String) {
+        listOf(
+            R.string.settings_string_tick_off_summary_spoken,
+            R.string.settings_spoken_guide_talkback,
+        ).map { context.getString(it) }.forEach { assertWhollyShown(compose.onNodeWithText(it, useUnmergedTree = true), "$case $it") }
+        // "On while TalkBack is on" under each of the four rows it turns on.
+        val note = context.getString(R.string.settings_on_with_talkback)
+        val notes = compose.onAllNodesWithText(note, useUnmergedTree = true)
+        notes.assertCountEquals(4)
+        for (i in 0 until 4) assertWhollyShown(notes[i], "$case $note ${i + 1}")
+    }
+
     @Test
     fun uprightAboutIsWhollyShownAtTwiceTheTextSize() = atTwiceTheTextSize(PHONE_UPRIGHT, dark = false, about = true, check = ::assertAboutWhollyShown)
 
@@ -251,6 +276,24 @@ class SettingsStylesTest {
     @EveryLanguage
     @Test
     fun everyLanguageFitsInAboutAtTwiceTheTextSize() = everyLanguageFits(about = true)
+
+    /**
+     * Every language at 2× text with TalkBack on, upright (the narrowest width): the lines that say what it changes
+     * (Phase 99) wholly shown, with every other text of Settings. Only with `--languages`.
+     */
+    @EveryLanguage
+    @Test
+    fun everyLanguageFitsInSettingsWithTalkBackAtTwiceTheTextSize() {
+        shownScreenReader.value = true
+        shownFontScale.value = 2f
+        shownSize.value = PHONE_UPRIGHT
+        show()
+        for (language in checkedLanguages) {
+            shownLocale.value = language
+            compose.waitForIdle()
+            compose.assertEveryTextWhollyShown("$language with TalkBack ${PHONE_UPRIGHT.width} x ${PHONE_UPRIGHT.height} at 2x:")
+        }
+    }
 
     private fun everyLanguageFits(about: Boolean) {
         shownFontScale.value = 2f
