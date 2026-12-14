@@ -429,4 +429,6 @@
     <string name="tuner_screen_off_soon">Screen turns off soon</string>
     <!-- Keep screen on's warning, the line under "Screen turns off soon": a tap keeps the screen on. -->
     <string name="tuner_screen_off_keep_on">Tap to keep it on</string>
+    <!-- Keep screen on's warning with a screen reader (TalkBack) on, in place of "Tap to keep it on": playing a string, or a double-tap (TalkBack's way to press), keeps the screen on. Shown for 30 s, said as it shows and once again halfway. -->
+    <string name="tuner_screen_off_keep_on_screen_reader">Play a string or double-tap to keep it on</string>
 </resources>

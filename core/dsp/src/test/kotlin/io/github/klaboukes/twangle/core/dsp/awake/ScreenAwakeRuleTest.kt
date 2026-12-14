@@ -26,6 +26,19 @@ class ScreenAwakeRuleTest {
     }
 
     @Test
+    fun `a longer warning, set during the quiet time or the warning itself, lets go later`() {
+        val long = ScreenAwakeRule.SCREEN_READER_WARNING_MILLIS
+        rule.warningMillis = long
+        assertEquals(WARNING, rule.phase(minutes3 + warning))
+        assertEquals(0.5f, rule.warningLeft(minutes3 + long / 2), 1e-6f)
+        assertEquals(long / 2, rule.millisUntilChange(minutes3 + long / 2))
+        assertEquals(OFF, rule.phase(minutes3 + long))
+        // Back to the short one in the middle of the long warning: let go at once.
+        rule.warningMillis = warning
+        assertEquals(OFF, rule.phase(minutes3 + warning + 1))
+    }
+
+    @Test
     fun `a touch starts the quiet time afresh, also during the warning and after letting go`() {
         rule.touched(minutes3 + 5_000)
         assertEquals(ON, rule.phase(minutes3 + 5_000))

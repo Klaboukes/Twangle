@@ -233,4 +233,5 @@
     <string name="tuner_spoken_all_strings_tuned">alle snaren zuiver</string>
     <string name="tuner_screen_off_soon">Scherm gaat zo uit</string>
     <string name="tuner_screen_off_keep_on">Tik om het aan te houden</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Speel een snaar of dubbeltik om het aan te houden</string>
 </resources>

@@ -36,6 +36,13 @@ object RatingMoment {
     /** After the last string came in tune, the tuner hears no note this long before the window is asked for. */
     const val QUIET_MILLIS = 2_000L
 
+    /**
+     * With a screen reader on (Phase 99), its voice has said nothing this long too before the window is asked for: the
+     * last reading, "all strings in tune" with it, takes up to 2.4 s to say (the Xiaomi, TalkBack 17), and a phrase
+     * follows the one before within 0.1 s, so this much silence means it has finished.
+     */
+    const val SPEECH_QUIET_MILLIS = 1_500L
+
     fun mayAsk(firstUseMillis: Long, asked: Boolean, nowMillis: Long): Boolean =
         !asked && firstUseMillis > 0L && nowMillis - firstUseMillis >= FIRST_DAY_MILLIS
 }

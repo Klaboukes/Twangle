@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -47,6 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.rememberTouchExploration
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.awake.ScreenAwakePhase
 import io.github.klaboukes.twangle.core.dsp.awake.ScreenAwakeRule
 import kotlinx.coroutines.delay
@@ -72,6 +76,18 @@ internal class ScreenAwake(private val rule: ScreenAwakeRule, private val clock:
     fun heard(state: TunerUiState) {
         rule.heard(soundOf(state), clock())
         update()
+    }
+
+    /**
+     * Gives the warning [ScreenAwakeRule.SCREEN_READER_WARNING_MILLIS] while [screenReader] is on (Phase 99), else its
+     * usual length; the phase follows at once.
+     */
+    fun warnLonger(screenReader: Boolean) {
+        val millis = if (screenReader) ScreenAwakeRule.SCREEN_READER_WARNING_MILLIS else ScreenAwakeRule.DEFAULT_WARNING_MILLIS
+        if (rule.warningMillis == millis) return
+        rule.warningMillis = millis
+        phase = rule.phase(clock())
+        restarts++
     }
 
     /** How much of the warning is left now, 1 to 0. */
@@ -105,10 +121,12 @@ internal fun soundOf(state: TunerUiState): ScreenAwakeRule.Sound = when (state) 
 /**
  * The tuner's [ScreenAwake], fed every state of [readings] while [enabled] (Keep screen on, with the
  * microphone allowed). Turning on, and the tuner coming back to the screen, start the quiet time afresh.
+ * While [screenReader] is on the warning lasts longer ([ScreenAwake.warnLonger]).
  */
 @Composable
-internal fun rememberScreenAwake(readings: State<TunerUiState>, enabled: Boolean): ScreenAwake {
+internal fun rememberScreenAwake(readings: State<TunerUiState>, enabled: Boolean, screenReader: Boolean = false): ScreenAwake {
     val awake = remember { ScreenAwake(ScreenAwakeRule(SystemClock.elapsedRealtime())) { SystemClock.elapsedRealtime() } }
+    LaunchedEffect(awake, screenReader) { awake.warnLonger(screenReader) }
     LaunchedEffect(awake, enabled) {
         if (!enabled) return@LaunchedEffect
         awake.touched()
@@ -139,16 +157,35 @@ internal fun Modifier.touchesKeepAwake(awake: ScreenAwake): Modifier = pointerIn
  * The last seconds' warning before the screen is let go: "Screen turns off soon", "Tap to keep it
  * on", and a thin bar that empties as [left] (1 to 0) runs down; [onKeepOn] on a tap. TalkBack
  * reads it as it shows. With [animationsOff] the bar steps once a second instead of gliding.
+ *
+ * With a screen reader on (Phase 99) its second line says "Play a string or double-tap to keep it on": TalkBack's
+ * exploring is no touch ([touchesKeepAwake] never hears it), and a played string keeps the screen on too. It then
+ * takes TalkBack's focus as it shows, so it is said and a double-tap anywhere keeps the screen on, and once more
+ * halfway through its longer time ([WARNING_SAID_AGAIN_MILLIS]), since a swipe cuts it off; it is no live region then,
+ * so it is never said twice at once.
  */
 @Composable
 internal fun ScreenOffWarning(left: () -> Float, onKeepOn: () -> Unit, animationsOff: Boolean, modifier: Modifier = Modifier) {
+    val focus = rememberScreenReaderFocus()
+    val screenReader = rememberTouchExploration()
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(focus, screenReader) {
+        if (!screenReader) return@LaunchedEffect
+        focus.bring()
+        delay(WARNING_SAID_AGAIN_MILLIS)
+        // Wherever TalkBack's focus went meanwhile, the input focus stayed here: let go of it, so taking it again is
+        // a change TalkBack hears and follows.
+        focusManager.clearFocus(force = true)
+        focus.bring()
+    }
     Surface(
         onClick = onKeepOn,
         modifier = modifier
             .padding(16.dp)
             .widthIn(max = 360.dp)
             .testTag(TunerTestTags.SCREEN_OFF_WARNING)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .screenReaderFocus(focus)
+            .semantics { if (!screenReader) liveRegion = LiveRegionMode.Polite },
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -164,7 +201,7 @@ internal fun ScreenOffWarning(left: () -> Float, onKeepOn: () -> Unit, animation
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = stringResource(R.string.tuner_screen_off_keep_on),
+                text = stringResource(if (screenReader) R.string.tuner_screen_off_keep_on_screen_reader else R.string.tuner_screen_off_keep_on),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -174,6 +211,12 @@ internal fun ScreenOffWarning(left: () -> Float, onKeepOn: () -> Unit, animation
         }
     }
 }
+
+/**
+ * With a screen reader on, the warning is said again this long after it showed: halfway through its time, with
+ * 15 s left to find the string, steady rather than repeated.
+ */
+internal const val WARNING_SAID_AGAIN_MILLIS = ScreenAwakeRule.SCREEN_READER_WARNING_MILLIS / 2
 
 /** A thin bar, full at [left] 1 and empty at 0, emptying towards the start; redrawn without recomposing. */
 @Composable

@@ -1,6 +1,7 @@
 package io.github.klaboukes.twangle.feature.tuner
 
 import io.github.klaboukes.twangle.core.audio.FakeAudioRecorder
+import io.github.klaboukes.twangle.core.audio.FakeScreenReaderSpeech
 import io.github.klaboukes.twangle.core.audio.FakeTonePlayer
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.dsp.testsignals.TestSignals
@@ -195,6 +196,33 @@ class RatingMomentTest {
 
     private fun settings(firstUse: Long = now - 3 * RatingMoment.FIRST_DAY_MILLIS, asked: Boolean = false) =
         FakeSettingsRepository(AppSettings(firstUseMillis = firstUse, ratingAsked = asked))
+
+    @Test
+    fun `with a screen reader on it waits until the voice has been quiet a moment`() = runTest(dispatcher) {
+        // Phase 99: never over TalkBack saying "all strings in tune".
+        val speech = FakeScreenReaderSpeech(on = true)
+        val vm = TunerViewModel(
+            tuningRecorder(), settings(), FakeTonePlayer(), StandardTestDispatcher(testScheduler), clock = { now },
+            screenReaderSpeech = speech,
+        )
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+
+        advanceTimeBy(9_200)
+        speech.isSpeaking = true
+        advanceTimeBy(4_000)
+        assertFalse("not while it speaks", vm.ratingDue.value)
+        speech.isSpeaking = false
+        advanceTimeBy(RatingMoment.SPEECH_QUIET_MILLIS - 100)
+        assertFalse("not right after it", vm.ratingDue.value)
+        speech.isSpeaking = true
+        advanceTimeBy(500)
+        speech.isSpeaking = false
+        advanceTimeBy(RatingMoment.SPEECH_QUIET_MILLIS - 100)
+        assertFalse("a phrase more starts the wait again", vm.ratingDue.value)
+        advanceTimeBy(200)
+        assertTrue("due once the voice has been quiet a moment", vm.ratingDue.value)
+    }
 
     @Test
     fun `due once every string was in tune and the strings fell quiet, then saved as asked`() = runTest(dispatcher) {

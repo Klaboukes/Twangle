@@ -16,9 +16,14 @@ enum class ScreenAwakePhase { ON, WARNING, OFF }
 class ScreenAwakeRule(
     startMillis: Long,
     private val quietMillis: Long = DEFAULT_QUIET_MILLIS,
-    private val warningMillis: Long = DEFAULT_WARNING_MILLIS,
+    warningMillis: Long = DEFAULT_WARNING_MILLIS,
     private val noteMillis: Long = DEFAULT_NOTE_MILLIS,
 ) {
+    /**
+     * How long the warning shows; may change at any time (the phone's tuner gives a screen reader's player
+     * [SCREEN_READER_WARNING_MILLIS], Phase 99), the phase following from the next call.
+     */
+    var warningMillis: Long = warningMillis
     /** What a new tuner state tells of the player. */
     enum class Sound {
         /** A note sounds now (the tuner shows it). */
@@ -87,6 +92,13 @@ class ScreenAwakeRule(
     companion object {
         const val DEFAULT_QUIET_MILLIS = 3 * 60_000L
         const val DEFAULT_WARNING_MILLIS = 10_000L
+
+        /**
+         * The warning's length while a screen reader is on (Phase 99): its words take a few seconds to say, a swipe may
+         * cut them off and they are said again halfway, and a player who can't see the screen first has to find the
+         * guitar's string or the warning to double-tap.
+         */
+        const val SCREEN_READER_WARNING_MILLIS = 30_000L
         const val DEFAULT_NOTE_MILLIS = 1_000L
     }
 }

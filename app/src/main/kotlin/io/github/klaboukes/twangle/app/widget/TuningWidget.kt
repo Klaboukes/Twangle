@@ -23,6 +23,7 @@ import io.github.klaboukes.twangle.core.designsystem.colorSchemeFor
 import io.github.klaboukes.twangle.core.designsystem.useDarkTheme
 import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.core.settings.ThemeMode
+import io.github.klaboukes.twangle.feature.tuner.R as TunerR
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -122,9 +123,12 @@ object TuningWidget {
         val texts = inAppLanguage(context)
         return RemoteViews(context.packageName, R.layout.widget_tuning).apply {
             setTextViewText(R.id.widget_title, state.title(texts.string))
-            setContentDescription(R.id.widget_title, state.spoken(texts.string))
+            val open = texts.getString(R.string.widget_open_tuner)
+            // Without the line under it TalkBack still says what a tap does (Phase 99): "Guitar, Standard, Open the tuner".
+            val names = state.spoken(texts.string)
+            setContentDescription(R.id.widget_title, if (withHint) names else names + texts.getString(TunerR.string.tuner_spoken_separator) + open)
             // Set here, not only in the layout, which the launcher would read in the phone's language.
-            setTextViewText(R.id.widget_subtitle, texts.getString(R.string.widget_open_tuner))
+            setTextViewText(R.id.widget_subtitle, open)
             // Both ways, said outright: a launcher reuses the views of one drawing for the other (the same layout).
             setViewVisibility(R.id.widget_subtitle, if (withHint) View.VISIBLE else View.GONE)
             setOnClickPendingIntent(android.R.id.background, openTuner(context))

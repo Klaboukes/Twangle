@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -177,7 +179,8 @@ fun TunerScreen(
     val granted = mic.status == MicPermissionStatus.GRANTED
     LaunchedEffect(granted) { viewModel.onPermissionChanged(granted) }
     // Keep screen on lets go after a quiet spell, with a warning first (ScreenAwakeRule).
-    val awake = rememberScreenAwake(readings, enabled = granted && keepScreenOn)
+    val touchExploration = rememberTouchExploration()
+    val awake = rememberScreenAwake(readings, enabled = granted && keepScreenOn, screenReader = touchExploration)
     if (granted && keepScreenOn && awake.phase != ScreenAwakePhase.OFF) KeepScreenOn()
     // The microphone refused to open for want of the permission (taken back while the app was open):
     // the prompt comes back, unless Android still says it is granted (then the error stays, with Try again).
@@ -219,7 +222,9 @@ fun TunerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .touchesKeepAwake(awake),
+                .touchesKeepAwake(awake)
+                // TalkBack's order is the tuner's own, so focus mode's button can come last in it, before the tab bar.
+                .semantics { isTraversalGroup = true },
             contentAlignment = Alignment.Center,
         ) {
             if (granted) {
@@ -266,7 +271,7 @@ fun TunerScreen(
                     onFocusModeChange = onFocusModeChange,
                     settingsButton = settingsButton,
                     title = title,
-                    touchExploration = rememberTouchExploration(),
+                    touchExploration = touchExploration,
                     voice = viewModel::say,
                     howItWorks = howItWorks,
                     onHowItWorksSaid = viewModel::onHowItWorksSaid,
