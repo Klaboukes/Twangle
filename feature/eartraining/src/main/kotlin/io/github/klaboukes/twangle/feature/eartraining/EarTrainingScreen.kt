@@ -653,11 +653,11 @@ private fun PlayItBackPart(
                 if (heard == null) {
                     WaitingHint(stringResource(if (many) R.string.ear_play_prompt_many else R.string.ear_play_prompt), Modifier.matchParentSize())
                 } else {
-                    HeardNote(heard, notation, glowing = state.allFound)
+                    HeardNote(heard, notation, glowing = state.allFound, live = !state.screenReaderOn)
                 }
             }
             Spacer(Modifier.height(4.dp))
-            HeardLine(state, question, heard)
+            if (state.screenReaderOn) SaidHeardLine(state, question, notation) else HeardLine(state, question, heard)
         }
     }
 }
@@ -706,9 +706,12 @@ private fun WaitingHint(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** The note heard, large, with a soft in-tune glow behind it while [glowing]. */
+/**
+ * The note heard, large, with a soft in-tune glow behind it while [glowing]. TalkBack hears it as it changes ([live])
+ * only with no screen reader on; with one, it is said once its hold is over ([SaidHeardLine]).
+ */
 @Composable
-private fun HeardNote(heard: Note, notation: Notation, glowing: Boolean) {
+private fun HeardNote(heard: Note, notation: Notation, glowing: Boolean, live: Boolean) {
     val glow by animateFloatAsState(if (glowing) 1f else 0f, meterGlowSpec(glowing), label = "ear_right_glow")
     val inTune = MaterialTheme.styleTokens.inTune
     val style = MaterialTheme.typography.displayMedium.copy(textDirection = TextDirection.Ltr)
@@ -724,9 +727,8 @@ private fun HeardNote(heard: Note, notation: Notation, glowing: Boolean) {
             )
         }
     }
-    val speech = rememberNoteNameSpeech()
     val name = notation.nameOf(heard.pitchClass)
-    val spoken = stringResource(R.string.ear_spoken_heard, speech.name(name) + " " + heard.octave)
+    val spoken = spokenHeard(heard, notation)
     Text(
         buildAnnotatedString {
             append(musicText(name))
@@ -738,9 +740,16 @@ private fun HeardNote(heard: Note, notation: Notation, glowing: Boolean) {
         // Its text stays in the tree for the tests' checks; TalkBack says the description.
         modifier = Modifier.testTag(EarTrainingTestTags.HEARD).then(glowModifier).semantics {
             contentDescription = spoken
-            liveRegion = LiveRegionMode.Polite
+            if (live) liveRegion = LiveRegionMode.Polite
         },
     )
+}
+
+/** "Heard: F sharp 3", [note] in [notation], as TalkBack says it. */
+@Composable
+private fun spokenHeard(note: Note, notation: Notation): String {
+    val speech = rememberNoteNameSpeech()
+    return stringResource(R.string.ear_spoken_heard, speech.name(notation.nameOf(note.pitchClass)) + " " + note.octave)
 }
 
 /**
@@ -775,6 +784,55 @@ private fun HeardLine(state: EarTrainingState, question: NoteQuestion, heard: No
             if (!opening) liveRegion = LiveRegionMode.Polite
             // Empty, it is no stop for TalkBack: a stop with nothing to say is "Unlabeled" (Phase 94).
             if (text.isEmpty()) hideFromAccessibility()
+        },
+    )
+}
+
+/**
+ * The line under the note heard with a screen reader on (Phase 99): it changes only once a hold is over
+ * ([EarTrainingState.holdEnd]), never while the player holds a note, since TalkBack's voice from the speaker sets the
+ * microphone aside and would start that hold afresh. Shown as [HeardLine] shows it, but no "Hold the note you heard"
+ * while a note is held; said with the note the hold was on: "Right. Heard: G 3", "Not that one. Heard: G 3", for notes
+ * in a row "Heard: G 3. Note 2 of 3", and a wrong note let go before its second "Heard: G 3. Hold the note you heard".
+ * A question that sounds (new, or again with ▶) has no hold's end yet: its line is stated, not said over the sound.
+ * Its text and words come only from the state that changes as a hold ends, so nothing on the line changes while one
+ * goes on and TalkBack, which says a live region again at any change of it, says nothing then.
+ */
+@Composable
+private fun SaidHeardLine(state: EarTrainingState, question: NoteQuestion, notation: Notation) {
+    val size = question.notes.size
+    val end = state.holdEnd
+    val inRow = if (size > 1) stringResource(R.string.ear_note_of, (state.found + 1).coerceAtMost(size), size) else ""
+    val text = when {
+        state.micStopped -> stringResource(R.string.ear_mic_stopped)
+        state.allFound -> stringResource(R.string.ear_right)
+        end?.kind == HoldEnd.Kind.WRONG && state.wrongHeld -> stringResource(R.string.ear_not_that_one)
+        end?.kind == HoldEnd.Kind.LET_GO && size == 1 -> stringResource(R.string.ear_hold)
+        else -> inRow
+    }
+    val heard = end?.let { spokenHeard(it.note, notation) }
+    val spoken = when {
+        state.micStopped || heard == null -> text
+        // The verdict first, then the note it was on; the note first where what follows is what to do next.
+        state.allFound || end.kind == HoldEnd.Kind.WRONG && state.wrongHeld -> stringResource(R.string.ear_spoken_two, text, heard)
+        end.kind == HoldEnd.Kind.LET_GO -> stringResource(R.string.ear_spoken_two, heard, stringResource(R.string.ear_hold))
+        else -> stringResource(R.string.ear_spoken_two, heard, text)
+    }
+    val right = state.allFound && !state.micStopped
+    // Said once a hold is over, or the microphone stops; a question just sounded says nothing over its sound.
+    val live = state.micStopped || end != null
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (right) FontWeight.Medium else FontWeight.Normal),
+        color = if (right) MaterialTheme.styleTokens.inTune else MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().testTag(EarTrainingTestTags.HEARD_LINE).semantics {
+            if (spoken.isEmpty()) {
+                hideFromAccessibility()
+            } else {
+                contentDescription = spoken
+                if (live) liveRegion = LiveRegionMode.Polite
+            }
         },
     )
 }

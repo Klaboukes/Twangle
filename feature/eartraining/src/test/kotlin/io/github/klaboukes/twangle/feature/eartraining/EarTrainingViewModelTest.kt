@@ -572,8 +572,12 @@ class EarTrainingViewModelTest {
     // ---------- Play it back: the player's answer ----------
 
     /** A listening Play it back, its first question sounded and faded. */
-    private fun TestScope.listening(settings: AppSettings = AppSettings(), repository: FakeSettingsRepository = FakeSettingsRepository(settings)): EarTrainingViewModel {
-        val vm = viewModel(settings, repository)
+    private fun TestScope.listening(
+        settings: AppSettings = AppSettings(),
+        repository: FakeSettingsRepository = FakeSettingsRepository(settings),
+        speech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
+    ): EarTrainingViewModel {
+        val vm = viewModel(settings, repository, speech)
         vm.setMicAllowed(true)
         backgroundScope.launch { vm.heard.collect {} }
         vm.show()
@@ -693,6 +697,160 @@ class EarTrainingViewModelTest {
         }
         assertTrue("back as the 3rd to 5th question after it: $asks", question in asks.drop(EarTrainingVisit.MISSED_RETURN_MIN - 1))
         assertEquals(Tally(right = EarTrainingVisit.MISSED_RETURN_MAX, asked = EarTrainingVisit.MISSED_RETURN_MAX + 1), vm.state.value.tally)
+    }
+
+    // ---------- Play it back: what is said once a hold is over (Phase 99) ----------
+
+    @Test
+    fun `TalkBack's voice during a hold starts it afresh, so a word said then would cut it`() = runTest(dispatcher) {
+        val speech = FakeScreenReaderSpeech(on = true)
+        val vm = listening(AppSettings(earNoteChoice = NoteChoice.ALL_TO_12TH), speech = speech)
+        val wrong = wrongFor(vm.state.value.notes!!.notes.single())
+        ears.playedHz = NoteMapper().frequencyOf(wrong)
+        advanceTimeBy(700)
+        runCurrent()
+        assertEquals(wrong, vm.heard.value)
+        // TalkBack speaks 0.7 s into the hold, through the speaker, for a second.
+        speech.isSpeaking = true
+        runCurrent()
+        advanceTimeBy(100)
+        runCurrent()
+        assertNull("set aside while it speaks: the hold is gone", vm.heard.value)
+        advanceTimeBy(900)
+        speech.isSpeaking = false
+        // 1.7 s of the same note in all, but never a second of it heard in one piece: not judged yet.
+        advanceTimeBy(500)
+        runCurrent()
+        assertFalse("its second starts again after the voice", vm.state.value.wrongHeld)
+        assertNull("and a voice cutting it is no letting go", vm.state.value.holdEnd)
+        advanceTimeBy(HOLD_SETTLED_MILLIS)
+        runCurrent()
+        assertTrue(vm.state.value.wrongHeld)
+        assertEquals(HoldEnd(wrong, HoldEnd.Kind.WRONG), vm.state.value.holdEnd)
+    }
+
+    @Test
+    fun `the right note's end is kept once it is found, nothing while it is held`() = runTest(dispatcher) {
+        val vm = listening()
+        val asked = vm.state.value.notes!!.notes.single()
+        ears.playedHz = NoteMapper().frequencyOf(asked)
+        advanceTimeBy(150)
+        runCurrent()
+        assertEquals(asked, vm.heard.value)
+        assertNull("nothing to say during the hold", vm.state.value.holdEnd)
+        advanceTimeBy(STEADY_MILLIS)
+        runCurrent()
+        assertTrue(vm.state.value.allFound)
+        assertEquals(HoldEnd(asked, HoldEnd.Kind.FOUND), vm.state.value.holdEnd)
+    }
+
+    @Test
+    fun `a wrong note's end is kept once its second is up`() = runTest(dispatcher) {
+        val vm = listening(AppSettings(earNoteChoice = NoteChoice.ALL_TO_12TH))
+        val wrong = wrongFor(vm.state.value.notes!!.notes.single())
+        ears.playedHz = NoteMapper().frequencyOf(wrong)
+        advanceTimeBy(700)
+        runCurrent()
+        assertNull("held, not yet judged", vm.state.value.holdEnd)
+        advanceTimeBy(700)
+        runCurrent()
+        assertEquals(HoldEnd(wrong, HoldEnd.Kind.WRONG), vm.state.value.holdEnd)
+    }
+
+    @Test
+    fun `a wrong note let go before its second is kept as let go once it is quiet, a knock says nothing`() = runTest(dispatcher) {
+        val vm = listening(AppSettings(earNoteChoice = NoteChoice.ALL_TO_12TH))
+        val asked = vm.state.value.notes!!.notes.single()
+        // A knock or the room: heard for a moment, under the in-tune hold.
+        play(Note(asked.midi + 3), 150)
+        assertNull("no note, nothing to say", vm.state.value.holdEnd)
+
+        val wrong = wrongFor(asked)
+        ears.playedHz = NoteMapper().frequencyOf(wrong)
+        advanceTimeBy(HOLD_STEADY_MILLIS)
+        runCurrent()
+        assertNull("still held", vm.state.value.holdEnd)
+        ears.playedHz = 0f
+        advanceTimeBy(QUIET_MILLIS)
+        runCurrent()
+        assertEquals(HoldEnd(wrong, HoldEnd.Kind.LET_GO), vm.state.value.holdEnd)
+        assertFalse("not judged", vm.state.value.wrongHeld)
+
+        // Heard again, it is news no more: the next hold starts with nothing said.
+        ears.playedHz = NoteMapper().frequencyOf(asked)
+        advanceTimeBy(100)
+        runCurrent()
+        assertEquals("kept until the next end", HoldEnd(wrong, HoldEnd.Kind.LET_GO), vm.state.value.holdEnd)
+        advanceTimeBy(STEADY_MILLIS)
+        runCurrent()
+        assertEquals(HoldEnd(asked, HoldEnd.Kind.FOUND), vm.state.value.holdEnd)
+    }
+
+    @Test
+    fun `a wrong note said, heard again after the voice and let go, says nothing new`() = runTest(dispatcher) {
+        val speech = FakeScreenReaderSpeech(on = true)
+        val vm = listening(AppSettings(earNoteChoice = NoteChoice.ALL_TO_12TH), speech = speech)
+        val wrong = wrongFor(vm.state.value.notes!!.notes.single())
+        ears.playedHz = NoteMapper().frequencyOf(wrong)
+        advanceTimeBy(HOLD_SETTLED_MILLIS)
+        runCurrent()
+        assertEquals(HoldEnd(wrong, HoldEnd.Kind.WRONG), vm.state.value.holdEnd)
+        // TalkBack says "Not that one" as the string rings on, which is heard again after it, then fades.
+        speech.isSpeaking = true
+        advanceTimeBy(1_000)
+        speech.isSpeaking = false
+        advanceTimeBy(1_000)
+        runCurrent()
+        ears.playedHz = 0f
+        advanceTimeBy(QUIET_MILLIS)
+        runCurrent()
+        assertEquals("the same end, not said again", HoldEnd(wrong, HoldEnd.Kind.WRONG), vm.state.value.holdEnd)
+    }
+
+    @Test
+    fun `a found note ringing on through TalkBack's voice is not judged again as the next`() = runTest(dispatcher) {
+        val speech = FakeScreenReaderSpeech(on = true)
+        val vm = listening(AppSettings(earNotesInRow = 2), speech = speech)
+        val question = vm.state.value.notes!!
+        org.junit.Assume.assumeTrue("the seed's question has two pitch classes", question.notes[0].pitchClass != question.notes[1].pitchClass)
+        ears.playedHz = NoteMapper().frequencyOf(question.notes[0])
+        advanceTimeBy(HOLD_STEADY_MILLIS)
+        runCurrent()
+        assertEquals(1, vm.state.value.found)
+        assertEquals(HoldEnd(question.notes[0], HoldEnd.Kind.FOUND), vm.state.value.holdEnd)
+        // TalkBack says it as the string rings on, and it rings on well past the voice.
+        speech.isSpeaking = true
+        advanceTimeBy(1_500)
+        speech.isSpeaking = false
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse("still found, not a wrong next note", vm.state.value.wrongHeld)
+        assertEquals(HoldEnd(question.notes[0], HoldEnd.Kind.FOUND), vm.state.value.holdEnd)
+        ears.playedHz = 0f
+        advanceTimeBy(QUIET_MILLIS)
+        runCurrent()
+        play(question.notes[1], HOLD_STEADY_MILLIS)
+        assertTrue(vm.state.value.allFound)
+        assertEquals(Tally(right = 1, asked = 1), vm.state.value.tally)
+    }
+
+    @Test
+    fun `the question sounding again or a new one starts with no hold's end`() = runTest(dispatcher) {
+        val vm = listening(AppSettings(earNoteChoice = NoteChoice.ALL_TO_12TH))
+        val asked = vm.state.value.notes!!.notes.single()
+        play(wrongFor(asked), HOLD_STEADY_MILLIS)
+        assertEquals(HoldEnd.Kind.LET_GO, vm.state.value.holdEnd?.kind)
+        vm.replay()
+        runCurrent()
+        assertNull(vm.state.value.holdEnd)
+        advanceTimeBy(3_000)
+        fade()
+        play(asked, HOLD_STEADY_MILLIS)
+        assertEquals(HoldEnd(asked, HoldEnd.Kind.FOUND), vm.state.value.holdEnd)
+        advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS)
+        runCurrent()
+        assertFalse("a new question", vm.state.value.answered)
+        assertNull(vm.state.value.holdEnd)
     }
 
     @Test

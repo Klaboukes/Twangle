@@ -100,9 +100,33 @@ data class EarTrainingState(
     val screenReaderOn: Boolean = false,
     /** The question was answered and the next one waits for the Next button ([EarTrainingViewModel.next]) instead of coming by itself. */
     val waitingForNext: Boolean = false,
+    /**
+     * Play it back: how the player's last hold ended, the note held with it, once it is over (Phase 99); null since the
+     * question last sounded. With a screen reader on, TalkBack hears the note only from this, never during a hold.
+     */
+    val holdEnd: HoldEnd? = null,
 ) {
     /** Play it back's question was found, every note of it: "Right", glowing softly. */
     val allFound: Boolean get() = notes != null && found == notes.notes.size
+}
+
+/**
+ * How one of Play it back's holds ended (Phase 99): the [note] held and what came of it ([kind]). With a screen reader on,
+ * the note heard and what to do are said from this once the hold is over, never while it goes on: TalkBack's voice from
+ * the speaker sets the microphone aside, which starts the hold afresh, so a word said during it would cut the hold it asks
+ * for.
+ */
+data class HoldEnd(val note: Note, val kind: Kind) {
+    enum class Kind {
+        /** The note was found: "Right", or for notes in a row the next one looked for. */
+        FOUND,
+
+        /** A wrong note held a second: "Not that one". */
+        WRONG,
+
+        /** A wrong note held long enough to be a note (the in-tune hold), then let go before it was judged: hold it. */
+        LET_GO,
+    }
 }
 
 /** Why Chord type asks nothing on a tuning, as the Chords tool would say it. */
@@ -168,6 +192,12 @@ enum class ChordsUnavailable {
  * 0.3 s (the in-tune hold) is found, a wrong one held 1 s marks the question missed ("Not that one")
  * and the player plays on until it is found. Every note found ends the question, counted right only
  * if no wrong note was held first.
+ *
+ * **Said once the hold is over** (Phase 99). A screen reader's voice sets the microphone aside, and with it the hold
+ * starts afresh, so whatever TalkBack says while the player holds a note cuts that hold: a wrong note could never reach
+ * its second, and a found note ringing on was judged again as the next. So how a hold ended is kept
+ * ([EarTrainingState.holdEnd]: found, wrong, or a wrong note let go before its second), for the screen to say once it is
+ * over; a voice cutting a hold is no letting go, and a found note ringing on through it stays found.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EarTrainingViewModel(
@@ -223,6 +253,13 @@ class EarTrainingViewModel(
 
     private var soundJob: Job? = null
     private var nextJob: Job? = null
+
+    // Play it back: how the last hold ended (said once it is over), and the hold going on now (main thread only): its
+    // note ([HeldNote.NO_NOTE] for none), whether it reached the in-tune hold, and whether it was judged.
+    private var holdEnd: HoldEnd? = null
+    private var holdMidi = HeldNote.NO_NOTE
+    private var holdSteady = false
+    private var holdJudged = false
 
     // Whether a screen reader is on now (Phase 99): the next question then waits for the Next button.
     private val screenReaderOn: StateFlow<Boolean> = screenReaderSpeech.screenReaderOn
@@ -414,6 +451,8 @@ class EarTrainingViewModel(
         when (shown.value.exercise) {
             Exercise.PLAY_IT_BACK -> playBack?.current?.let {
                 playAnswer?.replayed()
+                // Sounded again: what the last hold came to is no longer the news.
+                holdEnd = null
                 publish()
                 sound(it.notes)
             }
@@ -500,13 +539,14 @@ class EarTrainingViewModel(
         stopSound()
         playBack = null
         playAnswer = null
+        holdEnd = null
         intervalVisit = null
         intervalPick = null
         chordVisit = null
         chordPick = null
         shown.value = shown.value.copy(
             notes = null, tally = Tally(), answered = false, found = 0, wrongHeld = false, interval = null, picked = null, chord = null, pickedType = null,
-            waitingForNext = false,
+            waitingForNext = false, holdEnd = null,
         )
     }
 
@@ -619,7 +659,10 @@ class EarTrainingViewModel(
             publish()
             return
         }
-        if (question is NoteQuestion) playAnswer = PlayBackAnswer(question)
+        if (question is NoteQuestion) {
+            playAnswer = PlayBackAnswer(question)
+            holdEnd = null
+        }
         if (question is IntervalQuestion) intervalPick = null
         if (question is ChordTypeQuestion) chordPick = null
         publish()
@@ -656,10 +699,48 @@ class EarTrainingViewModel(
         val visit = playBack ?: return
         val answer = playAnswer ?: return
         if (visit.answered || answer.question != visit.current) return
-        when (answer.hear(hearing.midi, hearing.hold, shown.value.noteMatch)) {
+        if (hearing.spoken) {
+            // A screen reader's voice cut the hold: not the player letting go, so nothing is said of it, and a found
+            // note ringing on stays found (the answer isn't told of the gap).
+            holdMidi = HeldNote.NO_NOTE
+            return
+        }
+        val verdict = answer.hear(hearing.midi, hearing.hold, shown.value.noteMatch)
+        followHold(hearing, verdict)
+        when (verdict) {
             Verdict.NONE -> Unit
             Verdict.NOTE_FOUND, Verdict.WRONG -> publish()
             Verdict.ALL_FOUND -> answer(right = !answer.missed)
+        }
+    }
+
+    /**
+     * Follows Play it back's hold for what is said once it is over ([holdEnd]): a verdict ends it, found or wrong; a
+     * wrong note held to the in-tune hold and let go before its second (nothing heard after it) ends it let go, unless
+     * that note's end was the last said (heard again after TalkBack's voice, ringing on). A note heard for less is no
+     * note (a knock, the room) and says nothing.
+     */
+    private fun followHold(hearing: Hearing, verdict: Verdict) {
+        when {
+            hearing.aside -> holdMidi = HeldNote.NO_NOTE
+            verdict == Verdict.NOTE_FOUND || verdict == Verdict.ALL_FOUND || verdict == Verdict.WRONG -> {
+                holdEnd = HoldEnd(Note(hearing.midi), if (verdict == Verdict.WRONG) HoldEnd.Kind.WRONG else HoldEnd.Kind.FOUND)
+                holdMidi = hearing.midi
+                holdJudged = true
+            }
+            hearing.midi == HeldNote.NO_NOTE -> {
+                if (holdMidi != HeldNote.NO_NOTE && holdSteady && !holdJudged && holdEnd?.note?.midi != holdMidi) {
+                    holdEnd = HoldEnd(Note(holdMidi), HoldEnd.Kind.LET_GO)
+                    publish()
+                }
+                holdMidi = HeldNote.NO_NOTE
+            }
+            hearing.midi != holdMidi -> {
+                holdMidi = hearing.midi
+                holdSteady = hearing.hold != Hold.SOUNDING
+                holdJudged = false
+            }
+            else -> holdSteady = holdSteady || hearing.hold != Hold.SOUNDING
         }
     }
 
@@ -681,6 +762,7 @@ class EarTrainingViewModel(
             answered = visit?.answered ?: false,
             found = if (playing) playAnswer?.found ?: 0 else 0,
             wrongHeld = playing && playAnswer?.wrongHeld == true,
+            holdEnd = if (playing) holdEnd else null,
             // A question not yet answered (a new one, another exercise's) has nothing to wait for.
             waitingForNext = state.waitingForNext && visit?.answered == true,
         )
@@ -797,6 +879,9 @@ class EarTrainingViewModel(
                     val hold = held.update(midi, listener.frameSeconds)
                     when {
                         !last.aside && last.midi == midi && last.hold == hold -> last
+                        // Just after a screen reader's voice a string still ringing is read afresh: until it is, the gap
+                        // is the voice's, not a silence, so a found note ringing on stays found (Phase 99).
+                        last.spoken && midi == HeldNote.NO_NOTE && frame.isPitched -> last
                         midi == HeldNote.NO_NOTE -> Hearing.NOTHING
                         else -> Hearing(midi, hold)
                     }
