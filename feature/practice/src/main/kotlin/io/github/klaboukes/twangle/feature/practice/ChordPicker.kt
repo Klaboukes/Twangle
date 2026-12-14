@@ -163,7 +163,8 @@ private fun RootPicker(
         perRow = ROOTS_PER_ROW,
         groupLabel = stringResource(R.string.practice_root),
         label = { spell(it) },
-        spoken = { speech.name(spell(it)) },
+        // Alone, so TalkBack doesn't say "capital C".
+        spoken = { speech.alone(spell(it)) },
         tag = PracticeTestTags::root,
         modifier = modifier,
         maxFaceWidth = ROOT_BUTTON_MAX_WIDTH,

@@ -28,6 +28,20 @@ class NoteNameSpeechTest {
     }
 
     @Test
+    fun `a name alone is never one capital letter, which TalkBack would spell as capital C`() {
+        assertEquals("c", english.alone("C"))
+        assertEquals("b", english.alone("B"))
+        assertEquals("C sharp", english.alone("C♯"))
+        assertEquals("B flat", english.alone("B♭"))
+        assertEquals("c", dutch.alone("C"))
+        assertEquals("bes", dutch.alone("B♭"))
+        assertEquals("h", german.alone("H"))
+        assertEquals("b", german.alone("B♭"))
+        assertEquals("Do", french.alone("Do"))
+        assertEquals("Ré dièse", french.alone("Re♯"))
+    }
+
+    @Test
     fun `dutch says every letter name the app can show the way Dutch musicians do`() {
         val expected = mapOf(
             "C" to "c", "C♯" to "cis", "D♭" to "des", "D" to "d", "D♯" to "dis", "E♭" to "es",

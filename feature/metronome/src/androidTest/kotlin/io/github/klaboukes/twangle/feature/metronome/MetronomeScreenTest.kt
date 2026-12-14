@@ -160,7 +160,7 @@ class MetronomeScreenTest {
         compose.onNodeWithTag(MetronomeTestTags.TRAINER_OPTION).performClick()
         compose.waitForIdle()
         panel.assertDoesNotExist()
-        compose.onNodeWithTag(MetronomeTestTags.TRAINER_SETTINGS).assertIsDisplayed()
+        compose.onNodeWithTag(MetronomeTestTags.TRAINER_PANEL).assertIsDisplayed()
     }
 
     @Test
@@ -475,7 +475,7 @@ class MetronomeScreenTest {
         assertTrue("the panel $shownPanel under the button $button", shownPanel.top >= button.bottom)
         assertEquals("its end in line with the button's", button.right.value, shownPanel.right.value, 1f)
         // The trainer's settings are not open in it.
-        compose.onNodeWithTag(MetronomeTestTags.TRAINER_SETTINGS).assertDoesNotExist()
+        compose.onNodeWithTag(MetronomeTestTags.TRAINER_PANEL).assertDoesNotExist()
     }
 
     @Test
@@ -725,7 +725,7 @@ class MetronomeScreenTest {
         compose.waitForIdle()
         // The settings take the options panel's place, under the options button, their ends in line.
         panel.assertDoesNotExist()
-        compose.onNodeWithTag(MetronomeTestTags.TRAINER_SETTINGS).assertIsDisplayed()
+        compose.onNodeWithTag(MetronomeTestTags.TRAINER_PANEL).assertIsDisplayed()
         trainerPanel.assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Speed trainer")))
         compose.onNodeWithTag(MetronomeTestTags.TRAINER_SETTINGS_SWITCH).assertContentDescriptionEquals("Speed trainer").assertIsOn()
         val button = optionsButton.getBoundsInRoot()

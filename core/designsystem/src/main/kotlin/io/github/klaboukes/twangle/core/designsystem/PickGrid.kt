@@ -22,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -70,7 +72,14 @@ fun <T> PickGrid(
         FlowRow(
             modifier = Modifier
                 .then(if (toggles) Modifier else Modifier.selectableGroup())
-                .semantics { contentDescription = groupLabel },
+                .semantics {
+                    contentDescription = groupLabel
+                    // A list for TalkBack, as a pick-one grid is through selectableGroup (which counts only those that
+                    // are selected or not): a group named only by its description, straight inside a scrolling panel,
+                    // was a stop of its own that said just its name ("Intervals", "Played"; the listen on the
+                    // Galaxy S26, 2026-12-14), while a list is entered, "In list Intervals, 13 items".
+                    if (toggles) collectionInfo = CollectionInfo(rowCount = options.size, columnCount = 1)
+                },
             horizontalArrangement = Arrangement.Center,
             maxItemsInEachRow = perRow,
         ) {

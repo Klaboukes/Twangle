@@ -37,6 +37,20 @@ class SaidValueTest {
     }
 
     @Test
+    fun `the region is quiet from a press until the presses stop, so the last value isn't said again`() {
+        val said = SaidValue(440)
+        said.pressed()
+        said.settled(442)
+        assertTrue(said.live)
+        said.pressed()
+        assertFalse("the slider moves under the press, still stating 442", said.live)
+        assertEquals(442, said.said)
+        said.settled(440)
+        assertTrue(said.live)
+        assertEquals(440, said.said)
+    }
+
+    @Test
     fun `presses that end where they started say nothing`() {
         val said = SaidValue(440)
         said.pressed()
