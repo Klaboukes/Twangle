@@ -170,7 +170,11 @@ class StringRowStylesTest {
     @Test
     fun everyStringCanBeTappedAndHeard() {
         val tuning = Instruments.GUITAR_8.defaultTuning
-        val spoken = listOf("F sharp 1", "B 1", "E 2", "A 2", "D 3", "G 3", "B 3", "E 4")
+        // Each with its number, as guitarists count (Phase 99): the low F sharp the 8th.
+        val spoken = listOf(
+            "eighth string, F sharp 1", "seventh string, B 1", "sixth string, E 2", "fifth string, A 2",
+            "fourth string, D 3", "third string, G 3", "second string, B 3", "first string, E 4",
+        )
         show(listening = true)
         val labels = labels(tuning, Notation.SHARPS)
         for (layout in listOf(Layout.UPRIGHT, Layout.FULL_ON_ITS_SIDE)) {
@@ -211,7 +215,10 @@ class StringRowStylesTest {
         val tuning = Instruments.GUITAR_12.defaultTuning
         shownTuning.value = tuning
         show(listening = true)
-        val spoken = listOf("E 2, with octave string", "A 2, with octave string", "D 3, with octave string", "G 3, with octave string", "B 3", "E 4")
+        val spoken = listOf(
+            "sixth string, E 2, with octave string", "fifth string, A 2, with octave string", "fourth string, D 3, with octave string",
+            "third string, G 3, with octave string", "second string, B 3", "first string, E 4",
+        )
         val labels = labels(tuning, Notation.SHARPS)
         for (scale in listOf(1f, 2f)) {
             shownFontScale.value = scale

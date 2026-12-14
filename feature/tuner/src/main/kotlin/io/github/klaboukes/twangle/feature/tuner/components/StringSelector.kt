@@ -81,7 +81,6 @@ import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.pressSink
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
-import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.designsystem.stringChipFill
 import io.github.klaboukes.twangle.core.designsystem.StringChipShape
 import io.github.klaboukes.twangle.core.designsystem.StringChipSize
@@ -171,8 +170,7 @@ fun StringSelector(
     val marksAnimationsOff = strumMarks != null && rememberAnimationsOff()
     val playLabel = stringResource(R.string.tuner_string_play)
     val animationsOff = soundingString != null && rememberAnimationsOff()
-    val speech = rememberNoteNameSpeech()
-    val spokenString = stringResource(R.string.tuner_spoken_string)
+    val spokenStrings = rememberSpokenStrings()
     val spokenOctaveCourse = stringResource(R.string.tuner_spoken_octave_course)
     BoxWithConstraints(if (small || columns != null) modifier else modifier.fillMaxWidth()) {
         // 4 to 8 strings: full-size buttons while they fit, else equal shares of the row, shrunk.
@@ -189,7 +187,10 @@ fun StringSelector(
                     val locked = index == lockedString
                     val sounding = index == soundingString
                     val name = notation.nameIn(tuning, note.pitchClass)
-                    val spokenName = spokenString.format(speech.name(name), note.octave)
+                    // The actions name the note ("Play E 2"); the peg itself its number too, "sixth string, E 2" (Phase 99:
+                    // a guitar has two E's, and a player who can't see the row has only the words).
+                    val spokenName = spokenStrings.note(tuning, notation, index)
+                    val numberedName = spokenStrings.numbered(tuning, notation, index)
                     val mark = marks?.getOrNull(index)
                     val octaveString = tuning.hasOctaveString(index)
                     val ticked = !small && tuned != null && index in tuned
@@ -207,7 +208,7 @@ fun StringSelector(
                     ) {
                     StringChip(
                         name = name,
-                        spokenName = if (octaveString) spokenOctaveCourse.format(spokenName) else spokenName,
+                        spokenName = if (octaveString) spokenOctaveCourse.format(numberedName) else numberedName,
                         octaveString = octaveString,
                         octave = note.octave,
                         highlighted = index == targetString,

@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.practice
 
+import io.github.klaboukes.twangle.core.designsystem.StringOrdinals
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Notation
 import io.github.klaboukes.twangle.core.dsp.music.Note
@@ -20,13 +21,14 @@ class ScaleSpeechTest {
     private val english = ScaleWords(
         separator = ", ",
         notes = "%1\$s, notes %2\$s",
-        string = "%1\$s string",
+        string = "%1\$s string, %2\$s",
         open = "open %1\$s",
         fret = "fret %1\$d %2\$s",
         root = "%1\$s, root",
         locale = Locale.ENGLISH,
         colour = "%1\$s, colour note",
-        shortString = "short %1\$s string",
+        shortString = "short %1\$s string, %2\$s",
+        ordinals = StringOrdinals(listOf("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")),
     )
 
     /** As TalkBack's speech would, so the test sees which names went through it. */
@@ -43,12 +45,12 @@ class ScaleSpeechTest {
             spoken,
             spoken.startsWith(
                 "A minor pentatonic, notes A, C, D, E, G, " +
-                    "E 2 string, open E, fret 3 G, fret 5 A, root, fret 8 C, fret 10 D, fret 12 E, " +
-                    "A 2 string, open A, root, fret 3 C, fret 5 D, fret 7 E, fret 10 G, fret 12 A, root, " +
-                    "D 3 string, ",
+                    "sixth string, E 2, open E, fret 3 G, fret 5 A, root, fret 8 C, fret 10 D, fret 12 E, " +
+                    "fifth string, A 2, open A, root, fret 3 C, fret 5 D, fret 7 E, fret 10 G, fret 12 A, root, " +
+                    "fourth string, D 3, ",
             ),
         )
-        assertTrue(spoken, spoken.endsWith("E 4 string, open E, fret 3 G, fret 5 A, root, fret 8 C, fret 10 D, fret 12 E"))
+        assertTrue(spoken, spoken.endsWith("first string, E 4, open E, fret 3 G, fret 5 A, root, fret 8 C, fret 10 D, fret 12 E"))
         assertEquals("every string", 6, Regex(" string, ").findAll(spoken).count())
         assertEquals("every place on the neck", ScaleFinder.notesOf(aMinorPentatonic, Tunings.STANDARD).size, Regex("(open|fret \\d+) ").findAll(spoken).count())
     }
@@ -62,25 +64,25 @@ class ScaleSpeechTest {
         assertTrue("the blue note is the flat fifth: $blues", blues.contains("notes E, G, A, B flat, B, D"))
 
         val majorBlues = spoken(Scale(PitchClass.G, ScaleType.MAJOR_BLUES))
-        assertTrue("major blues' blue note is the flat 3rd: $majorBlues", majorBlues.contains("notes G, A, B flat, B, D, E") && majorBlues.contains("E 2 string, open E, fret 3 G, root, fret 5 A, fret 6 B flat, fret 7 B, fret 10 D, fret 12 E"))
+        assertTrue("major blues' blue note is the flat 3rd: $majorBlues", majorBlues.contains("notes G, A, B flat, B, D, E") && majorBlues.contains("sixth string, E 2, open E, fret 3 G, root, fret 5 A, fret 6 B flat, fret 7 B, fret 10 D, fret 12 E"))
         val aMajorBlues = spoken(Scale(PitchClass.A, ScaleType.MAJOR_BLUES))
         assertTrue("A major blues has a C and a C sharp: $aMajorBlues", aMajorBlues.contains("notes A, B, C, C sharp, E, F sharp"))
 
         val solfege = spoken(Scale(PitchClass.G, ScaleType.MAJOR), notation = Notation.SOLFEGE)
-        assertTrue(solfege, solfege.contains("notes Sol, La, Si, Do, Re, Mi, Fa sharp") && solfege.contains("Mi 2 string, open Mi, fret 2 Fa sharp, fret 3 Sol, root"))
+        assertTrue(solfege, solfege.contains("notes Sol, La, Si, Do, Re, Mi, Fa sharp") && solfege.contains("sixth string, Mi 2, open Mi, fret 2 Fa sharp, fret 3 Sol, root"))
 
         val german = spoken(Scale(PitchClass.A_SHARP, ScaleType.MAJOR), notation = Notation.GERMAN)
         assertTrue("German B is B flat: $german", german.contains("notes B, C, D, E flat, F, G, A"))
 
         val halfDown = Tunings.HALF_STEP_DOWN
         val e = spoken(Scale(PitchClass.D_SHARP, ScaleType.MAJOR), tuning = halfDown)
-        assertTrue("strings by the tuning's flats: $e", e.contains("E flat 2 string, open E flat, root") && e.contains("A flat 2 string, open A flat"))
+        assertTrue("strings by the tuning's flats: $e", e.contains("sixth string, E flat 2, open E flat, root") && e.contains("fifth string, A flat 2, open A flat"))
     }
 
     @Test
     fun `the colour note's places are marked, as the neck rings them`() {
         val dorian = spoken(Scale(PitchClass.D, ScaleType.DORIAN), name = "D Dorian")
-        assertTrue(dorian, dorian.startsWith("D Dorian, notes D, E, F, G, A, B, C, E 2 string, open E, fret 1 F, fret 3 G, fret 5 A, fret 7 B, colour note, fret 8 C, fret 10 D, root, fret 12 E"))
+        assertTrue(dorian, dorian.startsWith("D Dorian, notes D, E, F, G, A, B, C, sixth string, E 2, open E, fret 1 F, fret 3 G, fret 5 A, fret 7 B, colour note, fret 8 C, fret 10 D, root, fret 12 E"))
         assertEquals("every B on the neck", ScaleFinder.notesOf(Scale(PitchClass.D, ScaleType.DORIAN), Tunings.STANDARD).count { it.note.pitchClass == PitchClass.B }, Regex(", colour note").findAll(dorian).count())
         val lydian = spoken(Scale(PitchClass.A_SHARP, ScaleType.LYDIAN))
         assertTrue("B flat Lydian's sharp 4th is E: $lydian", lydian.contains("notes B flat, C, D, E, F, G, A") && lydian.contains("open E, colour note"))
@@ -89,7 +91,7 @@ class ScaleSpeechTest {
         val phrygianDominant = spoken(Scale(PitchClass.E, ScaleType.PHRYGIAN_DOMINANT), name = "E Phrygian dominant")
         assertTrue(
             "E Phrygian dominant's major 3rd, G sharp, ringed: $phrygianDominant",
-            phrygianDominant.startsWith("E Phrygian dominant, notes E, F, G sharp, A, B, C, D, E 2 string, open E, root, fret 1 F, fret 4 G sharp, colour note, fret 5 A"),
+            phrygianDominant.startsWith("E Phrygian dominant, notes E, F, G sharp, A, B, C, D, sixth string, E 2, open E, root, fret 1 F, fret 4 G sharp, colour note, fret 5 A"),
         )
         assertEquals("every G sharp on the neck", ScaleFinder.notesOf(Scale(PitchClass.E, ScaleType.PHRYGIAN_DOMINANT), Tunings.STANDARD).count { it.note.pitchClass == PitchClass.G_SHARP }, Regex(", colour note").findAll(phrygianDominant).count())
         val a = spoken(Scale(PitchClass.A, ScaleType.PHRYGIAN_DOMINANT))
@@ -108,34 +110,34 @@ class ScaleSpeechTest {
         // Open C, low to high C G C G C E.
         val openC = Tuning("custom_open_c", listOf(36, 43, 48, 55, 60, 64).map { Note(it) })
         val c = spoken(Scale(PitchClass.C, ScaleType.MAJOR_PENTATONIC), openC)
-        assertTrue(c, c.contains("C 2 string, open C, root, fret 2 D") && c.contains("G 2 string, open G, fret 2 A"))
+        assertTrue(c, c.contains("sixth string, C 2, open C, root, fret 2 D") && c.contains("fifth string, G 2, open G, fret 2 A"))
     }
 
     /**
-     * The banjo (Phase 59): the short fifth string is the "short G 4 string" (the owner's pick A), said first as the neck
+     * The banjo (Phase 59): the short fifth string is the "short fifth string, G 4" ("short" the owner's pick A), said first as the neck
      * draws it, its open note and then its frets counted on the neck ("fret 7 A", the note the 1st string has there),
-     * none below its start; the long strings as on any instrument. Double C and double D too ("short F sharp 4 string").
+     * none below its start; the long strings as on any instrument. Double C and double D too ("short fifth string, F sharp 4").
      */
     @Test
-    fun `the banjo's short string is said as the short G 4 string, its frets counted on the neck`() {
+    fun `the banjo's short string is said as the short fifth string, its frets counted on the neck`() {
         val banjo = Instruments.BANJO_5.defaultTuning
         val g = spoken(Scale(PitchClass.G, ScaleType.MAJOR), banjo, name = "G major")
         assertTrue(
             g,
             g.startsWith(
                 "G major, notes G, A, B, C, D, E, F sharp, " +
-                    "short G 4 string, open G, root, fret 7 A, fret 9 B, fret 10 C, fret 12 D, " +
-                    "D 3 string, open D, fret 2 E, fret 4 F sharp, fret 5 G, root, ",
+                    "short fifth string, G 4, open G, root, fret 7 A, fret 9 B, fret 10 C, fret 12 D, " +
+                    "fourth string, D 3, open D, fret 2 E, fret 4 F sharp, fret 5 G, root, ",
             ),
         )
         assertEquals("one short string, four long ones", 1, Regex("short [^,]+ string, ").findAll(g).count())
         assertEquals("every string", 5, Regex(" string, ").findAll(g).count())
         val doubleC = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_c" }
         val c = spoken(Scale(PitchClass.C, ScaleType.MAJOR), doubleC, name = "C major")
-        assertTrue(c, c.contains("short G 4 string, open G, fret 7 A, fret 9 B, fret 10 C, root, fret 12 D, C 3 string, open C, root"))
+        assertTrue(c, c.contains("short fifth string, G 4, open G, fret 7 A, fret 9 B, fret 10 C, root, fret 12 D, fourth string, C 3, open C, root"))
         val doubleD = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_d" }
         val d = spoken(Scale(PitchClass.D, ScaleType.MAJOR), doubleD, name = "D major")
-        assertTrue(d, d.contains("short F sharp 4 string, open F sharp, fret 6 G, fret 8 A, fret 10 B, fret 12 C sharp, D 3 string, open D, root"))
+        assertTrue(d, d.contains("short fifth string, F sharp 4, open F sharp, fret 6 G, fret 8 A, fret 10 B, fret 12 C sharp, fourth string, D 3, open D, root"))
         // On any other instrument no string is short.
         assertTrue(!spoken(Scale(PitchClass.G, ScaleType.MAJOR)).contains("short"))
     }

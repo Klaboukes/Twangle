@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.practice
 
+import io.github.klaboukes.twangle.core.designsystem.StringOrdinals
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.chord.ChordQuality
 import io.github.klaboukes.twangle.core.dsp.chord.ChordShape
@@ -20,12 +21,13 @@ class ChordSpeechTest {
     private val english = ChartWords(
         separator = ", ",
         shape = "%1\$s, shape %2\$d of %3\$d",
-        string = "%1\$s string",
+        string = "%1\$s string, %2\$s",
         muted = "%1\$s, not played",
         open = "%1\$s, open",
         fret = "%1\$s, fret %2\$d, finger %3\$d, %4\$s",
         barre = "barre, fret %2\$d, finger %1\$d, strings %3\$s to %4\$s",
         locale = Locale.ENGLISH,
+        ordinals = StringOrdinals(listOf("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")),
     )
 
     /** As TalkBack's speech would, so the test sees which names went through it. */
@@ -39,8 +41,8 @@ class ChordSpeechTest {
         val c = first(PitchClass.C, ChordQuality.MAJOR)
         assertEquals("x32010", c.toString())
         assertEquals(
-            "C major, shape 1 of 6, E 2 string, not played, A 2 string, fret 3, finger 3, C, D 3 string, fret 2, finger 2, E, " +
-                "G 3 string, open, B 3 string, fret 1, finger 1, C, E 4 string, open",
+            "C major, shape 1 of 6, sixth string, E 2, not played, fifth string, A 2, fret 3, finger 3, C, fourth string, D 3, fret 2, finger 2, E, " +
+                "third string, G 3, open, second string, B 3, fret 1, finger 1, C, first string, E 4, open",
             spokenChart(c, 0, 6, Tunings.STANDARD, Notation.SHARPS, "C major", english, say),
         )
     }
@@ -50,7 +52,7 @@ class ChordSpeechTest {
         val f = first(PitchClass.F, ChordQuality.MAJOR)
         assertEquals("133211", f.toString())
         val spoken = spokenChart(f, 0, 3, Tunings.STANDARD, Notation.SHARPS, "F major", english, say)
-        assertTrue(spoken, spoken.startsWith("F major, shape 1 of 3, barre, fret 1, finger 1, strings E 2 to E 4, E 2 string, fret 1, finger 1, F"))
+        assertTrue(spoken, spoken.startsWith("F major, shape 1 of 3, barre, fret 1, finger 1, strings E 2 to E 4, sixth string, E 2, fret 1, finger 1, F"))
     }
 
     @Test
@@ -58,13 +60,13 @@ class ChordSpeechTest {
         val f5 = first(PitchClass.F, ChordQuality.POWER_CHORD)
         assertEquals("133xxx", f5.toString())
         assertEquals(
-            "F power chord, shape 1 of 4, E 2 string, fret 1, finger 1, F, A 2 string, fret 3, finger 3, C, " +
-                "D 3 string, fret 3, finger 4, F, G 3 string, not played, B 3 string, not played, E 4 string, not played",
+            "F power chord, shape 1 of 4, sixth string, E 2, fret 1, finger 1, F, fifth string, A 2, fret 3, finger 3, C, " +
+                "fourth string, D 3, fret 3, finger 4, F, third string, G 3, not played, second string, B 3, not played, first string, E 4, not played",
             spokenChart(f5, 0, 4, Tunings.STANDARD, Notation.SHARPS, "F power chord", english, say),
         )
         val e = spokenChart(first(PitchClass.E, ChordQuality.SEVENTH_SHARP_NINE), 0, 1, Tunings.STANDARD, Notation.SHARPS, "E seven sharp nine", english, say)
         // The third G♯ and the sharp ninth on top, which sounds as G and is said so (E G G♯ B D).
-        assertTrue(e, e.contains("G 3 string, fret 1, finger 1, G sharp") && e.endsWith("E 4 string, fret 3, finger 4, G"))
+        assertTrue(e, e.contains("third string, G 3, fret 1, finger 1, G sharp") && e.endsWith("first string, E 4, fret 3, finger 4, G"))
     }
 
     @Test
@@ -74,11 +76,11 @@ class ChordSpeechTest {
         assertTrue("B♭, never A♯: $spoken", spoken.contains("B flat") && !spoken.contains("A sharp"))
 
         val solfege = spokenChart(first(PitchClass.C, ChordQuality.MAJOR), 0, 1, Tunings.STANDARD, Notation.SOLFEGE, "Do major", english, say)
-        assertTrue(solfege, solfege.contains("La 2 string, fret 3, finger 3, Do"))
+        assertTrue(solfege, solfege.contains("fifth string, La 2, fret 3, finger 3, Do"))
 
         val halfDown = Tunings.HALF_STEP_DOWN
         val e = spokenChart(first(PitchClass.D_SHARP, ChordQuality.MAJOR, halfDown), 0, 1, halfDown, Notation.SHARPS, "E♭ major", english, say)
-        assertTrue("strings by the tuning's flats: $e", e.contains("E flat 2 string") && e.contains("A flat 2 string"))
+        assertTrue("strings by the tuning's flats: $e", e.contains("sixth string, E flat 2") && e.contains("fifth string, A flat 2"))
     }
 
     @Test
@@ -89,12 +91,12 @@ class ChordSpeechTest {
         assertEquals(uke.stringCount, Regex(" string, ").findAll(spoken).count())
 
         val d = spokenChart(first(PitchClass.D, ChordQuality.MAJOR, Tunings.DADGAD), 0, 1, Tunings.DADGAD, Notation.SHARPS, "D major", english, say)
-        assertTrue(d, d.contains("D 2 string") && d.contains("A 3 string"))
+        assertTrue(d, d.contains("sixth string, D 2") && d.contains("second string, A 3"))
     }
 
     @Test
     fun `numbers are written in the language's digits`() {
-        val arabic = ChartWords(", ", "%1\$s %2\$d/%3\$d", "%1\$s", "%1\$s x", "%1\$s o", "%1\$s %2\$d %3\$d %4\$s", "%1\$d %2\$d %3\$s %4\$s", Locale.forLanguageTag("ar"))
+        val arabic = ChartWords(", ", "%1\$s %2\$d/%3\$d", "%2\$s", "%1\$s x", "%1\$s o", "%1\$s %2\$d %3\$d %4\$s", "%1\$d %2\$d %3\$s %4\$s", Locale.forLanguageTag("ar"))
         val spoken = spokenChart(first(PitchClass.C, ChordQuality.MAJOR), 0, 6, Tunings.STANDARD, Notation.SHARPS, "C", arabic, say)
         assertTrue(spoken, spoken.startsWith("C ١/٦"))
         assertTrue("octaves stay 0-9, as on screen: $spoken", spoken.contains("A 2 ٣ ٣ C"))
@@ -111,31 +113,32 @@ class ChordSpeechTest {
 
     private val banjoWords = ChartWords(
         english.separator, english.shape, english.string, english.muted, english.open, english.fret, english.barre, english.locale,
-        shortString = "short %1\$s string",
+        shortString = "short %1\$s string, %2\$s",
+        ordinals = english.ordinals,
     )
 
     @Test
-    fun `the banjo's short string is the short G 4 string, its frets counted on the neck`() {
+    fun `the banjo's short string is the short fifth string, its frets counted on the neck`() {
         val openG = Instruments.BANJO_5.defaultTuning
         // The owner's pick A (docs/design/banjo-charts-preview.html, row 5): its open note and the word "short".
         assertEquals(
-            "C major, shape 1 of 6, short G 4 string, open, D 3 string, fret 2, finger 2, E, G 3 string, open, " +
-                "B 3 string, fret 1, finger 1, C, D 4 string, fret 2, finger 3, E",
+            "C major, shape 1 of 6, short fifth string, G 4, open, fourth string, D 3, fret 2, finger 2, E, third string, G 3, open, " +
+                "second string, B 3, fret 1, finger 1, C, first string, D 4, fret 2, finger 3, E",
             spokenChart(first(PitchClass.C, ChordQuality.MAJOR, openG), 0, 6, openG, Notation.SHARPS, "C major", banjoWords, say),
         )
         assertEquals(
-            "D seventh, shape 1 of 6, short G 4 string, not played, D 3 string, open, G 3 string, fret 2, finger 2, A, " +
-                "B 3 string, fret 1, finger 1, C, D 4 string, fret 4, finger 4, F sharp",
+            "D seventh, shape 1 of 6, short fifth string, G 4, not played, fourth string, D 3, open, third string, G 3, fret 2, finger 2, A, " +
+                "second string, B 3, fret 1, finger 1, C, first string, D 4, fret 4, finger 4, F sharp",
             spokenChart(first(PitchClass.D, ChordQuality.DOMINANT_SEVENTH, openG), 0, 6, openG, Notation.SHARPS, "D seventh", banjoWords, say),
         )
         // Up the neck under a barre: fret 7, as banjo tab counts it.
         val d = ChordShapeFinder.shapesOf(Chord.of(PitchClass.D, ChordQuality.MAJOR), openG).first { it.toString() == "77777" }
         val spoken = spokenChart(d, 0, 6, openG, Notation.SHARPS, "D major", banjoWords, say)
-        assertTrue(spoken, spoken.contains("barre, fret 7, finger 1, strings G 4 to D 4, short G 4 string, fret 7, finger 1, A, D 3 string, fret 7"))
+        assertTrue(spoken, spoken.contains("barre, fret 7, finger 1, strings G 4 to D 4, short fifth string, G 4, fret 7, finger 1, A, fourth string, D 3, fret 7"))
         // Double D's short string is the short F sharp 4 string.
         val doubleD = Instruments.BANJO_5.tuningById("banjo_double_d")!!
         val dd = spokenChart(first(PitchClass.D, ChordQuality.MAJOR, doubleD), 0, 1, doubleD, Notation.SHARPS, "D major", banjoWords, say)
-        assertTrue(dd, dd.contains("short F sharp 4 string, open, D 3 string"))
+        assertTrue(dd, dd.contains("short fifth string, F sharp 4, open, fourth string, D 3"))
         // Every other instrument's strings stay as they were.
         assertEquals(
             spokenChart(first(PitchClass.C, ChordQuality.MAJOR), 0, 6, Tunings.STANDARD, Notation.SHARPS, "C major", english, say),

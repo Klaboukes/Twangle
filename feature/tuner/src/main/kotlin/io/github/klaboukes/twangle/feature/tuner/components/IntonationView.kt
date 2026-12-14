@@ -77,13 +77,11 @@ import androidx.compose.ui.unit.em
 import io.github.klaboukes.twangle.core.designsystem.TwangleButton
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
-import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.intonation.IntonationResult
 import io.github.klaboukes.twangle.core.dsp.intonation.IntonationVerdict
 import io.github.klaboukes.twangle.core.dsp.intonation.SaddleMove
 import io.github.klaboukes.twangle.core.dsp.music.Note
-import io.github.klaboukes.twangle.core.dsp.speech.NoteNameSpeech
 import io.github.klaboukes.twangle.feature.tuner.IntonationSnag
 import io.github.klaboukes.twangle.feature.tuner.IntonationStep
 import io.github.klaboukes.twangle.feature.tuner.R
@@ -354,13 +352,12 @@ private fun arrowPath(from: Offset, to: Offset, head: Float): Path = Path().appl
  * pegs' order, its name in a round face whose ring is its result's colour (the "in tune" colour when fine, the
  * accent when its saddle moves, the plain edge not checked yet), its mark on the face's top end corner as the peg
  * below carries it, and its cents under it ("–" not checked yet). Nothing here is a button: the pegs below pick the
- * string. TalkBack hears each column: "A 2, move saddle back, 8 cents sharp".
+ * string. TalkBack hears each column: "fifth string, A 2, move saddle back, 8 cents sharp".
  */
 @Composable
 private fun IntonationSummary(state: TunerUiState.IntonationCheck, colours: IntonationColours) {
     val measurer = rememberTextMeasurer()
-    val speech = rememberNoteNameSpeech()
-    val spokenString = stringResource(R.string.tuner_spoken_string)
+    val spokenStrings = rememberSpokenStrings()
     val nameStyle = MaterialTheme.typography.titleMedium.copy(lineHeight = TextUnit.Unspecified)
     val numberStyle = TextStyle(fontFamily = NumberFont, fontFeatureSettings = "lnum")
     val notChecked = stringResource(R.string.tuner_intonation_spoken_not_checked)
@@ -368,7 +365,7 @@ private fun IntonationSummary(state: TunerUiState.IntonationCheck, colours: Into
     Row(Modifier.fillMaxSize().testTag(TunerTestTags.INTONATION_PANEL), horizontalArrangement = Arrangement.SpaceEvenly) {
         state.tuning.strings.forEachIndexed { index, note ->
             val name = state.notation.nameIn(state.tuning, note.pitchClass)
-            val spokenName = spokenString.format(speech.name(name), note.octave)
+            val spokenName = spokenStrings.numbered(state.tuning, state.notation, index)
             val result = state.results.getOrNull(index)
             val mark = markOf(result)
             val spoken = if (mark == null || result == null) {
@@ -467,7 +464,7 @@ private fun signedCents(offsetCents: Float): String {
  * again" and "Next string". Each line takes the room of its longest text ([TallestOf]) and the buttons'
  * room is kept while they are hidden, so nothing moves from step to step, also with wide faces and
  * large fonts. The lines are one polite live region, so TalkBack says each new step and the verdict
- * (note names as spoken: "Play the open A 2 string"). Millimetres show only with a scale length
+ * (the string by number and note as spoken: "Play the open fifth string, A 2"). Millimetres show only with a scale length
  * ([TunerUiState.IntonationCheck.scaleLengthMm], guitars), to the nearest half millimetre.
  */
 @Composable
@@ -478,10 +475,13 @@ fun IntonationStatus(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val speech = rememberNoteNameSpeech()
-    val note = state.string?.let { state.tuning.strings.getOrNull(it) }
+    val spokenStrings = rememberSpokenStrings()
+    val index = state.string?.takeIf { it in state.tuning.strings.indices }
+    val note = index?.let { state.tuning.strings[it] }
     val name = note?.let { state.notation.nameIn(state.tuning, it) }.orEmpty()
-    val spokenName = note?.let { spokenNote(state, it, speech) }.orEmpty()
+    // As TalkBack says the string: its number, then its note (Phase 99), "Play the open fifth string, A 2".
+    val spokenOrdinal = index?.let { spokenStrings.ordinal(state.tuning, it) }.orEmpty()
+    val spokenName = index?.let { spokenStrings.note(state.tuning, state.notation, it) }.orEmpty()
     val stringCount = state.tuning.stringCount
     val toMove = state.results.count { it != null && it.verdict != IntonationVerdict.FINE }
     val checked = state.results.count { it != null }
@@ -519,8 +519,8 @@ fun IntonationStatus(
         }
     }
     val spokenTitle = when (title) {
-        7 -> stringResource(R.string.tuner_intonation_play_open, spokenName)
-        8 -> stringResource(R.string.tuner_intonation_tune_first, spokenName)
+        7 -> stringResource(R.string.tuner_intonation_spoken_play_open, spokenOrdinal, spokenName)
+        8 -> stringResource(R.string.tuner_intonation_spoken_tune_first, spokenOrdinal, spokenName)
         else -> titles[title]
     }
     val details = listOf(
@@ -606,11 +606,6 @@ private fun moveDetail(back: Boolean, result: IntonationResult?, scaleLengthMm: 
         stringResource(if (back) R.string.tuner_intonation_back_mm else R.string.tuner_intonation_forward_mm, format.format(shown))
     }
 }
-
-/** [note] as TalkBack says it: "A 2". */
-@Composable
-private fun spokenNote(state: TunerUiState.IntonationCheck, note: Note, speech: NoteNameSpeech): String =
-    stringResource(R.string.tuner_spoken_string, speech.name(state.notation.nameIn(state.tuning, note.pitchClass)), note.octave)
 
 /** One of the verdict's two buttons: a fixed width whatever its label, at least 48 dp high, as high as the row. */
 @Composable

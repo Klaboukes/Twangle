@@ -43,8 +43,6 @@
     <string name="practice_capo_pick_instrument">ជ្រើស\u200Bឧបករណ៍\u200Bភ្លេង\u200Bផ្សេង</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, ទម្រង់ %2$d នៃ %3$d</string>
-    <string name="practice_spoken_string">ខ្សែ %1$s</string>
-    <string name="practice_spoken_short_string">ខ្សែ\u200Bខ្លី %1$s</string>
     <string name="practice_spoken_muted">%1$s, មិន\u200Bលេង</string>
     <string name="practice_spoken_open">%1$s, ទទេ</string>
     <string name="practice_spoken_fret">%1$s, ហ្វ្រេ\u2060ត %2$d, ម្រាម\u200Bដៃ %3$d, %4$s</string>

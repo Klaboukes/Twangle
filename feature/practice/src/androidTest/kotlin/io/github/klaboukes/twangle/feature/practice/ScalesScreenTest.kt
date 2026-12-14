@@ -230,7 +230,7 @@ class ScalesScreenTest {
         val spoken = spokenNeck()
         assertTrue(
             spoken,
-            spoken.startsWith("A minor pentatonic, notes A, C, D, E, G, E 2 string, open E, fret 3 G, fret 5 A, root, fret 8 C"),
+            spoken.startsWith("A minor pentatonic, notes A, C, D, E, G, sixth string, E 2, open E, fret 3 G, fret 5 A, root, fret 8 C"),
         )
         assertName("A minor pentatonic")
         assertTrue("the Scales tool shows", exists(PracticeTestTags.NECK))
@@ -242,7 +242,7 @@ class ScalesScreenTest {
         assertTrue(spokenNeck(), spokenNeck().startsWith("G minor pentatonic, notes G, B flat, C, D, F, "))
         assertName("G minor pentatonic")
         pick(PracticeTestTags.scale(ScaleType.MAJOR))
-        assertTrue(spokenNeck(), spokenNeck().startsWith("G major, notes G, A, B, C, D, E, F sharp, E 2 string, open E, fret 2 F sharp, fret 3 G, root"))
+        assertTrue(spokenNeck(), spokenNeck().startsWith("G major, notes G, A, B, C, D, E, F sharp, sixth string, E 2, open E, fret 2 F sharp, fret 3 G, root"))
         assertName("G major")
         // The natural minor scale is just "minor", as players say it.
         pick(PracticeTestTags.scale(ScaleType.MAJOR_PENTATONIC))
@@ -298,7 +298,7 @@ class ScalesScreenTest {
         compose.waitForIdle()
         pick(PracticeTestTags.scale(ScaleType.DORIAN))
         assertName("D Dorian")
-        assertTrue(spokenNeck(), spokenNeck().startsWith("D Dorian, notes D, E, F, G, A, B, C, E 2 string, open E, fret 1 F, fret 3 G, fret 5 A, fret 7 B, colour note, fret 8 C"))
+        assertTrue(spokenNeck(), spokenNeck().startsWith("D Dorian, notes D, E, F, G, A, B, C, sixth string, E 2, open E, fret 1 F, fret 3 G, fret 5 A, fret 7 B, colour note, fret 8 C"))
         class Case(val root: PitchClass, val type: ScaleType, val words: String, val notes: String)
         val cases = listOf(
             Case(PitchClass.E, ScaleType.PHRYGIAN, "E Phrygian", "E, F, G, A, B, C, D"),
@@ -375,16 +375,16 @@ class ScalesScreenTest {
         // Phase 99: the name with the notes a stop of its own, then one per string.
         assertEquals("B flat major, notes B flat, C, D, E flat, F, G, A", said(PracticeTestTags.SPOKEN_NAME))
         assertEquals("a stop per string", 6, neckStops().size - 1)
-        assertTrue(said(PracticeTestTags.spokenString(0)), said(PracticeTestTags.spokenString(0))!!.startsWith("E 2 string, fret 1 F, fret 3 G, "))
-        assertTrue(said(PracticeTestTags.spokenString(5)), said(PracticeTestTags.spokenString(5))!!.startsWith("E 4 string, fret 1 F, fret 3 G, "))
+        assertTrue(said(PracticeTestTags.spokenString(0)), said(PracticeTestTags.spokenString(0))!!.startsWith("sixth string, E 2, fret 1 F, fret 3 G, "))
+        assertTrue(said(PracticeTestTags.spokenString(5)), said(PracticeTestTags.spokenString(5))!!.startsWith("first string, E 4, fret 1 F, fret 3 G, "))
         assertTrue(spokenNeck(), spokenNeck().startsWith("B flat major, notes B flat, C, D, E flat, F, G, A"))
     }
 
     /**
      * The banjo (Phase 59, the owner's picks in docs/design/banjo-charts-preview.html): Scales draws its neck, no quiet line
-     * in its place, and TalkBack calls the short fifth string the "short G 4 string" (pick A), its open note first and its
+     * in its place, and TalkBack calls the short fifth string the "short fifth string, G 4" (pick A), its open note first and its
      * frets counted on the neck, none below its start. G major on open G, C major on double C, D major on double D
-     * ("short F sharp 4 string"). Upright and on its side, at normal and 2x text; another instrument and back changes only
+     * ("short fifth string, F sharp 4"). Upright and on its side, at normal and 2x text; another instrument and back changes only
      * the strings.
      */
     @Test
@@ -401,8 +401,8 @@ class ScalesScreenTest {
             assertTrue(
                 "$case: $spoken",
                 spoken.startsWith(
-                    "G major, notes G, A, B, C, D, E, F sharp, short G 4 string, open G, root, fret 7 A, fret 9 B, fret 10 C, fret 12 D, " +
-                        "D 3 string, open D, fret 2 E, ",
+                    "G major, notes G, A, B, C, D, E, F sharp, short fifth string, G 4, open G, root, fret 7 A, fret 9 B, fret 10 C, fret 12 D, " +
+                        "fourth string, D 3, open D, fret 2 E, ",
                 ),
             )
             assertEquals("$case: five strings, one of them short", 5, Regex(" string, ").findAll(spoken).count())
@@ -416,17 +416,17 @@ class ScalesScreenTest {
         shownTuning.value = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_c" }
         pick(PracticeTestTags.root(PitchClass.C))
         compose.waitUntil(WAIT_MS) { spokenNeck().startsWith("C major") }
-        assertTrue(spokenNeck(), spokenNeck().contains("C major, notes C, D, E, F, G, A, B, short G 4 string, open G, fret 7 A, fret 9 B, fret 10 C, root, fret 12 D, C 3 string, open C, root"))
+        assertTrue(spokenNeck(), spokenNeck().contains("C major, notes C, D, E, F, G, A, B, short fifth string, G 4, open G, fret 7 A, fret 9 B, fret 10 C, root, fret 12 D, fourth string, C 3, open C, root"))
         shownTuning.value = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_d" }
         pick(PracticeTestTags.root(PitchClass.D))
         compose.waitUntil(WAIT_MS) { spokenNeck().startsWith("D major") }
-        assertTrue(spokenNeck(), spokenNeck().contains("short F sharp 4 string, open F sharp, fret 6 G, fret 8 A, fret 10 B, fret 12 C sharp, D 3 string, open D, root"))
+        assertTrue(spokenNeck(), spokenNeck().contains("short fifth string, F sharp 4, open F sharp, fret 6 G, fret 8 A, fret 10 B, fret 12 C sharp, fourth string, D 3, open D, root"))
         // Another instrument: its strings as they always were, no short one; the banjo again: straight back.
         shownTuning.value = Tunings.STANDARD
-        compose.waitUntil(WAIT_MS) { spokenNeck().contains("E 2 string") }
+        compose.waitUntil(WAIT_MS) { spokenNeck().contains("sixth string, E 2") }
         assertFalse(spokenNeck(), spokenNeck().contains("short"))
         shownTuning.value = banjo
-        compose.waitUntil(WAIT_MS) { spokenNeck().contains("short G 4 string, open G, fret 7 A, fret 9 B, fret 11 C sharp, fret 12 D, root") }
+        compose.waitUntil(WAIT_MS) { spokenNeck().contains("short fifth string, G 4, open G, fret 7 A, fret 9 B, fret 11 C sharp, fret 12 D, root") }
     }
 
     /**
@@ -444,7 +444,7 @@ class ScalesScreenTest {
         for (size in listOf(XIAOMI, PHONE_LANDSCAPE)) {
             shownLeftHanded.value = false
             shownSize.value = size
-            compose.waitUntil(WAIT_MS) { spokenNeck().contains("short G 4 string") }
+            compose.waitUntil(WAIT_MS) { spokenNeck().contains("short fifth string, G 4") }
             compose.waitForIdle()
             val lie = lie()
             lies += lie
@@ -544,14 +544,14 @@ class ScalesScreenTest {
         show(PitchClass.D, ScaleType.MAJOR)
         compose.waitForIdle()
         shownTuning.value = Tunings.DADGAD
-        compose.waitUntil(WAIT_MS) { spokenNeck().contains("D 2 string, open D, root") && spokenNeck().contains("A 3 string, open A") }
+        compose.waitUntil(WAIT_MS) { spokenNeck().contains("sixth string, D 2, open D, root") && spokenNeck().contains("second string, A 3, open A") }
         shownTuning.value = Instruments.UKULELE.defaultTuning
         compose.waitUntil(WAIT_MS) { Regex(" string, ").findAll(spokenNeck()).count() == 4 }
         shownTuning.value = Instruments.GUITAR_8.defaultTuning
         compose.waitUntil(WAIT_MS) { Regex(" string, ").findAll(spokenNeck()).count() == 8 }
         // A tuning of the player's own (open C, low to high C G C G C E).
         shownTuning.value = Tuning("custom_open_c", listOf(36, 43, 48, 55, 60, 64).map { Note(it) })
-        compose.waitUntil(WAIT_MS) { spokenNeck().contains("C 2 string, fret 1 C sharp, fret 2 D, root") }
+        compose.waitUntil(WAIT_MS) { spokenNeck().contains("sixth string, C 2, fret 1 C sharp, fret 2 D, root") }
         shownNotation.value = Notation.SOLFEGE
         compose.waitUntil(WAIT_MS) { spokenNeck().startsWith("Re major, notes Re, Mi, Fa sharp, Sol, La, Si, Do sharp") }
         assertName("Re major")

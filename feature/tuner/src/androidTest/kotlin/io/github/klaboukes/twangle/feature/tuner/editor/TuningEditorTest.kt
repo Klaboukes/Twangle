@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
+import io.github.klaboukes.twangle.core.designsystem.R as DesignR
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
@@ -97,10 +98,13 @@ class TuningEditorTest {
 
     private fun string(id: Int, vararg args: Any) = context.getString(id, *args)
 
-    /** A string's row as TalkBack names it, e.g. "E 2 string". */
-    private fun spokenString(note: String, octave: Int) = string(R.string.tuning_editor_string, "$note $octave")
+    /**
+     * A string's row as TalkBack names it, by its [number] as guitarists count, the thinnest the first (Phase 99):
+     * "sixth string".
+     */
+    private fun spokenString(number: Int) = string(R.string.tuner_spoken_string_number, string(ORDINALS[number - 1]))
 
-    /** The note of a string, found by what TalkBack says: "E 2 string, D 2". */
+    /** The note of a string, found by what TalkBack says: "sixth string, D 2". */
     private fun noteOf(string: String, note: String) =
         compose.onNodeWithContentDescription(string(R.string.tuning_editor_spoken_note, string, note))
 
@@ -118,10 +122,10 @@ class TuningEditorTest {
         show(screenReader = true)
         val title = compose.onNodeWithTag(TuningEditorTestTags.TITLE).assertTextEquals(string(R.string.tuner_new_tuning))
         compose.waitUntil(5_000) { title.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true }
-        val note = noteOf(spokenString("E", 2), "E 2")
+        val note = noteOf(spokenString(6), "E 2")
         assertFalse("not live before a step", note.fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
-        raise(spokenString("E", 2)).performScrollTo().performClick()
-        assertTrue("live once stepped", noteOf(spokenString("E", 2), "F 2").fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
+        raise(spokenString(6)).performScrollTo().performClick()
+        assertTrue("live once stepped", noteOf(spokenString(6), "F 2").fetchSemanticsNode().config.contains(SemanticsProperties.LiveRegion))
     }
 
     @Test
@@ -138,7 +142,7 @@ class TuningEditorTest {
         compose.onNodeWithText(string(R.string.tuning_editor_strings)).assert(isHeading())
         compose.onNodeWithText(string(R.string.tuning_editor_instrument, string(R.string.instrument_guitar))).assertIsDisplayed()
         for ((index, note) in Instruments.GUITAR.defaultTuning.strings.withIndex()) {
-            val spoken = spokenString(note.pitchClass.symbol, note.octave)
+            val spoken = spokenString(6 - index)
             noteOf(spoken, "${note.pitchClass.symbol} ${note.octave}").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag(TuningEditorTestTags.string(index)).assertExists()
         }
@@ -147,11 +151,11 @@ class TuningEditorTest {
     @Test
     fun minusAndPlusMoveTheStringASemitoneAndSaveKeepsIt() {
         show()
-        val lowE = spokenString("E", 2)
+        val lowE = spokenString(6)
         lower(lowE).performClick()
         lower(lowE).performClick()
         noteOf(lowE, "D 2").assertIsDisplayed()
-        val highE = spokenString("E", 4)
+        val highE = spokenString(1)
         raise(highE).performScrollTo().performClick()
         // The note is said again when it changes.
         noteOf(highE, "F 4").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
@@ -267,7 +271,7 @@ class TuningEditorTest {
         show(settings = AppSettings(customTunings = listOf(mine)), editingId = mine.id)
         compose.onNodeWithText(string(R.string.tuning_editor_title_edit)).assert(isHeading())
         name.assert(hasText("Slide C"))
-        val lowE = spokenString("E", 2)
+        val lowE = spokenString(6)
         noteOf(lowE, "C 2").assertIsDisplayed()
         raise(lowE).performClick()
         save.performClick()
@@ -301,7 +305,7 @@ class TuningEditorTest {
     @Test
     fun keepEditingStaysWithTheEdits() {
         show()
-        val lowE = spokenString("E", 2)
+        val lowE = spokenString(6)
         lower(lowE).performClick()
         lower(lowE).performClick()
         close.performClick()
@@ -335,7 +339,7 @@ class TuningEditorTest {
     fun notesStopWhereTheTunerCanNoLongerHearThem() {
         show(instrument = Instruments.BASS_5)
         // The five-string bass's B0 is already the lowest note.
-        val lowB = spokenString("B", 0)
+        val lowB = spokenString(5)
         lower(lowB).assertIsNotEnabled()
         raise(lowB).assertIsEnabled()
     }
@@ -343,7 +347,7 @@ class TuningEditorTest {
     @Test
     fun theHighestNoteIsE6() {
         show(instrument = Instruments.VIOLIN)
-        val e5 = spokenString("E", 5)
+        val e5 = spokenString(1)
         repeat(EDITOR_NOTE_RANGE.last - 76) { raise(e5).performScrollTo().performClick() }
         noteOf(e5, "E 6").assertIsDisplayed()
         raise(e5).assertIsNotEnabled()
@@ -356,8 +360,8 @@ class TuningEditorTest {
         compose.onNodeWithText("Nieuwe stemming").assert(isHeading())
         compose.onNodeWithText("Instrument: Gitaar").assertIsDisplayed()
         compose.onNodeWithText("Opslaan").assertIsDisplayed()
-        // "e 2-snaar, halve toon lager": note names the Dutch way.
-        val lowE = "e 2-snaar"
+        // "zesde snaar, halve toon lager": the string by its number (Phase 99), its note the Dutch way.
+        val lowE = "zesde snaar"
         compose.onNodeWithText("E2-snaar").assertIsDisplayed()
         compose.onNodeWithContentDescription("$lowE, halve toon lager").performClick()
         compose.onNodeWithContentDescription("$lowE, dis 2").assertIsDisplayed()
@@ -403,8 +407,9 @@ class TuningEditorTest {
         assertWhollyShown(compose.onNodeWithTag(TuningEditorTestTags.CLOSE), "close", scroll = false)
         assertWhollyShown(compose.onNodeWithText("Nieuwe stemming"), "title")
         assertWhollyShown(name, "name")
+        val numbers = listOf("achtste", "zevende", "zesde", "vijfde", "vierde", "derde", "tweede", "eerste")
         for ((index, note) in instrument.defaultTuning.strings.withIndex()) {
-            val spoken = "${dutch(note)}-snaar"
+            val spoken = "${numbers[index]} snaar"
             assertWhollyShown(compose.onNodeWithTag(TuningEditorTestTags.string(index)), "string $index")
             assertWhollyShown(compose.onNodeWithText("${Notation.SHARPS.nameOf(note.pitchClass)}${note.octave}-snaar"), "caption $index")
             assertWhollyShown(compose.onNodeWithContentDescription("$spoken, halve toon lager"), "− $index")
@@ -425,3 +430,15 @@ class TuningEditorTest {
         const val TEST_TIMEOUT_SECONDS = 30L
     }
 }
+
+/** The strings' numbers as TalkBack says them, 1 to 8 (Phase 99). */
+private val ORDINALS = listOf(
+    DesignR.string.spoken_string_ordinal_1,
+    DesignR.string.spoken_string_ordinal_2,
+    DesignR.string.spoken_string_ordinal_3,
+    DesignR.string.spoken_string_ordinal_4,
+    DesignR.string.spoken_string_ordinal_5,
+    DesignR.string.spoken_string_ordinal_6,
+    DesignR.string.spoken_string_ordinal_7,
+    DesignR.string.spoken_string_ordinal_8,
+)

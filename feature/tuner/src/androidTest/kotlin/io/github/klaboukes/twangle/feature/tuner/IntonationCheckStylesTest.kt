@@ -366,7 +366,7 @@ class IntonationCheckStylesTest {
         show()
         fun spokenLine(): String = status.fetchSemanticsNode().children
             .firstNotNullOf { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() }
-        assertTrue(spokenLine(), spokenLine().startsWith(context.getString(R.string.tuner_intonation_play_open, "A 2")))
+        assertTrue(spokenLine(), spokenLine().startsWith(context.getString(R.string.tuner_intonation_spoken_play_open, "fifth", "A 2")))
 
         shownState.value = check(IntonationStep.VERDICT, result = IntonationResult(8f, IntonationVerdict.MOVE_SADDLE_BACK))
         compose.waitForIdle()
@@ -388,10 +388,10 @@ class IntonationCheckStylesTest {
         picture("5-summary")
         val column = compose.onNodeWithTag(TunerTestTags.intonationString(1)).fetchSemanticsNode().config
         val spoken = column.getOrNull(SemanticsProperties.ContentDescription)?.joinToString().orEmpty()
-        assertTrue(spoken, spoken.startsWith("A 2") && spoken.contains(context.getString(R.string.tuner_intonation_mark_back)))
+        assertTrue(spoken, spoken.startsWith("fifth string, A 2") && spoken.contains(context.getString(R.string.tuner_intonation_mark_back)))
         val notChecked = compose.onNodeWithTag(TunerTestTags.intonationString(4))
         assertEquals(
-            listOf(context.getString(R.string.tuner_intonation_spoken_not_checked, "B 3")),
+            listOf(context.getString(R.string.tuner_intonation_spoken_not_checked, "second string, B 3")),
             notChecked.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription),
         )
         notChecked.assertHasNoClickAction()

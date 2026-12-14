@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.practice
 
+import io.github.klaboukes.twangle.core.designsystem.StringOrdinals
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.chord.ChordQuality
 import io.github.klaboukes.twangle.core.dsp.chord.ChordShapeFinder
@@ -25,23 +26,25 @@ class SpokenStopsTest {
     private val chartWords = ChartWords(
         separator = ", ",
         shape = "%1\$s, shape %2\$d of %3\$d",
-        string = "%1\$s string",
+        string = "%1\$s string, %2\$s",
         muted = "%1\$s, not played",
         open = "%1\$s, open",
         fret = "%1\$s, fret %2\$d, finger %3\$d, %4\$s",
         barre = "barre, fret %2\$d, finger %1\$d, strings %3\$s to %4\$s",
         locale = Locale.ENGLISH,
+        ordinals = StringOrdinals(listOf("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")),
     )
 
     private val scaleWords = ScaleWords(
         separator = ", ",
         notes = "%1\$s, notes %2\$s",
-        string = "%1\$s string",
+        string = "%1\$s string, %2\$s",
         open = "open %1\$s",
         fret = "fret %1\$d %2\$s",
         root = "%1\$s, root",
         locale = Locale.ENGLISH,
         colour = "%1\$s, colour note",
+        ordinals = StringOrdinals(listOf("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")),
     )
 
     private val say: (String) -> String = { it.replace("♭", " flat").replace("♯", " sharp") }
@@ -56,12 +59,12 @@ class SpokenStopsTest {
         assertNull("no barre", pieces.barre)
         assertEquals(
             listOf(
-                "E 2 string, not played",
-                "A 2 string, fret 3, finger 3, C",
-                "D 3 string, fret 2, finger 2, E",
-                "G 3 string, open",
-                "B 3 string, fret 1, finger 1, C",
-                "E 4 string, open",
+                "sixth string, E 2, not played",
+                "fifth string, A 2, fret 3, finger 3, C",
+                "fourth string, D 3, fret 2, finger 2, E",
+                "third string, G 3, open",
+                "second string, B 3, fret 1, finger 1, C",
+                "first string, E 4, open",
             ),
             pieces.strings,
         )
@@ -72,7 +75,7 @@ class SpokenStopsTest {
     fun `a barre is a piece of its own, after the name`() {
         val f = first(PitchClass.F, ChordQuality.MAJOR)
         val pieces = chartPieces(f, 0, 3, Tunings.STANDARD, Notation.SHARPS, "F major", chartWords, say)
-        assertEquals(listOf("F major, shape 1 of 3", "barre, fret 1, finger 1, strings E 2 to E 4", "E 2 string, fret 1, finger 1, F"), pieces.pieces.take(3))
+        assertEquals(listOf("F major, shape 1 of 3", "barre, fret 1, finger 1, strings E 2 to E 4", "sixth string, E 2, fret 1, finger 1, F"), pieces.pieces.take(3))
         assertEquals(8, pieces.pieces.size)
     }
 
@@ -107,8 +110,8 @@ class SpokenStopsTest {
         val pieces = scalePieces(scale, notes, Tunings.STANDARD, Notation.SHARPS, "A minor pentatonic", scaleWords, say)
         assertEquals("A minor pentatonic, notes A, C, D, E, G", pieces.name)
         assertEquals(6, pieces.strings.size)
-        assertEquals("E 2 string, open E, fret 3 G, fret 5 A, root, fret 8 C, fret 10 D, fret 12 E", pieces.strings[0])
-        assertEquals("A 2 string, open A, root, fret 3 C, fret 5 D, fret 7 E, fret 10 G, fret 12 A, root", pieces.strings[1])
+        assertEquals("sixth string, E 2, open E, fret 3 G, fret 5 A, root, fret 8 C, fret 10 D, fret 12 E", pieces.strings[0])
+        assertEquals("fifth string, A 2, open A, root, fret 3 C, fret 5 D, fret 7 E, fret 10 G, fret 12 A, root", pieces.strings[1])
         assertEquals(spokenScale(scale, notes, Tunings.STANDARD, Notation.SHARPS, "A minor pentatonic", scaleWords, say), pieces.joined(", "))
     }
 

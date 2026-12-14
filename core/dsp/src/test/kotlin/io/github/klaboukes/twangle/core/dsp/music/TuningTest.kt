@@ -157,6 +157,26 @@ class TuningTest {
         assertEquals(unison.centsFromString(g3 + 0.1f, 3), unison.centsFromString(g3 + 0.1f, 4), 0f)
     }
 
+    @Test
+    fun `strings are numbered as players count them, the thinnest first`() {
+        // Guitar: the thickest, E2, is the 6th string; the high E4 the 1st.
+        assertEquals(listOf(6, 5, 4, 3, 2, 1), Tunings.STANDARD.strings.indices.map(Tunings.STANDARD::stringNumber))
+        // By place, not pitch: the re-entrant ukulele's high G4 is its 4th string.
+        val ukulele = Instruments.UKULELE.defaultTuning
+        assertEquals("G4", ukulele.strings[0].toString())
+        assertEquals(4, ukulele.stringNumber(0))
+        // The banjo's short G4 is its 5th string, as banjo players call it.
+        val banjo = Instruments.BANJO_5.defaultTuning
+        assertEquals(setOf(0), banjo.shortStrings)
+        assertEquals(5, banjo.stringNumber(0))
+        assertEquals(1, banjo.stringNumber(4))
+        // A 12-string's courses count as one string each; an 8-string's low F#1 is the 8th.
+        assertEquals(6, Instruments.GUITAR_12.defaultTuning.stringNumber(0))
+        assertEquals(8, Instruments.GUITAR_8.defaultTuning.stringNumber(0))
+        assertEquals(4, Instruments.BASS_4.defaultTuning.stringNumber(0))
+        assertThrows(IllegalArgumentException::class.java) { Tunings.STANDARD.stringNumber(6) }
+    }
+
     private fun detune(hz: Float, cents: Float): Float = (hz * 2.0.pow(cents / 1200.0)).toFloat()
 
     private companion object {
