@@ -170,11 +170,14 @@ class RatingMomentTest {
 
     // --- The ViewModel ----------------------------------------------------------------------------
 
-    /** Every string of standard tuning for 1.5 s, in order, then silence; [skip] leaves one string out, [quiet] the silence. */
-    private fun tuningRecorder(skip: Int? = null, quiet: Boolean = true): FakeAudioRecorder {
+    /**
+     * Every string of standard tuning for 1.5 s, in order, then [tailSeconds] of silence; [skip] leaves one string out,
+     * [quiet] the silence.
+     */
+    private fun tuningRecorder(skip: Int? = null, quiet: Boolean = true, tailSeconds: Int = 6): FakeAudioRecorder {
         val hz = floatArrayOf(82.4069f, 110f, 146.8324f, 195.9977f, 246.9417f, 329.6276f)
         val parts = hz.indices.filter { it != skip }.map { TestSignals.sawtooth(hz[it], length = 72_000) }
-        val tail = if (quiet) FloatArray(48_000 * 6) else TestSignals.sawtooth(hz.last(), length = 48_000 * 6)
+        val tail = if (quiet) FloatArray(48_000 * tailSeconds) else TestSignals.sawtooth(hz.last(), length = 48_000 * tailSeconds)
         val signal = FloatArray(parts.sumOf { it.size } + tail.size)
         var at = 0
         for (part in parts + listOf(tail)) {
@@ -202,7 +205,8 @@ class RatingMomentTest {
         // Phase 99: never over TalkBack saying "all strings in tune".
         val speech = FakeScreenReaderSpeech(on = true)
         val vm = TunerViewModel(
-            tuningRecorder(), settings(), FakeTonePlayer(), StandardTestDispatcher(testScheduler), clock = { now },
+            // Silence long enough for the whole wait: the recording's end would end the listening, and the wait with it.
+            tuningRecorder(tailSeconds = 20), settings(), FakeTonePlayer(), StandardTestDispatcher(testScheduler), clock = { now },
             screenReaderSpeech = speech,
         )
         vm.onPermissionChanged(true)
