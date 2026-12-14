@@ -164,7 +164,9 @@ goes into [IDEAS.md](../../IDEAS.md).
   > quiet because Android's voice-recognition microphone, which your phone gave Twangle, silences TalkBack's
   > announcements; found on a Galaxy with Android 17); the taps are now media vibrations, so they work with touch
   > feedback off; with earbuds the tuner keeps listening while TalkBack talks; the same string again is said shorter.
-  > And ask whether it speaks by itself now.]
+  > And ask whether it speaks by itself now. Then Phase 99's question for real players: in tune now means within 2
+  > cents; can you get a string there by the taps, sounds and words alone, or would you rather 5 cents counted as in
+  > tune by itself while TalkBack is on (Settings, Relaxed tuning)?]
   >
   > The sounds to choose from: https://klaboukes.github.io/sound-guide.html
   > Tuning without looking, in the help: https://klaboukes.github.io/help.html#without-looking
