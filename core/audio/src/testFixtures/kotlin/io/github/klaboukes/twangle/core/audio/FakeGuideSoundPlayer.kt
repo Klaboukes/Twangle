@@ -13,10 +13,10 @@ import kotlinx.coroutines.launch
 /**
  * [GuideSoundPlayer] for tests: makes no sound, remembers what it was asked to play.
  *
- * - [played] lists every pulse [play] was asked for (not [GuidePulse.NONE]), oldest first, and [inTuneLengths] the bell's
- *   length of each in-tune one, [closenesses] the closeness of each step; [stopCount] counts [stop] calls.
+ * - [played] lists every pulse [play] was asked for (not [GuidePulse.NONE]), oldest first, and [inTuneLengths] the chord's
+ *   length of each in-tune one, [closenesses] the closeness of each beat, [targets] the string's pitch of each; [stopCount] counts [stop] calls.
  * - [isSounding] turns true on [play] and, with a [scope] (a test's `backgroundScope`, on virtual time), false again
- *   once the sound would have ended: [GuideSounds.STEPS_SECONDS] for a step, the bell's length for the bell, each plus
+ *   once the sound would have ended: its length for a beat, the chord's for the chord, each plus
  *   [latencySeconds] for the track to start and drain, as the real player's sessions take. Without one it stays true
  *   until [finish]. [stop] ends it at once.
  */
@@ -31,29 +31,34 @@ class FakeGuideSoundPlayer(
     private val plays = mutableListOf<GuidePulse>()
     private val lengths = mutableListOf<Float>()
     private val closes = mutableListOf<Float>()
+    private val targetsHz = mutableListOf<Float>()
     private var ending: Job? = null
 
     /** Every pulse played, oldest first. */
     val played: List<GuidePulse> get() = synchronized(plays) { plays.toList() }
 
-    /** The bell's length of every in-tune pulse played, oldest first. */
+    /** The chord's length of every in-tune pulse played, oldest first. */
     val inTuneLengths: List<Float> get() = synchronized(plays) { lengths.toList() }
 
-    /** The closeness of every step played (not the bell), oldest first. */
+    /** The closeness of every beat played (not the chord), oldest first. */
     val closenesses: List<Float> get() = synchronized(plays) { closes.toList() }
+
+    /** The pitch the string is tuned to for every pulse played, oldest first. */
+    val targets: List<Float> get() = synchronized(plays) { targetsHz.toList() }
 
     /** How many times [stop] was called. */
     var stopCount: Int = 0
         private set
 
-    override fun play(pulse: GuidePulse, inTuneSeconds: Float, closeness: Float) {
+    override fun play(pulse: GuidePulse, targetHz: Float, inTuneSeconds: Float, closeness: Float) {
         if (pulse == GuidePulse.NONE) return
         synchronized(plays) {
             plays += pulse
+            targetsHz += targetHz
             if (pulse == GuidePulse.IN_TUNE) lengths += inTuneSeconds else closes += closeness
         }
         sounding.value = true
-        val seconds = (if (pulse == GuidePulse.IN_TUNE) inTuneSeconds else GuideSounds.STEPS_SECONDS) + latencySeconds
+        val seconds = (if (pulse == GuidePulse.IN_TUNE) inTuneSeconds else GuideSounds.beatSeconds(GuideSounds.beatLevel(closeness))) + latencySeconds
         ending?.cancel()
         ending = scope?.launch {
             delay((seconds * 1000f).toLong())

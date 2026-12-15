@@ -763,7 +763,7 @@ class SettingsContentTest {
 
     /**
      * The sound guide's switch (Phase 94), right after the vibration guide's: TalkBack hears it as a switch with its
-     * name, off on a fresh install even with TalkBack on, and the bell's length is hidden while it is off.
+     * name, off on a fresh install even with TalkBack on, and the chord's length is hidden while it is off.
      */
     @Test
     fun theSoundGuideSwitchIsOffUntilTurnedOnTalkBackOrNot() {
@@ -782,9 +782,9 @@ class SettingsContentTest {
         assertEquals(listOf(true), soundGuideChanges)
     }
 
-    /** On, the bell's three lengths show as radio buttons, Short picked on a fresh install; a tap saves another. */
+    /** On, the chord's three lengths show as radio buttons, 1 second picked on a fresh install; a tap saves another. */
     @Test
-    fun theSoundGuideOnOffersTheBellsLength() {
+    fun theSoundGuideOnOffersTheChordsLength() {
         show(AppSettings(soundGuide = true))
         compose.onNodeWithTag(SOUND_GUIDE_SETTING_TAG).performScrollTo().assertIsOn()
         compose.onNodeWithText(context.getString(R.string.settings_in_tune_sound_title)).performScrollTo().assertIsDisplayed()
@@ -795,13 +795,13 @@ class SettingsContentTest {
         ).map { compose.onNodeWithText(context.getString(it)) }
         lengths.forEachIndexed { i, row ->
             row.performScrollTo().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
-            if (i == 0) row.assertIsSelected() else row.assertIsNotSelected()
+            if (i == 1) row.assertIsSelected() else row.assertIsNotSelected()
         }
         lengths[2].performClick()
         assertEquals(listOf(InTuneSoundLength.TWO_SECONDS), inTuneSoundChanges)
     }
 
-    /** In Dutch: "Stemmen op geluid", with the tuner's own words, and the bell's lengths in seconds. */
+    /** In Dutch: "Stemmen op geluid", with the tuner's own words, and the chord's lengths in seconds. */
     @Test
     fun dutchSoundGuideHasItsWords() {
         show(AppSettings(soundGuide = true), locale = "nl")

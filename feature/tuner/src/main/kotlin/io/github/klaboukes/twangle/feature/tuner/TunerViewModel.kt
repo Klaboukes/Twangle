@@ -11,6 +11,7 @@ import io.github.klaboukes.twangle.core.audio.TonePlayer
 import io.github.klaboukes.twangle.core.audio.watching
 import io.github.klaboukes.twangle.core.dsp.guide.GuideCue
 import io.github.klaboukes.twangle.core.dsp.guide.GuidePulse
+import io.github.klaboukes.twangle.core.dsp.guide.GuideTiming
 import io.github.klaboukes.twangle.core.dsp.guide.VibrationGuide
 import io.github.klaboukes.twangle.core.dsp.intonation.IntonationInstruments
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
@@ -60,6 +61,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.currentCoroutineContext
 import java.util.Locale
 import kotlin.math.ceil
+import kotlin.math.pow
 
 /**
  * Owns the tuner's audio pipeline and exposes everything the screen shows as one [state].
@@ -94,8 +96,9 @@ import kotlin.math.ceil
  * while the screen is [setShown] and the tuner listens.
  *
  * With the sound guide on (Phase 94, [AppSettings.soundGuide], a switch of its own: either or both can be on),
- * [guideSounds] plays the same rule's pulses as sounds: steps up while the string is too high, down while too low (the
- * step narrowing from a major third to a semitone as the string nears, Phase 98), a soft bell in tune, [AppSettings.inTuneSoundLength] long. The guide never reads itself: while its sound plays, and
+ * [guideSounds] plays the same rule's pulses as sounds, in the string's own note: a low beat while it is too low, a high one
+ * while too high, slower the nearer it is ([GuideTiming.BEATS], for the taps too while the sounds are on), a soft chord in
+ * tune, [AppSettings.inTuneSoundLength] long. The guide never reads itself: while its sound plays, and
  * for a reading's window and a short echo after ([GUIDE_ECHO_SECONDS]), the microphone's frames are set aside as a
  * reference tone's are, but the tuner holds what it showed and its smoothing carries on afterwards, as the string
  * still rings; the guide then waits until the tuner has heard the string for [GUIDE_LISTEN_SECONDS] before its next
@@ -820,19 +823,25 @@ class TunerViewModel(
             .first()
     }
 
+    /** The pitch of the string the sound guide last sounded for, whose beats the pipeline leaves out; NaN with it off. */
+    @Volatile
+    private var beatsFor = Float.NaN
+
     /**
      * Feeds the guide (the vibration guide, Phase 85, and the sound guide, Phase 94: one rule, [VibrationGuide]) one
      * state [shown] on the DSP thread and plays what it asks for on what [switches] has on: taps or sounds while a note
-     * is heard and its direction settled (the word's own [TunerHint]), the sound's step narrower the closer the string
-     * is ([VibrationGuide.closeness]), the long buzz or the bell on becoming in tune.
+     * is heard and its direction settled (the word's own [TunerHint]), a beat a little longer the closer the string
+     * is ([VibrationGuide.closeness]), the long buzz or the chord on becoming in tune.
      * Anything but a note (listening, the 12th-fret check, the strum check, a reference tone or TalkBack's voice set
      * aside) is a silence to it. Both off, it starts afresh. Allocates nothing.
      */
     private fun followGuide(guide: VibrationGuide, shown: TunerUiState, switches: GuideSwitches, precision: InTunePrecision) {
+        if (!switches.sound) beatsFor = Float.NaN
         if (!switches.any) {
             guide.reset()
             return
         }
+        guide.timing = if (switches.sound) GuideTiming.BEATS else GuideTiming.PHONE
         val edge = InTuneDetector.enterCentsFor(precision)
         val pulse = if (shown is TunerUiState.Detected) {
             guide.update(guideCueOf(shown.hint), shown.cents, shown.targetMidi, pipeline.frameSeconds, edge)
@@ -841,10 +850,11 @@ class TunerViewModel(
         }
         if (pulse == GuidePulse.NONE) return
         if (switches.vibration) guideVibrator.play(pulse)
-        if (switches.sound) {
-            // A pulse comes only with a note (Detected): its step narrows as the string nears (Phase 98).
-            val cents = (shown as? TunerUiState.Detected)?.cents ?: Float.NaN
-            guideSounds.play(pulse, switches.inTuneSeconds, VibrationGuide.closeness(cents, edge))
+        // A pulse comes only with a note (Detected): the beat sounds in the note it should be.
+        if (switches.sound && shown is TunerUiState.Detected) {
+            val targetHz = shown.a4Hz * 2f.pow((shown.targetMidi - A4_MIDI) / 12f)
+            beatsFor = targetHz
+            guideSounds.play(pulse, targetHz, switches.inTuneSeconds, VibrationGuide.closeness(shown.cents, edge))
         }
     }
 
@@ -921,9 +931,13 @@ class TunerViewModel(
         /**
          * After the sound guide's sound has left the speaker, its echo and the delay before the microphone's reading
          * shows it: set aside this much longer than a reading's window (~85 ms; [PitchPipeline.windowSeconds]). Shorter
-         * than a reference tone's tail, as the guide's sounds are short and soft and come every 0.3–0.7 s.
+         * than a reference tone's tail, as the guide's sounds are short and soft and die away by themselves. 0.05 s until
+         * 2026-12-15, when the beats took the string's own note, which an echo would show as in tune.
          */
-        const val GUIDE_ECHO_SECONDS = 0.05f
+        const val GUIDE_ECHO_SECONDS = 0.1f
+
+        /** The MIDI number of A4. */
+        private const val A4_MIDI = 69
 
         /**
          * After the frames set aside for the sound guide's sound, the tuner hears the string this long before the guide
@@ -1039,6 +1053,7 @@ class TunerViewModel(
                 hearing = hearing,
                 // The app's own sound and a screen reader's voice are no part of the room's noise.
                 ownSound = { ignoredFrames > 0 || guideSetAside > 0 || speaking.value || toneActive() || guideSounds.isSounding.value },
+                beatsFor = { beatsFor },
             ).filter { reading ->
                 // The analysis beside the tuner has a flow of its own; the tuner's state goes on.
                 val current = options.value ?: initial

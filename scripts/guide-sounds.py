@@ -283,6 +283,47 @@ def demo(pair):
 
 # ---- Files ---------------------------------------------------------------------------------------------------------
 
+# The beats the app plays since 2026-12-15 (`GuideSounds` in :core:dsp), for the low E string.
+
+E2 = 82.4069
+BEAT_LOW = E2 * 5 / 3 * 4          # a major sixth above the string's note, in the octave from 305 Hz up
+
+
+def swell(partials, hz, seconds, db):
+    """GuideSounds' `made`: in over the first quarter (at most 0.3 s), out over the rest, raised cosines."""
+    n = round(seconds * RATE)
+    rise = min(0.25 * seconds, 0.3) * RATE
+    x = [0.0] * n
+    for i in range(1, n - 1):
+        g = 0.5 - 0.5 * math.cos(math.pi * i / rise) if i < rise else 0.5 + 0.5 * math.cos(math.pi * (i - rise) / (n - 1 - rise))
+        x[i] = g * sum(a * math.sin(2 * math.pi * hz * r * i / RATE) for r, a in partials)
+    return normalize(x, db)
+
+
+def beat(high, seconds=0.2):
+    return swell(((1, 1.0), (2, 0.12)), BEAT_LOW * (2 if high else 1), seconds, -15.7 if high else PEAK_DB)
+
+
+def rest(seconds):
+    return swell(((1, 0.13), (2, 0.08)), BEAT_LOW, seconds, PEAK_DB)
+
+
+def demo_beats():
+    """The same string as the pairs' demos; the beats 0.6 s apart far off easing to 1.3 s (GuideTiming.BEATS), in tune within 2 cents."""
+    parts, t, nxt, since = [], 0.0, 0.0, None
+    while True:
+        c = abs(cents_at(t))
+        if c <= 2:
+            since = t if since is None else since
+            if t - since >= 0.3:
+                return mix(parts + [(LEAD + t, rest(1.0))], LEAD + t + 1.0 + 0.5)
+        elif t >= nxt:
+            far = min(1.0, (c - 2) / 28)
+            parts.append((LEAD + t, beat(False, 0.34 - 0.14 * far)))
+            nxt = t + 1.3 - 0.7 * far
+        t = round(t + 0.01, 2)
+
+
 def repeated(x, every):
     """The file for one sound: LEAD of silence, the sound PLAYS times, `every` seconds start to start, then TAIL."""
     starts = [LEAD + k * every for k in range(PLAYS)]
@@ -300,6 +341,10 @@ def sounds():
     out["high-c-short"] = repeated(high_c(), 0.3 + TUNE_GAP)
     for name in "bcde":
         out[f"demo-{name}"] = demo(name)
+    out["now-low"] = repeated(beat(False), 0.6)
+    out["now-high"] = repeated(beat(True), 0.6)
+    out["now-chord"] = repeated(rest(1.0), 1.0 + TUNE_GAP)
+    out["demo-now"] = demo_beats()
     return out
 
 
@@ -369,7 +414,7 @@ def check():
             if (b > a) != stem.endswith("sharp"):
                 problems.append(f"{stem}: goes the wrong way")
         print(line)
-        if not -13.5 <= 20 * math.log10(peak) <= -11.5 and not stem.startswith("e-"):
+        if not -13.5 <= 20 * math.log10(peak) <= -11.5 and not stem.startswith(("e-", "now-high")):
             problems.append(f"{stem}: peak {20 * math.log10(peak):.1f} dBFS")
         if abs(dc) > 0.001:
             problems.append(f"{stem}: DC {dc:.4f}")

@@ -38,33 +38,33 @@ class AndroidGuideSoundPlayerTest {
     private val player = AndroidGuideSoundPlayer(context)
 
     @Test
-    fun aStepSoundsFromPlayUntilItHasBeenPlayed() = runBlocking {
-        // Far off (the widest step) and near (a semitone, Phase 98): each step as long, whatever its width.
+    fun aBeatSoundsFromPlayUntilItHasBeenPlayed() = runBlocking {
+        // Far off (0.2 s) and near (0.34 s).
         for (closeness in listOf(0f, 1f)) {
             for (pulse in listOf(GuidePulse.LOOSEN, GuidePulse.TIGHTEN)) {
                 val started = SystemClock.uptimeMillis()
-                player.play(pulse, GuideSounds.SHORT_IN_TUNE_SECONDS, closeness)
+                player.play(pulse, E2_HZ, GuideSounds.SHORT_IN_TUNE_SECONDS, closeness)
                 assertTrue("$pulse at $closeness: sounding at once", player.isSounding.value)
                 withTimeout(SLACK_MILLIS) { player.isSounding.first { !it } }
                 val took = SystemClock.uptimeMillis() - started
-                assertTrue("$pulse at $closeness ended after $took ms, before its 145 ms could be played", took >= STEP_MILLIS)
+                assertTrue("$pulse at $closeness ended after $took ms, before it could be played", took >= (1_000 * GuideSounds.beatSeconds(GuideSounds.beatLevel(closeness))).toLong())
                 delay(300)
             }
         }
     }
 
     @Test
-    fun theBellRingsForItsLength() = runBlocking {
+    fun theChordSoundsForItsLength() = runBlocking {
         val started = SystemClock.uptimeMillis()
-        player.play(GuidePulse.IN_TUNE, 1f)
+        player.play(GuidePulse.IN_TUNE, E2_HZ, 1f)
         withTimeout(1_000L + SLACK_MILLIS) { player.isSounding.first { !it } }
         val took = SystemClock.uptimeMillis() - started
-        assertTrue("the 1 s bell ended after $took ms", took >= 1_000L)
+        assertTrue("the 1 s chord ended after $took ms", took >= 1_000L)
     }
 
     @Test
     fun writesOnAThreadOfItsOwnAtAudioPriority() = runBlocking {
-        player.play(GuidePulse.IN_TUNE, 1f)
+        player.play(GuidePulse.IN_TUNE, E2_HZ, 1f)
         delay(200)
         val priorities = audioThreadPriorities("GuideSoundPlayer")
         assertTrue("no GuideSoundPlayer thread", priorities.isNotEmpty())
@@ -75,8 +75,8 @@ class AndroidGuideSoundPlayerTest {
     }
 
     @Test
-    fun stopEndsTheBellQuickly() = runBlocking {
-        player.play(GuidePulse.IN_TUNE, 2f)
+    fun stopEndsTheChordQuickly() = runBlocking {
+        player.play(GuidePulse.IN_TUNE, E2_HZ, 2f)
         delay(300)
         assertTrue(player.isSounding.value)
         val stopped = SystemClock.uptimeMillis()
@@ -96,7 +96,7 @@ class AndroidGuideSoundPlayerTest {
             .build()
         try {
             assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, audioManager.requestAudioFocus(music))
-            player.play(GuidePulse.TIGHTEN, GuideSounds.SHORT_IN_TUNE_SECONDS)
+            player.play(GuidePulse.TIGHTEN, E2_HZ, GuideSounds.SHORT_IN_TUNE_SECONDS)
             withTimeout(SLACK_MILLIS) { player.isSounding.first { !it } }
             delay(200)
             assertEquals("the other app kept its focus", emptyList<Int>(), changes.toList())
@@ -113,6 +113,6 @@ class AndroidGuideSoundPlayerTest {
 
     private companion object {
         const val SLACK_MILLIS = 1_500L
-        const val STEP_MILLIS = 145L
+        const val E2_HZ = 82.407f
     }
 }

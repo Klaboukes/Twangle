@@ -4,16 +4,38 @@ description: Listen to the sounds Twangle's sound guide could play while you tun
 -->
   <div class="sounds">
     <h1>Which sounds should guide you?</h1>
-    <p class="lead">Twangle has a sound guide for tuning without looking since version 2.3.0 (<i>Settings → Without looking → Sound guide</i>). For now it plays pair C and the soft bell below. Before we settle on them, we would like your ears: which of these sounds would you like to hear while you tune?</p>
+    <p class="lead">Twangle has a sound guide for tuning without looking (<i>Settings → Without looking → Sound guide</i>). It plays soft beats that slow down and come to rest in tune, as a strobe tuner's bars do. We would like your ears: do these beats work for you, or would you rather hear one of the other sounds below?</p>
 
     <h2>What the sound guide does</h2>
-    <p>While the tuner hears a string, a short sound plays between its readings: one kind of sound while the string is too high (sharp), the other while it is too low (flat). The closer the string gets, the quicker the sounds come: one every 0.7 seconds when it is far off, easing to one every 0.3 seconds when it is nearly there. This is the same pace as the vibration guide's taps. The sounds also say how close the string is: the two notes of pair C move closer together as it nears its note, from a major third when it is 30 cents off or more to a semitone when it is nearly in tune. Once the string is in tune, one in-tune sound plays, then all is quiet while the string holds.</p>
+    <p>While the tuner hears a string, a short soft beat sounds between its readings: a low one while the string is too low (flat), a high one, an octave up, while it is too high (sharp). The closer the string gets, the slower the beats come: one every 0.6 seconds when it is far off, easing to one every 1.3 seconds when it is nearly there. Once the string is in tune, the two sound together once, softly, and then all is quiet while the string holds. The beats are a sixth above the note you are tuning, so they go along with the string.</p>
     <p>Each sound is short on purpose. While it plays, the tuner can't hear the string, so the shorter the sound, the more it keeps listening. The sound guide has its own switch, next to the vibration guide's, so you can use either one or both.</p>
 
     <h2>How to listen</h2>
     <p>Each sound has a play button. After you press Play, there is a short pause of about half a second, so a screen reader can finish speaking, then the sound plays three times: the sharp and flat sounds one every 0.7 seconds, as the guide plays them when the string is far off, the in-tune sounds with a short pause after each. Earbuds let you hear the sounds clearly; the phone's speaker lets you hear them as they would sound while you tune with the phone on a table. Try both if you can. The demos last about 7 seconds each and play once.</p>
 
-    <h2>Sharp and flat: five pairs</h2>
+    <h2>The beats Twangle plays now</h2>
+    <p>Here for the low E string. The demo is a string coming up to pitch from 40 cents flat: the low beats slow down, then the chord.</p>
+    <div class="pair">
+      <figure>
+        <figcaption id="now-high">Beats, too high (sharp)</figcaption>
+        <audio controls controlslist="nodownload noplaybackrate" disableremoteplayback preload="none" src="{root}sounds/guide/now-high.wav" aria-labelledby="now-high">Your browser can't play it here: <a href="{root}sounds/guide/now-high.wav">download the sound</a>.</audio>
+      </figure>
+      <figure>
+        <figcaption id="now-low">Beats, too low (flat)</figcaption>
+        <audio controls controlslist="nodownload noplaybackrate" disableremoteplayback preload="none" src="{root}sounds/guide/now-low.wav" aria-labelledby="now-low">Your browser can't play it here: <a href="{root}sounds/guide/now-low.wav">download the sound</a>.</audio>
+      </figure>
+      <figure>
+        <figcaption id="now-chord">In tune, 1 second</figcaption>
+        <audio controls controlslist="nodownload noplaybackrate" disableremoteplayback preload="none" src="{root}sounds/guide/now-chord.wav" aria-labelledby="now-chord">Your browser can't play it here: <a href="{root}sounds/guide/now-chord.wav">download the sound</a>.</audio>
+      </figure>
+      <figure>
+        <figcaption id="demo-now">Beats, a string coming up to pitch (8 seconds)</figcaption>
+        <audio controls controlslist="nodownload noplaybackrate" disableremoteplayback preload="none" src="{root}sounds/guide/demo-now.wav" aria-labelledby="demo-now">Your browser can't play it here: <a href="{root}sounds/guide/demo-now.wav">download the sound</a>.</audio>
+      </figure>
+    </div>
+
+    <h2>Other ideas: five pairs</h2>
+    <p>These are the sounds we tried before, to compare. They come quicker as the string gets closer, one every 0.7 seconds far off to one every 0.3 seconds nearly there.</p>
     <p>Each pair has a sound for too high (sharp) and one for too low (flat). Each sound lasts a fraction of a second, and its player plays it three times. Pairs B to E also have a demo: a string coming up to pitch from 40 cents flat. You hear the pair's flat sound, quicker and quicker as the string gets closer, then the in-tune bell. The string itself is not in the demo, only the guide.</p>
 
     <h3>Pair A: a quick high glide (the first try)</h3>
@@ -47,7 +69,7 @@ description: Listen to the sounds Twangle's sound guide could play while you tun
     </div>
 
     <h3>Pair C: two steps</h3>
-    <p>Two short, soft notes a major third apart (F sharp and A sharp): the second is higher when the string is too high, lower when it is too low. About a seventh of a second in all. In the app the notes come closer as the string nears its note, down to a semitone (F sharp and G); the players here play the far-off pair.</p>
+    <p>Two short, soft notes a major third apart (F sharp and A sharp): the second is higher when the string is too high, lower when it is too low. About a seventh of a second in all. Twangle 2.3.0 plays this pair, its notes closer together as the string nears its note.</p>
     <div class="pair">
       <figure>
         <figcaption id="c-sharp">C, too high (sharp): steps up</figcaption>
@@ -98,7 +120,7 @@ description: Listen to the sounds Twangle's sound guide could play while you tun
     </div>
 
     <h2>In tune</h2>
-    <p>Played once when the string becomes in tune. You choose how long it lasts with <i>In-tune bell</i>, under the switch: short (0.3 seconds, the default), 1 second or 2 seconds. Each player below plays its sound three times, with a short pause after each.</p>
+    <p>Played once when the string becomes in tune. You choose how long it lasts under the switch: short (0.3 seconds), 1 second or 2 seconds. Each player below plays its sound three times, with a short pause after each.</p>
 
     <h3>A soft bell</h3>
     <p>A C (523 Hz) with a bell's ring, fading away.</p>
@@ -144,6 +166,6 @@ description: Listen to the sounds Twangle's sound guide could play while you tun
     </div>
 
     <h2>What we would like to know</h2>
-    <p>Which pair of sharp and flat sounds would you be happy to hear many times while you tune, and still tells you clearly which way to turn the peg? Which in-tune sound do you like best: the bell, the chime or the plain high C? And would a long in-tune note, 1 or 2 seconds, help you, or would it get in the way of hearing the string? Anything else you notice is welcome too.</p>
-    <div class="ask">Please write to <a href="mailto:twangle.tuner@proton.me">twangle.tuner@proton.me</a>, in English or Dutch. A few words are enough, for example “B and the bell, short”.</div>
+    <p>Do the beats tell you clearly whether the string is too low or too high, and does it help that they slow down? Or which other pair would you be happy to hear many times while you tune? Which in-tune sound do you like best: the chord, the bell, the chime or the plain high C? And would a long in-tune note, 1 or 2 seconds, help you, or would it get in the way of hearing the string? Anything else you notice is welcome too.</p>
+    <div class="ask">Please write to <a href="mailto:twangle.tuner@proton.me">twangle.tuner@proton.me</a>, in English or Dutch. A few words are enough, for example “the beats are fine” or “B and the bell, short”.</div>
   </div>
