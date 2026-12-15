@@ -20,6 +20,7 @@
     <string name="wear_word_loosen">தளர்த்தவும்</string>
     <string name="wear_spoken_sharp">%1$s ஷார்ப்</string>
     <string name="wear_vibration_guide">அதிர்வு வழிகாட்டி</string>
+    <string name="wear_vibration_guide_line">ஒரு தட்டல்: இறுக்கவும். இரண்டு: தளர்த்தவும். நீண்டது: சுருதி சரி</string>
     <string name="wear_settings_header">அமைப்புகள்</string>
     <string name="wear_a4_title">அடிப்படைச் சுருதி</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -72,6 +73,10 @@
         <item quantity="one">நிமிடத்திற்கு %1$d பீட்</item>
         <item quantity="other">நிமிடத்திற்கு %1$d பீட்கள்</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">டெம்போ</string>
+    <string name="wear_page_metronome">மெட்ரோனோம்</string>
+    <string name="wear_page_go_metronome">மெட்ரோனோமுக்குச் செல்</string>
+    <string name="wear_page_go_tuner">ட்யூனருக்குச் செல்</string>
     <string name="wear_metronome_start">தொடங்கு</string>
     <string name="wear_metronome_stop">நிறுத்து</string>
     <string name="wear_metronome_click">கிளிக் ஒலி</string>

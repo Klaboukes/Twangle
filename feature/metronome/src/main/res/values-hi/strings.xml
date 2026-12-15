@@ -6,6 +6,10 @@
         <item quantity="one">%1$d बीट प्रति मिनट, %2$s</item>
         <item quantity="other">%1$d बीट प्रति मिनट, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d बीट प्रति मिनट</item>
+        <item quantity="other">%1$d बीट प्रति मिनट</item>
+    </plurals>
     <string name="metronome_tempo_line">बीट प्रति मिनट · %1$s</string>
     <string name="metronome_slower">धीमा</string>
     <string name="metronome_faster">तेज़</string>
@@ -66,6 +70,10 @@
     <string name="metronome_listening">सुन रहा है…</string>
     <string name="metronome_listening_bpm">सुन रहा है… %1$s %2$s</string>
     <string name="metronome_heard">सुना गया</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">सुना गया: %1$d बीट प्रति मिनट</item>
+        <item quantity="other">सुना गया: %1$d बीट प्रति मिनट</item>
+    </plurals>
     <string name="metronome_use">इस्तेमाल करें</string>
     <string name="metronome_not_now">अभी नहीं</string>
     <string name="metronome_listen_speed">गति</string>

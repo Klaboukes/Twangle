@@ -6,6 +6,10 @@
         <item quantity="one">నిమిషానికి %1$d బీట్, %2$s</item>
         <item quantity="other">నిమిషానికి %1$d బీట్‌లు, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">నిమిషానికి %1$d బీట్</item>
+        <item quantity="other">నిమిషానికి %1$d బీట్‌లు</item>
+    </plurals>
     <string name="metronome_tempo_line">నిమిషానికి బీట్‌లు · %1$s</string>
     <string name="metronome_slower">మరింత నెమ్మది</string>
     <string name="metronome_faster">మరింత వేగం</string>
@@ -67,6 +71,10 @@
     <string name="metronome_listening">వింటోంది…</string>
     <string name="metronome_listening_bpm">వింటోంది… %1$s %2$s</string>
     <string name="metronome_heard">వినిపించింది</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">వినిపించింది: నిమిషానికి %1$d బీట్</item>
+        <item quantity="other">వినిపించింది: నిమిషానికి %1$d బీట్‌లు</item>
+    </plurals>
     <string name="metronome_use">ఉపయోగించు</string>
     <string name="metronome_not_now">ఇప్పుడు కాదు</string>
     <string name="metronome_listen_speed">వేగం</string>

@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s z bemolem</string>
 
     <string name="instrument_button_action">Zmień instrument lub strój</string>
+    <string name="spoken_string_ordinal_1">pierwsza</string>
+    <string name="spoken_string_ordinal_2">druga</string>
+    <string name="spoken_string_ordinal_3">trzecia</string>
+    <string name="spoken_string_ordinal_4">czwarta</string>
+    <string name="spoken_string_ordinal_5">piąta</string>
+    <string name="spoken_string_ordinal_6">szósta</string>
+    <string name="spoken_string_ordinal_7">siódma</string>
+    <string name="spoken_string_ordinal_8">ósma</string>
 </resources>

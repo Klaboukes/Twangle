@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">選擇其他樂器</string>
     <string name="practice_spoken_separator">，</string>
     <string name="practice_spoken_shape">%1$s，按法 %2$d / %3$d</string>
+    <string name="practice_spoken_numbered_string">%1$s弦，%2$s</string>
+    <string name="practice_spoken_short_numbered_string">較短的%1$s弦，%2$s</string>
     <string name="practice_spoken_muted">%1$s，不彈</string>
     <string name="practice_spoken_open">%1$s，空弦</string>
     <string name="practice_spoken_fret">%1$s，第 %2$d 格，%3$d 指，%4$s</string>

@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">Suona una corda</string>
     <string name="tuner_hint_play_note">Suona una nota</string>
     <string name="tuner_hint_play_locked_string">Suona la corda %1$s</string>
+    <string name="tuner_hint_next_string">Prossima: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Suona: %1$s corda, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Prossima: %1$s corda, %2$s</string>
+    <string name="tuner_how_it_works_taps">Mentre accordi, il telefono dà dei colpetti: uno per tendere, due per allentare, una vibrazione lunga se è intonato. Per cambiare, vai in Impostazioni, Senza guardare. %1$s</string>
+    <string name="tuner_how_it_works_switches">Gli aiuti per accordare senza guardare sono in Impostazioni, Senza guardare. %1$s</string>
     <string name="tuner_hint_playing">In riproduzione: %1$s</string>
-    <string name="tuner_hint_all_in_tune">Tutto intonato. Suona!</string>
+    <string name="tuner_hint_all_in_tune">Tutte le corde intonate. Suona!</string>
     <string name="tuner_string_lock">Bloccare su questa corda</string>
     <string name="tuner_string_unlock">Scegliere le corde in automatico</string>
     <string name="tuner_string_locked">Bloccata</string>
@@ -107,6 +112,20 @@
         <item quantity="many">%1$d cent</item>
         <item quantity="other">%1$d cent</item>
     </plurals>
+    <string name="tuner_half_step_flat">circa mezzo tono calante</string>
+    <string name="tuner_half_step_sharp">circa mezzo tono crescente</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">circa %1$d semitono calante</item>
+        <item quantity="many">circa %1$d semitoni calante</item>
+        <item quantity="other">circa %1$d semitoni calante</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">circa %1$d semitono crescente</item>
+        <item quantity="many">circa %1$d semitoni crescente</item>
+        <item quantity="other">circa %1$d semitoni crescente</item>
+    </plurals>
+    <string name="tuner_octave_flat">circa un\'ottava calante</string>
+    <string name="tuner_octave_sharp">circa un\'ottava crescente</string>
     <string name="tuner_tip_too_soft">Suona un po\' più forte</string>
     <string name="tuner_tip_too_noisy">Troppo rumore, avvicina il telefono</string>
     <string name="tuner_tip_too_loud">Troppo forte, allontana il telefono</string>
@@ -117,6 +136,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, con corda all\'ottava</string>
+    <string name="tuner_spoken_numbered_string">%1$s corda, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s corda</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -170,8 +191,10 @@
     <string name="tuner_intonation_choose_string">Scegli una corda</string>
     <string name="tuner_intonation_choose_detail">Prima accordala, poi controllala</string>
     <string name="tuner_intonation_play_open">Suona la corda %1$s a vuoto</string>
+    <string name="tuner_intonation_spoken_play_open">Suona a vuoto: %1$s corda, %2$s</string>
     <string name="tuner_intonation_let_ring">Lasciala suonare</string>
     <string name="tuner_intonation_tune_first">Prima accorda la corda %1$s</string>
+    <string name="tuner_intonation_spoken_tune_first">Prima accorda: %1$s corda, %2$s</string>
     <string name="tuner_intonation_press_fret">Ora premila al 12° tasto</string>
     <string name="tuner_intonation_press_detail">Premi bene, non sfiorarla</string>
     <string name="tuner_intonation_not_octave">Non era l\'ottava</string>
@@ -205,6 +228,9 @@
     <string name="tuner_trail_bending_up">sale</string>
     <string name="tuner_trail_bending_down">scende</string>
     <string name="tuner_spoken_wavering">oscilla</string>
+    <string name="tuner_spoken_strings_tuned">Intonate: %1$d su %2$d</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Lo schermo si spegnerà a breve</string>
     <string name="tuner_screen_off_keep_on">Tocca per tenerlo acceso</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Suona una corda o tocca due volte per tenerlo acceso</string>
 </resources>

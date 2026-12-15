@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">ட்யூனிங்</string>
     <string name="settings_group_while_tuning">ட்யூன் செய்யும்போது</string>
+    <string name="settings_group_without_looking">பார்க்காமல்</string>
+    <string name="settings_how_it_works_title">இது எப்படி வேலை செய்கிறது</string>
+    <string name="settings_how_it_works_summary">தட்டல்களின் பொருள், இங்குள்ள உதவிகள்</string>
+    <string name="settings_how_it_works_taps">அதிர்வு வழிகாட்டி இயக்கத்தில் இருந்தால், ட்யூன் செய்யும்போது ஃபோன் தட்டும்: இறுக்க ஒரு தட்டல், தளர்த்த இரண்டு, சுருதி சரியானால் நீண்ட அதிர்வு.</string>
+    <string name="settings_how_it_works_helpers">பார்க்காமல் ட்யூன் செய்ய உதவும் அனைத்தும் இங்கே, இந்தக் குழுவில் உள்ளன. ஒவ்வொன்றையும் விருப்பப்படி இயக்கவும் அல்லது முடக்கவும்.</string>
+    <string name="settings_how_it_works_website">Twangle இணையதளத்தில் மேலும்</string>
     <string name="settings_group_look">தோற்றம்</string>
 
     <string name="settings_a4_title">அடிப்படைச் சுருதி (A4)</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">A4-ஐ 1 Hz குறை</string>
     <string name="settings_a4_raise">A4-ஐ 1 Hz உயர்த்து</string>
     <string name="settings_a4_reset">%1$d Hz-க்கு மீட்டமை</string>
+    <string name="settings_relaxed_title">எளிதான ட்யூனிங்</string>
+    <string name="settings_relaxed_summary">2-க்குப் பதிலாக 5 சென்ட்டுக்குள் இருந்தால் சுருதி சரி</string>
 
     <string name="settings_notation_title">நோட் பெயர்கள்</string>
     <string name="settings_notation_sharps">ஷார்ப்கள்: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">அதிர்வு வழிகாட்டி</string>
     <string name="settings_vibration_guide_summary">ட்யூன் செய்யும்போது தட்டல்கள்: ஒன்று இறுக்க, இரண்டு தளர்த்த, சுருதி சரியானால் நீளமாக</string>
     <string name="settings_sound_guide_title">ஒலி வழிகாட்டி</string>
-    <string name="settings_sound_guide_summary">ட்யூன் செய்யும்போது சிறு ஒலிகள்: உயர்வு என்றால் ஏறும், தாழ்வு என்றால் இறங்கும், சுருதி சரியானால் மணி</string>
-    <string name="settings_in_tune_sound_title">சுருதி சரியானதும் மணி</string>
+    <string name="settings_sound_guide_summary">ட்யூன் செய்யும்போது மென்மையான பீட்கள்: தாழ்வு என்றால் தாழ்ந்த நோட், உயர்வு என்றால் உயர்ந்த நோட், நெருங்க நெருங்க மெதுவாக, சுருதி சரியானால் ஒரு கார்டு</string>
+    <string name="settings_sound_guide_talkback">அப்போது எந்தக் கம்பியை மீட்ட வேண்டும், அது எப்போது சுருதி சரி என்பதை மட்டுமே TalkBack சொல்லும்</string>
+    <string name="settings_in_tune_sound_title">சுருதி சரியானதும் கார்டு</string>
     <string name="settings_in_tune_sound_short">சிறிது நேரம்</string>
     <string name="settings_in_tune_sound_one_second">1 வினாடி</string>
     <string name="settings_in_tune_sound_two_seconds">2 வினாடிகள்</string>
     <string name="settings_string_tick_off_title">ட்யூன் ஆன கம்பிகளைக் குறி</string>
-    <string name="settings_string_tick_off_summary">ஒவ்வொரு கம்பியும் சுருதி சரியானதும் ஒரு குறி, எல்லாம் சரியானதும் “சுருதி சரி. வாசிக்கவும்.”</string>
+    <string name="settings_string_tick_off_summary">ஒவ்வொரு கம்பியும் சுருதி சரியானதும் ஒரு குறி, எல்லாம் சரியானதும் “எல்லாக் கம்பிகளும் சுருதி சரி. வாசிக்கவும்.”</string>
+    <string name="settings_string_tick_off_summary_spoken">ஒவ்வொரு கம்பியும் சுருதி சரியானதும் “6-இல் 4 ட்யூன் ஆனது” என்றும், எல்லாம் சரியானதும் “எல்லாக் கம்பிகளும் சுருதி சரி. வாசிக்கவும்.” என்றும் சொல்லும்</string>
+    <string name="settings_string_by_string_title">ஒரு நேரத்தில் ஒரு கம்பி</string>
+    <string name="settings_string_by_string_summary">ஒரு கம்பியை மட்டும் கேட்கும், மிகத் தாழ்ந்தது முதலில், அது சுருதி சரியானதும் அடுத்ததற்குச் செல்லும்</string>
+    <string name="settings_repeat_tone_title">கம்பியின் நோட்டை மீண்டும் ஒலிக்கச் செய்</string>
+    <string name="settings_repeat_tone_summary">அழுத்திப் பிடித்த கம்பியின் நோட், நீங்கள் தட்டும் வரை சில வினாடிகளுக்கு ஒருமுறை மீண்டும் ஒலிக்கும்</string>
+    <string name="settings_spoken_guide_title">குரல் வழிகாட்டி</string>
+    <string name="settings_spoken_guide_summary">ட்யூன் செய்யும்போது அளவீட்டைச் சத்தமாகச் சொல்லும்: எந்தப் பக்கம், எவ்வளவு, எப்போது சுருதி சரி</string>
+    <string name="settings_spoken_guide_no_engine">இதற்கு உரையிலிருந்து பேச்சு வசதி தேவை, அது இந்த ஃபோனில் இல்லை</string>
+    <string name="settings_on_with_talkback">TalkBack இயக்கத்தில் உள்ளவரை இயங்கும்</string>
+    <string name="settings_spoken_guide_talkback">TalkBack ஏற்கனவே அளவீட்டைச் சொல்வதால், இது அமைதியாக இருக்கும்</string>
 
     <string name="settings_language_title">மொழி</string>
     <string name="settings_language_phone">ஃபோனின் மொழி</string>

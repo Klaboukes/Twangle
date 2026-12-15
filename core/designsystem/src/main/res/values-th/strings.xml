@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s แฟลต</string>
 
     <string name="instrument_button_action">เปลี่ยนเครื่องดนตรีหรือการตั้งสาย</string>
+    <string name="spoken_string_ordinal_1">ที่หนึ่ง</string>
+    <string name="spoken_string_ordinal_2">ที่สอง</string>
+    <string name="spoken_string_ordinal_3">ที่สาม</string>
+    <string name="spoken_string_ordinal_4">ที่สี่</string>
+    <string name="spoken_string_ordinal_5">ที่ห้า</string>
+    <string name="spoken_string_ordinal_6">ที่หก</string>
+    <string name="spoken_string_ordinal_7">ที่เจ็ด</string>
+    <string name="spoken_string_ordinal_8">ที่แปด</string>
 </resources>

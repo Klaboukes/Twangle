@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">ሌላ መሣሪያ ምረጥ</string>
     <string name="practice_spoken_separator">"፣ "</string>
     <string name="practice_spoken_shape">%1$s፣ ቅርጽ %2$d ከ%3$d</string>
+    <string name="practice_spoken_numbered_string">%1$s ክር፣ %2$s</string>
+    <string name="practice_spoken_short_numbered_string">አጭሩ %1$s ክር፣ %2$s</string>
     <string name="practice_spoken_muted">%1$s፣ አይመታም</string>
     <string name="practice_spoken_open">%1$s፣ ክፍት</string>
     <string name="practice_spoken_fret">%1$s፣ ፍሬት %2$d፣ ጣት %3$d፣ %4$s</string>

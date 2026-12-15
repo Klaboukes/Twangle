@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s bemolle</string>
 
     <string name="instrument_button_action">Cambiare strumento o accordatura</string>
+    <string name="spoken_string_ordinal_1">prima</string>
+    <string name="spoken_string_ordinal_2">seconda</string>
+    <string name="spoken_string_ordinal_3">terza</string>
+    <string name="spoken_string_ordinal_4">quarta</string>
+    <string name="spoken_string_ordinal_5">quinta</string>
+    <string name="spoken_string_ordinal_6">sesta</string>
+    <string name="spoken_string_ordinal_7">settima</string>
+    <string name="spoken_string_ordinal_8">ottava</string>
 </resources>

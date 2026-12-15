@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s bemol</string>
 
     <string name="instrument_button_action">Trocar instrumento ou afinação</string>
+    <string name="spoken_string_ordinal_1">primeira</string>
+    <string name="spoken_string_ordinal_2">segunda</string>
+    <string name="spoken_string_ordinal_3">terceira</string>
+    <string name="spoken_string_ordinal_4">quarta</string>
+    <string name="spoken_string_ordinal_5">quinta</string>
+    <string name="spoken_string_ordinal_6">sexta</string>
+    <string name="spoken_string_ordinal_7">sétima</string>
+    <string name="spoken_string_ordinal_8">oitava</string>
 </resources>

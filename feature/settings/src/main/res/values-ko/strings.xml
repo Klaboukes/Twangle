@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">디자인</string>
     <string name="settings_group_while_tuning">튜닝하는 동안</string>
+    <string name="settings_group_without_looking">화면 보지 않고 튜닝</string>
+    <string name="settings_how_it_works_title">사용 방법</string>
+    <string name="settings_how_it_works_summary">진동의 의미와 여기 있는 보조 기능</string>
+    <string name="settings_how_it_works_taps">진동 가이드를 켜면 튜닝하는 동안 휴대폰이 진동해요. 한 번은 조이기, 두 번은 풀기, 긴 진동은 음이 맞았다는 뜻이에요.</string>
+    <string name="settings_how_it_works_helpers">화면을 보지 않고 튜닝하는 데 도움이 되는 보조 기능은 모두 이 그룹에 있어요. 원하는 대로 하나씩 켜거나 끄세요.</string>
+    <string name="settings_how_it_works_website">Twangle 웹사이트에서 더 알아보기</string>
 
     <string name="settings_a4_title">기준음 (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -13,6 +19,8 @@
     <string name="settings_a4_raise">A4를 1\u00A0Hz 높이기</string>
     <string name="settings_a4_reset">%1$d\u00A0Hz로 초기화</string>
 
+    <string name="settings_relaxed_title">여유 있는 튜닝</string>
+    <string name="settings_relaxed_summary">2센트 대신 5센트 이내에서 음이 맞음</string>
     <string name="settings_notation_title">음이름</string>
     <string name="settings_notation_sharps">샵: C, C♯, D …</string>
     <string name="settings_notation_flats">플랫: C, D♭, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">진동 가이드</string>
     <string name="settings_vibration_guide_summary">튜닝 중 진동: 한 번은 조이기, 두 번은 풀기, 길면 음이 맞음</string>
     <string name="settings_sound_guide_title">소리 가이드</string>
-    <string name="settings_sound_guide_summary">튜닝 중 짧은 소리: 올라가면 너무 높음, 내려가면 너무 낮음, 종소리는 음이 맞음</string>
-    <string name="settings_in_tune_sound_title">음이 맞을 때 종소리</string>
+    <string name="settings_sound_guide_summary">튜닝 중 부드러운 짧은 소리: 낮은 소리는 너무 낮음, 높은 소리는 너무 높음, 가까울수록 느리게, 화음은 음이 맞음</string>
+    <string name="settings_sound_guide_talkback">이때 TalkBack은 칠 줄과 음이 맞았는지만 말해요</string>
+    <string name="settings_in_tune_sound_title">음이 맞을 때 화음</string>
     <string name="settings_in_tune_sound_short">짧게</string>
     <string name="settings_in_tune_sound_one_second">1초</string>
     <string name="settings_in_tune_sound_two_seconds">2초</string>
     <string name="settings_string_tick_off_title">맞춘 줄 체크 표시</string>
-    <string name="settings_string_tick_off_summary">음이 맞은 줄에 체크 표시, 모두 맞으면 “음이 맞아요. 연주하세요.”</string>
+    <string name="settings_string_tick_off_summary">음이 맞은 줄에 체크 표시, 모두 맞으면 “모든 줄의 음이 맞아요. 연주하세요.”</string>
+    <string name="settings_string_tick_off_summary_spoken">줄의 음이 맞을 때마다 “6개 중 4개 튜닝됨”, 모두 맞으면 “모든 줄의 음이 맞아요. 연주하세요.”라고 말해요</string>
+    <string name="settings_string_by_string_title">한 줄씩 튜닝</string>
+    <string name="settings_string_by_string_summary">가장 낮은 줄부터 한 줄씩 듣고, 음이 맞으면 다음 줄로 넘어가요</string>
+    <string name="settings_repeat_tone_title">줄 소리 반복</string>
+    <string name="settings_repeat_tone_summary">길게 누른 줄의 소리가 탭할 때까지 몇 초마다 다시 나요</string>
+    <string name="settings_spoken_guide_title">음성 가이드</string>
+    <string name="settings_spoken_guide_summary">튜닝하는 동안 측정 결과를 읽어 줘요: 돌릴 방향, 차이, 음이 맞았을 때</string>
+    <string name="settings_spoken_guide_no_engine">텍스트 음성 변환이 필요한데 이 휴대폰에는 없어요</string>
+    <string name="settings_on_with_talkback">TalkBack이 켜져 있는 동안 켜짐</string>
+    <string name="settings_spoken_guide_talkback">TalkBack이 이미 측정 결과를 읽어 주므로 음성 가이드는 말하지 않아요</string>
 
     <string name="settings_language_title">언어</string>
     <string name="settings_language_phone">휴대폰 언어</string>

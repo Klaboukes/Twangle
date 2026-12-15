@@ -18,6 +18,7 @@
     <string name="wear_word_loosen">调松</string>
     <string name="wear_spoken_sharp">升%1$s</string>
     <string name="wear_vibration_guide">振动引导</string>
+    <string name="wear_vibration_guide_line">一下：调紧。两下：调松。长振：已调准</string>
     <string name="wear_settings_header">设置</string>
     <string name="wear_a4_title">标准音高</string>
     <string name="wear_a4_value">%1$s = %2$d Hz</string>
@@ -69,6 +70,10 @@
     <plurals name="wear_metronome_tempo">
         <item quantity="other">每分钟 %1$d 拍</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">速度</string>
+    <string name="wear_page_metronome">节拍器</string>
+    <string name="wear_page_go_metronome">前往节拍器</string>
+    <string name="wear_page_go_tuner">前往调音器</string>
     <string name="wear_metronome_start">开始</string>
     <string name="wear_metronome_stop">停止</string>
     <string name="wear_metronome_click">嘀嗒声</string>

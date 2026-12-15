@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">Akkordtípus</string>
     <string name="ear_exercise_spoken">Gyakorlat: %1$s</string>
     <string name="ear_replay">Halld újra</string>
+    <string name="ear_next">Következő kérdés</string>
     <string name="ear_play_prompt">Játszd el a hangszereden</string>
     <string name="ear_spoken_heard">Hallom: %1$s</string>
+    <string name="ear_spoken_two">%1$s. %2$s</string>
     <string name="ear_tally">%1$d / %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="one">%2$d kérdésből %1$d helyes</item>

@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">ប្រភេទ\u200Bអា\u2060កូ\u2060ដ</string>
     <string name="ear_exercise_spoken">លំហាត់៖ %1$s</string>
     <string name="ear_replay">ស្ដាប់\u200Bម្ដង\u200Bទៀត</string>
+    <string name="ear_next">សំណួរ\u200Bបន្ទាប់</string>
     <string name="ear_play_prompt">លេង\u200Bវា\u200Bលើ\u200Bឧបករណ៍\u200Bភ្លេង\u200Bរបស់\u200Bអ្នក</string>
     <string name="ear_spoken_heard">បាន\u200Bឮ៖ %1$s</string>
+    <string name="ear_spoken_two">%1$s។ %2$s</string>
     <string name="ear_tally">%1$d នៃ %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="other">ត្រូវ %1$d នៃ %2$d</item>

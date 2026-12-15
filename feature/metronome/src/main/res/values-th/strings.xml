@@ -5,6 +5,9 @@
     <plurals name="metronome_tempo_value">
         <item quantity="other">%1$d จังหวะต่อนาที, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="other">%1$d จังหวะต่อนาที</item>
+    </plurals>
     <string name="metronome_tempo_line">จังหวะต่อนาที · %1$s</string>
     <string name="metronome_slower">ช้าลง</string>
     <string name="metronome_faster">เร็วขึ้น</string>
@@ -62,6 +65,9 @@
     <string name="metronome_listening">กำลังฟัง…</string>
     <string name="metronome_listening_bpm">กำลังฟัง… %1$s %2$s</string>
     <string name="metronome_heard">ได้ยิน</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="other">ได้ยิน: %1$d จังหวะต่อนาที</item>
+    </plurals>
     <string name="metronome_use">ใช้</string>
     <string name="metronome_not_now">ไว้ทีหลัง</string>
     <string name="metronome_listen_speed">ความเร็ว</string>

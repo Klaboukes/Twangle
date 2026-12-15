@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">別の楽器を選ぶ</string>
     <string name="practice_spoken_separator">、</string>
     <string name="practice_spoken_shape">%1$s、押さえ方 %2$d / %3$d</string>
+    <string name="practice_spoken_numbered_string">%1$s弦、%2$s</string>
+    <string name="practice_spoken_short_numbered_string">短い%1$s弦、%2$s</string>
     <string name="practice_spoken_muted">%1$s、弾かない</string>
     <string name="practice_spoken_open">%1$s、開放</string>
     <string name="practice_spoken_fret">%1$s、%2$d フレット、%3$d 指、%4$s</string>

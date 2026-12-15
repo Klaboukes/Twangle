@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">Spil en streng</string>
     <string name="tuner_hint_play_note">Spil en tone</string>
     <string name="tuner_hint_play_locked_string">Spil %1$s-strengen</string>
+    <string name="tuner_hint_next_string">Næste: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Spil %1$s streng, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Næste: %1$s streng, %2$s</string>
+    <string name="tuner_how_it_works_taps">Mens du stemmer, vibrerer telefonen: én kort vibration for at stramme, to for at slække, en lang, når strengen er stemt. Du ændrer det i Indstillinger, Uden at kigge. %1$s</string>
+    <string name="tuner_how_it_works_switches">Hjælp til at stemme uden at kigge finder du i Indstillinger, Uden at kigge. %1$s</string>
     <string name="tuner_hint_playing">Spiller %1$s</string>
-    <string name="tuner_hint_all_in_tune">Stemt. Spil løs.</string>
+    <string name="tuner_hint_all_in_tune">Alle strenge stemt. Spil løs.</string>
     <string name="tuner_string_lock">Låse til denne streng</string>
     <string name="tuner_string_unlock">Vælge strenge automatisk</string>
     <string name="tuner_string_locked">Låst</string>
@@ -103,6 +108,18 @@
         <item quantity="one">%1$d cent</item>
         <item quantity="other">%1$d cent</item>
     </plurals>
+    <string name="tuner_half_step_flat">cirka en halvtone for lav</string>
+    <string name="tuner_half_step_sharp">cirka en halvtone for høj</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">cirka %1$d halvtone for lav</item>
+        <item quantity="other">cirka %1$d halvtoner for lav</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">cirka %1$d halvtone for høj</item>
+        <item quantity="other">cirka %1$d halvtoner for høj</item>
+    </plurals>
+    <string name="tuner_octave_flat">cirka en oktav for lav</string>
+    <string name="tuner_octave_sharp">cirka en oktav for høj</string>
     <string name="tuner_tip_too_soft">Spil lidt kraftigere</string>
     <string name="tuner_tip_too_noisy">For meget støj, flyt telefonen tættere på</string>
     <string name="tuner_tip_too_loud">For højt, flyt telefonen væk</string>
@@ -113,6 +130,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, med oktavstreng</string>
+    <string name="tuner_spoken_numbered_string">%1$s streng, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s streng</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -165,8 +184,10 @@
     <string name="tuner_intonation_choose_string">Vælg en streng</string>
     <string name="tuner_intonation_choose_detail">Stem den først, og tjek den så</string>
     <string name="tuner_intonation_play_open">Spil den løse %1$s-streng</string>
+    <string name="tuner_intonation_spoken_play_open">Spil den løse %1$s streng, %2$s</string>
     <string name="tuner_intonation_let_ring">Lad den klinge</string>
     <string name="tuner_intonation_tune_first">Stem %1$s-strengen først</string>
+    <string name="tuner_intonation_spoken_tune_first">Stem %1$s streng først, %2$s</string>
     <string name="tuner_intonation_press_fret">Tryk den nu ned ved 12. bånd</string>
     <string name="tuner_intonation_press_detail">Tryk helt ned, ikke bare en let berøring</string>
     <string name="tuner_intonation_not_octave">Det var ikke oktaven</string>
@@ -199,6 +220,9 @@
     <string name="tuner_trail_bending_up">glider op</string>
     <string name="tuner_trail_bending_down">glider ned</string>
     <string name="tuner_spoken_wavering">svingende</string>
+    <string name="tuner_spoken_strings_tuned">%1$d af %2$d stemt</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Skærmen slukker snart</string>
     <string name="tuner_screen_off_keep_on">Tryk for at holde den tændt</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Spil en streng, eller tryk to gange for at holde den tændt</string>
 </resources>

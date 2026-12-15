@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">เล่นสักสาย</string>
     <string name="tuner_hint_play_note">เล่นสักโน้ต</string>
     <string name="tuner_hint_play_locked_string">เล่นสาย %1$s</string>
+    <string name="tuner_hint_next_string">ถัดไป: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">เล่นสาย%1$s, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">ถัดไป: สาย%1$s, %2$s</string>
+    <string name="tuner_how_it_works_taps">ขณะจูน โทรศัพท์จะสั่น หนึ่งครั้งให้จูนขึ้น สองครั้งให้จูนลง สั่นยาวเมื่อตรงเสียง หากต้องการเปลี่ยน ไปที่การตั้งค่า หัวข้อ “ไม่ต้องมองจอ”, %1$s</string>
+    <string name="tuner_how_it_works_switches">ตัวช่วยสำหรับจูนโดยไม่ต้องมองจออยู่ในการตั้งค่า หัวข้อ “ไม่ต้องมองจอ”, %1$s</string>
     <string name="tuner_hint_playing">กำลังเล่น %1$s</string>
-    <string name="tuner_hint_all_in_tune">ตรงเสียงแล้ว เล่นได้เลย</string>
+    <string name="tuner_hint_all_in_tune">ตรงเสียงทุกสายแล้ว เล่นได้เลย</string>
     <string name="tuner_string_lock">ล็อกไว้ที่สายนี้</string>
     <string name="tuner_string_unlock">เลือกสายอัตโนมัติ</string>
     <string name="tuner_string_locked">ล็อกอยู่</string>
@@ -100,6 +105,16 @@
     <plurals name="tuner_cents_off">
         <item quantity="other">%1$d เซนต์</item>
     </plurals>
+    <string name="tuner_half_step_flat">ต่ำไปประมาณครึ่งเสียง</string>
+    <string name="tuner_half_step_sharp">สูงไปประมาณครึ่งเสียง</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="other">ต่ำไปประมาณ %1$d เซมิโทน</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="other">สูงไปประมาณ %1$d เซมิโทน</item>
+    </plurals>
+    <string name="tuner_octave_flat">ต่ำไปประมาณหนึ่งอ็อกเทฟ</string>
+    <string name="tuner_octave_sharp">สูงไปประมาณหนึ่งอ็อกเทฟ</string>
     <string name="tuner_tip_too_soft">เล่นดังขึ้นอีกนิด</string>
     <string name="tuner_tip_too_noisy">เสียงรบกวนเยอะ วางโทรศัพท์ให้ใกล้ขึ้น</string>
     <string name="tuner_tip_too_loud">ดังเกินไป วางโทรศัพท์ให้ห่างขึ้น</string>
@@ -110,6 +125,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s พร้อมสายอ็อกเทฟ</string>
+    <string name="tuner_spoken_numbered_string">สาย%1$s, %2$s</string>
+    <string name="tuner_spoken_string_number">สาย%1$s</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -161,8 +178,10 @@
     <string name="tuner_intonation_choose_string">เลือกสาย</string>
     <string name="tuner_intonation_choose_detail">จูนก่อน แล้วค่อยเช็ก</string>
     <string name="tuner_intonation_play_open">เล่นสายเปล่า %1$s</string>
+    <string name="tuner_intonation_spoken_play_open">เล่นสายเปล่า สาย%1$s, %2$s</string>
     <string name="tuner_intonation_let_ring">ปล่อยให้เสียงก้อง</string>
     <string name="tuner_intonation_tune_first">จูนสาย %1$s ก่อน</string>
+    <string name="tuner_intonation_spoken_tune_first">จูนสาย%1$sก่อน, %2$s</string>
     <string name="tuner_intonation_press_fret">ตอนนี้กดที่เฟรตที่ 12</string>
     <string name="tuner_intonation_press_detail">กดให้แนบ ไม่ใช่แค่แตะเบาๆ</string>
     <string name="tuner_intonation_not_octave">นั่นไม่ใช่เสียงอ็อกเทฟ</string>
@@ -194,6 +213,9 @@
     <string name="tuner_trail_bending_up">เบนด์ขึ้น</string>
     <string name="tuner_trail_bending_down">เบนด์ลง</string>
     <string name="tuner_spoken_wavering">แกว่งไปมา</string>
+    <string name="tuner_spoken_strings_tuned">จูนแล้ว %1$d จาก %2$d สาย</string>
+    <string name="tuner_spoken_then">%1$s, %2$s</string>
     <string name="tuner_screen_off_soon">หน้าจอจะดับในไม่ช้า</string>
     <string name="tuner_screen_off_keep_on">แตะเพื่อให้เปิดค้างไว้</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">เล่นสักสายหรือแตะสองครั้งเพื่อให้เปิดค้างไว้</string>
 </resources>

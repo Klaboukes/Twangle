@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">Vybrat jiný nástroj</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, hmat %2$d z %3$d</string>
+    <string name="practice_spoken_numbered_string">%1$s struna, %2$s</string>
+    <string name="practice_spoken_short_numbered_string">krátká %1$s struna, %2$s</string>
     <string name="practice_spoken_muted">%1$s, nehraje se</string>
     <string name="practice_spoken_open">%1$s, prázdná</string>
     <string name="practice_spoken_fret">%1$s, pražec %2$d, prst %3$d, %4$s</string>

@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s bemol</string>
 
     <string name="instrument_button_action">Schimbați instrumentul sau acordajul</string>
+    <string name="spoken_string_ordinal_1">întâi</string>
+    <string name="spoken_string_ordinal_2">a doua</string>
+    <string name="spoken_string_ordinal_3">a treia</string>
+    <string name="spoken_string_ordinal_4">a patra</string>
+    <string name="spoken_string_ordinal_5">a cincea</string>
+    <string name="spoken_string_ordinal_6">a șasea</string>
+    <string name="spoken_string_ordinal_7">a șaptea</string>
+    <string name="spoken_string_ordinal_8">a opta</string>
 </resources>

@@ -20,6 +20,7 @@
     <string name="wear_word_loosen">Lazítsd</string>
     <string name="wear_spoken_sharp">%1$s kereszt</string>
     <string name="wear_vibration_guide">Rezgő útmutató</string>
+    <string name="wear_vibration_guide_line">Egy rezgés: feszítsd. Kettő: lazítsd. Hosszú: tiszta</string>
     <string name="wear_settings_header">Beállítások</string>
     <string name="wear_a4_title">Kamarahang</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -72,6 +73,10 @@
         <item quantity="one">%1$d ütés percenként</item>
         <item quantity="other">%1$d ütés percenként</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempó</string>
+    <string name="wear_page_metronome">Metronóm</string>
+    <string name="wear_page_go_metronome">Ugrás a metronómhoz</string>
+    <string name="wear_page_go_tuner">Ugrás a hangolóhoz</string>
     <string name="wear_metronome_start">Indítás</string>
     <string name="wear_metronome_stop">Leállítás</string>
     <string name="wear_metronome_click">Kattogás</string>

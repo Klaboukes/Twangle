@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">ஒரு கம்பியை மீட்டவும்</string>
     <string name="tuner_hint_play_note">ஒரு நோட்டை வாசிக்கவும்</string>
     <string name="tuner_hint_play_locked_string">%1$s கம்பியை மீட்டவும்</string>
+    <string name="tuner_hint_next_string">அடுத்து: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s கம்பியை மீட்டவும், %2$s</string>
+    <string name="tuner_spoken_hint_next_string">அடுத்து: %1$s கம்பி, %2$s</string>
+    <string name="tuner_how_it_works_taps">ட்யூன் செய்யும்போது ஃபோன் தட்டும்: இறுக்க ஒரு தட்டல், தளர்த்த இரண்டு, சுருதி சரியானால் நீண்ட அதிர்வு. இதை மாற்ற, அமைப்புகளில் “பார்க்காமல்” குழுவிற்குச் செல்லவும். %1$s</string>
+    <string name="tuner_how_it_works_switches">பார்க்காமல் ட்யூன் செய்ய உதவுபவை அமைப்புகளில் “பார்க்காமல்” குழுவில் உள்ளன. %1$s</string>
     <string name="tuner_hint_playing">%1$s ஒலிக்கிறது</string>
-    <string name="tuner_hint_all_in_tune">சுருதி சரி. வாசிக்கவும்.</string>
+    <string name="tuner_hint_all_in_tune">எல்லாக் கம்பிகளும் சுருதி சரி. வாசிக்கவும்.</string>
     <string name="tuner_string_lock">இந்தக் கம்பியில் பூட்ட</string>
     <string name="tuner_string_unlock">கம்பிகளைத் தானாகத் தேர்ந்தெடுக்க</string>
     <string name="tuner_string_locked">பூட்டப்பட்டது</string>
@@ -103,6 +108,18 @@
         <item quantity="one">%1$d சென்ட்</item>
         <item quantity="other">%1$d சென்ட்</item>
     </plurals>
+    <string name="tuner_half_step_flat">சுமார் ஒரு செமிடோன் குறைவு</string>
+    <string name="tuner_half_step_sharp">சுமார் ஒரு செமிடோன் அதிகம்</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">சுமார் %1$d செமிடோன் குறைவு</item>
+        <item quantity="other">சுமார் %1$d செமிடோன் குறைவு</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">சுமார் %1$d செமிடோன் அதிகம்</item>
+        <item quantity="other">சுமார் %1$d செமிடோன் அதிகம்</item>
+    </plurals>
+    <string name="tuner_octave_flat">சுமார் ஒரு ஆக்டேவ் குறைவு</string>
+    <string name="tuner_octave_sharp">சுமார் ஒரு ஆக்டேவ் அதிகம்</string>
     <string name="tuner_tip_too_soft">இன்னும் சற்று சத்தமாக வாசிக்கவும்</string>
     <string name="tuner_tip_too_noisy">இரைச்சல் அதிகம், ஃபோனை அருகே வைக்கவும்</string>
     <string name="tuner_tip_too_loud">சத்தம் அதிகம், ஃபோனைத் தள்ளி வைக்கவும்</string>
@@ -113,6 +130,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, ஆக்டேவ் கம்பியுடன்</string>
+    <string name="tuner_spoken_numbered_string">%1$s கம்பி, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s கம்பி</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -165,8 +184,10 @@
     <string name="tuner_intonation_choose_string">ஒரு கம்பியைத் தேர்ந்தெடுக்கவும்</string>
     <string name="tuner_intonation_choose_detail">முதலில் ட்யூன் செய்து, பிறகு சோதிக்கவும்</string>
     <string name="tuner_intonation_play_open">திறந்த %1$s கம்பியை மீட்டவும்</string>
+    <string name="tuner_intonation_spoken_play_open">திறந்த %1$s கம்பியை மீட்டவும், %2$s</string>
     <string name="tuner_intonation_let_ring">அதை ஒலிக்க விடவும்</string>
     <string name="tuner_intonation_tune_first">முதலில் %1$s கம்பியை ட்யூன் செய்யவும்</string>
+    <string name="tuner_intonation_spoken_tune_first">முதலில் %1$s கம்பியை ட்யூன் செய்யவும், %2$s</string>
     <string name="tuner_intonation_press_fret">இப்போது அதை 12-ஆவது ஃப்ரெட்டில் அழுத்தவும்</string>
     <string name="tuner_intonation_press_detail">லேசாகத் தொடாமல், நன்றாக அழுத்தவும்</string>
     <string name="tuner_intonation_not_octave">அது ஆக்டேவ் அல்ல</string>
@@ -199,6 +220,9 @@
     <string name="tuner_trail_bending_up">சுருதி ஏறுகிறது</string>
     <string name="tuner_trail_bending_down">சுருதி இறங்குகிறது</string>
     <string name="tuner_spoken_wavering">அலைபாய்கிறது</string>
+    <string name="tuner_spoken_strings_tuned">%2$d-இல் %1$d ட்யூன் ஆனது</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">திரை விரைவில் அணையும்</string>
     <string name="tuner_screen_off_keep_on">இயக்கத்தில் வைக்கத் தட்டவும்</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">இயக்கத்தில் வைக்க ஒரு கம்பியை மீட்டவும் அல்லது இருமுறை தட்டவும்</string>
 </resources>

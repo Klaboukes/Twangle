@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Ulkoasu</string>
     <string name="settings_group_while_tuning">Viritettäessä</string>
+    <string name="settings_group_without_looking">Katsomatta</string>
+    <string name="settings_how_it_works_title">Näin tämä toimii</string>
+    <string name="settings_how_it_works_summary">Napautusten merkitys ja tämän ryhmän apukeinot</string>
+    <string name="settings_how_it_works_taps">Kun Viritys värinällä on päällä, puhelin napauttaa virittäessäsi: yksi napautus tarkoittaa kiristä, kaksi löysää ja pitkä värinä vireessä.</string>
+    <string name="settings_how_it_works_helpers">Kaikki apukeinot katsomatta virittämiseen ovat täällä, tässä ryhmässä. Ota niitä käyttöön tai pois käytöstä mielesi mukaan.</string>
+    <string name="settings_how_it_works_website">Lisää Twanglen verkkosivulla</string>
 
     <string name="settings_a4_title">Vertailusävel (A4)</string>
     <string name="settings_a4_value">%1$d Hz</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">A4 1 Hz alemmas</string>
     <string name="settings_a4_raise">A4 1 Hz ylemmäs</string>
     <string name="settings_a4_reset">Palauta %1$d Hz</string>
+    <string name="settings_relaxed_title">Väljempi viritys</string>
+    <string name="settings_relaxed_summary">Vireessä 5 sentin tarkkuudella 2 sentin sijaan</string>
 
     <string name="settings_notation_title">Sävelnimet</string>
     <string name="settings_notation_sharps">Ylennykset: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Viritys värinällä</string>
     <string name="settings_vibration_guide_summary">Napautuksia virittäessä: yksi = kiristä, kaksi = löysää, pitkä = vireessä</string>
     <string name="settings_sound_guide_title">Viritys äänellä</string>
-    <string name="settings_sound_guide_summary">Lyhyitä ääniä virittäessä: nouseva = liian korkea, laskeva = liian matala, kello = vireessä</string>
-    <string name="settings_in_tune_sound_title">Kello vireessä</string>
+    <string name="settings_sound_guide_summary">Pehmeitä ääniä virittäessä: matala = liian matala, korkea = liian korkea, lähempänä hitaammin, sointu = vireessä</string>
+    <string name="settings_sound_guide_talkback">TalkBack sanoo silloin vain, mitä kieltä soittaa ja milloin se on vireessä</string>
+    <string name="settings_in_tune_sound_title">Sointu vireessä</string>
     <string name="settings_in_tune_sound_short">Lyhyt</string>
     <string name="settings_in_tune_sound_one_second">1 sekunti</string>
     <string name="settings_in_tune_sound_two_seconds">2 sekuntia</string>
     <string name="settings_string_tick_off_title">Merkitse viritetyt kielet</string>
-    <string name="settings_string_tick_off_summary">Merkki kieleen, kun se on vireessä, ja ”Vireessä. Soita.”, kun kaikki ovat</string>
+    <string name="settings_string_tick_off_summary">Merkki kieleen, kun se on vireessä, ja ”Kaikki kielet vireessä. Soita.”, kun kaikki ovat</string>
+    <string name="settings_string_tick_off_summary_spoken">Sanoo ”4 vireessä, yhteensä 6”, kun kieli tulee vireeseen, ja ”Kaikki kielet vireessä. Soita.”, kun kaikki ovat</string>
+    <string name="settings_string_by_string_title">Yksi kieli kerrallaan</string>
+    <string name="settings_string_by_string_summary">Kuuntelee yhtä kieltä, matalinta ensin, ja siirtyy seuraavaan, kun se on vireessä</string>
+    <string name="settings_repeat_tone_title">Kielen sävel toistuu</string>
+    <string name="settings_repeat_tone_summary">Painettuna pidetyn kielen sävel soi uudelleen muutaman sekunnin välein, kunnes napautat</string>
+    <string name="settings_spoken_guide_title">Viritys puheella</string>
+    <string name="settings_spoken_guide_summary">Sanoo lukeman ääneen virittäessä: mihin suuntaan, kuinka paljon ja milloin vireessä</string>
+    <string name="settings_spoken_guide_no_engine">Tarvitsee tekstistä puheeksi -toiminnon, jota tässä puhelimessa ei ole</string>
+    <string name="settings_on_with_talkback">Päällä, kun TalkBack on päällä</string>
+    <string name="settings_spoken_guide_talkback">TalkBack sanoo lukeman jo, joten tämä pysyy hiljaa</string>
 
     <string name="settings_language_title">Kieli</string>
     <string name="settings_language_phone">Puhelimen kieli</string>

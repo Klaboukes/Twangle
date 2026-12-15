@@ -20,6 +20,7 @@
     <string name="wear_word_loosen">አላላ</string>
     <string name="wear_spoken_sharp">%1$s ሻርፕ</string>
     <string name="wear_vibration_guide">የንዝረት መመሪያ</string>
+    <string name="wear_vibration_guide_line">አንድ ንዝረት፦ አጥብቅ። ሁለት፦ አላላ። ረጅም፦ ተቃኝቷል</string>
     <string name="wear_settings_header">ቅንብሮች</string>
     <string name="wear_a4_title">የማጣቀሻ ድምፅ</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -72,6 +73,10 @@
         <item quantity="one">%1$d ምት በደቂቃ</item>
         <item quantity="other">%1$d ምት በደቂቃ</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">ቴምፖ</string>
+    <string name="wear_page_metronome">ሜትሮኖም</string>
+    <string name="wear_page_go_metronome">ወደ ሜትሮኖሙ ሂድ</string>
+    <string name="wear_page_go_tuner">ወደ መቃኛው ሂድ</string>
     <string name="wear_metronome_start">ጀምር</string>
     <string name="wear_metronome_stop">አቁም</string>
     <string name="wear_metronome_click">የጠቅታ ድምፅ</string>

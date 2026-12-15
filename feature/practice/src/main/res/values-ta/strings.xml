@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">வேறு இசைக்கருவியைத் தேர்ந்தெடு</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, %3$d-இல் ஷேப் %2$d</string>
+    <string name="practice_spoken_numbered_string">%1$s கம்பி, %2$s</string>
+    <string name="practice_spoken_short_numbered_string">குட்டையான %1$s கம்பி, %2$s</string>
     <string name="practice_spoken_muted">%1$s, வாசிக்கப்படாது</string>
     <string name="practice_spoken_open">%1$s, திறந்தது</string>
     <string name="practice_spoken_fret">%1$s, ஃப்ரெட் %2$d, விரல் %3$d, %4$s</string>

@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Wygląd</string>
     <string name="settings_group_while_tuning">Podczas strojenia</string>
+    <string name="settings_group_without_looking">Bez patrzenia</string>
+    <string name="settings_how_it_works_title">Jak to działa</string>
+    <string name="settings_how_it_works_summary">Co oznaczają impulsy i jaka pomoc jest tutaj</string>
+    <string name="settings_how_it_works_taps">Gdy „Podpowiedź wibracją” jest włączona, telefon daje impulsy podczas strojenia: jeden – podciągnij, dwa – popuść, długi – nastrojone.</string>
+    <string name="settings_how_it_works_helpers">Cała pomoc w strojeniu bez patrzenia jest tutaj, w tej grupie. Włączaj i wyłączaj każdą funkcję, jak chcesz.</string>
+    <string name="settings_how_it_works_website">Więcej na stronie Twangle</string>
 
     <string name="settings_a4_title">Dźwięk wzorcowy (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Obniż A4 o 1\u00A0Hz</string>
     <string name="settings_a4_raise">Podnieś A4 o 1\u00A0Hz</string>
     <string name="settings_a4_reset">Przywróć %1$d\u00A0Hz</string>
+    <string name="settings_relaxed_title">Luźniejsze strojenie</string>
+    <string name="settings_relaxed_summary">Nastrojone w granicach 5 centów zamiast 2</string>
 
     <string name="settings_notation_title">Nazwy dźwięków</string>
     <string name="settings_notation_sharps">Krzyżyki: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Podpowiedź wibracją</string>
     <string name="settings_vibration_guide_summary">Impulsy podczas strojenia: jeden – podciągnij, dwa – popuść, długi – nastrojone</string>
     <string name="settings_sound_guide_title">Podpowiedź dźwiękiem</string>
-    <string name="settings_sound_guide_summary">Krótkie dźwięki podczas strojenia: w górę – za wysoko, w dół – za nisko, dzwonek – nastrojone</string>
-    <string name="settings_in_tune_sound_title">Dzwonek po nastrojeniu</string>
+    <string name="settings_sound_guide_summary">Miękkie dźwięki podczas strojenia: niskie – za nisko, wysokie – za wysoko, wolniejsze – już blisko, akord – nastrojone</string>
+    <string name="settings_sound_guide_talkback">TalkBack mówi wtedy tylko, na której strunie zagrać i kiedy jest nastrojona</string>
+    <string name="settings_in_tune_sound_title">Akord po nastrojeniu</string>
     <string name="settings_in_tune_sound_short">Krótko</string>
     <string name="settings_in_tune_sound_one_second">1 sekunda</string>
     <string name="settings_in_tune_sound_two_seconds">2 sekundy</string>
     <string name="settings_string_tick_off_title">Odhaczaj nastrojone struny</string>
-    <string name="settings_string_tick_off_summary">Znaczek na każdej strunie, gdy jest nastrojona, i „Nastrojone. Graj.”, gdy wszystkie</string>
+    <string name="settings_string_tick_off_summary">Znaczek na każdej strunie, gdy jest nastrojona, i „Wszystkie struny nastrojone. Graj.”, gdy wszystkie</string>
+    <string name="settings_string_tick_off_summary_spoken">Mówi „Nastrojono 4 z 6”, gdy struna jest nastrojona, i „Wszystkie struny nastrojone. Graj.”, gdy wszystkie</string>
+    <string name="settings_string_by_string_title">Po jednej strunie</string>
+    <string name="settings_string_by_string_summary">Słucha jednej struny, zaczynając od najniższej, i po nastrojeniu przechodzi do następnej</string>
+    <string name="settings_repeat_tone_title">Powtarzaj dźwięk struny</string>
+    <string name="settings_repeat_tone_summary">Dźwięk przytrzymanej struny brzmi znowu co kilka sekund, aż dotkniesz struny</string>
+    <string name="settings_spoken_guide_title">Podpowiedź głosem</string>
+    <string name="settings_spoken_guide_summary">Podaje odczyt na głos podczas strojenia: w którą stronę, o ile i kiedy nastrojone</string>
+    <string name="settings_spoken_guide_no_engine">Wymaga zamiany tekstu na mowę, a ten telefon jej nie ma</string>
+    <string name="settings_on_with_talkback">Włączone, gdy włączony jest TalkBack</string>
+    <string name="settings_spoken_guide_talkback">TalkBack już podaje odczyt, więc ta podpowiedź milczy</string>
 
     <string name="settings_language_title">Język</string>
     <string name="settings_language_phone">Język telefonu</string>

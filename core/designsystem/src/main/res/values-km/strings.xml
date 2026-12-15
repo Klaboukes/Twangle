@@ -3,4 +3,12 @@
     <string name="spoken_sharp">%1$s ស្ហា\u2060ប</string>
     <string name="spoken_flat">%1$s ហ្វ្លា\u2060ត</string>
     <string name="instrument_button_action">ប្ដូរ\u200Bឧបករណ៍\u200Bភ្លេង ឬ\u200Bការ\u200Bតម្រូវ\u200Bខ្សែ</string>
+    <string name="spoken_string_ordinal_1">ទី\u200Bមួយ</string>
+    <string name="spoken_string_ordinal_2">ទី\u200Bពីរ</string>
+    <string name="spoken_string_ordinal_3">ទី\u200Bបី</string>
+    <string name="spoken_string_ordinal_4">ទី\u200Bបួន</string>
+    <string name="spoken_string_ordinal_5">ទី\u200Bប្រាំ</string>
+    <string name="spoken_string_ordinal_6">ទី\u200Bប្រាំមួយ</string>
+    <string name="spoken_string_ordinal_7">ទី\u200Bប្រាំពីរ</string>
+    <string name="spoken_string_ordinal_8">ទី\u200Bប្រាំបី</string>
 </resources>

@@ -6,6 +6,10 @@
         <item quantity="one">%1$d χτύπος ανά λεπτό, %2$s</item>
         <item quantity="other">%1$d χτύποι ανά λεπτό, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d χτύπος ανά λεπτό</item>
+        <item quantity="other">%1$d χτύποι ανά λεπτό</item>
+    </plurals>
     <string name="metronome_tempo_line">χτύποι ανά λεπτό · %1$s</string>
     <string name="metronome_slower">Πιο αργά</string>
     <string name="metronome_faster">Πιο γρήγορα</string>
@@ -67,6 +71,10 @@
     <string name="metronome_listening">Ακρόαση…</string>
     <string name="metronome_listening_bpm">Ακρόαση… %1$s %2$s</string>
     <string name="metronome_heard">Ακούστηκε</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Ακούστηκε: %1$d χτύπος ανά λεπτό</item>
+        <item quantity="other">Ακούστηκε: %1$d χτύποι ανά λεπτό</item>
+    </plurals>
     <string name="metronome_use">Χρήση</string>
     <string name="metronome_not_now">Όχι τώρα</string>
     <string name="metronome_listen_speed">Ταχύτητα</string>

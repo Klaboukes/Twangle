@@ -18,6 +18,7 @@
     <string name="wear_word_loosen">បន្ធូរ</string>
     <string name="wear_spoken_sharp">%1$s ស្ហា\u2060ប</string>
     <string name="wear_vibration_guide">ការ\u200Bណែនាំ\u200Bដោយ\u200Bញ័រ</string>
+    <string name="wear_vibration_guide_line">ញ័រ\u200Bម្ដង៖ រឹត។ ពីរ\u200Bដង៖ បន្ធូរ។ ញ័រ\u200Bយូរ៖ ត្រូវ\u200Bសំឡេង</string>
     <string name="wear_settings_header">ការ\u200Bកំណត់</string>
     <string name="wear_a4_title">កម្ពស់\u200Bសំឡេង\u200Bយោង</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -69,6 +70,10 @@
     <plurals name="wear_metronome_tempo">
         <item quantity="other">%1$d ចង្វាក់\u200Bក្នុង\u200Bមួយ\u200Bនាទី</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">ល្បឿន</string>
+    <string name="wear_page_metronome">មេ\u2060ត្រូ\u2060ណូ\u2060ម</string>
+    <string name="wear_page_go_metronome">ទៅ\u200Bមេ\u2060ត្រូ\u2060ណូ\u2060ម</string>
+    <string name="wear_page_go_tuner">ទៅ\u200Bឧបករណ៍\u200Bតម្រូវ\u200Bសំឡេង</string>
     <string name="wear_metronome_start">ចាប់\u200Bផ្ដើម</string>
     <string name="wear_metronome_stop">បញ្ឈប់</string>
     <string name="wear_metronome_click">សំឡេង\u200Bក្លិ\u2060ក</string>

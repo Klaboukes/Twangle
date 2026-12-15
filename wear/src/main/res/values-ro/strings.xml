@@ -23,6 +23,7 @@
     <string name="wear_word_loosen">Slăbiți</string>
     <string name="wear_spoken_sharp">%1$s diez</string>
     <string name="wear_vibration_guide">Ghid prin vibrații</string>
+    <string name="wear_vibration_guide_line">O vibrație: întindeți. Două: slăbiți. Lungă: acordat</string>
     <string name="wear_settings_header">Setări</string>
     <string name="wear_a4_title">Nota de referință</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -76,6 +77,10 @@
         <item quantity="few">%1$d bătăi pe minut</item>
         <item quantity="other">%1$d de bătăi pe minut</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronom</string>
+    <string name="wear_page_go_metronome">Mergeți la metronom</string>
+    <string name="wear_page_go_tuner">Mergeți la acordor</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Sunet de clic</string>

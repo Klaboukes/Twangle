@@ -3,4 +3,13 @@
     <string name="spoken_flat">%1$s بيمول</string>
 
     <string name="instrument_button_action">غيّر الآلة أو الدوزان</string>
+
+    <string name="spoken_string_ordinal_1">الأول</string>
+    <string name="spoken_string_ordinal_2">الثاني</string>
+    <string name="spoken_string_ordinal_3">الثالث</string>
+    <string name="spoken_string_ordinal_4">الرابع</string>
+    <string name="spoken_string_ordinal_5">الخامس</string>
+    <string name="spoken_string_ordinal_6">السادس</string>
+    <string name="spoken_string_ordinal_7">السابع</string>
+    <string name="spoken_string_ordinal_8">الثامن</string>
 </resources>

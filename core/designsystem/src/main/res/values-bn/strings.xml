@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s ফ্ল্যাট</string>
 
     <string name="instrument_button_action">বাদ্যযন্ত্র বা টিউনিং বদলান</string>
+    <string name="spoken_string_ordinal_1">প্রথম</string>
+    <string name="spoken_string_ordinal_2">দ্বিতীয়</string>
+    <string name="spoken_string_ordinal_3">তৃতীয়</string>
+    <string name="spoken_string_ordinal_4">চতুর্থ</string>
+    <string name="spoken_string_ordinal_5">পঞ্চম</string>
+    <string name="spoken_string_ordinal_6">ষষ্ঠ</string>
+    <string name="spoken_string_ordinal_7">সপ্তম</string>
+    <string name="spoken_string_ordinal_8">অষ্টম</string>
 </resources>

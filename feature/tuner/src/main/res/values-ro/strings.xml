@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">Ciupiți o coardă</string>
     <string name="tuner_hint_play_note">Cântați o notă</string>
     <string name="tuner_hint_play_locked_string">Ciupiți coarda %1$s</string>
+    <string name="tuner_hint_next_string">Urmează: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Ciupiți coarda %1$s, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Urmează: coarda %1$s, %2$s</string>
+    <string name="tuner_how_it_works_taps">Cât acordați, telefonul vibrează: o dată pentru întindere, de două ori pentru slăbire, lung când e acordat. Pentru a schimba asta, mergeți la Setări, Fără a privi. %1$s</string>
+    <string name="tuner_how_it_works_switches">Ajutoarele pentru acordarea fără a privi sunt în Setări, Fără a privi. %1$s</string>
     <string name="tuner_hint_playing">Sună %1$s</string>
-    <string name="tuner_hint_all_in_tune">Acordat. Cântați.</string>
+    <string name="tuner_hint_all_in_tune">Toate corzile sunt acordate. Cântați.</string>
     <string name="tuner_string_lock">Fixați pe această coardă</string>
     <string name="tuner_string_unlock">Alegeți corzile automat</string>
     <string name="tuner_string_locked">Fixată</string>
@@ -106,6 +111,20 @@
         <item quantity="few">%1$d cenți</item>
         <item quantity="other">%1$d de cenți</item>
     </plurals>
+    <string name="tuner_half_step_flat">aproximativ un semiton mai jos</string>
+    <string name="tuner_half_step_sharp">aproximativ un semiton mai sus</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">aproximativ %1$d semiton mai jos</item>
+        <item quantity="few">aproximativ %1$d semitonuri mai jos</item>
+        <item quantity="other">aproximativ %1$d de semitonuri mai jos</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">aproximativ %1$d semiton mai sus</item>
+        <item quantity="few">aproximativ %1$d semitonuri mai sus</item>
+        <item quantity="other">aproximativ %1$d de semitonuri mai sus</item>
+    </plurals>
+    <string name="tuner_octave_flat">aproximativ o octavă mai jos</string>
+    <string name="tuner_octave_sharp">aproximativ o octavă mai sus</string>
     <string name="tuner_tip_too_soft">Cântați puțin mai tare</string>
     <string name="tuner_tip_too_noisy">Prea mult zgomot, apropiați telefonul</string>
     <string name="tuner_tip_too_loud">Prea tare, depărtați telefonul</string>
@@ -116,6 +135,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, cu coardă la octavă</string>
+    <string name="tuner_spoken_numbered_string">coarda %1$s, %2$s</string>
+    <string name="tuner_spoken_string_number">coarda %1$s</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -169,8 +190,10 @@
     <string name="tuner_intonation_choose_string">Alegeți o coardă</string>
     <string name="tuner_intonation_choose_detail">Acordați-o întâi, apoi verificați-o</string>
     <string name="tuner_intonation_play_open">Ciupiți coarda %1$s liberă</string>
+    <string name="tuner_intonation_spoken_play_open">Ciupiți liberă coarda %1$s, %2$s</string>
     <string name="tuner_intonation_let_ring">Lăsați-o să sune</string>
     <string name="tuner_intonation_tune_first">Acordați întâi coarda %1$s</string>
+    <string name="tuner_intonation_spoken_tune_first">Acordați întâi coarda %1$s, %2$s</string>
     <string name="tuner_intonation_press_fret">Acum apăsați-o la tasta 12</string>
     <string name="tuner_intonation_press_detail">Apăsați-o bine, nu doar o atingeți</string>
     <string name="tuner_intonation_not_octave">Nu a fost octava</string>
@@ -204,6 +227,9 @@
     <string name="tuner_trail_bending_up">urcă</string>
     <string name="tuner_trail_bending_down">coboară</string>
     <string name="tuner_spoken_wavering">oscilează</string>
+    <string name="tuner_spoken_strings_tuned">Acordate: %1$d din %2$d</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Ecranul se stinge curând</string>
     <string name="tuner_screen_off_keep_on">Atingeți ca să rămână aprins</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Ciupiți o coardă sau atingeți de două ori ca să rămână aprins</string>
 </resources>

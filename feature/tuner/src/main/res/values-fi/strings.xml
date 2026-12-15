@@ -76,8 +76,13 @@
     <string name="tuner_hint_play_string">Soita kieli</string>
     <string name="tuner_hint_play_note">Soita sävel</string>
     <string name="tuner_hint_play_locked_string">Soita kieli %1$s</string>
+    <string name="tuner_hint_next_string">Seuraava: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Soita %1$s kieli, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Seuraava: %1$s kieli, %2$s</string>
+    <string name="tuner_how_it_works_taps">Kun virität, puhelin napauttaa: yksi napautus tarkoittaa kiristä, kaksi löysää ja pitkä värinä vireessä. Voit muuttaa tätä kohdassa Asetukset, Katsomatta. %1$s</string>
+    <string name="tuner_how_it_works_switches">Apukeinot katsomatta virittämiseen ovat kohdassa Asetukset, Katsomatta. %1$s</string>
     <string name="tuner_hint_playing">Soi: %1$s</string>
-    <string name="tuner_hint_all_in_tune">Vireessä. Soita.</string>
+    <string name="tuner_hint_all_in_tune">Kaikki kielet vireessä. Soita.</string>
     <string name="tuner_string_lock">Lukitse tähän kieleen</string>
     <string name="tuner_string_unlock">Valitse kielet automaattisesti</string>
     <string name="tuner_string_locked">Lukittu</string>
@@ -105,6 +110,18 @@
         <item quantity="one">%1$d sentti</item>
         <item quantity="other">%1$d senttiä</item>
     </plurals>
+    <string name="tuner_half_step_flat">noin puolisävelen matalalla</string>
+    <string name="tuner_half_step_sharp">noin puolisävelen korkealla</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">noin %1$d puolisävelen matalalla</item>
+        <item quantity="other">noin %1$d puolisäveltä matalalla</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">noin %1$d puolisävelen korkealla</item>
+        <item quantity="other">noin %1$d puolisäveltä korkealla</item>
+    </plurals>
+    <string name="tuner_octave_flat">noin oktaavin matalalla</string>
+    <string name="tuner_octave_sharp">noin oktaavin korkealla</string>
     <string name="tuner_tip_too_soft">Soita vähän kovempaa</string>
     <string name="tuner_tip_too_noisy">Liian meluisaa, tuo puhelin lähemmäs</string>
     <string name="tuner_tip_too_loud">Liian kovaa, vie puhelin kauemmas</string>
@@ -115,6 +132,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, oktaavikielen kanssa</string>
+    <string name="tuner_spoken_numbered_string">%1$s kieli, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s kieli</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -167,8 +186,10 @@
     <string name="tuner_intonation_choose_string">Valitse kieli</string>
     <string name="tuner_intonation_choose_detail">Viritä se ensin, tarkista sitten</string>
     <string name="tuner_intonation_play_open">Soita avoin kieli %1$s</string>
+    <string name="tuner_intonation_spoken_play_open">Soita avoin %1$s kieli, %2$s</string>
     <string name="tuner_intonation_let_ring">Anna soida</string>
     <string name="tuner_intonation_tune_first">Viritä ensin kieli %1$s</string>
+    <string name="tuner_intonation_spoken_tune_first">Viritä ensin %1$s kieli, %2$s</string>
     <string name="tuner_intonation_press_fret">Paina se nyt 12. nauhalta</string>
     <string name="tuner_intonation_press_detail">Paina pohjaan, älä vain kosketa</string>
     <string name="tuner_intonation_not_octave">Se ei ollut oktaavi</string>
@@ -201,6 +222,9 @@
     <string name="tuner_trail_bending_up">nousee</string>
     <string name="tuner_trail_bending_down">laskee</string>
     <string name="tuner_spoken_wavering">huojuu</string>
+    <string name="tuner_spoken_strings_tuned">%1$d vireessä, yhteensä %2$d</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Näyttö sammuu pian</string>
     <string name="tuner_screen_off_keep_on">Napauta, niin se pysyy päällä</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Soita kieli tai kaksoisnapauta, niin se pysyy päällä</string>
 </resources>

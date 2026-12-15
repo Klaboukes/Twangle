@@ -71,8 +71,13 @@
     <string name="tuner_hint_play_string">একটি তার বাজান</string>
     <string name="tuner_hint_play_note">একটি নোট বাজান</string>
     <string name="tuner_hint_play_locked_string">%1$s তারটি বাজান</string>
+    <string name="tuner_hint_next_string">পরেরটি: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s তারটি বাজান, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">পরেরটি: %1$s তার, %2$s</string>
+    <string name="tuner_how_it_works_taps">টিউন করার সময় ফোন ট্যাপ করে: একটি ট্যাপ মানে টাইট করুন, দুটি মানে ঢিলা করুন, লম্বা ভাইব্রেশন মানে সুরে আছে। এটি বদলাতে সেটিংসের “না দেখে” গ্রুপে যান। %1$s</string>
+    <string name="tuner_how_it_works_switches">না দেখে টিউন করার সহায়তা সেটিংসের “না দেখে” গ্রুপে আছে। %1$s</string>
     <string name="tuner_hint_playing">%1$s বাজছে</string>
-    <string name="tuner_hint_all_in_tune">সুরে আছে। এবার বাজান।</string>
+    <string name="tuner_hint_all_in_tune">সব তার সুরে আছে। এবার বাজান।</string>
     <string name="tuner_string_lock">শুধু এই তারে লক করুন</string>
     <string name="tuner_string_unlock">তার স্বয়ংক্রিয়ভাবে বাছাই করুন</string>
     <string name="tuner_string_locked">লক করা</string>
@@ -99,6 +104,18 @@
         <item quantity="one">%1$d সেন্ট</item>
         <item quantity="other">%1$d সেন্ট</item>
     </plurals>
+    <string name="tuner_half_step_flat">প্রায় এক সেমিটোন নিচে</string>
+    <string name="tuner_half_step_sharp">প্রায় এক সেমিটোন উপরে</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">প্রায় %1$d সেমিটোন নিচে</item>
+        <item quantity="other">প্রায় %1$d সেমিটোন নিচে</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">প্রায় %1$d সেমিটোন উপরে</item>
+        <item quantity="other">প্রায় %1$d সেমিটোন উপরে</item>
+    </plurals>
+    <string name="tuner_octave_flat">প্রায় এক অক্টেভ নিচে</string>
+    <string name="tuner_octave_sharp">প্রায় এক অক্টেভ উপরে</string>
     <string name="tuner_tip_too_soft">আরেকটু জোরে বাজান</string>
     <string name="tuner_tip_too_noisy">খুব শব্দ, ফোন একটু কাছে আনুন</string>
     <string name="tuner_tip_too_loud">খুব জোরে, ফোন একটু দূরে নিন</string>
@@ -108,6 +125,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, অক্টেভ তারসহ</string>
+    <string name="tuner_spoken_numbered_string">%1$s তার, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s তার</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -157,8 +176,10 @@
     <string name="tuner_intonation_choose_string">একটি তার বেছে নিন</string>
     <string name="tuner_intonation_choose_detail">আগে টিউন করুন, তারপর চেক করুন</string>
     <string name="tuner_intonation_play_open">খোলা %1$s তারটি বাজান</string>
+    <string name="tuner_intonation_spoken_play_open">খোলা %1$s তারটি বাজান, %2$s</string>
     <string name="tuner_intonation_let_ring">বাজতে দিন</string>
     <string name="tuner_intonation_tune_first">আগে %1$s তারটি টিউন করুন</string>
+    <string name="tuner_intonation_spoken_tune_first">আগে %1$s তারটি টিউন করুন, %2$s</string>
     <string name="tuner_intonation_press_fret">এবার ১২তম ফ্রেটে চেপে ধরুন</string>
     <string name="tuner_intonation_press_detail">চেপে ধরুন, হালকা ছোঁয়া নয়</string>
     <string name="tuner_intonation_not_octave">এটা অক্টেভ ছিল না</string>
@@ -191,6 +212,9 @@
     <string name="tuner_trail_bending_up">উপরে উঠছে</string>
     <string name="tuner_trail_bending_down">নিচে নামছে</string>
     <string name="tuner_spoken_wavering">কাঁপছে</string>
+    <string name="tuner_spoken_strings_tuned">%2$d-এর মধ্যে %1$dটি টিউন হয়েছে</string>
+    <string name="tuner_spoken_then">%1$s। %2$s</string>
     <string name="tuner_screen_off_soon">স্ক্রিন শিগগির বন্ধ হবে</string>
     <string name="tuner_screen_off_keep_on">চালু রাখতে ট্যাপ করুন</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">চালু রাখতে একটি তার বাজান বা দুবার ট্যাপ করুন</string>
 </resources>

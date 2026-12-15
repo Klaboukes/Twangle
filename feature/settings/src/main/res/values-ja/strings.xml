@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">外観</string>
     <string name="settings_group_while_tuning">チューニング中</string>
+    <string name="settings_group_without_looking">画面を見ずに</string>
+    <string name="settings_how_it_works_title">使い方</string>
+    <string name="settings_how_it_works_summary">振動の意味と、ここにある補助機能</string>
+    <string name="settings_how_it_works_taps">振動ガイドがオンのときは、チューニング中にスマートフォンが振動します：1回は締める、2回は緩める、長い振動は合っています。</string>
+    <string name="settings_how_it_works_helpers">画面を見ずにチューニングするための補助機能は、すべてこのグループにあります。それぞれ自由にオン / オフできます。</string>
+    <string name="settings_how_it_works_website">Twangle のウェブサイトで詳しく見る</string>
 
     <string name="settings_a4_title">基準ピッチ (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -13,6 +19,8 @@
     <string name="settings_a4_raise">A4 を 1\u00A0Hz 上げる</string>
     <string name="settings_a4_reset">%1$d\u00A0Hz に戻す</string>
 
+    <string name="settings_relaxed_title">おおまかなチューニング</string>
+    <string name="settings_relaxed_summary">2 セントでなく 5 セント以内で合っていると判定</string>
     <string name="settings_notation_title">音名</string>
     <string name="settings_notation_sharps">シャープ：C, C♯, D …</string>
     <string name="settings_notation_flats">フラット：C, D♭, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">振動ガイド</string>
     <string name="settings_vibration_guide_summary">チューニング中に振動：1回は締める、2回は緩める、長いと合っています</string>
     <string name="settings_sound_guide_title">サウンドガイド</string>
-    <string name="settings_sound_guide_summary">チューニング中に短い音：上がる音は高すぎ、下がる音は低すぎ、ベルは合っています</string>
-    <string name="settings_in_tune_sound_title">合ったときのベル</string>
+    <string name="settings_sound_guide_summary">チューニング中に柔らかい短い音：低い音は低すぎ、高い音は高すぎ、近づくほどゆっくり、和音は合っています</string>
+    <string name="settings_sound_guide_talkback">その間、TalkBack は弾く弦と、合ったことだけを読み上げます</string>
+    <string name="settings_in_tune_sound_title">合ったときの和音</string>
     <string name="settings_in_tune_sound_short">短い</string>
     <string name="settings_in_tune_sound_one_second">1秒</string>
     <string name="settings_in_tune_sound_two_seconds">2秒</string>
     <string name="settings_string_tick_off_title">合った弦にチェック</string>
-    <string name="settings_string_tick_off_summary">合った弦にチェックを付け、すべて合うと「合っています。弾きましょう。」と表示します</string>
+    <string name="settings_string_tick_off_summary">合った弦にチェックを付け、すべて合うと「すべての弦が合っています。弾きましょう。」と表示します</string>
+    <string name="settings_string_tick_off_summary_spoken">弦が合うたびに「6 本中 4 本チューニング済み」、すべて合うと「すべての弦が合っています。弾きましょう。」と読み上げます</string>
+    <string name="settings_string_by_string_title">弦を1本ずつ</string>
+    <string name="settings_string_by_string_summary">最も低い弦から1本ずつ聞き取り、合うと次の弦に進みます</string>
+    <string name="settings_repeat_tone_title">弦の音を繰り返す</string>
+    <string name="settings_repeat_tone_summary">長押しした弦の音が、タップするまで数秒ごとに鳴ります</string>
+    <string name="settings_spoken_guide_title">音声ガイド</string>
+    <string name="settings_spoken_guide_summary">チューニング中に測定結果を読み上げます：回す方向、ずれの大きさ、合ったとき</string>
+    <string name="settings_spoken_guide_no_engine">テキスト読み上げが必要ですが、このスマートフォンにはありません</string>
+    <string name="settings_on_with_talkback">TalkBack がオンの間はオン</string>
+    <string name="settings_spoken_guide_talkback">測定結果は TalkBack が読み上げるので、音声ガイドは鳴りません</string>
 
     <string name="settings_language_title">言語</string>
     <string name="settings_language_phone">スマートフォンの言語</string>

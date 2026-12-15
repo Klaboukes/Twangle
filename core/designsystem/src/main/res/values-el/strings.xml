@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s ύφεση</string>
 
     <string name="instrument_button_action">Αλλαγή οργάνου ή κουρδίσματος</string>
+    <string name="spoken_string_ordinal_1">πρώτη</string>
+    <string name="spoken_string_ordinal_2">δεύτερη</string>
+    <string name="spoken_string_ordinal_3">τρίτη</string>
+    <string name="spoken_string_ordinal_4">τέταρτη</string>
+    <string name="spoken_string_ordinal_5">πέμπτη</string>
+    <string name="spoken_string_ordinal_6">έκτη</string>
+    <string name="spoken_string_ordinal_7">έβδομη</string>
+    <string name="spoken_string_ordinal_8">όγδοη</string>
 </resources>

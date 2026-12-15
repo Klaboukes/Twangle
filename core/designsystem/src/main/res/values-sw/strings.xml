@@ -3,4 +3,13 @@
     <string name="spoken_flat">%1$s flati</string>
 
     <string name="instrument_button_action">Kubadilisha ala au tuning</string>
+
+    <string name="spoken_string_ordinal_1">kwanza</string>
+    <string name="spoken_string_ordinal_2">pili</string>
+    <string name="spoken_string_ordinal_3">tatu</string>
+    <string name="spoken_string_ordinal_4">nne</string>
+    <string name="spoken_string_ordinal_5">tano</string>
+    <string name="spoken_string_ordinal_6">sita</string>
+    <string name="spoken_string_ordinal_7">saba</string>
+    <string name="spoken_string_ordinal_8">nane</string>
 </resources>

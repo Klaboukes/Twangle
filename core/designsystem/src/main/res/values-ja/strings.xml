@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$sフラット</string>
 
     <string name="instrument_button_action">楽器またはチューニングを変更</string>
+    <string name="spoken_string_ordinal_1">1</string>
+    <string name="spoken_string_ordinal_2">2</string>
+    <string name="spoken_string_ordinal_3">3</string>
+    <string name="spoken_string_ordinal_4">4</string>
+    <string name="spoken_string_ordinal_5">5</string>
+    <string name="spoken_string_ordinal_6">6</string>
+    <string name="spoken_string_ordinal_7">7</string>
+    <string name="spoken_string_ordinal_8">8</string>
 </resources>

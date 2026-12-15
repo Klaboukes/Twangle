@@ -5,6 +5,9 @@
     <plurals name="metronome_tempo_value">
         <item quantity="other">분당 %1$d박, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="other">분당 %1$d박</item>
+    </plurals>
     <string name="metronome_tempo_line">분당 박자 수 · %1$s</string>
     <string name="metronome_slower">느리게</string>
     <string name="metronome_faster">빠르게</string>
@@ -61,6 +64,9 @@
     <string name="metronome_listening">듣는 중…</string>
     <string name="metronome_listening_bpm">듣는 중… %1$s %2$s</string>
     <string name="metronome_heard">들은 템포</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="other">들은 템포: 분당 %1$d박</item>
+    </plurals>
     <string name="metronome_use">사용</string>
     <string name="metronome_not_now">나중에</string>
     <string name="metronome_listen_speed">속도</string>

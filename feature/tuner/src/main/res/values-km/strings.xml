@@ -72,8 +72,13 @@
     <string name="tuner_hint_play_string">ដេញ\u200Bខ្សែ\u200Bមួយ</string>
     <string name="tuner_hint_play_note">លេង\u200Bណុ\u2060ត\u200Bមួយ</string>
     <string name="tuner_hint_play_locked_string">ដេញ\u200Bខ្សែ %1$s</string>
+    <string name="tuner_hint_next_string">បន្ទាប់៖ %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">ដេញ\u200Bខ្សែ\u200B%1$s, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">បន្ទាប់៖ ខ្សែ\u200B%1$s, %2$s</string>
+    <string name="tuner_how_it_works_taps">ពេល\u200Bអ្នក\u200Bតម្រូវ\u200Bសំឡេង ទូរសព្ទ\u200Bញ័រ៖ ម្ដង\u200Bឱ្យ\u200Bរឹត ពីរ\u200Bដង\u200Bឱ្យ\u200Bបន្ធូរ ញ័រ\u200Bយូរ\u200Bពេល\u200Bត្រូវ\u200Bសំឡេង។ ដើម្បី\u200Bប្ដូរ\u200Bវា ទៅ «ការ\u200Bកំណត់», «ដោយ\u200Bមិន\u200Bមើល»។ %1$s</string>
+    <string name="tuner_how_it_works_switches">ជំនួយ\u200Bសម្រាប់\u200Bតម្រូវ\u200Bសំឡេង\u200Bដោយ\u200Bមិន\u200Bមើល\u200Bនៅ\u200Bក្នុង «ការ\u200Bកំណត់», «ដោយ\u200Bមិន\u200Bមើល»។ %1$s</string>
     <string name="tuner_hint_playing">កំពុង\u200Bលេង %1$s</string>
-    <string name="tuner_hint_all_in_tune">ត្រូវ\u200Bសំឡេង។ លេង\u200Bបាន\u200Bហើយ។</string>
+    <string name="tuner_hint_all_in_tune">ខ្សែ\u200Bទាំង\u200Bអស់\u200Bត្រូវ\u200Bសំឡេង។ លេង\u200Bបាន\u200Bហើយ។</string>
     <string name="tuner_string_lock">ចាក់\u200Bសោ\u200Bលើ\u200Bខ្សែ\u200Bនេះ</string>
     <string name="tuner_string_unlock">ជ្រើស\u200Bខ្សែ\u200Bដោយ\u200Bស្វ័យ\u200Bប្រវត្តិ</string>
     <string name="tuner_string_locked">បាន\u200Bចាក់\u200Bសោ</string>
@@ -97,6 +102,16 @@
     <plurals name="tuner_cents_off">
         <item quantity="other">%1$d សេ\u2060ន</item>
     </plurals>
+    <string name="tuner_half_step_flat">ទាប\u200Bប្រហែល\u200Bកន្លះ\u200Bសំឡេង</string>
+    <string name="tuner_half_step_sharp">ខ្ពស់\u200Bប្រហែល\u200Bកន្លះ\u200Bសំឡេង</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="other">ទាប\u200Bប្រហែល %1$d ដង\u200Bនៃ\u200Bកន្លះ\u200Bសំឡេង</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="other">ខ្ពស់\u200Bប្រហែល %1$d ដង\u200Bនៃ\u200Bកន្លះ\u200Bសំឡេង</item>
+    </plurals>
+    <string name="tuner_octave_flat">ទាប\u200Bប្រហែល\u200Bមួយ\u200Bអុ\u2060ក\u2060តា\u2060វ</string>
+    <string name="tuner_octave_sharp">ខ្ពស់\u200Bប្រហែល\u200Bមួយ\u200Bអុ\u2060ក\u2060តា\u2060វ</string>
     <string name="tuner_tip_too_soft">លេង\u200Bឱ្យ\u200Bឮ\u200Bជាង\u200Bនេះ\u200Bបន្តិច</string>
     <string name="tuner_tip_too_noisy">សំឡេង\u200Bរំខាន\u200Bច្រើន ដាក់\u200Bទូរសព្ទ\u200Bឱ្យ\u200Bជិត\u200Bជាង\u200Bនេះ</string>
     <string name="tuner_tip_too_loud">ឮ\u200Bខ្លាំង\u200Bពេក ដាក់\u200Bទូរសព្ទ\u200Bឱ្យ\u200Bឆ្ងាយ\u200Bជាង\u200Bនេះ</string>
@@ -106,6 +121,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, ជាមួយ\u200Bខ្សែ\u200Bអុ\u2060ក\u2060តា\u2060វ</string>
+    <string name="tuner_spoken_numbered_string">ខ្សែ\u200B%1$s, %2$s</string>
+    <string name="tuner_spoken_string_number">ខ្សែ\u200B%1$s</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -154,8 +171,10 @@
     <string name="tuner_intonation_choose_string">ជ្រើស\u200Bខ្សែ\u200Bមួយ</string>
     <string name="tuner_intonation_choose_detail">តម្រូវ\u200Bសំឡេង\u200Bវា\u200Bសិន រួច\u200Bពិនិត្យ</string>
     <string name="tuner_intonation_play_open">ដេញ\u200Bខ្សែ\u200Bទទេ %1$s</string>
+    <string name="tuner_intonation_spoken_play_open">ដេញ\u200Bខ្សែ\u200Bទទេ\u200B%1$s, %2$s</string>
     <string name="tuner_intonation_let_ring">ទុក\u200Bឱ្យ\u200Bវា\u200Bបន្លឺ</string>
     <string name="tuner_intonation_tune_first">តម្រូវ\u200Bសំឡេង\u200Bខ្សែ %1$s សិន</string>
+    <string name="tuner_intonation_spoken_tune_first">តម្រូវ\u200Bសំឡេង\u200Bខ្សែ\u200B%1$s\u200Bសិន, %2$s</string>
     <string name="tuner_intonation_press_fret">ឥឡូវ\u200Bសង្កត់\u200Bវា\u200Bនៅ\u200Bហ្វ្រេ\u2060ត\u200Bទី 12</string>
     <string name="tuner_intonation_press_detail">សង្កត់\u200Bឱ្យ\u200Bជាប់ មិន\u200Bមែន\u200Bប៉ះ\u200Bថ្នមៗ\u200Bទេ</string>
     <string name="tuner_intonation_not_octave">នោះ\u200Bមិន\u200Bមែន\u200Bអុ\u2060ក\u2060តា\u2060វ\u200Bទេ</string>
@@ -187,6 +206,9 @@
     <string name="tuner_trail_bending_up">រអិល\u200Bឡើង</string>
     <string name="tuner_trail_bending_down">រអិល\u200Bចុះ</string>
     <string name="tuner_spoken_wavering">ញ័រ\u200Bចុះ\u200Bឡើង</string>
+    <string name="tuner_spoken_strings_tuned">បាន\u200Bតម្រូវ\u200Bរួច %1$d នៃ %2$d</string>
+    <string name="tuner_spoken_then">%1$s។ %2$s</string>
     <string name="tuner_screen_off_soon">អេក្រង់\u200Bនឹង\u200Bបិទ\u200Bឆាប់ៗ</string>
     <string name="tuner_screen_off_keep_on">ចុច ដើម្បី\u200Bទុក\u200Bវា\u200Bឱ្យ\u200Bបើក</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">ដេញ\u200Bខ្សែ\u200Bមួយ ឬ\u200Bចុច\u200Bពីរ\u200Bដង ដើម្បី\u200Bទុក\u200Bវា\u200Bឱ្យ\u200Bបើក</string>
 </resources>

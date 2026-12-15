@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Udseende</string>
     <string name="settings_group_while_tuning">Mens du stemmer</string>
+    <string name="settings_group_without_looking">Uden at kigge</string>
+    <string name="settings_how_it_works_title">Sådan virker det</string>
+    <string name="settings_how_it_works_summary">Hvad vibrationerne betyder, og hjælpen her</string>
+    <string name="settings_how_it_works_taps">Når vibrationsguiden er slået til, vibrerer telefonen, mens du stemmer: én kort vibration for at stramme, to for at slække, en lang, når strengen er stemt.</string>
+    <string name="settings_how_it_works_helpers">Alt, der hjælper dig med at stemme uden at kigge, er her i denne gruppe. Slå det til og fra, som du vil.</string>
+    <string name="settings_how_it_works_website">Mere på Twangles hjemmeside</string>
 
     <string name="settings_a4_title">Kammertone (A4)</string>
     <string name="settings_a4_value">%1$d Hz</string>
@@ -13,6 +19,8 @@
     <string name="settings_a4_raise">Hæv A4 med 1 Hz</string>
     <string name="settings_a4_reset">Nulstil til %1$d Hz</string>
 
+    <string name="settings_relaxed_title">Mindre præcis stemning</string>
+    <string name="settings_relaxed_summary">Stemt inden for 5 cent i stedet for 2</string>
     <string name="settings_notation_title">Tonenavne</string>
     <string name="settings_notation_sharps">Med kryds: C, C♯, D …</string>
     <string name="settings_notation_flats">Med b: C, D♭, D …</string>
@@ -48,13 +56,25 @@
     <string name="settings_vibration_guide_title">Vibrationsguide</string>
     <string name="settings_vibration_guide_summary">Korte vibrationer, mens du stemmer: én = stram, to = slæk, lang = stemt</string>
     <string name="settings_sound_guide_title">Lydguide</string>
-    <string name="settings_sound_guide_summary">Korte lyde, mens du stemmer: op = for høj, ned = for lav, klokke = stemt</string>
-    <string name="settings_in_tune_sound_title">Klokke ved stemt tone</string>
+    <string name="settings_sound_guide_summary">Bløde toner, mens du stemmer: lav = for lav, høj = for høj, langsommere, jo tættere du kommer, akkord = stemt</string>
+    <string name="settings_sound_guide_talkback">TalkBack siger så kun, hvilken streng du skal spille, og hvornår den er stemt</string>
+    <string name="settings_in_tune_sound_title">Akkord ved stemt tone</string>
     <string name="settings_in_tune_sound_short">Kort</string>
     <string name="settings_in_tune_sound_one_second">1 sekund</string>
     <string name="settings_in_tune_sound_two_seconds">2 sekunder</string>
     <string name="settings_string_tick_off_title">Afkryds stemte strenge</string>
-    <string name="settings_string_tick_off_summary">Et flueben ved hver streng, når den er stemt, og »Stemt. Spil løs.«, når alle er det</string>
+    <string name="settings_string_tick_off_summary">Et flueben ved hver streng, når den er stemt, og »Alle strenge stemt. Spil løs.«, når alle er det</string>
+    <string name="settings_string_tick_off_summary_spoken">Siger »4 af 6 stemt«, når en streng bliver stemt, og »Alle strenge stemt. Spil løs.«, når alle er det</string>
+    <string name="settings_string_by_string_title">Én streng ad gangen</string>
+    <string name="settings_string_by_string_summary">Lytter efter én streng, den dybeste først, og går videre til den næste, når den er stemt</string>
+    <string name="settings_repeat_tone_title">Gentag strengens tone</string>
+    <string name="settings_repeat_tone_summary">Hold en streng nede, så spilles tonen igen med få sekunders mellemrum, indtil du trykker</string>
+    <string name="settings_spoken_guide_title">Taleguide</string>
+    <string name="settings_spoken_guide_summary">Læser målingen højt, mens du stemmer: hvilken vej, hvor langt, og hvornår strengen er stemt</string>
+    <string name="settings_spoken_guide_no_engine">Kræver tekst til tale, som denne telefon ikke har</string>
+
+    <string name="settings_on_with_talkback">Slået til, så længe TalkBack er det</string>
+    <string name="settings_spoken_guide_talkback">TalkBack læser allerede målingen højt, så denne guide er stille</string>
 
     <string name="settings_language_title">Sprog</string>
     <string name="settings_language_phone">Telefonens sprog</string>

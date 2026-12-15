@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">Type d\'accord</string>
     <string name="ear_exercise_spoken">Exercice : %1$s</string>
     <string name="ear_replay">Réécouter</string>
+    <string name="ear_next">Question suivante</string>
     <string name="ear_play_prompt">Jouez-la sur votre instrument</string>
     <string name="ear_spoken_heard">Entendu : %1$s</string>
+    <string name="ear_spoken_two">%1$s. %2$s</string>
     <string name="ear_tally">%1$d sur %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="one">%1$d bonne réponse sur %2$d</item>

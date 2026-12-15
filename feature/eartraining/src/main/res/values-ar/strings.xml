@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">نوع الكورد</string>
     <string name="ear_exercise_spoken">التمرين: %1$s</string>
     <string name="ear_replay">استمع مرة أخرى</string>
+    <string name="ear_next">السؤال التالي</string>
     <string name="ear_play_prompt">اعزفها على آلتك</string>
     <string name="ear_spoken_heard">المسموع: %1$s</string>
+    <string name="ear_spoken_two">%1$s. %2$s</string>
     <string name="ear_tally">%1$d من %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="zero">%1$d إجابة صحيحة من %2$d</item>

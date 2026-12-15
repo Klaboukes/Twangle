@@ -27,6 +27,7 @@
     <string name="wear_word_loosen">Ослабь</string>
     <string name="wear_spoken_sharp">%1$s диез</string>
     <string name="wear_vibration_guide">Подсказка вибрацией</string>
+    <string name="wear_vibration_guide_line">Один импульс: подтяни. Два: ослабь. Длинный: настроено</string>
     <string name="wear_settings_header">Настройки</string>
     <string name="wear_a4_title">Камертон</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Гц</string>
@@ -81,6 +82,10 @@
         <item quantity="many">%1$d ударов в минуту</item>
         <item quantity="other">%1$d удара в минуту</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Темп</string>
+    <string name="wear_page_metronome">Метроном</string>
+    <string name="wear_page_go_metronome">Перейти к метроному</string>
+    <string name="wear_page_go_tuner">Перейти к тюнеру</string>
     <string name="wear_metronome_start">Старт</string>
     <string name="wear_metronome_stop">Стоп</string>
     <string name="wear_metronome_click">Звук щелчка</string>

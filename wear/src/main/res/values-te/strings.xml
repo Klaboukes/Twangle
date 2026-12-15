@@ -20,6 +20,7 @@
     <string name="wear_word_loosen">సడలించండి</string>
     <string name="wear_spoken_sharp">%1$s షార్ప్</string>
     <string name="wear_vibration_guide">వైబ్రేషన్ గైడ్</string>
+    <string name="wear_vibration_guide_line">ఒక ట్యాప్: బిగించండి. రెండు: సడలించండి. పొడవైనది: శ్రుతి సరి</string>
     <string name="wear_settings_header">సెట్టింగ్‌లు</string>
     <string name="wear_a4_title">రిఫరెన్స్ పిచ్</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -72,6 +73,10 @@
         <item quantity="one">నిమిషానికి %1$d బీట్</item>
         <item quantity="other">నిమిషానికి %1$d బీట్‌లు</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">టెంపో</string>
+    <string name="wear_page_metronome">మెట్రోనోమ్</string>
+    <string name="wear_page_go_metronome">మెట్రోనోమ్‌కు వెళ్లు</string>
+    <string name="wear_page_go_tuner">ట్యూనర్‌కు వెళ్లు</string>
     <string name="wear_metronome_start">ప్రారంభించు</string>
     <string name="wear_metronome_stop">ఆపు</string>
     <string name="wear_metronome_click">క్లిక్ ధ్వని</string>

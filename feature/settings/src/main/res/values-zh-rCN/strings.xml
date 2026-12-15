@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">外观</string>
     <string name="settings_group_while_tuning">调音时</string>
+    <string name="settings_group_without_looking">不看屏幕调音</string>
+    <string name="settings_how_it_works_title">使用方法</string>
+    <string name="settings_how_it_works_summary">各种振动的含义，以及这里的辅助选项</string>
+    <string name="settings_how_it_works_taps">开启振动引导后，手机会在调音时振动：一下调紧，两下调松，长振即已调准。</string>
+    <string name="settings_how_it_works_helpers">不看屏幕调音的所有辅助选项都在这一组。你可以按需逐个开启或关闭。</string>
+    <string name="settings_how_it_works_website">在 Twangle 网站上了解更多</string>
 
     <string name="settings_a4_title">标准音高 (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -13,6 +19,8 @@
     <string name="settings_a4_raise">A4 升高 1\u00A0Hz</string>
     <string name="settings_a4_reset">重置为 %1$d\u00A0Hz</string>
 
+    <string name="settings_relaxed_title">宽松调音</string>
+    <string name="settings_relaxed_summary">5 音分内即算调准，而非 2 音分</string>
     <string name="settings_notation_title">音名</string>
     <string name="settings_notation_sharps">升号：C, C♯, D …</string>
     <string name="settings_notation_flats">降号：C, D♭, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">振动引导</string>
     <string name="settings_vibration_guide_summary">调音时振动提示：一下调紧，两下调松，长振即已调准</string>
     <string name="settings_sound_guide_title">声音引导</string>
-    <string name="settings_sound_guide_summary">调音时短音提示：上行为太高，下行为太低，铃声即已调准</string>
-    <string name="settings_in_tune_sound_title">调准铃声</string>
+    <string name="settings_sound_guide_summary">调音时柔和短音提示：低音为太低，高音为太高，越接近越慢，和弦即已调准</string>
+    <string name="settings_sound_guide_talkback">此时 TalkBack 只说该弹哪根弦，以及何时已调准</string>
+    <string name="settings_in_tune_sound_title">调准时的和弦</string>
     <string name="settings_in_tune_sound_short">短</string>
     <string name="settings_in_tune_sound_one_second">1 秒</string>
     <string name="settings_in_tune_sound_two_seconds">2 秒</string>
     <string name="settings_string_tick_off_title">为调准的弦打勾</string>
-    <string name="settings_string_tick_off_summary">每根弦调准后打勾，全部调准时显示“已调准。开弹吧。”</string>
+    <string name="settings_string_tick_off_summary">每根弦调准后打勾，全部调准时显示“所有弦已调准。开弹吧。”</string>
+    <string name="settings_string_tick_off_summary_spoken">每调准一根弦就说“6 根弦中已调准 4 根”，全部调准时说“所有弦已调准。开弹吧。”</string>
+    <string name="settings_string_by_string_title">逐弦调音</string>
+    <string name="settings_string_by_string_summary">从最低的弦开始，一次只听一根，调准后自动转到下一根</string>
+    <string name="settings_repeat_tone_title">重复播放弦音</string>
+    <string name="settings_repeat_tone_summary">按住琴弦播放的音每隔几秒重播一次，点按即停</string>
+    <string name="settings_spoken_guide_title">语音引导</string>
+    <string name="settings_spoken_guide_summary">调音时读出测量结果：往哪边调、差多少、何时已调准</string>
+    <string name="settings_spoken_guide_no_engine">需要文字转语音功能，而这部手机没有</string>
+    <string name="settings_on_with_talkback">TalkBack 开启时保持开启</string>
+    <string name="settings_spoken_guide_talkback">TalkBack 已会读出测量结果，因此语音引导不出声</string>
 
     <string name="settings_language_title">语言</string>
     <string name="settings_language_phone">手机语言</string>

@@ -6,6 +6,10 @@
         <item quantity="one">நிமிடத்திற்கு %1$d பீட், %2$s</item>
         <item quantity="other">நிமிடத்திற்கு %1$d பீட்கள், %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">நிமிடத்திற்கு %1$d பீட்</item>
+        <item quantity="other">நிமிடத்திற்கு %1$d பீட்கள்</item>
+    </plurals>
     <string name="metronome_tempo_line">நிமிடத்திற்கு பீட்கள் · %1$s</string>
     <string name="metronome_slower">மெதுவாக</string>
     <string name="metronome_faster">வேகமாக</string>
@@ -67,6 +71,10 @@
     <string name="metronome_listening">கேட்கிறது…</string>
     <string name="metronome_listening_bpm">கேட்கிறது… %1$s %2$s</string>
     <string name="metronome_heard">கேட்டது</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">கேட்டது: நிமிடத்திற்கு %1$d பீட்</item>
+        <item quantity="other">கேட்டது: நிமிடத்திற்கு %1$d பீட்கள்</item>
+    </plurals>
     <string name="metronome_use">பயன்படுத்து</string>
     <string name="metronome_not_now">இப்போது வேண்டாம்</string>
     <string name="metronome_listen_speed">வேகம்</string>

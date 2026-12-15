@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">和弦类型</string>
     <string name="ear_exercise_spoken">练习项目：%1$s</string>
     <string name="ear_replay">再听一次</string>
+    <string name="ear_next">下一题</string>
     <string name="ear_play_prompt">在你的乐器上弹出来</string>
     <string name="ear_spoken_heard">听到：%1$s</string>
+    <string name="ear_spoken_two">%1$s。%2$s</string>
     <string name="ear_tally">%1$d / %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="other">%2$d 题中答对 %1$d 题</item>

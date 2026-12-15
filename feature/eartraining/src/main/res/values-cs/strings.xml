@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">Typ akordu</string>
     <string name="ear_exercise_spoken">Úloha: %1$s</string>
     <string name="ear_replay">Přehrát znovu</string>
+    <string name="ear_next">Další otázka</string>
     <string name="ear_play_prompt">Zahraj ho na svůj nástroj</string>
     <string name="ear_spoken_heard">Slyšeno: %1$s</string>
+    <string name="ear_spoken_two">%1$s. %2$s</string>
     <string name="ear_tally">%1$d z %2$d</string>
     <!-- 1 správně; 2–4 správně … (příslovce se neskloňuje, ale Android chce všechny tvary). -->
     <plurals name="ear_tally_spoken">

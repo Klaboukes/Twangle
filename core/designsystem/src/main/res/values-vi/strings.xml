@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s giáng</string>
 
     <string name="instrument_button_action">Đổi nhạc cụ hoặc kiểu lên dây</string>
+    <string name="spoken_string_ordinal_1">số một</string>
+    <string name="spoken_string_ordinal_2">số hai</string>
+    <string name="spoken_string_ordinal_3">số ba</string>
+    <string name="spoken_string_ordinal_4">số bốn</string>
+    <string name="spoken_string_ordinal_5">số năm</string>
+    <string name="spoken_string_ordinal_6">số sáu</string>
+    <string name="spoken_string_ordinal_7">số bảy</string>
+    <string name="spoken_string_ordinal_8">số tám</string>
 </resources>

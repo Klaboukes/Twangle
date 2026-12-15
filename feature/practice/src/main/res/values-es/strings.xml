@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">Elegir otro instrumento</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, forma %2$d de %3$d</string>
+    <string name="practice_spoken_numbered_string">%1$s cuerda, %2$s</string>
+    <string name="practice_spoken_short_numbered_string">%1$s cuerda corta, %2$s</string>
     <string name="practice_spoken_muted">%1$s, no se toca</string>
     <string name="practice_spoken_open">%1$s, al aire</string>
     <string name="practice_spoken_fret">%1$s, traste %2$d, dedo %3$d, %4$s</string>
