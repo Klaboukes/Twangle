@@ -39,7 +39,8 @@ DI PERGELANGAN TANGAN
 
 MENYETEM TANPA MELIHAT
 • Panduan getar: satu ketukan berarti kencangkan, dua berarti kendurkan, getaran panjang berarti sudah pas
-• Panduan suara: bunyi singkat memberi tahu terlalu tinggi atau terlalu rendah, dan lonceng berbunyi saat sudah pas
+• Panduan suara: bunyi lembut, rendah saat terlalu rendah, tinggi saat terlalu tinggi, makin lambat saat makin dekat, lalu akor saat sudah pas
+• Panduan lisan: suara menyebutkan ke arah mana, seberapa jauh, dan kapan sudah pas
 • TalkBack lebih dulu mengatakan apa yang harus dilakukan ("Kencangkan, E 2, 12 sen terlalu rendah") dan tidak pernah bicara menimpa senar Anda
 
 SESUAI SELERA ANDA

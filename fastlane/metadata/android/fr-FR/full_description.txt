@@ -39,7 +39,8 @@ DES OUTILS QUI ÉCOUTENT
 
 ACCORDEZ SANS REGARDER
 • Guidage par vibration : une impulsion pour tendre, deux pour détendre, une longue quand c'est juste
-• Guidage sonore : de petits sons disent trop haut ou trop bas, une clochette sonne quand c'est juste
+• Guidage sonore : sons doux, graves si trop bas, aigus si trop haut, plus lents en approchant, un accord quand c'est juste
+• Guidage vocal : une voix dit le sens, l'écart, et quand c'est juste
 • TalkBack dit d'abord quoi faire (« Tendez, Mi 2, 12 cents trop bas ») et ne parle jamais par-dessus votre corde
 
 À VOTRE GOÛT

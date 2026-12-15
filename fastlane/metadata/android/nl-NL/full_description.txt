@@ -39,7 +39,8 @@ OP JE POLS
 
 STEMMEN ZONDER TE KIJKEN
 • Stemmen op gevoel: één tik is strakker, twee is losser, lang trillen is zuiver
-• Stemmen op geluid: korte geluidjes zeggen te hoog of te laag, en een belletje klinkt als het zuiver is
+• Stemmen op geluid: zachte tonen, laag als je te laag zit, hoog als je te hoog zit, langzamer als je dichterbij komt, en een akkoord als het zuiver is
+• Gesproken hulp: een stem zegt welke kant op, hoe ver, en wanneer het zuiver is
 • TalkBack zegt eerst wat je moet doen ("Strakker, E 2, 12 cent te laag") en praat nooit door je snaar heen
 
 HELEMAAL VAN JOU

@@ -39,7 +39,8 @@ AM HANDGELENK
 
 STIMMEN OHNE HINZUSEHEN
 • Stimmen per Vibration: Ein Impuls heißt spannen, zwei lockern, ein langes Brummen gestimmt
-• Stimmen per Klang: Kurze Töne sagen zu hoch oder zu tief, ein Glöckchen klingt, wenn du gestimmt bist
+• Stimmen per Klang: Sanfte Töne, tief = zu tief, hoch = zu hoch, langsamer, je näher du kommst, Akkord = gestimmt
+• Stimmen per Ansage: Eine Stimme sagt, wohin, wie weit noch und wann es stimmt
 • TalkBack sagt zuerst, was zu tun ist („Spannen, E 2, 12 Cent zu tief“), und redet nie über deine Saite hinweg
 
 GANZ NACH DEINEM GESCHMACK

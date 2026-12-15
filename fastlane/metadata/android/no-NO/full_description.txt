@@ -39,7 +39,8 @@ PÅ HÅNDLEDDET
 
 STEM UTEN Å SE
 • Vibrasjonsguide: ett trykk betyr stram, to betyr slakk, en lang summing betyr at du er stemt
-• Lydguide: korte lyder sier for høyt eller for lavt, og en bjelle ringer når du er stemt
+• Lydguide: myke toner, lave når du er for lavt, høye når du er for høyt, saktere jo nærmere du kommer, og en akkord når du er stemt
+• Taleguide: en stemme sier hvilken vei, hvor langt, og når du er stemt
 • TalkBack sier først hva du skal gjøre («Stram, E 2, 12 cent for lavt») og snakker aldri over strengen din
 
 GJØR DEN TIL DIN

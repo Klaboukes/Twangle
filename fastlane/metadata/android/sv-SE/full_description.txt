@@ -39,7 +39,8 @@ PÅ HANDLEDEN
 
 STÄM UTAN ATT TITTA
 • Vibrationsguide: en knackning betyder spänn, två betyder slacka, en lång vibration betyder att du är stämd
-• Ljudguide: korta ljud säger för högt eller för lågt, och en klocka ringer när du är stämd
+• Ljudguide: mjuka toner, låga när du är för låg, höga när du är för hög, långsammare ju närmare du kommer, och ett ackord när du är stämd
+• Röstguide: en röst säger åt vilket håll, hur långt och när du är stämd
 • TalkBack säger först vad du ska göra (”Spänn, E 2, 12 cent för lågt”) och pratar aldrig över din sträng
 
 GÖR DEN TILL DIN

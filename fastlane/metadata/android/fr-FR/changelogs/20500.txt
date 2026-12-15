@@ -1,0 +1,7 @@
+Accordeur et métronome : guitare, basse, ukulélé, violon. Sans pub. Hors ligne.
+
+- Juste veut maintenant dire à 2 cents près. Plutôt 5 ? Paramètres, Accordage souple.
+- Accordez sans regarder : guidage vocal, une corde à la fois, et des sons qui disent si vous êtes proche.
+- TalkBack est plus clair partout.
+- À l'horizontale, l'affichage se place à côté des commandes.
+- Montre : l'apparence du téléphone, choix de ce que vous accordez, temps par mesure au métronome.

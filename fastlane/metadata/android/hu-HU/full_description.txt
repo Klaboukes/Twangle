@@ -39,7 +39,8 @@ A CSUKLÓDON
 
 HANGOLJ ODANÉZÉS NÉLKÜL
 • Rezgő útmutató: egy koppintás feszítést jelent, kettő lazítást, egy hosszú rezgés azt, hogy tiszta
-• Hangjelzéses útmutató: rövid hangok jelzik, ha túl magas vagy túl mély, és csengő szól, ha tiszta
+• Hangjelzéses útmutató: lágy hangok, mélyek, ha túl mély, magasak, ha túl magas, lassabbak, ahogy közeledsz, és akkord, ha tiszta
+• Beszélő útmutató: egy hang megmondja, merre, mennyivel, és mikor tiszta
 • A TalkBack először azt mondja, mit tegyél („Feszítsd, E 2, 12 centtel mélyebb”), és sosem beszél a húrod hangjába
 
 A TE STÍLUSOD

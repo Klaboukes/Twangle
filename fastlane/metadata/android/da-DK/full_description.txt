@@ -39,7 +39,8 @@ PÅ DIT HÅNDLED
 
 STEM UDEN AT KIGGE
 • Vibrationsguide: Ét tryk betyder stram, to betyder slæk, og en lang summen betyder, at du er stemt
-• Lydguide: Korte lyde fortæller dig for højt eller for lavt, og en klokke ringer, når du er stemt
+• Lydguide: Bløde toner, lave når du er for lav, høje når du er for høj, langsommere jo tættere du kommer, og en akkord, når du er stemt
+• Taleguide: En stemme siger hvilken vej, hvor langt, og hvornår du er stemt
 • TalkBack siger først, hvad du skal gøre (»Stram, E 2, 12 cent for lav«), og taler aldrig hen over din streng
 
 GØR DEN TIL DIN
