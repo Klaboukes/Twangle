@@ -43,10 +43,11 @@ the phone on your lap or in a pocket. The watch does the same on the wrist, with
 taps. Explained on the website: https://klaboukes.github.io/help.html#without-looking
 
 **The sound guide** (2.3.0; Settings → *Without looking* → *Sound guide*, off until turned on; the
-phone only): the same rule and pace as the vibration guide, in sound: two short notes step up while
-the string is too high and down while it is too low, quicker as it gets close, and a soft bell rings
-when it is in tune; *In-tune bell* under the switch sets how long (short, 1 s, 2 s). While a sound
-plays the tuner doesn't listen, so it never tunes to its own sounds. Through the speaker or earbuds,
+phone only): a strobe you can hear: a soft low beat while the string is too low, a high one while it
+is too high, slower as it gets close, coming to rest in a soft chord when it is in tune; *In-tune
+chord* under the switch sets how long (short, 1 s, 2 s). (2.3.0 itself plays two notes stepping up or
+down and a bell.) While a beat sounds the tuner doesn't listen, and it filters the beats' notes out, so
+it never tunes to its own sounds. Through the speaker or earbuds,
 with the vibration guide or on its own. The sounds were picked for a blind guitarist's review and
 can still change: https://klaboukes.github.io/sound-guide.html lets people hear the others and say
 which they'd rather have.
@@ -133,7 +134,9 @@ goes into [IDEAS.md](../../IDEAS.md).
   reviewer, where the site lets you answer a review (a comment under it), else through its contact
   page, and to the editors if they'd update the directory entry (it names 2.2.0). It says what their
   review changed and asks for their pick of sounds; their answer goes to Claude, who swaps the pair or
-  the bell if they pick others (one function each in `GuideSounds`). Plain text, links at the end.
+  the bell if they pick others (one function each in `GuideSounds`). **Once the release with the beats is out (2026-12-15), say that instead of the two
+  notes and the bell:** soft beats, low for too low, high for too high, that slow down and come to rest in tune; the page
+  plays them first, and the question becomes whether they work for them. Plain text, links at the end.
   **Say it your way:**
   > Hello, and thank you for your review of Twangle. It shaped the next version: Twangle 2.3.0, on
   > Google Play now, has three things you asked for.
