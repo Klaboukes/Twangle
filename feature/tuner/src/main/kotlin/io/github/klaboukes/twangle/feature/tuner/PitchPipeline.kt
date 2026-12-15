@@ -99,13 +99,15 @@ class PitchPipeline(
      * chunks ([StrumWatcher]): a [HeardReading] when it starts afresh ([HeardReading.strumCount] 0: what it listens
      * for changed), when a sudden sound is heard, decided or stops ringing, and with each reading of a strum of open
      * strings or a chord. Paused (a tone, the 12th-fret check) it says the latest strum no longer rings; it picks up
-     * again without starting afresh, the strums counted on. [range] and [hearing] are asked for every chunk and must
-     * not allocate. (Until 2.0's Phase 74 the strum check and the chord name were tools of their own here, which
+     * again without starting afresh, the strums counted on. [ownSound] says whether the phone's own sound or a screen
+     * reader's voice may be heard now: it doesn't count as the room's noise ([PitchChain.learnsRoom]). [range],
+     * [hearing] and [ownSound] are asked for every chunk and must not allocate. (Until 2.0's Phase 74 the strum check and the chord name were tools of their own here, which
      * took the microphone's chunks from the tuner while they were on.)
      */
     fun listen(
         range: () -> PitchRange = { PitchRange.STANDARD },
         hearing: StrumHearing? = null,
+        ownSound: () -> Boolean = { false },
     ): Flow<PipelineReading> = flow {
         var tuner = PitchChain(supportedRate())
         // Made the first time the analysis beside the tuner starts: its buffers are large.
@@ -125,6 +127,7 @@ class PitchPipeline(
             var pos = 0
             while (pos < chunk.size) {
                 tuner.range = range()
+                tuner.learnsRoom = !ownSound()
                 pos += tuner.push(chunk, pos, chunk.size - pos)
                 if (tuner.analyse()) {
                     val pitch = tuner.pitch

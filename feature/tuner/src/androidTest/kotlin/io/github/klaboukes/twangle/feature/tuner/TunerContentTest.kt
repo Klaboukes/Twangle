@@ -1505,10 +1505,20 @@ class TunerContentTest {
     }
 
     @Test
-    fun talkBackHearsTheTipInsteadOfTheWord() {
+    fun talkBackHearsWhatToDoNotTheTipAndNothingThatIsNotSo() {
+        // The tip is on screen; TalkBack says the direction (2026-12-15, the owner's guitar check).
         show(detected(-12.3f).copy(tip = ReceptionTip.TOO_SOFT))
-        val tip = text(R.string.tuner_tip_too_soft)
-        compose.onNode(hasContentDescription("$tip, E 2, $twelveCentsFlat")).assertExists()
+        wordCents.assertTextEquals(text(R.string.tuner_tip_too_soft))
+        assertSpokenSoon("Tighten, E 2, $twelveCentsFlat")
+        // The peg turned past the note: the word still held, then in tune for a moment; neither is said.
+        shownState.value = detected(2f).copy(hint = TunerHint.TUNE_UP)
+        compose.waitForIdle()
+        shownState.value = detected(0.4f, inTune = true).copy(stayedInTune = false)
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.waitForIdle()
+        assertSpokenSoon("Tighten, E 2, $twelveCentsFlat")
+        shownState.value = detected(0.4f, inTune = true)
+        assertSpokenSoon("In tune")
     }
 
     /** The whole screen's tint (Phase 71): toward the reading's tone while a note is heard, off in the quiet state. */

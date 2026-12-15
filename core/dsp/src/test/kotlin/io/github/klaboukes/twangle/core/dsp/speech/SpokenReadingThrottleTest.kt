@@ -43,6 +43,20 @@ class SpokenReadingThrottleTest {
     }
 
     @Test
+    fun `a reading held back is said as soon as it may be, and not when its note dies away`() {
+        val paced = settling()
+        paced.hold(eInTune, 1_000)
+        paced.hold(eInTune, 1_900)
+        // In tune for a second: its time has run, only the note's settling is left.
+        assertEquals(200L, paced.delayFor("In tune, E 2", eInTune, 2_000))
+        val passing = settling()
+        passing.delayFor("Tighten, E 2, 6 cents flat", eFlat, 1_000)
+        passing.hold(eInTune, 1_700)
+        passing.delayFor("Play a string", null, 2_000)
+        assertFalse("neither the old word nor in tune", passing.holdsUnsaid)
+    }
+
+    @Test
     fun `a drop-out doesn't start the wait again`() {
         val paced = settling()
         paced.delayFor("Loosen, E 2, 6 cents sharp", eSharp, 1_000)

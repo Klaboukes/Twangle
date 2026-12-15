@@ -60,6 +60,8 @@ class SpokenPluckTest {
         val settledSide: SpokenSide?,
         /** How far the first reading said was from where the string rang 1.5 to 2.5 s after the first reading, in cents. */
         val firstOffCents: Float?,
+        /** Where it rang then. */
+        val settledCents: Float?,
     ) {
         val wordless: Boolean get() = readings.any { it.second.side == null }
         val twoInFirstSecond: Boolean get() = readings.count { it.first < FIRST_SECOND_MS } >= 2
@@ -141,6 +143,28 @@ class SpokenPluckTest {
         assertTrue("settled ${settled.off().over(2f)} % over 2 cents", settled.off().over(2f) < 12f)
         assertTrue("settled, the median ${settled.off().let { it[it.size / 2] }} cents", settled.off().let { it[it.size / 2] } < 1f)
         assertTrue("another word first: ${settled.count { it.firstWordWrong }}", settled.count { it.firstWordWrong } < atOnce.count { it.firstWordWrong } / 2)
+    }
+
+    /**
+     * "In tune" is said once the string has stayed there for a second (2026-12-15). On the recordings a string whose
+     * settled pitch is within a cent of its target still hears it on nearly every pluck, while one 3 cents or more off
+     * hardly ever does.
+     */
+    @Test
+    fun `in tune is said for a string that stays there`() {
+        val said = sayAll(takes, { settled().waiting() }, holds = true)
+        val near = said.filter { abs(it.settledCents ?: Float.NaN) <= 1f }
+        val off = said.filter { abs(it.settledCents ?: 0f) >= 3f }
+        fun Said.inTuneMs() = readings.firstOrNull { it.second.side == SpokenSide.IN_TUNE }?.first
+        val times = near.mapNotNull { it.inTuneMs() }.sorted()
+        val wrongly = off.count { it.inTuneMs() != null }
+        println(
+            "In tune said once it stayed: ${times.size} of ${near.size} plucks within a cent, the median ${times[times.size / 2]} ms, nine in ten by " +
+                "${times[times.size * 9 / 10]} ms after the first reading; $wrongly of ${off.size} plucks 3 cents or more off; " +
+                "no reading said ${said.count { it.readings.isEmpty() }}; not said by: ${near.filter { it.inTuneMs() == null }.groupingBy { it.name }.eachCount()}",
+        )
+        assertTrue("${times.size} of ${near.size}", times.size >= near.size * 8 / 10)
+        assertTrue("$wrongly of ${off.size}", wrongly <= off.size / 50)
     }
 
     @Test
@@ -300,11 +324,11 @@ class SpokenPluckTest {
     /** Every take at every detuning, each with a fresh throttle from [throttle]. */
     private fun sayAll(throttle: () -> SpokenReadingThrottle): List<Said> = sayAll(takes, throttle)
 
-    /** The same for [takes]; [countAttack] false to compare (`TunerInterpreter`'s). */
-    private fun sayAll(takes: List<Take>, throttle: () -> SpokenReadingThrottle, countAttack: Boolean = true, window: Window = TWO_CENTS): List<Said> =
-        takes.flatMap { take -> OFFSETS.map { say(take, it, throttle(), countAttack, window) } }
+    /** The same for [takes]; [holds]: a reading that may not be said yet is held ([mayBeSaid]), as the app does since 2026-12-15; [countAttack] false to compare (`TunerInterpreter`'s). */
+    private fun sayAll(takes: List<Take>, throttle: () -> SpokenReadingThrottle, countAttack: Boolean = true, window: Window = TWO_CENTS, holds: Boolean = false): List<Said> =
+        takes.flatMap { take -> OFFSETS.map { say(take, it, throttle(), countAttack, window, holds) } }
 
-    private fun say(take: Take, offsetCents: Int, throttle: SpokenReadingThrottle, countAttack: Boolean, window: Window): Said {
+    private fun say(take: Take, offsetCents: Int, throttle: SpokenReadingThrottle, countAttack: Boolean, window: Window, holds: Boolean): Said {
         val options = options(offsetCents, window)
         val interpreter = interpreter(take, window, countAttack)
         var held = TuneWord.PLAY
@@ -317,9 +341,9 @@ class SpokenPluckTest {
                     // As the word line holds it: a hint not settled yet keeps the word before.
                     val word = tuneWordFor(heard = true, hint = state.hint, chromatic = false, previous = held)
                     held = word
-                    val readout = NoteReadout(state.noteName, state.octave, state.cents, state.inTune, state.hint)
+                    val readout = NoteReadout(state.noteName, state.octave, state.cents, state.inTune, state.hint, state.stayedInTune)
                     val key = spokenReadingKey(readout, word, tip = state.tip?.name)
-                    Frame(atMs, "$key ${state.cents.roundToInt()}", key, state.cents)
+                    Frame(atMs, "$key ${state.cents.roundToInt()}", key, state.cents, hold = holds && !mayBeSaid(readout, word))
                 }
                 is TunerUiState.Listening -> {
                     held = TuneWord.PLAY
@@ -335,6 +359,10 @@ class SpokenPluckTest {
             if (frame.key != null && firstReadingMs < 0) firstReadingMs = frame.atMs
             val nextMs = frames.getOrNull(i + 1)?.atMs ?: Long.MAX_VALUE
             if (frame.key == null && i > 0 && frames[i - 1].key != null) goneMs = frame.atMs
+            if (frame.hold) {
+                throttle.hold(frame.key!!, frame.atMs)
+                continue
+            }
             val delay = throttle.delayFor(frame.text, frame.key, frame.atMs)
             if (frame.key == null && throttle.holdsUnsaid && nextMs - goneMs > SpokenReadingThrottle.NOTE_GAP_MILLIS) {
                 // The note died away before it had settled (`PacedSpeech.offer`).
@@ -356,10 +384,10 @@ class SpokenPluckTest {
         val settled = frames.lastOrNull { it.key != null && it.atMs <= firstReadingMs + SETTLED_MS }
         val ringing = frames.filter { it.key != null && it.atMs - firstReadingMs in SETTLED_STRETCH_MS }.map { it.cents }.sorted()
         val firstOff = firstSaidCents?.let { cents -> ringing.getOrNull(ringing.size / 2)?.let { abs(cents - it) } }
-        return Said(take.name, offsetCents, said, firstReadingMs, settled?.key?.side, firstOff)
+        return Said(take.name, offsetCents, said, firstReadingMs, settled?.key?.side, firstOff, ringing.getOrNull(ringing.size / 2))
     }
 
-    private class Frame(val atMs: Long, val text: String, val key: SpokenReadingKey?, val cents: Float = 0f)
+    private class Frame(val atMs: Long, val text: String, val key: SpokenReadingKey?, val cents: Float = 0f, val hold: Boolean = false)
 
     /**
      * An in-tune window to say the plucks at: a setting's ([precision]: 2 cents for everyone, 5 with Relaxed tuning),

@@ -91,15 +91,7 @@ class SpokenReadingThrottle(
      */
     fun delayFor(text: String, key: Any?, nowMillis: Long, prompt: Boolean = false): Long? {
         val note = (key as? SpokenReadingKey)?.note
-        if (note == null) {
-            if (quietSinceMillis == NOT_QUIET) quietSinceMillis = nowMillis
-        } else {
-            val ended = quietSinceMillis != NOT_QUIET && nowMillis - quietSinceMillis > NOTE_GAP_MILLIS
-            if (note != heardNote || ended) heardSinceMillis = nowMillis
-            heardNote = note
-            quietSinceMillis = NOT_QUIET
-            unsaid = null
-        }
+        hears(note, nowMillis)
         if (text == published) return null
         if (key != candidateKey) {
             candidateKey = key
@@ -123,6 +115,31 @@ class SpokenReadingThrottle(
         val settledAtMillis = if (note != null && published != null) heardSinceMillis + noteSettleMillis else nowMillis
         if (settledAtMillis > max(readyAtMillis, nowMillis)) unsaid = UnsaidReading(text, key as SpokenReadingKey, readyAtMillis)
         return max(0L, max(readyAtMillis, settledAtMillis) - nowMillis)
+    }
+
+    /**
+     * A reading of [key] is shown that must not be said yet (the tuner's "In tune" before the string has stayed there):
+     * only its time runs, so it is said as soon as it may be.
+     */
+    fun hold(key: SpokenReadingKey, nowMillis: Long) {
+        hears(key.note, nowMillis)
+        if (key != candidateKey) {
+            candidateKey = key
+            candidateSinceMillis = nowMillis
+        }
+    }
+
+    /** Keeps how long the played [note] (null: none) has been heard. */
+    private fun hears(note: String?, nowMillis: Long) {
+        if (note == null) {
+            if (quietSinceMillis == NOT_QUIET) quietSinceMillis = nowMillis
+        } else {
+            val ended = quietSinceMillis != NOT_QUIET && nowMillis - quietSinceMillis > NOTE_GAP_MILLIS
+            if (note != heardNote || ended) heardSinceMillis = nowMillis
+            heardNote = note
+            quietSinceMillis = NOT_QUIET
+            unsaid = null
+        }
     }
 
     /** Whether a reading waits only for its note to settle ([takeUnsaid]). */

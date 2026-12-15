@@ -50,7 +50,8 @@ class PacedSpeech {
      * [voice], when given, gets what the live region announces now (a new text, [announced]): the tuner's spoken
      * guide says exactly that, nothing it only publishes (Phase 98). [standsFor], for a text with no note, is the shorter
      * text it counts as having said too ([SpokenReadingThrottle.publish]; Phase 99). [prompt]: a text with no note said
-     * as soon as it comes, the first time ([SpokenReadingThrottle.delayFor]).
+     * as soon as it comes, the first time ([SpokenReadingThrottle.delayFor]). [hold]: a reading not to be said yet
+     * ([SpokenReadingThrottle.hold]).
      */
     internal suspend fun offer(
         text: String,
@@ -58,9 +59,13 @@ class PacedSpeech {
         short: String? = null,
         standsFor: String? = null,
         prompt: Boolean = false,
+        hold: Boolean = false,
         voice: (() -> ((String) -> Unit)?)? = null,
     ) {
-        if (key is SpokenReadingKey) lastShort = short
+        if (key is SpokenReadingKey) {
+            lastShort = short
+            if (hold) return throttle.hold(key, SystemClock.uptimeMillis())
+        }
         var wait = throttle.delayFor(text, key, SystemClock.uptimeMillis(), prompt)
         if (key == null && throttle.holdsUnsaid) {
             // A note that died away before it had settled: its last reading now, then this text.
@@ -95,7 +100,8 @@ fun rememberPacedSpeech(vararg keys: Any?): PacedSpeech = remember(*keys) { Pace
  * guide, Phase 98); null at that moment (a reference tone sounds) says nothing. [standsFor], when given for a text with
  * no note, is a shorter text that counts as said with it, so it isn't announced again later (Phase 99: the tuner's
  * first words under a screen reader, how its helpers work, then "Play the E 2 string", stand for the hint alone).
- * [prompt]: a text with no note that is said as soon as it comes ("Next: fifth string, A 2").
+ * [prompt]: a text with no note that is said as soon as it comes ("Next: fifth string, A 2"). [hold]: the reading [text]
+ * is of may not be said yet; TalkBack keeps what it has.
  */
 @Composable
 fun pacedSpeech(
@@ -106,11 +112,12 @@ fun pacedSpeech(
     voice: ((String) -> Unit)? = null,
     standsFor: String? = null,
     prompt: Boolean = false,
+    hold: Boolean = false,
 ): String {
     // Read when the text is published, not when its wait began: a reference tone starting meanwhile hushes it.
     val currentVoice by rememberUpdatedState(voice)
     val currentStandsFor by rememberUpdatedState(standsFor)
     val currentPrompt by rememberUpdatedState(prompt)
-    LaunchedEffect(speech, text, key) { speech.offer(text, key, short, currentStandsFor, currentPrompt) { currentVoice } }
+    LaunchedEffect(speech, text, key, hold) { speech.offer(text, key, short, currentStandsFor, currentPrompt, hold) { currentVoice } }
     return speech.spoken.ifEmpty { text }
 }

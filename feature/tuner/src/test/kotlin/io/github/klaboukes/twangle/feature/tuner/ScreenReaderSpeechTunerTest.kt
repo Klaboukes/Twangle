@@ -80,12 +80,12 @@ class ScreenReaderSpeechTunerTest {
         runTest(dispatcher) {
             // Phase 98: with TalkBack on, string by string is on until the player sets it.
             val speech = FakeScreenReaderSpeech(on = true)
-            val recorder = FakeAudioRecorder(TestSignals.sawtooth(82.40689f, length = 48_000 * 5))
+            val recorder = FakeAudioRecorder(TestSignals.sawtooth(82.40689f, length = 48_000 * 8))
             val vm = viewModel(recorder, speech)
             backgroundScope.launch { vm.state.collect {} }
-            advanceTimeBy(700)
+            advanceTimeBy(1_600)
             val inTune = vm.shows() as TunerUiState.Detected
-            assertTrue("the low E in tune, was $inTune", inTune.inTune)
+            assertTrue("the low E stayed in tune, was $inTune", inTune.stayedInTune)
             assertEquals(0, inTune.lockedString)
 
             // TalkBack says "In tune, E 2, 1 of 6 tuned": the green stays, and the lock (the owner, 2026-12-15: it went

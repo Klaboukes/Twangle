@@ -76,7 +76,21 @@ data class NoteReadout(
     val inTune: Boolean = false,
     /** The tuner's cue, held steady by the tuner; by default the plain one for [cents]. */
     val hint: TunerHint? = tunerHintFor(cents, inTune),
+    /** In tune for a second ([TunerUiState.Detected.stayedInTune]): only then is "In tune" said. */
+    val stayedInTune: Boolean = inTune,
 )
+
+/**
+ * Whether a screen reader may say [readout] with its [word] now (the owner's guitar check, 2026-12-15). Not yet: "In
+ * tune" before the string has stayed there, as a peg turned past the note shows it for a moment; nor a direction the
+ * cents no longer agree with ("Tighten, 2 cents sharp"), since the word is held steady while the number runs on.
+ */
+internal fun mayBeSaid(readout: NoteReadout, word: TuneWord): Boolean = when (word) {
+    TuneWord.IN_TUNE -> readout.stayedInTune
+    TuneWord.TIGHTEN, TuneWord.TOO_LOW -> readout.cents.roundToInt() < 0
+    TuneWord.LOOSEN, TuneWord.TOO_HIGH -> readout.cents.roundToInt() > 0
+    TuneWord.PLAY -> true
+}
 
 /**
  * The word under the lens (2.0, Phase 71; docs/architecture/v2-plan.md, *The lens*): one word that says what to do
@@ -182,11 +196,15 @@ fun TuneWordLine(
     // Said after the reading: the trail's motion, then how many strings are done (Phase 98).
     val separator = stringResource(R.string.tuner_spoken_separator)
     val after = listOfNotNull(motion, progress).takeIf { it.isNotEmpty() }?.joinToString(separator)
+    // A reading that says what to do leaves the tip about the sound to the screen: said in the word's place it took the
+    // one thing a blind player tunes by, and set TalkBack talking over the string again (2026-12-15).
+    val spokenTip = tipText.takeIf { directionText == null && word != TuneWord.IN_TUNE }
     val spoken = pacedSpeech(
-        text = if (readout != null) spokenReading(readout, directionText, tipText, after, farOff) else tipText ?: spokenQuiet,
-        key = readout?.let { spokenReadingKey(it, word, tipText, after, farOff) },
+        text = if (readout != null) spokenReading(readout, directionText, spokenTip, after, farOff) else tipText ?: spokenQuiet,
+        key = readout?.let { spokenReadingKey(it, word, spokenTip, after, farOff) },
         speech = speech,
-        short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after, farOff) else null,
+        hold = readout != null && !mayBeSaid(readout, word),
+        short = if (readout != null && spokenTip == null) shortSpokenReading(readout, directionText, after, farOff) else null,
         voice = voice.takeIf { !hushed },
         standsFor = spokenQuietStandsFor.takeIf { readout == null && tipText == null },
         prompt = spokenQuietPrompt && readout == null && tipText == null,

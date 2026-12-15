@@ -1031,6 +1031,8 @@ class TunerViewModel(
                 // The window follows the tuning's lowest string (bass notes need the longer one).
                 range = { (options.value ?: initial).pitchRange },
                 hearing = hearing,
+                // The app's own sound and a screen reader's voice are no part of the room's noise.
+                ownSound = { ignoredFrames > 0 || guideSetAside > 0 || speaking.value || toneActive() || guideSounds.isSounding.value },
             ).filter { reading ->
                 // The analysis beside the tuner has a flow of its own; the tuner's state goes on.
                 val current = options.value ?: initial
@@ -1113,14 +1115,13 @@ class TunerViewModel(
                     return@map kept
                 }
                 val own = interpreter.interpret(reading, current)
-                val ownDetected = own as? TunerUiState.Detected
-                if (kept != null && ownDetected?.inTune != true && ownDetected?.hint?.isDirection != true) {
-                    // Fallen quiet, or no word yet for a string ringing on after the voice: "In tune" until the pause is over.
+                if (kept != null && !order.hearsOff(own, InTuneDetector.exitCentsFor(current.inTunePrecision))) {
+                    // Ringing on or fallen quiet: "In tune" until the pause is over.
                     publishHeard(heardShown.tuner(own))
                     keptInTune = true
                     return@map kept
                 }
-                inTuneShown = ownDetected?.takeIf { it.inTune }
+                inTuneShown = (own as? TunerUiState.Detected)?.takeIf { it.stayedInTune }
                 // What the tuner heard besides one string follows the tuner's own reading; while a strum rings, the
                 // note read is one of the strum's, so the tuner waits instead (the lens and the ruler quiet).
                 publishHeard(heardShown.tuner(own))

@@ -6,6 +6,7 @@ import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.dsp.pitch.SignalGate
 import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneDetector
 import io.github.klaboukes.twangle.core.dsp.smoothing.PitchSmoother
+import io.github.klaboukes.twangle.core.dsp.smoothing.StayInTune
 import io.github.klaboukes.twangle.core.dsp.smoothing.StringTracker
 import io.github.klaboukes.twangle.core.settings.InTunePrecision
 import io.github.klaboukes.twangle.core.settings.TunerMode
@@ -62,6 +63,10 @@ class TunerInterpreter(
     private val strings = StringTracker()
     private var targetMidi = NO_TARGET
 
+    // Whether the string stayed in tune; kept through silence, so short notes add up, and started over by another string.
+    private val stay = StayInTune()
+    private var stayMidi = NO_TARGET
+
     // How long the pluck whose reading has not started yet has been heard (its attack's frames with a pitch).
     private var attackSeconds = 0f
 
@@ -71,10 +76,12 @@ class TunerInterpreter(
         if (options.a4Hz != noteMapper.a4Hz) {
             noteMapper = NoteMapper(options.a4Hz)
             smoother.reset()
+            stay.reset()
         }
         if (options.inTunePrecision != inTunePrecision) {
             inTunePrecision = options.inTunePrecision
             tuningCue = TuningCue(InTuneDetector.forPrecision(inTunePrecision))
+            stay.reset()
         }
         // In guitar mode a jump onto another string of the tuning is a string change sooner; with a
         // string locked the player tunes that one, so a jump is more likely a slip.
@@ -145,6 +152,13 @@ class TunerInterpreter(
             targetMidi = target.midi
             restartHint()
         }
+        if (target.midi != stayMidi) {
+            stayMidi = target.midi
+            stay.reset()
+        }
+        val stayed = stay.update(
+            cents, frameSeconds, InTuneDetector.enterCentsFor(inTunePrecision), InTuneDetector.exitCentsFor(inTunePrecision), settling,
+        )
         // A pluck's reading starts once its attack has passed: the direction has waited that long already.
         val heard = attackSeconds
         attackSeconds = 0f
@@ -170,6 +184,7 @@ class TunerInterpreter(
             reception = reception.reception,
             tip = tip,
             targetMidi = target.midi,
+            stayedInTune = hint == TunerHint.IN_TUNE && stayed,
         )
     }
 

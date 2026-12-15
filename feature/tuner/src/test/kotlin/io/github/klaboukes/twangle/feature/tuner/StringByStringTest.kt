@@ -68,15 +68,35 @@ class StringByStringTest {
     }
 
     @Test
-    fun `the pause starts once the voice has finished, and over again when the string is turned out of tune`() {
+    fun `the pause starts once the voice has finished, and ends when the string is turned out of tune`() {
         val order = StringOrder(frame)
         order.update(listening, tuning, null, 0L, false)
         order.waitsOut(detected(0, inTune = true), 0, 0b1L)
         order.voiceSpeaks()
         order.waitsOut(detected(0, inTune = true), 0, 0b1L)
-        assertEquals("turned again", StringOrder.KEEP, order.update(detected(0, inTune = false), tuning, 0, 0b1L, false))
+        // Turned again: a pluck's sharp start isn't that, 0.6 s is.
+        val off = Math.round(StringOrder.OFF_SECONDS / frame)
+        repeat(off - 1) { assertFalse(order.hearsOff(detected(0, inTune = false), 4f)) }
+        assertFalse("back in tune", order.hearsOff(detected(0, inTune = true), 4f))
+        repeat(off - 1) {
+            assertFalse(order.hearsOff(detected(0, inTune = false), 4f))
+            assertEquals("the pause doesn't run on", StringOrder.KEEP, order.update(detected(0, inTune = true), tuning, 0, 0b1L, false))
+        }
+        assertTrue(order.hearsOff(detected(0, inTune = false), 4f))
+        assertFalse(order.pausing)
+        // Fallen quiet off its note: the order waits for this string.
+        repeat(3 * pauseFrames) { assertEquals(StringOrder.KEEP, order.update(listening, tuning, 0, 0b1L, false)) }
         order.waitsOut(detected(0, inTune = true), 0, 0b1L)
         assertEquals(1, order.update(detected(0, inTune = true), tuning, 0, 0b1L, false))
+    }
+
+    @Test
+    fun `in tune for a moment only, it doesn't move on`() {
+        val order = StringOrder(frame)
+        order.update(listening, tuning, null, 0L, false)
+        val passing = detected(0, inTune = true).copy(stayedInTune = false)
+        repeat(pauseFrames * 2) { assertEquals(StringOrder.KEEP, order.update(passing, tuning, 0, 0L, false)) }
+        repeat(pauseFrames * 2) { assertEquals(StringOrder.KEEP, order.update(listening, tuning, 0, 0L, false)) }
     }
 
     @Test

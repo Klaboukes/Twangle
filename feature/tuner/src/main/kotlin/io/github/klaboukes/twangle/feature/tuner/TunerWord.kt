@@ -80,7 +80,7 @@ internal fun TunerWord(
     onHowItWorksSaid: () -> Unit = {},
 ) {
     val detected = state as? TunerUiState.Detected
-    val readout = detected?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint) }
+    val readout = detected?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint, it.stayedInTune) }
     val listening = state as? TunerUiState.Listening
     // Every string ticked off (the string tick-off on): "All strings in tune. Play." while nothing is heard.
     val allTuned = mode != TunerMode.CHROMATIC && listening != null && ticks.coversAll(listening.tuning)

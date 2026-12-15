@@ -117,6 +117,12 @@ class PitchChain(
     /** How far the last frame's note rises above [noiseFloorDbfs], in dB; NaN without a note or a floor. */
     val snrDb: Float get() = noise.snrDb
 
+    /**
+     * False while the app's own sound or a screen reader's voice may be in the frames: they are read as ever, but don't
+     * count as the room's background. TalkBack's sentences did until 2026-12-15, and the next pluck was then "Too noisy".
+     */
+    var learnsRoom: Boolean = true
+
     /** Whether a frame is waiting for [analyse] or [skipFrame]. */
     val isFrameReady: Boolean get() = assembler.isFrameReady
 
@@ -150,7 +156,7 @@ class PitchChain(
         val note = if (window.humCanceller != null && MainsHumCanceller.isMainsPitch(heard.frequencyHz)) PitchResult.NONE else heard
         detected = note
         pitch = led(window, note)
-        noise.update(gate.levelDbfs, noteSounding = pitch.isPitched)
+        noise.update(gate.levelDbfs, noteSounding = pitch.isPitched || !learnsRoom)
         return true
     }
 
