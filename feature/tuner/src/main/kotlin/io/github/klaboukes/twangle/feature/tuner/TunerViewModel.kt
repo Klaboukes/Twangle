@@ -800,7 +800,7 @@ class TunerViewModel(
 
     /**
      * With a screen reader on, returns once its voice has been quiet for [RatingMoment.SPEECH_QUIET_MILLIS] (Phase 99):
-     * TalkBack saying "In tune, E 4, 6 of 6 tuned" is never talked over by Google's rating window, which
+     * TalkBack saying "In tune, E 4. 6 of 6 tuned" is never talked over by Google's rating window, which
      * TalkBack would start to read at once. The tuner shows no note while the voice plays (its frames set aside), so
      * the quiet wait before it can end in the middle of the speech. Without a screen reader, returns at once.
      */

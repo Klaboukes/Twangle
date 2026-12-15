@@ -621,7 +621,7 @@ class SettingsContentTest {
         assertEquals("Aan zolang TalkBack aan staat", res.getString(R.string.settings_on_with_talkback))
         compose.onNodeWithText("Stemmen op gevoel").performScrollTo().assertIsOn().assert(hasText("Aan zolang TalkBack aan staat"))
         val tickOff = res.getString(R.string.settings_string_tick_off_summary_spoken)
-        assertTrue("the tuner's spoken count: $tickOff", "4 van 6 gestemd" in tickOff && "alle snaren zuiver" in tickOff)
+        assertTrue("the tuner's spoken count: $tickOff", "4 van 6 gestemd" in tickOff && "Alle snaren zuiver. Speel maar." in tickOff)
         compose.onNodeWithText("Gestemde snaren afvinken").performScrollTo().assertIsOn().assert(hasText(tickOff))
         compose.onNodeWithText("Gesproken hulp").performScrollTo()
             .assert(hasText("TalkBack zegt de meting al, dus deze hulp blijft stil"))

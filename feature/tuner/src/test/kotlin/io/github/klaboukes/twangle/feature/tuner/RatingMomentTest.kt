@@ -217,7 +217,7 @@ class RatingMomentTest {
         advanceTimeBy(4_000)
         assertFalse("not while it speaks", vm.ratingDue.value)
         speech.isSpeaking = false
-        // "In tune, 6 of 6 tuned" said, the tuner shows it for the pause, then TalkBack says every string is.
+        // "In tune. 6 of 6 tuned" said, the tuner shows it for the pause, then TalkBack says every string is.
         advanceTimeBy((StringOrder.PAUSE_SECONDS * 1000).toLong() + 400)
         assertFalse("not in the pause after it", vm.ratingDue.value)
         speech.isSpeaking = true

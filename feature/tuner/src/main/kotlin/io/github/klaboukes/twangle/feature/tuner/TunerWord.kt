@@ -9,8 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.dsp.strum.StrumVerdict
 import io.github.klaboukes.twangle.core.settings.TunerMode
 import io.github.klaboukes.twangle.core.settings.UnderMeter
@@ -79,6 +82,7 @@ internal fun TunerWord(
     howItWorks: HowItWorks = HowItWorks.NONE,
     onHowItWorksSaid: () -> Unit = {},
 ) {
+    val openingFocus = rememberOpeningFocus(contentState)
     val detected = state as? TunerUiState.Detected
     val readout = detected?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint, it.stayedInTune) }
     val listening = state as? TunerUiState.Listening
@@ -111,7 +115,7 @@ internal fun TunerWord(
     // Only once the hint has settled with the tuner's window in front (not under Android's microphone question), so the
     // words reach TalkBack as a change of the live region, which it announces; its first words it doesn't.
     val windowInFront = LocalWindowInfo.current.isWindowFocused
-    val settled = settled(plainHint, windowInFront && howItWorks != HowItWorks.NONE, HowItWorksLatch.SETTLE_MILLIS)
+    val settled = settled(plainHint, windowInFront && !contentState.opening && howItWorks != HowItWorks.NONE, HowItWorksLatch.SETTLE_MILLIS)
     val introduction = contentState.howItWorks.sayNow(howItWorks, plainHint, settled)
     val introduced = introduction?.let { howItWorksSpeech(it, plainHint!!) }
     // Remembered as said only once TalkBack has had the words a while: the live region announced them (PacedSpeech
@@ -155,6 +159,9 @@ internal fun TunerWord(
         start = start,
         speech = contentState.speech,
         voice = voice,
+        // TalkBack's focus comes to the word and says it: not announced too.
+        stated = contentState.opening,
+        spokenModifier = Modifier.onFocusChanged { contentState.speech.focused = it.isFocused }.screenReaderFocus(openingFocus),
     )
 }
 

@@ -230,6 +230,7 @@
     <string name="tuner_trail_bending_down">buigt omlaag</string>
     <string name="tuner_spoken_wavering">wisselend</string>
     <string name="tuner_spoken_strings_tuned">%1$d van %2$d gestemd</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Scherm gaat zo uit</string>
     <string name="tuner_screen_off_keep_on">Tik om het aan te houden</string>
     <string name="tuner_screen_off_keep_on_screen_reader">Speel een snaar of dubbeltik om het aan te houden</string>

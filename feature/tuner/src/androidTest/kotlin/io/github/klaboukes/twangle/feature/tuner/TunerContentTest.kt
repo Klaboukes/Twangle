@@ -92,6 +92,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
+import androidx.compose.ui.test.isFocused
+import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.rules.Timeout
@@ -219,7 +221,10 @@ class TunerContentTest {
                 }
                 theme {
                     tokens = MaterialTheme.styleTokens
-                    if (!shownGone.value) CompositionLocalProvider(LocalScreenTint provides screenTint) {
+                    if (!shownGone.value) CompositionLocalProvider(
+                        LocalScreenTint provides screenTint,
+                        LocalTouchExplorationOverride provides touchExploration.takeIf { it },
+                    ) {
                     TunerContent(
                         shownState.value,
                         shownMode.value,
@@ -1737,20 +1742,40 @@ class TunerContentTest {
         assertSpokenSoon("Tighten, E 2, 12 cents flat")
     }
 
+    /**
+     * The owner's guitar check, 2026-12-15: TalkBack said "Twangle. Settings, button" as the tuner opened and nothing of
+     * the string it waits for. Its focus comes to the word, whose first words are there for it and not announced too; with
+     * the focus there the waiting line doesn't come back after a pluck, as TalkBack would say it each time.
+     */
+    @Test
+    fun asTheTunerOpensTalkBacksFocusComesToWhatToPlay() {
+        show(listening.copy(lockedString = 0), stringTickOff = true, stringByString = true, touchExploration = true)
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(TunerTestTags.WORD) and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        val spoken = compose.onNodeWithTag(TunerTestTags.WORD)
+        spoken.assert(hasContentDescription("Play the sixth string, E 2"))
+        spoken.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        shownState.value = detected(-12.3f)
+        assertSpokenSoon("Tighten, E 2, 12 cents flat")
+        shownState.value = listening.copy(lockedString = 0)
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.waitForIdle()
+        spoken.assert(hasContentDescription("Tighten, E 2, 12 cents flat"))
+    }
+
     /** Phase 98: with the tick-off on, "In tune" says how many strings are done, this one counted at once. */
     @Test
     fun inTuneSaysHowManyStringsAreDone() {
         show(detected(-0.5f, inTune = true), stringTickOff = true)
-        assertSpokenSoon("In tune, E 2, 1 of 6 tuned")
+        assertSpokenSoon("In tune, E 2. 1 of 6 tuned")
         shownState.value = listening
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b000001L)
         assertSpokenSoon(context.getString(R.string.tuner_hint_play_string))
         shownState.value = detected(0.5f, targetString = 1, inTune = true, noteName = "A")
-        assertSpokenSoon("In tune, A 2, 2 of 6 tuned")
+        assertSpokenSoon("In tune, A 2. 2 of 6 tuned")
         shownState.value = listening
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b011111L)
         shownState.value = detected(0.2f, targetString = 5, inTune = true, noteName = "E")
-        assertSpokenSoon("In tune, E 2, 6 of 6 tuned")
+        assertSpokenSoon("In tune, E 2. 6 of 6 tuned")
     }
 
     /** Without the tick-off "In tune" says no count. */
@@ -1765,13 +1790,13 @@ class TunerContentTest {
         compose.onNodeWithText(context.getString(R.string.tuner_hint_play_locked_string, "E2")).assertIsDisplayed()
         shownState.value = detected(0.3f, inTune = true)
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b1L)
-        assertSpokenSoon("In tune, E 2, 1 of 6 tuned")
+        assertSpokenSoon("In tune, E 2. 1 of 6 tuned")
         shownState.value = listening.copy(lockedString = 1)
         compose.onNodeWithText(context.getString(R.string.tuner_hint_next_string, "A2")).assertIsDisplayed()
         // Phase 99: with the string's number, as guitarists count.
         assertSpokenSoon("Next: fifth string, A 2")
         compose.runOnIdle {
-            assertTrue("the spoken guide's words: $voiced", voiced.containsAll(listOf("In tune, E 2, 1 of 6 tuned", "Next: fifth string, A 2")))
+            assertTrue("the spoken guide's words: $voiced", voiced.containsAll(listOf("In tune, E 2. 1 of 6 tuned", "Next: fifth string, A 2")))
         }
     }
 
@@ -1800,7 +1825,7 @@ class TunerContentTest {
     @Test
     fun inTuneSaysHowManyStringsAreDoneInDutch() {
         show(detected(-0.5f, inTune = true), stringTickOff = true, locale = "nl")
-        assertSpokenSoon("Zuiver, e 2, 1 van 6 gestemd")
+        assertSpokenSoon("Zuiver, e 2. 1 van 6 gestemd")
     }
 
     @Test

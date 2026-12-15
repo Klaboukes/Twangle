@@ -421,8 +421,10 @@
     <string name="tuner_trail_bending_down">bending down</string>
     <!-- TalkBack: added after the spoken reading while the lens shows the trail ("A 2, 10 cents sharp, wavering"): the note wobbles up and down (vibrato, an unsteady hand) without going anywhere. -->
     <string name="tuner_spoken_wavering">wavering</string>
-    <!-- TalkBack: added after "In tune, A 2" while the Tick off tuned strings setting is on (on by itself with TalkBack): how many of the instrument's strings have been in tune since the tuner opened, this one included ("In tune, A 2, 4 of 6 tuned"). %1$d strings done of %2$d. Lower case, it follows a comma. -->
+    <!-- TalkBack: said after "In tune, A 2" while the Tick off tuned strings setting is on (on by itself with TalkBack): how many of the instrument's strings have been in tune since the tuner opened, this one included ("In tune, A 2. 4 of 6 tuned"). %1$d strings done of %2$d. -->
     <string name="tuner_spoken_strings_tuned">%1$d of %2$d tuned</string>
+    <!-- TalkBack: the reading of a string in tune, then how many strings are done, with a short breath between the two ("In tune, E 2. 1 of 6 tuned"). %1$s the reading, %2$s the count (tuner_spoken_strings_tuned). Use the mark that ends a sentence in your language. -->
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <!-- Keep screen on's warning, 10 s before the screen is left to the phone's own timeout after 3 minutes without playing. -->
     <string name="tuner_screen_off_soon">Screen turns off soon</string>
     <!-- Keep screen on's warning, the line under "Screen turns off soon": a tap keeps the screen on. -->

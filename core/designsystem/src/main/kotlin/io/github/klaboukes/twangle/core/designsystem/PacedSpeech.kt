@@ -36,6 +36,16 @@ class PacedSpeech {
         private set
 
     /**
+     * Whether TalkBack's focus is on the place this speaks for (the tuner opens with it there). TalkBack then says every
+     * change of it, announced or not, so a text that is only there to be touched ("Play a string" again after a pluck
+     * dies away) is left out: a touch says the last thing said.
+     */
+    var focused = false
+
+    // A text was left out since [spoken] was said: the same words again are then new.
+    private var leftOut = false
+
+    /**
      * Whether the live region should announce [spoken] ([SpokenReadingThrottle.announced]): false for
      * "Play a string" said again after a pluck dies away. Set the live region only while this is true.
      */
@@ -51,7 +61,8 @@ class PacedSpeech {
      * guide says exactly that, nothing it only publishes (Phase 98). [standsFor], for a text with no note, is the shorter
      * text it counts as having said too ([SpokenReadingThrottle.publish]; Phase 99). [prompt]: a text with no note said
      * as soon as it comes, the first time ([SpokenReadingThrottle.delayFor]). [hold]: a reading not to be said yet
-     * ([SpokenReadingThrottle.hold]).
+     * ([SpokenReadingThrottle.hold]). [stated]: a text with no note that TalkBack's focus is about to say: given at once
+     * and not announced.
      */
     internal suspend fun offer(
         text: String,
@@ -60,11 +71,19 @@ class PacedSpeech {
         standsFor: String? = null,
         prompt: Boolean = false,
         hold: Boolean = false,
+        stated: Boolean = false,
         voice: (() -> ((String) -> Unit)?)? = null,
     ) {
         if (key is SpokenReadingKey) {
             lastShort = short
             if (hold) return throttle.hold(key, SystemClock.uptimeMillis())
+        }
+        if (stated && key == null) {
+            throttle.publish(text, null, SystemClock.uptimeMillis(), standsFor ?: text)
+            leftOut = false
+            announced = false
+            spoken = text
+            return
         }
         var wait = throttle.delayFor(text, key, SystemClock.uptimeMillis(), prompt)
         if (key == null && throttle.holdsUnsaid) {
@@ -80,9 +99,16 @@ class PacedSpeech {
 
     private fun say(text: String, key: Any?, short: String?, standsFor: String, voice: (() -> ((String) -> Unit)?)?) {
         throttle.publish(text, key, SystemClock.uptimeMillis(), standsFor)
+        if (focused && !throttle.announced) {
+            leftOut = true
+            return
+        }
         val before = spoken
         announced = throttle.announced
-        spoken = if (short != null && throttle.sameNote) short else text
+        val words = if (short != null && throttle.sameNote) short else text
+        // "In tune" of the next pluck after "In tune": TalkBack says only what changes, so the same words differ in a space.
+        spoken = if (leftOut && words == before) "$words " else words
+        leftOut = false
         if (announced && spoken != before) voice?.invoke()?.invoke(spoken)
     }
 }
@@ -101,7 +127,8 @@ fun rememberPacedSpeech(vararg keys: Any?): PacedSpeech = remember(*keys) { Pace
  * no note, is a shorter text that counts as said with it, so it isn't announced again later (Phase 99: the tuner's
  * first words under a screen reader, how its helpers work, then "Play the E 2 string", stand for the hint alone).
  * [prompt]: a text with no note that is said as soon as it comes ("Next: fifth string, A 2"). [hold]: the reading [text]
- * is of may not be said yet; TalkBack keeps what it has.
+ * is of may not be said yet; TalkBack keeps what it has. [stated]: [text], with no note, is for TalkBack's focus, which is
+ * on its way there: not announced.
  */
 @Composable
 fun pacedSpeech(
@@ -113,11 +140,12 @@ fun pacedSpeech(
     standsFor: String? = null,
     prompt: Boolean = false,
     hold: Boolean = false,
+    stated: Boolean = false,
 ): String {
     // Read when the text is published, not when its wait began: a reference tone starting meanwhile hushes it.
     val currentVoice by rememberUpdatedState(voice)
     val currentStandsFor by rememberUpdatedState(standsFor)
     val currentPrompt by rememberUpdatedState(prompt)
-    LaunchedEffect(speech, text, key, hold) { speech.offer(text, key, short, currentStandsFor, currentPrompt, hold) { currentVoice } }
+    LaunchedEffect(speech, text, key, hold, stated) { speech.offer(text, key, short, currentStandsFor, currentPrompt, hold, stated) { currentVoice } }
     return speech.spoken.ifEmpty { text }
 }

@@ -88,7 +88,7 @@ class ScreenReaderSpeechTunerTest {
             assertTrue("the low E stayed in tune, was $inTune", inTune.stayedInTune)
             assertEquals(0, inTune.lockedString)
 
-            // TalkBack says "In tune, E 2, 1 of 6 tuned": the green stays, and the lock (the owner, 2026-12-15: it went
+            // TalkBack says "In tune, E 2. 1 of 6 tuned": the green stays, and the lock (the owner, 2026-12-15: it went
             // on at once, with no time to see the string was in tune).
             val seen = mutableListOf<TunerUiState>()
             val watching = backgroundScope.launch { vm.state.collect { seen += it } }
