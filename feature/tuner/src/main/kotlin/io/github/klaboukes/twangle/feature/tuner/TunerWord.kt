@@ -46,7 +46,7 @@ internal fun TunerStatus(
 /**
  * The word under the lens (2.0, Phase 71; [TuneWordLine]), the tuner's one speaking item: what to do, the cents
  * under it, or what to play. [ticks] are the strings ticked off (the string tick-off on, else null): with every
- * one, "In tune. Play." while nothing is heard. While no string is heard (and no reference tone, [soundingString],
+ * one, "All strings in tune. Play." while nothing is heard. While no string is heard (and no reference tone, [soundingString],
  * says which plays), the count of the strum [strumShown] stands in the word's place (Phase 74), or with the strum
  * check's button on ([strumCheck]) and no strum read yet, what to do. [compact] sets it smaller, [start] at the
  * line's start (the wide layout); [contentState] keeps TalkBack's pacing across layouts. With the tick-off on
@@ -82,7 +82,7 @@ internal fun TunerWord(
     val detected = state as? TunerUiState.Detected
     val readout = detected?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint) }
     val listening = state as? TunerUiState.Listening
-    // Every string ticked off (the string tick-off on): "In tune. Play." while nothing is heard.
+    // Every string ticked off (the string tick-off on): "All strings in tune. Play." while nothing is heard.
     val allTuned = mode != TunerMode.CHROMATIC && listening != null && ticks.coversAll(listening.tuning)
     // Going string by string (Phase 98): the lock went on to a string not yet ticked off, after one that is.
     val next = stringByString && listening != null && ticks.leadsTo(listening)
@@ -103,7 +103,7 @@ internal fun TunerWord(
         }
             ?: HeardWords(strumWaiting, strumWaiting).takeIf { strumCheck && mode == TunerMode.AUTO }
     }
-    // Every string of the strum in tune: its line in the in-tune colour, as the tick-off's "In tune. Play." is.
+    // Every string of the strum in tune: its line in the in-tune colour, as the tick-off's "All strings in tune. Play." is.
     val strumAllInTune = heardQuiet != null && strumShown != null && strumShown.strings.all { it.verdict == StrumVerdict.IN_TUNE }
     val spokenHint = listening?.let { listeningHint(mode, it, soundingString, noteSpeech, allTuned, next) }
     // How the helpers work (Phase 99): only before the plain waiting hint, with nothing else in its place.
@@ -138,6 +138,8 @@ internal fun TunerWord(
         quiet = heardQuiet?.shown ?: listening?.let { listeningHint(mode, it, soundingString, allTuned = allTuned, next = next) }.orEmpty(),
         spokenQuiet = introduced ?: heardQuiet?.spoken ?: spokenHint.orEmpty(),
         spokenQuietStandsFor = plainHint.takeIf { introduced != null },
+        // The order has paused already before it went on: "Next" or "All strings in tune" is said as it comes.
+        spokenQuietPrompt = (next || (allTuned && stringByString)) && heardQuiet == null && soundingString == null && introduced == null,
         quietSmall = heardQuiet?.small,
         quietInTune = (allTuned && soundingString == null && heardQuiet == null) || strumAllInTune,
         // While a reference tone sounds its line says which, not a tip about the mic.
@@ -237,8 +239,8 @@ private fun TunedStrings?.leadsTo(listening: TunerUiState.Listening): Boolean {
 }
 
 /**
- * How many strings of [detected]'s tuning are done, for TalkBack's "In tune" (Phase 98): "4 of 6 tuned", or "all strings
- * in tune" with the last. The strings ticked off ([ticks], null while none is) and the one in tune now: its tick may
+ * How many strings of [detected]'s tuning are done, for TalkBack's "In tune" (Phase 98): "4 of 6 tuned". After the last,
+ * "6 of 6 tuned", the line for every string in tune follows ("All strings in tune. Play."). The strings ticked off ([ticks], null while none is) and the one in tune now: its tick may
  * come a frame after the reading, and the count must be right the first time "In tune" is said.
  */
 @Composable
@@ -246,9 +248,5 @@ private fun stringsDoneSpeech(detected: TunerUiState.Detected, ticks: TunedStrin
     val count = detected.tuning.stringCount
     val target = detected.targetString
     val done = (0 until count).count { string -> string == target || (ticks != null && ticks.tuning == detected.tuning && string in ticks) }
-    return if (done >= count) {
-        stringResource(R.string.tuner_spoken_all_strings_tuned)
-    } else {
-        stringResource(R.string.tuner_spoken_strings_tuned, done, count)
-    }
+    return stringResource(R.string.tuner_spoken_strings_tuned, done, count)
 }

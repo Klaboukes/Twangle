@@ -1200,6 +1200,37 @@ class TunerViewModelTest {
     }
 
     @Test
+    fun `string by string shows in tune for a pause after the string falls quiet`() = runTest(dispatcher) {
+        settings.setStringByString(true)
+        val vm = viewModel(FakeAudioRecorder(note(e2Hz, 0.8f, gap = 4f)))
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(1_500)
+        assertTrue("still in tune 0.7 s after it fell quiet", vm.detected().inTune)
+        assertEquals(0, vm.lock())
+        advanceTimeBy(1_500)
+        assertTrue(vm.state.value is TunerUiState.Listening)
+        assertEquals(1, vm.lock())
+    }
+
+    @Test
+    fun `string by string another string played ends the pause at once`() = runTest(dispatcher) {
+        settings.setStringByString(true)
+        // The A string plucked as soon as the low E was in tune.
+        val vm = viewModel(FakeAudioRecorder(note(e2Hz, 0.8f, gap = 0.1f) + note(a2Hz, 3f)))
+        vm.onPermissionChanged(true)
+        val seen = mutableListOf<TunerUiState>()
+        backgroundScope.launch { vm.state.collect { seen += it } }
+        backgroundScope.launch { vm.tunedStrings.collect {} }
+        advanceTimeBy(1_900)
+        val a = vm.detected()
+        assertEquals(1, a.targetString)
+        assertTrue("the A string in tune, was $a", a.inTune)
+        assertFalse("never against the low E", seen.any { it is TunerUiState.Detected && it.targetString == 0 && it.cents > 50f })
+        assertEquals(TunedStrings(Tunings.STANDARD, 0b11L), vm.tunedStrings.value)
+    }
+
+    @Test
     fun `string by string reads a slack string against the string it waits for, not its neighbour`() = runTest(dispatcher) {
         settings.setStringByString(true)
         // The low E in tune, a pause, then the A string far too slack: 87 Hz, nearest the low E's 82 Hz.

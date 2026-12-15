@@ -68,8 +68,8 @@
     <string name="settings_in_tune_sound_one_second">1 seconde</string>
     <string name="settings_in_tune_sound_two_seconds">2 seconden</string>
     <string name="settings_string_tick_off_title">Gestemde snaren afvinken</string>
-    <string name="settings_string_tick_off_summary">Een vinkje op elke snaar zodra die zuiver is, en “Zuiver. Speel maar.” als ze allemaal zuiver zijn</string>
-    <string name="settings_string_tick_off_summary_spoken">Zegt “4 van 6 gestemd” als een snaar zuiver wordt, en “alle snaren zuiver” bij de laatste</string>
+    <string name="settings_string_tick_off_summary">Een vinkje op elke snaar zodra die zuiver is, en “Alle snaren zuiver. Speel maar.” als ze dat allemaal zijn</string>
+    <string name="settings_string_tick_off_summary_spoken">Zegt “4 van 6 gestemd” als een snaar zuiver wordt, en “Alle snaren zuiver. Speel maar.” als ze dat allemaal zijn</string>
     <string name="settings_string_by_string_title">Eén snaar tegelijk</string>
     <string name="settings_string_by_string_summary">Luistert naar één snaar, de laagste eerst, en gaat door naar de volgende zodra die zuiver is</string>
     <string name="settings_repeat_tone_title">Snaartoon herhalen</string>

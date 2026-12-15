@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingKey
 import io.github.klaboukes.twangle.core.dsp.speech.SpokenReadingThrottle
 import kotlinx.coroutines.delay
 
@@ -21,7 +22,14 @@ import kotlinx.coroutines.delay
 @Stable
 class PacedSpeech {
     // A tuner reading's word is held steady where it comes from, so it may be said a little sooner (Phase 94).
-    private val throttle = SpokenReadingThrottle(readingSettleMillis = SpokenReadingThrottle.HELD_WORD_SETTLE_MILLIS)
+    // A plucked note is heard settling before its first reading is said (2026-12-15).
+    private val throttle = SpokenReadingThrottle(
+        readingSettleMillis = SpokenReadingThrottle.HELD_WORD_SETTLE_MILLIS,
+        noteSettleMillis = SpokenReadingThrottle.NOTE_SETTLE_MILLIS,
+    )
+
+    // The shorter form of the last reading offered, for one said only once its note has died away.
+    private var lastShort: String? = null
 
     /** The text TalkBack has been given, "" before the first. */
     var spoken by mutableStateOf("")
@@ -41,18 +49,32 @@ class PacedSpeech {
      * player's review: TalkBack took up to 2.4 s a reading, and the tuner doesn't listen while it talks).
      * [voice], when given, gets what the live region announces now (a new text, [announced]): the tuner's spoken
      * guide says exactly that, nothing it only publishes (Phase 98). [standsFor], for a text with no note, is the shorter
-     * text it counts as having said too ([SpokenReadingThrottle.publish]; Phase 99).
+     * text it counts as having said too ([SpokenReadingThrottle.publish]; Phase 99). [prompt]: a text with no note said
+     * as soon as it comes, the first time ([SpokenReadingThrottle.delayFor]).
      */
     internal suspend fun offer(
         text: String,
         key: Any?,
         short: String? = null,
         standsFor: String? = null,
+        prompt: Boolean = false,
         voice: (() -> ((String) -> Unit)?)? = null,
     ) {
-        val wait = throttle.delayFor(text, key, SystemClock.uptimeMillis()) ?: return
+        if (key is SpokenReadingKey) lastShort = short
+        var wait = throttle.delayFor(text, key, SystemClock.uptimeMillis(), prompt)
+        if (key == null && throttle.holdsUnsaid) {
+            // A note that died away before it had settled: its last reading now, then this text.
+            delay(SpokenReadingThrottle.NOTE_GAP_MILLIS)
+            throttle.takeUnsaid()?.let { say(it.text, it.key, lastShort, it.text, voice) }
+            wait = throttle.delayFor(text, null, SystemClock.uptimeMillis(), prompt)
+        }
+        if (wait == null) return
         if (wait > 0) delay(wait)
-        throttle.publish(text, key, SystemClock.uptimeMillis(), standsFor ?: text)
+        say(text, key, short, standsFor ?: text, voice)
+    }
+
+    private fun say(text: String, key: Any?, short: String?, standsFor: String, voice: (() -> ((String) -> Unit)?)?) {
+        throttle.publish(text, key, SystemClock.uptimeMillis(), standsFor)
         val before = spoken
         announced = throttle.announced
         spoken = if (short != null && throttle.sameNote) short else text
@@ -73,6 +95,7 @@ fun rememberPacedSpeech(vararg keys: Any?): PacedSpeech = remember(*keys) { Pace
  * guide, Phase 98); null at that moment (a reference tone sounds) says nothing. [standsFor], when given for a text with
  * no note, is a shorter text that counts as said with it, so it isn't announced again later (Phase 99: the tuner's
  * first words under a screen reader, how its helpers work, then "Play the E 2 string", stand for the hint alone).
+ * [prompt]: a text with no note that is said as soon as it comes ("Next: fifth string, A 2").
  */
 @Composable
 fun pacedSpeech(
@@ -82,10 +105,12 @@ fun pacedSpeech(
     short: String? = null,
     voice: ((String) -> Unit)? = null,
     standsFor: String? = null,
+    prompt: Boolean = false,
 ): String {
     // Read when the text is published, not when its wait began: a reference tone starting meanwhile hushes it.
     val currentVoice by rememberUpdatedState(voice)
     val currentStandsFor by rememberUpdatedState(standsFor)
-    LaunchedEffect(speech, text, key) { speech.offer(text, key, short, currentStandsFor) { currentVoice } }
+    val currentPrompt by rememberUpdatedState(prompt)
+    LaunchedEffect(speech, text, key) { speech.offer(text, key, short, currentStandsFor, currentPrompt) { currentVoice } }
     return speech.spoken.ifEmpty { text }
 }

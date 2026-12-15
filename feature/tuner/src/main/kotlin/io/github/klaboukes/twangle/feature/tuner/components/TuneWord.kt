@@ -92,7 +92,7 @@ data class NoteReadout(
  * light background it is taken a little toward the ink, as much as the amber needs to read ([wordInkShare]). A
  * [tip] about the sound ("Play a bit louder") takes the small line's place, in the accent colour; without a note,
  * [quietSmall] goes there too, in the cents' colour (the strum check's "Pluck the pale ones on their own"). With [quietInTune]
- * (every string ticked off, the string tick-off's "In tune. Play.") the [quiet] text is in the in-tune colour,
+ * (every string ticked off, the string tick-off's "All strings in tune. Play.") the [quiet] text is in the in-tune colour,
  * taken toward the ink as the word is.
  *
  * For TalkBack it is the tuner's one speaking item (the lens and the ruler are silent): a polite live region that
@@ -119,6 +119,7 @@ data class NoteReadout(
  *
  * [spokenQuietStandsFor], when given, is the shorter text [spokenQuiet] counts as having said too (Phase 99: the tuner's
  * first words under a screen reader, how its helpers work and then the hint, stand for the hint alone).
+ * [spokenQuietPrompt]: [spokenQuiet] is said as soon as it comes ("Next: fifth string, A 2", after the tuner's pause).
  */
 @Composable
 fun TuneWordLine(
@@ -129,6 +130,7 @@ fun TuneWordLine(
     modifier: Modifier = Modifier,
     spokenQuiet: String = quiet,
     spokenQuietStandsFor: String? = null,
+    spokenQuietPrompt: Boolean = false,
     quietSmall: String? = null,
     tip: ReceptionTip? = null,
     motion: String? = null,
@@ -187,6 +189,7 @@ fun TuneWordLine(
         short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after, farOff) else null,
         voice = voice.takeIf { !hushed },
         standsFor = spokenQuietStandsFor.takeIf { readout == null && tipText == null },
+        prompt = spokenQuietPrompt && readout == null && tipText == null,
     )
     val colors = MaterialTheme.colorScheme
     val tokens = MaterialTheme.styleTokens

@@ -948,7 +948,7 @@ class TunerContentTest {
         compose.onNode(peg("A 2", 5)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
-    /** The string tick-off off (its default, 2.0): no check on any peg, TalkBack hears no "Tuned", and no "In tune. Play.". */
+    /** The string tick-off off (its default, 2.0): no check on any peg, TalkBack hears no "Tuned", and no "All strings in tune. Play.". */
     @Test
     fun ticksFollowTheStringTickOffSwitch() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD, lockedString = 1))
@@ -966,7 +966,7 @@ class TunerContentTest {
     }
 
     /**
-     * The string tick-off on and every string ticked: while nothing is heard the word says "In tune. Play." (a locked
+     * The string tick-off on and every string ticked: while nothing is heard the word says "All strings in tune. Play." (a locked
      * string too), TalkBack says it, and a note heard again reads as usual; one string short of all, it asks as before.
      */
     @Test
@@ -996,12 +996,12 @@ class TunerContentTest {
     }
 
     @Test
-    fun dutchEveryStringTickedSaysZuiverSpeelMaar() {
+    fun dutchEveryStringTickedSaysAlleSnarenZuiver() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), locale = "nl", stringTickOff = true)
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b111111L)
         compose.waitForIdle()
-        assertEquals("Zuiver. Speel maar.", dutch.getString(R.string.tuner_hint_all_in_tune))
-        compose.onNodeWithText("Zuiver. Speel maar.").assertIsDisplayed()
+        assertEquals("Alle snaren zuiver. Speel maar.", dutch.getString(R.string.tuner_hint_all_in_tune))
+        compose.onNodeWithText("Alle snaren zuiver. Speel maar.").assertIsDisplayed()
     }
 
     /** A reference tone sounding still says which ("Playing D3"), and Any note has no strings to tick. */
@@ -1740,7 +1740,7 @@ class TunerContentTest {
         shownState.value = listening
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b011111L)
         shownState.value = detected(0.2f, targetString = 5, inTune = true, noteName = "E")
-        assertSpokenSoon("In tune, E 2, all strings in tune")
+        assertSpokenSoon("In tune, E 2, 6 of 6 tuned")
     }
 
     /** Without the tick-off "In tune" says no count. */

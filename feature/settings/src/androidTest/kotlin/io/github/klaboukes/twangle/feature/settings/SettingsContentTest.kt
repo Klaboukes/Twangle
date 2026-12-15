@@ -517,15 +517,15 @@ class SettingsContentTest {
 
     /**
      * The string tick-off's switch (2.0, Phase 71), off by default, in Without looking since Phase 99: its words name the ticks and
-     * "In tune. Play.", in Dutch too. 1.1's "Show tuning help" is gone (the word under the lens always shows).
+     * "All strings in tune. Play.", in Dutch too. 1.1's "Show tuning help" is gone (the word under the lens always shows).
      */
     @Test
     fun theStringTickOffSwitchIsOffByDefaultAndNamesTheTicks() =
-        assertStringTickOffSwitch("en", "Tick off tuned strings", "In tune. Play.")
+        assertStringTickOffSwitch("en", "Tick off tuned strings", "All strings in tune. Play.")
 
     @Test
     fun dutchStringTickOffSwitchIsOffByDefaultAndNamesTheTicks() =
-        assertStringTickOffSwitch("nl", "Gestemde snaren afvinken", "Zuiver. Speel maar.")
+        assertStringTickOffSwitch("nl", "Gestemde snaren afvinken", "Alle snaren zuiver. Speel maar.")
 
     private fun assertStringTickOffSwitch(locale: String, title: String, allInTune: String) {
         show(AppSettings(), locale = locale)

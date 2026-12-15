@@ -211,7 +211,7 @@ data class AppSettings(
     val inTuneSoundLength: InTuneSoundLength = InTuneSoundLength.DEFAULT,
     /**
      * The string tick-off (2.0, Phase 71), a beginner's help: each peg gets a check once its string is in tune, and
-     * "In tune. Play." shows once all have one; with it TalkBack's "In tune" says how many strings are done (Phase 98).
+     * "All strings in tune. Play." shows once all have one; with it TalkBack's "In tune" says how many strings are done (Phase 98).
      * null while the player has never set it: it then follows the screen reader, as [vibrationGuide] does
      * ([stringTickOffOn]), since a player who can't see the pegs has no other way to know which strings are done;
      * off otherwise, so a 1.1 player (who had the ticks under "Show tuning help", `show_tune_hint`, which 2.0 no longer
