@@ -1,0 +1,264 @@
+<!doctype html>
+<!--
+  Rough mock-up, 2026-12-15 (the sound guide, after Phase 94's rounds 1 and 2 in tuning-guide-sounds.html): the owner's
+  idea after tuning with TalkBack and the sound guide: "can we simulate the strobe effect with a sound that keeps still
+  when in tune?". A strobe's bars drift one way while the string is sharp, the other way while it is flat, and stand
+  still in tune. Its counterpart in sound is the Shepard-Risset glide (R. N. Shepard 1964, J.-C. Risset): partials an
+  octave apart under a fixed bell-shaped loudness, so the sound seems to rise (or fall) for ever. Here its speed is the
+  cents off, so it slows down as the string nears and stands still in tune.
+  Every sound stops by itself: a demo after about 10 s, the peg after 12 s without a move.
+  Decisions (2026-12-15), round 1: A the endless glide in breaths, B without a break, C up high (2.2-8.8 kHz), D beats
+  (one tone throbbing, the throb slowing to a stop), E today's two steps. The owner: "all very annoying. D Beats is the
+  least annoying but I can't really tell what is sharp or flat". So round 2, this page, is beats with a direction: soft,
+  in the tuned string's own note, slower the nearer and at rest in tune (today's guide gets quicker). Round 1's page is
+  described here only, not kept.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>A strobe you can hear, round 2</title>
+<style>
+  :root { --page: #F2F3F5; --card: #FFFFFF; --text: #1B1F24; --muted: #4F5864; --line: #D5DAE0;
+          --accent: #1E7FE0; --flat: #B4630A; --sharp: #7A3FC4; --ok: #1F8A4C; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--page); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 6px; }
+  p { max-width: 70ch; }
+  p.lead { margin: 0 0 12px; color: var(--muted); }
+  .bar { position: sticky; top: 0; z-index: 1; background: var(--page); padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .read { font-variant-numeric: tabular-nums; font-size: 20px; min-width: 17ch; }
+  .read.flat { color: var(--flat); } .read.sharp { color: var(--sharp); } .read.ok { color: var(--ok); }
+  canvas { display: block; width: 100%; height: 44px; border-radius: 10px; background: #fff; margin: 8px 0; }
+  input[type=range] { width: 100%; height: 34px; margin: 0; accent-color: var(--accent); }
+  .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+  .opt { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
+  .opt.on { outline: 2px solid var(--accent); }
+  .opt .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .opt .phone { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+  button { font: inherit; padding: 7px 14px; border-radius: 16px; border: 1px solid #B8BEC7; background: #fff; cursor: pointer; }
+  button.play { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #stop { border-color: #B3261E; color: #B3261E; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #0F5AA6; outline-offset: 2px; }
+  .rec { display: inline-block; font-size: 12px; font-weight: 600; color: var(--ok); border: 1px solid var(--ok); border-radius: 8px; padding: 0 6px; margin-left: 4px; }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin: 10px 0; padding: 8px 14px 10px; }
+  legend { font-weight: 600; padding: 0 4px; }
+  fieldset label { display: block; margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>A strobe you can hear, round 2</h1>
+<p class="lead">Round 2, calm beats. They slow down as the string comes closer and come to rest when it is in tune,
+as a strobe's bars do. Each one says in its own way whether you are too low or too high. They sound in the note of the
+string you're tuning, so they go along with it.</p>
+
+<div class="bar">
+  <div class="row">
+    <button id="stop">Stop</button>
+    <span class="read" id="read">Pick a sound</span>
+  </div>
+  <canvas id="strobe" width="1520" height="88" aria-hidden="true"></canvas>
+  <label for="peg"><b>The peg.</b> Press <i>Turn it yourself</i> at a sound, then drag this slowly to the middle. With your eyes shut, even better.</label>
+  <input type="range" id="peg" min="-40" max="40" step="0.1" value="-25">
+  <div class="ends"><span>too low</span><span>in tune</span><span>too high</span></div>
+</div>
+
+<div class="opt" data-opt="F">
+  <b>F · Low beat, high beat</b> <span class="rec">Recommended, not yet heard by anyone</span><br>
+  A low beat while the string is too low, a high beat while it is too high. Same note, an octave apart.<br>In tune the two sound together once, softly, and then it is quiet.
+  <p class="phone">On the phone: the tuner listens between the beats, and the closer you are, the more it hears of the string.</p>
+  <div class="btns"><button class="play" data-demo="F" data-from="-28">You start too low</button><button class="play" data-demo="F" data-from="28">You start too high</button><button data-hand="F">Turn it yourself</button></div>
+</div>
+<div class="opt" data-opt="G">
+  <b>G · From home to your string</b><br>
+  Two soft notes: first home, then where your string is. The second is lower when you are too low, higher when you are too high, and the gap gets smaller as you come closer.<br>In tune they are one.
+  <p class="phone">On the phone: as F, with less time to listen while you are far off, as each beat is two notes long.</p>
+  <div class="btns"><button class="play" data-demo="G" data-from="-28">You start too low</button><button class="play" data-demo="G" data-from="28">You start too high</button><button data-hand="G">Turn it yourself</button></div>
+</div>
+<div class="opt" data-opt="H">
+  <b>H · Dark beat, bright beat</b><br>
+  Always the same note. It sounds dark and round while the string is too low, bright and clear while it is too high.
+  <p class="phone">On the phone: as F. A small speaker makes dark and bright harder to tell apart.</p>
+  <div class="btns"><button class="play" data-demo="H" data-from="-28">You start too low</button><button class="play" data-demo="H" data-from="28">You start too high</button><button data-hand="H">Turn it yourself</button></div>
+</div>
+<div class="opt" data-opt="D">
+  <b>D · Beats, from round 1</b><br>
+  To compare: the throb you found the calmest, which doesn't say which way.
+  <p class="phone">On the phone: it would cover the string in the microphone.</p>
+  <div class="btns"><button class="play" data-demo="D" data-from="-28">You start too low</button><button class="play" data-demo="D" data-from="28">You start too high</button><button data-hand="D">Turn it yourself</button></div>
+</div>
+<h2>Try it differently</h2>
+<fieldset><legend>How high does it sound?</legend>
+  <label><input type="radio" name="height" value="0.5"> Deep (a phone's speaker is weak there)</label>
+  <label><input type="radio" name="height" value="1" checked> Middle</label>
+</fieldset>
+<fieldset><legend>How fast are the beats?</legend>
+  <label><input type="radio" name="speed" value="0.5"> Calm</label>
+  <label><input type="radio" name="speed" value="1" checked> Middle</label>
+  <label><input type="radio" name="speed" value="2"> Lively</label>
+</fieldset>
+<fieldset><legend>With it</legend>
+  <label><input type="checkbox" id="string" checked> The string you're tuning (a plucked low E)</label>
+  <label><input type="checkbox" id="bell" checked> A soft chord when it comes to rest in tune</label>
+</fieldset>
+
+<h2>What I'd like to know</h2>
+<p>Can you tell too low from too high straight away? Could you listen to it for six strings in a row? And is it good that the beats get slower as you come closer, or do you miss the hurry of today's sounds?</p>
+</main>
+
+<script>
+"use strict";
+const WORKLET = `
+class Guide extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.kind = ""; this.cents = 0; this.speed = 1; this.height = 1; this.voices = []; this.t = 0; this.next = 0; this.level = 0;
+    this.beat = 0; this.tone = 0; this.inside = 0; this.rested = false; this.rest = true;
+    this.port.onmessage = (e) => { Object.assign(this, e.data); if (e.data.start) { this.t = 0; this.next = 0.15; this.voices = []; this.beat = 0; this.inside = 0; this.rested = false; } };
+  }
+  // A soft round note: [partials] as [ratio, loudness], swelling in and dying away without a click.
+  note(hz, at, seconds, loud, partials) { this.voices.push({ hz, at, seconds, loud, partials, ph: partials.map(() => 0) }); }
+  trigger() {
+    const c = this.cents, off = Math.min(1, Math.max(0, (Math.abs(c) - 2) / 28)), low = c < 0, t = this.t;
+    const rate = (this.kind === "G" ? 0.7 + 0.9 * off : 0.75 + 2.25 * off) * this.speed, seconds = Math.min(0.34, 0.5 / rate + 0.02);
+    const home = 329.63 * this.height, round = [[1, 1], [2, 0.12]];
+    if (this.kind === "F") this.note(low ? home : home * 2, t, seconds, low ? 0.2 : 0.13, round);
+    if (this.kind === "G") {
+      const steps = off > 0.7 ? 7 : off > 0.4 ? 5 : off > 0.15 ? 4 : 2, s = Math.min(0.2, seconds);
+      this.note(home * 1.5, t, s, 0.09, round);
+      this.note(home * 1.5 * Math.pow(2, (low ? -steps : steps) / 12), t + s * 0.85, s * 1.2, 0.17, round);
+    }
+    if (this.kind === "H") this.note(home, t, seconds, low ? 0.22 : 0.1, low ? [[1, 1], [0.5, 0.35]] : [[1, 0.7], [2, 0.7], [3, 0.55], [4, 0.4], [5, 0.25]]);
+    this.next = t + 1 / rate;
+  }
+  process(inputs, outputs) {
+    const out = outputs[0][0], dt = 1 / sampleRate;
+    if (this.on && "FGH".includes(this.kind) && this.kind) {
+      if (Math.abs(this.cents) <= 2) {
+        this.inside += out.length * dt; this.next = Math.max(this.next, this.t + 0.1);
+        if (this.inside > 0.35 && !this.rested) { this.rested = true; if (this.rest) for (const [r, l] of [[1, 0.13], [1.5, 0.05], [2, 0.08]]) this.note(329.63 * this.height * r, this.t, 1.3, l, [[1, 1]]); }
+      } else { this.inside = 0; if (Math.abs(this.cents) > 4) this.rested = false; if (this.t >= this.next) this.trigger(); }
+    }
+    for (let i = 0; i < out.length; i++) {
+      this.t += dt;
+      let y = 0;
+      for (const v of this.voices) {
+        const u = (this.t - v.at) / v.seconds;
+        if (u < 0 || u >= 1) continue;
+        // In over the first quarter, out over the rest.
+        const e = u < 0.25 ? 0.5 - 0.5 * Math.cos(Math.PI * u / 0.25) : 0.5 + 0.5 * Math.cos(Math.PI * (u - 0.25) / 0.75);
+        for (let k = 0; k < v.ph.length; k++) { v.ph[k] = (v.ph[k] + v.hz * v.partials[k][0] * dt) % 1; y += v.loud * e * v.partials[k][1] * Math.sin(2 * Math.PI * v.ph[k]); }
+      }
+      if (this.kind === "D") {
+        const c = Math.abs(this.cents) <= 2 ? 0 : Math.abs(this.cents) * 0.28 * this.speed;
+        if (c === 0) { const d = Math.round(this.beat) - this.beat; this.beat += d * 4 * dt; } else this.beat += c * dt;
+        this.tone = (this.tone + 329.63 * dt) % 1;
+        y += 0.12 * (0.5 + 0.5 * Math.cos(2 * Math.PI * this.beat)) * (Math.sin(2 * Math.PI * this.tone) + 0.3 * Math.sin(4 * Math.PI * this.tone));
+      }
+      this.level += ((this.kind && this.on ? 1 : 0) - this.level) * 0.002;
+      out[i] = y * this.level;
+    }
+    this.voices = this.voices.filter((v) => this.t < v.at + v.seconds);
+    return true;
+  }
+}
+registerProcessor("guide", Guide);`;
+
+let ctx, node, master, running = null, cents = -25, pos = 0, last = 0, quietAt = 0, plucked = 0;
+const $ = (id) => document.getElementById(id), peg = $("peg"), read = $("read");
+const picked = (name) => parseFloat(document.querySelector(`input[name=${name}]:checked`).value);
+
+async function audio() {
+  if (ctx) { await ctx.resume(); return; }
+  ctx = new AudioContext();
+  master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+  node = new AudioWorkletNode(ctx, "guide", { numberOfInputs: 0, outputChannelCount: [1] });
+  node.connect(master);
+}
+
+// The string: a plucked low E (Karplus-Strong), as far off as the peg says at its pluck.
+function pluck(off) {
+  if (!$("string").checked) return;
+  const rate = ctx.sampleRate, n = Math.round(rate * 3), buffer = ctx.createBuffer(1, n, rate), y = buffer.getChannelData(0);
+  const period = rate / (82.407 * Math.pow(2, off / 1200)), len = Math.ceil(period) + 2, line = new Float32Array(len);
+  for (let i = 0; i < len; i++) line[i] = Math.random() * 2 - 1;
+  for (let pass = 0; pass < 6; pass++) for (let i = 1; i < len; i++) line[i] = 0.5 * (line[i] + line[i - 1]);
+  let w = 0, prev = 0;
+  const d = period - 0.5;
+  for (let i = 0; i < n; i++) {
+    const r = (w - d + 4 * len) % len, k = Math.floor(r), f = r - k, v = line[k] * (1 - f) + line[(k + 1) % len] * f;
+    const next = 0.997 * 0.5 * (v + prev); prev = v; line[w] = next; w = (w + 1) % len;
+    y[i] = v * Math.min(1, (n - i) / (0.2 * rate));
+  }
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buffer; g.gain.value = 0.3;
+  s.connect(g).connect(master); s.start(); strings.push(s); s.onended = () => strings.splice(strings.indexOf(s), 1);
+}
+const strings = [];
+
+// A hand on the peg: towards the note, a little past it, back, and then still.
+function scenario(from) {
+  const s = Math.sign(from), points = [[0, from], [1.2, from], [4.2, 9 * s], [5.6, 3.5 * s], [6.4, -4.5 * s], [7.2, -4 * s], [8, 0], [10.6, 0]];
+  return (t) => {
+    for (let i = 1; i < points.length; i++) if (t < points[i][0]) {
+      const [a, x] = points[i - 1], [b, z] = points[i], u = (t - a) / (b - a);
+      return x + (z - x) * (0.5 - 0.5 * Math.cos(Math.PI * u));
+    }
+    return null;
+  };
+}
+
+async function start(kind, from) {
+  stop(); await audio();
+  const path = from === undefined ? null : scenario(from);
+  running = { kind, path, t0: ctx.currentTime };
+  cents = path ? path(0) : parseFloat(peg.value);
+  quietAt = ctx.currentTime + 12; plucked = -9;
+  node.port.postMessage({ kind, on: true, start: true, cents });
+  document.querySelectorAll(".opt").forEach((o) => o.classList.toggle("on", o.dataset.opt === kind));
+}
+
+function stop() {
+  running = null;
+  if (node) node.port.postMessage({ on: false });
+  strings.slice().forEach((s) => { try { s.stop(); } catch (e) { /* ended */ } });
+  document.querySelectorAll(".opt").forEach((o) => o.classList.remove("on"));
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (running) {
+    const t = ctx.currentTime - running.t0;
+    if (running.path) { const c = running.path(t); if (c === null) stop(); else { cents = c; peg.value = c; } }
+    else { cents = parseFloat(peg.value); if (ctx.currentTime > quietAt) stop(); }
+    if (running) {
+      if (t - plucked > 2.6) { plucked = t; pluck(cents); }
+      node.port.postMessage({ cents, height: picked("height"), speed: picked("speed"), rest: $("bell").checked });
+    }
+  } else cents = parseFloat(peg.value);
+  const ok = Math.abs(cents) <= 2, whole = Math.round(Math.abs(cents));
+  read.className = "read " + (ok ? "ok" : cents < 0 ? "flat" : "sharp");
+  read.textContent = ok ? "In tune" : `${whole} cent${whole === 1 ? "" : "s"} ${cents < 0 ? "too low" : "too high"}`;
+  // The strobe's bars.
+  pos += (ok ? 0 : cents) * picked("speed") * dt * 12;
+  const g = $("strobe").getContext("2d"), w = 1520, h = 88, step = 152;
+  g.clearRect(0, 0, w, h); g.fillStyle = ok ? "#1F8A4C" : cents < 0 ? "#B4630A" : "#7A3FC4";
+  for (let x = ((pos % step) + step) % step - step; x < w; x += step) g.fillRect(x, 14, step / 2, h - 28);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", () => start(b.dataset.demo, parseFloat(b.dataset.from))));
+document.querySelectorAll("[data-hand]").forEach((b) => b.addEventListener("click", () => { peg.value = -25; start(b.dataset.hand); peg.focus(); }));
+peg.addEventListener("input", () => { if (running && running.path) running.path = null; if (ctx) quietAt = ctx.currentTime + 12; });
+$("stop").addEventListener("click", stop);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+</script>
+</body>
+</html>
