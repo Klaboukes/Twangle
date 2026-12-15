@@ -124,6 +124,9 @@ class TunerInterpreter(
         }
     }
 
+    /** The tuner's own sound (the sound guide's) kept it from hearing the string for one frame ([StayInTune.unheard]). */
+    fun unheardFrame() = stay.unheard(frameSeconds)
+
     /** The state while nothing usable is heard, with the sound's [tip] if there is one. */
     fun listening(options: TunerOptions, tip: ReceptionTip? = null): TunerUiState.Listening = TunerUiState.Listening(
         mode = options.mode,

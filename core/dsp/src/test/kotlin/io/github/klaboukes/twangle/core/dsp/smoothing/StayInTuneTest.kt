@@ -56,6 +56,19 @@ class StayInTuneTest {
     }
 
     @Test
+    fun `time the sound guide sounded counts between two readings in the window only`() {
+        feed(0f, 0.3f)
+        repeat(100) { stay.unheard(frame) }
+        assertFalse("0.6 s of the bell's 2 s", feed(0f, 0.08f))
+        assertTrue(feed(0f, 0.02f))
+        stay.reset()
+        feed(0f, 0.3f)
+        repeat(30) { stay.unheard(frame) }
+        feed(3f, 0.02f)
+        assertFalse("off after it", feed(0f, 0.6f))
+    }
+
+    @Test
     fun `once stayed it holds to the exit margin`() {
         assertTrue(feed(0f, 1f))
         assertTrue(feed(3.5f, 2f))

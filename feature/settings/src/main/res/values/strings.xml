@@ -113,6 +113,8 @@
     <string name="settings_sound_guide_title">Sound guide</string>
     <!-- The line under the Sound guide switch: two short notes going up mean the string is too high, going down too low, and a soft bell means it is in tune. Use the same words for too high, too low and in tune as the tuner (tuner_word_too_high, tuner_word_too_low and the in-tune word). -->
     <string name="settings_sound_guide_summary">Short sounds while you tune: up when too high, down when too low, a bell when in tune</string>
+    <!-- A second line under the Sound guide switch, only while it is on and TalkBack (or another screen reader) is too: the sounds say which way to turn the peg, so TalkBack says only which string to play and when it is in tune. -->
+    <string name="settings_sound_guide_talkback">TalkBack then says only which string to play and when it\'s in tune</string>
     <!-- Title of a choice (three radio buttons), shown under the Sound guide switch while it is on: how long the soft bell rings when the string is in tune. -->
     <string name="settings_in_tune_sound_title">In-tune bell</string>
     <!-- In-tune bell choice, the default: a short ring (0.3 seconds). -->

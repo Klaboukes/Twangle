@@ -84,12 +84,21 @@ data class NoteReadout(
  * Whether a screen reader may say [readout] with its [word] now (the owner's guitar check, 2026-12-15). Not yet: "In
  * tune" before the string has stayed there, as a peg turned past the note shows it for a moment; nor a direction the
  * cents no longer agree with ("Tighten, 2 cents sharp"), since the word is held steady while the number runs on.
+ *
+ * With the [soundGuide] on no direction at all (the owner, the same day: "you now get 2 feedbacks in different ways",
+ * and the voice and the sounds together left the microphone no room): the sounds say which way and how close. The voice
+ * keeps what they can't say: which string, in tune and how many are, and a string [farOff] its half steps, where the
+ * sounds are all alike.
  */
-internal fun mayBeSaid(readout: NoteReadout, word: TuneWord): Boolean = when (word) {
+internal fun mayBeSaid(readout: NoteReadout, word: TuneWord, soundGuide: Boolean = false, farOff: Int = 0): Boolean = when (word) {
+    TuneWord.TIGHTEN, TuneWord.TOO_LOW, TuneWord.LOOSEN, TuneWord.TOO_HIGH -> (!soundGuide || farOff != 0) && agrees(readout, word)
     TuneWord.IN_TUNE -> readout.stayedInTune
-    TuneWord.TIGHTEN, TuneWord.TOO_LOW -> readout.cents.roundToInt() < 0
-    TuneWord.LOOSEN, TuneWord.TOO_HIGH -> readout.cents.roundToInt() > 0
     TuneWord.PLAY -> true
+}
+
+private fun agrees(readout: NoteReadout, word: TuneWord): Boolean = when (word) {
+    TuneWord.TIGHTEN, TuneWord.TOO_LOW -> readout.cents.roundToInt() < 0
+    else -> readout.cents.roundToInt() > 0
 }
 
 /**
@@ -133,6 +142,7 @@ internal fun mayBeSaid(readout: NoteReadout, word: TuneWord): Boolean = when (wo
  *
  * [spokenQuietStandsFor], when given, is the shorter text [spokenQuiet] counts as having said too (Phase 99: the tuner's
  * first words under a screen reader, how its helpers work and then the hint, stand for the hint alone).
+ * [soundGuide]: the sound guide is on and says which way and how close, so the voice leaves the direction to it.
  * [stated]: what it says with nothing heard is there for TalkBack's focus and not announced (the tuner opening);
  * [spokenModifier] is put on the layer that speaks. [spokenQuietPrompt]: [spokenQuiet] is said as soon as it comes ("Next: fifth string, A 2", after the tuner's pause).
  */
@@ -159,6 +169,7 @@ fun TuneWordLine(
     speech: PacedSpeech = rememberPacedSpeech(),
     voice: ((String) -> Unit)? = null,
     stated: Boolean = false,
+    soundGuide: Boolean = false,
     spokenModifier: Modifier = Modifier,
 ) {
     val held = remember { HeldWord() }
@@ -208,7 +219,7 @@ fun TuneWordLine(
         text = if (readout != null) withProgress(spokenReading(readout, directionText, spokenTip, motion, farOff)) else tipText ?: spokenQuiet,
         key = readout?.let { spokenReadingKey(it, word, spokenTip, after, farOff) },
         speech = speech,
-        hold = readout != null && !mayBeSaid(readout, word),
+        hold = readout != null && !mayBeSaid(readout, word, soundGuide, farOff),
         short = if (readout != null && spokenTip == null) shortSpokenReading(readout, directionText, motion, farOff)?.let { withProgress(it) } else null,
         voice = voice.takeIf { !hushed },
         standsFor = spokenQuietStandsFor.takeIf { readout == null && tipText == null },

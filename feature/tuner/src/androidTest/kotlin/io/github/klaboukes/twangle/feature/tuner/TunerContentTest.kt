@@ -198,6 +198,7 @@ class TunerContentTest {
         touchExploration: Boolean = false,
         sharesScreen: Boolean = false,
         howItWorks: HowItWorks = HowItWorks.NONE,
+        soundGuide: Boolean = false,
     ) {
         shownHowItWorks.value = howItWorks
         shownMode.value = mode
@@ -254,6 +255,7 @@ class TunerContentTest {
                         sharesScreen = shownSharesScreen.value,
                         voice = { voiced += it },
                         howItWorks = shownHowItWorks.value,
+                        soundGuide = soundGuide,
                         onHowItWorksSaid = {
                             howItWorksSaid++
                             shownHowItWorks.value = HowItWorks.NONE
@@ -1740,6 +1742,19 @@ class TunerContentTest {
         assertSpokenSoon("Tighten, A 2, 12 cents flat")
         shownState.value = detected(-12.3f)
         assertSpokenSoon("Tighten, E 2, 12 cents flat")
+    }
+
+    /** The sounds say which way and how close, so the voice says what they can't (the owner, 2026-12-15). */
+    @Test
+    fun withTheSoundGuideTheVoiceLeavesTheDirectionToIt() {
+        show(listening.copy(lockedString = 0), stringTickOff = true, stringByString = true, soundGuide = true)
+        assertSpokenSoon("Play the sixth string, E 2")
+        shownState.value = detected(-12.3f)
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.waitForIdle()
+        compose.onNodeWithTag(TunerTestTags.WORD).assert(hasContentDescription("Play the sixth string, E 2"))
+        shownState.value = detected(0.4f, inTune = true)
+        assertSpokenSoon("In tune, E 2. 1 of 6 tuned")
     }
 
     /**

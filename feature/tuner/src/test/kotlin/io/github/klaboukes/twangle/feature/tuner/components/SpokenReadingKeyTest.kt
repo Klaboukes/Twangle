@@ -90,5 +90,9 @@ class SpokenReadingKeyTest {
         assertFalse(mayBeSaid(readout(-2f), TuneWord.LOOSEN))
         assertFalse(mayBeSaid(readout(0f), TuneWord.IN_TUNE))
         assertTrue(mayBeSaid(readout(0f, stayed = true), TuneWord.IN_TUNE))
+        // With the sound guide on its sounds say which way; in tune and a far-off string's half steps are still said.
+        assertFalse(mayBeSaid(readout(-5f), TuneWord.TIGHTEN, soundGuide = true))
+        assertTrue(mayBeSaid(readout(-700f), TuneWord.TIGHTEN, soundGuide = true, farOff = 7))
+        assertTrue(mayBeSaid(readout(0f, stayed = true), TuneWord.IN_TUNE, soundGuide = true))
     }
 }

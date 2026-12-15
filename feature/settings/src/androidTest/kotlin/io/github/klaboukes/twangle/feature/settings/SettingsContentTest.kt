@@ -613,6 +613,13 @@ class SettingsContentTest {
             .assert(hasText(context.getString(R.string.settings_string_tick_off_summary_spoken)))
     }
 
+    @Test
+    fun theSoundGuideSaysWhatTalkBackLeavesToIt() {
+        show(AppSettings(soundGuide = true), screenReaderOn = true)
+        compose.onNodeWithText(context.getString(R.string.settings_sound_guide_title)).performScrollTo()
+            .assert(hasText(context.getString(R.string.settings_sound_guide_talkback)))
+    }
+
     /** In Dutch, plain and short: "Aan zolang TalkBack aan staat", and the tuner's own spoken words for the count. */
     @Test
     fun dutchRowsSayWhatTalkBackChanges() {

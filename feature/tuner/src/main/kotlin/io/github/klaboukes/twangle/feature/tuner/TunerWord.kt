@@ -79,6 +79,7 @@ internal fun TunerWord(
     start: Boolean,
     stringByString: Boolean = false,
     voice: ((String) -> Unit)? = null,
+    soundGuide: Boolean = false,
     howItWorks: HowItWorks = HowItWorks.NONE,
     onHowItWorksSaid: () -> Unit = {},
 ) {
@@ -161,6 +162,7 @@ internal fun TunerWord(
         voice = voice,
         // TalkBack's focus comes to the word and says it: not announced too.
         stated = contentState.opening,
+        soundGuide = soundGuide,
         spokenModifier = Modifier.onFocusChanged { contentState.speech.focused = it.isFocused }.screenReaderFocus(openingFocus),
     )
 }

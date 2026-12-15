@@ -262,6 +262,10 @@ class TunerViewModel(
         combine(loaded, screenReaderSpeech.screenReaderOn) { settings, screenReader -> settings.stringByStringOn(screenReader) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, saved.stringByString == true)
 
+    /** Whether the sound guide is on: the voice leaves the direction to it. */
+    val soundGuide: StateFlow<Boolean> =
+        loaded.map { it.soundGuide }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     /**
      * Whether guitar mode goes one string at a time (Phase 98, [StringOrder]): the lock moves on by itself, and while
      * nothing is heard the word says which string is next ("Next: A2").
@@ -923,9 +927,11 @@ class TunerViewModel(
 
         /**
          * After the frames set aside for the sound guide's sound, the tuner hears the string this long before the guide
-         * may play again: a few readings, so the next sound says what the string does now, not what it did before.
+         * may play again, so the next sound says what the string does now, not what it did before. 0.1 s until
+         * 2026-12-15, when near the note the tuner heard the string for a quarter of the time only (the owner: "no room
+         * for the mic to listen"); now it is half.
          */
-        const val GUIDE_LISTEN_SECONDS = 0.1f
+        const val GUIDE_LISTEN_SECONDS = 0.25f
 
         /** The guide's target while no note is heard (any number does: the cue says there is none). */
         private const val NO_GUIDE_TARGET = Int.MIN_VALUE
@@ -1095,6 +1101,7 @@ class TunerViewModel(
                     // afterwards, as the string rings on under the sound (a reading skipped, not a new start).
                     guideSetAside--
                     heldForGuide = true
+                    interpreter.unheardFrame()
                     return@map held
                 }
                 guideSetAside = 0
