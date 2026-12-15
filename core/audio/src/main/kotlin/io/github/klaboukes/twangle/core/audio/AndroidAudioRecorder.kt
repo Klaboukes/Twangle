@@ -53,12 +53,13 @@ import kotlinx.coroutines.flow.flowOn
  * ([retryingBusyStart]).
  *
  * [formats] are the sample formats to try, in order: both in the app; the on-device tests pass
- * 16-bit alone to record that way on a phone that would take float.
+ * 16-bit alone to record that way on a phone that would take float, and no [filtersUltrasound] to see its steps.
  */
 class AndroidAudioRecorder internal constructor(
     context: Context,
     private val chunkSize: Int?,
     private val formats: List<SampleFormat>,
+    private val filtersUltrasound: Boolean = true,
 ) : AudioRecorder {
 
     constructor(context: Context, chunkSize: Int? = null) : this(context, chunkSize, SampleFormat.entries)
@@ -131,7 +132,7 @@ class AndroidAudioRecorder internal constructor(
         openRecordings.opened()
         try {
             config = opened
-            val ultrasound = UltrasoundFilter(rate)
+            val ultrasound = if (filtersUltrasound) UltrasoundFilter(rate) else null
             val pool = Array(POOL_SIZE) { FloatArray(opened.chunkSize) }
             var next = 0
             while (true) {
@@ -139,7 +140,7 @@ class AndroidAudioRecorder internal constructor(
                 next = (next + 1) % POOL_SIZE
                 reader.fill(chunk)
                 // After the reader, which tells a dead input by its exact zeros.
-                ultrasound.process(chunk, 0, chunk.size)
+                ultrasound?.process(chunk, 0, chunk.size)
                 emit(chunk)
             }
         } finally {
