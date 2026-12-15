@@ -195,6 +195,51 @@ goes into [IDEAS.md](../../IDEAS.md).
   moderators first with the message in *Asking the moderators first*; post only on a yes, with the
   two questions, as a question to the community rather than an announcement.
 
+## Bartiméus and Connect2Music (in Dutch): once the release with Phases 98 and 99 is live
+Looked up 2026-12-15. Wait for that release **and** for the website to be published after it: the draft
+links the Accessibility page, and 2.3.0 has no spoken guide and no one string at a time.
+
+- **What to ask for:** one small thing that is easy to forward: someone blind or low-vision who plays a
+  string instrument and would try Twangle for half an hour. They can't be expected to share clients'
+  contact details, so ask them to pass the message on.
+- **Bartiméus** (https://bartimeus.nl/): the Dutch organisation for people with a visual impairment.
+  General address info@bartimeus.nl (https://bartimeus.nl/contact). No tester panel and nothing on
+  music found on the pages read.
+- **Connect2Music** (http://nieuw.connect2music.nl/): a Dutch foundation that helps blind and low-vision
+  people make music, perhaps the better fit. Its contact page has the board's addresses and a form:
+  http://nieuw.connect2music.nl/contact/ . Nothing on guitar or tuners found on the pages read.
+- **Stichting Accessibility** (https://www.accessibility.nl/), part of Bartiméus, audits websites and
+  apps, mainly for organisations; no prices found. Skip it unless Bartiméus points there.
+- **At a visit:** bring a phone of your own with Twangle and TalkBack on (many blind people use an
+  iPhone). Let them tune without explaining anything first, note where they hesitate, and ask which
+  they'd keep using: speech, taps or sounds. The notes go to Claude.
+- **Draft for Bartiméus (say it your way):**
+  > Onderwerp: Wie speelt gitaar en wil een gratis stemapp voor gitaar uitproberen?
+  >
+  > Hallo,
+  >
+  > [Eigen openingszin.] Ik maak in mijn vrije tijd Twangle, een gratis app voor Android om een gitaar of
+  > ander snaarinstrument te stemmen. Er zit geen reclame in en je hebt geen account nodig.
+  >
+  > Je kunt ermee stemmen zonder op het scherm te kijken: met TalkBack, op gevoel (één tik voor
+  > strakker, twee voor losser) of op geluid. Ik ben zelf ziend en test dat zo goed als ik kan, maar ik
+  > weet niet hoe het is voor iemand die er echt van afhankelijk is.
+  >
+  > Kennen jullie iemand die blind of slechtziend is, een snaarinstrument speelt en de app een half
+  > uurtje wil uitproberen? Dat mag een cliënt zijn, maar ook een collega. Ik kom graag langs en neem een
+  > telefoon mee, maar zelf proberen en mij mailen kan ook. Jullie mogen dit bericht gerust doorsturen.
+  >
+  > Voor de volledigheid: de code schrijf ik met hulp van AI (Claude). Het ontwerp en het testen doe ik
+  > zelf.
+  >
+  > Meer over de toegankelijkheid: https://klaboukes.github.io/nl/accessibility.html
+  > De app: https://play.google.com/store/apps/details?id=io.github.klaboukes.twangle
+  >
+  > Alvast bedankt,
+  > [naam]
+- **For Connect2Music:** the same, with an opening line of its own and asking about "jullie muzikanten"
+  instead of clients and colleagues.
+
 ## Later, if the others went well
 - **Blind Musicians** (Google Group, blind-musicians-list@googlegroups.com): for blind and visually
   impaired musicians; its activity and rules couldn't be seen from here, so read some posts first.
