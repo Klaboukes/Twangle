@@ -1,0 +1,7 @@
+Stemmer og metronom for gitar, bass, ukulele og fiolin. Ingen reklame. Offline.
+
+- Stemt betyr nå innenfor 2 cent. Heller 5? Innstillinger, Romsligere stemming.
+- Stem uten å se: en taleguide, én streng om gangen og en lydguide som sier hvor nær du er.
+- TalkBack er tydeligere på alle skjermer.
+- Liggende står måleren ved siden av knappene.
+- Klokke: telefonens utseende, velg hva du stemmer, slag i takten på metronomen.

@@ -1,0 +1,7 @@
+Tuner for guitar, bass, ukulele and violin, plus a metronome. No ads. Offline.
+
+- In tune now means within 2 cents. Prefer 5? Settings, Relaxed tuning.
+- Tune without looking: a spoken guide, one string at a time, and a sound guide that says how close you are.
+- TalkBack is clearer on every screen.
+- On its side, the meter sits beside the controls.
+- Watch: the phone's look, pick what you tune, beats per bar on the metronome.

@@ -39,7 +39,8 @@ NA ZÁPĚSTÍ
 
 LAĎ, ANIŽ SE DÍVÁŠ
 • Vibrační navádění: jedno ťuknutí znamená přitáhni, dvě povol, dlouhé zavibrování naladěno
-• Zvukové navádění: krátké zvuky řeknou moc vysoko nebo moc nízko a zvoneček zazní, když je naladěno
+• Zvukové navádění: jemné tóny, nízké, když jsi moc nízko, vysoké, když moc vysoko, pomalejší, když jsi blízko, a akord, když je naladěno
+• Hlasové navádění: hlas řekne, kterým směrem, o kolik a kdy je naladěno
 • TalkBack nejdřív řekne, co dělat („Přitáhni, E 2, o 12 centů níž“), a nikdy nemluví přes tvou strunu
 
 PO SVÉM

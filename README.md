@@ -64,7 +64,8 @@ From the tools button above the strings, one at a time:
 
 ### Tune without looking
 - **Vibration guide:** one tap means tighten, two mean loosen, a long buzz means you're in tune.
-- **Sound guide:** short sounds tell you too high or too low, and a bell rings when you're in tune.
+- **Sound guide:** soft beats, low when you're too low, high when too high, slower as you get close, then a chord when you're in tune.
+- **Spoken guide:** a voice says which way to turn, how far, and when you're in tune.
 - **TalkBack** says what to do first ("Tighten, E 2, 12 cents flat") and never talks over your string. Twangle is listed in the [Accessible Android](https://accessibleandroid.com/app/twangle-guitar-tuner/) directory of apps for blind and low-vision users.
 
 ### Make it yours

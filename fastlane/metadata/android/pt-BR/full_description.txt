@@ -39,7 +39,8 @@ NO SEU PULSO
 
 AFINE SEM OLHAR
 • Guia por vibração: um toque é apertar, dois é afrouxar, uma vibração longa é afinado
-• Guia por som: sons curtos dizem se está alto ou baixo demais, e um sino toca quando está afinado
+• Guia por som: sons suaves, graves quando baixo demais, agudos quando alto demais, mais lentos ao chegar perto, e um acorde quando está afinado
+• Guia por voz: uma voz diz para que lado, quanto falta e quando está afinado
 • O TalkBack diz primeiro o que fazer ("Aperte, Mi 2, 12 cents abaixo") e nunca fala por cima da sua corda
 
 DO SEU JEITO

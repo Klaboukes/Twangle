@@ -39,7 +39,8 @@ AL POLSO
 
 ACCORDA SENZA GUARDARE
 • Guida a vibrazione: un colpetto vuol dire tendi, due allenta, uno lungo che sei intonato
-• Guida sonora: brevi suoni ti dicono se sei troppo alto o troppo basso, e un campanello suona quando sei intonato
+• Guida sonora: suoni delicati, gravi se sei troppo basso, acuti se troppo alto, più lenti quando ti avvicini, un accordo quando sei intonato
+• Guida vocale: una voce dice da che parte, quanto e quando sei intonato
 • TalkBack dice prima cosa fare («Tendi, Mi 2, 12 cent calante») e non parla mai sopra la tua corda
 
 A MODO TUO

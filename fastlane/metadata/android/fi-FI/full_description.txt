@@ -39,7 +39,8 @@ RANTEESSASI
 
 VIRITÄ KATSOMATTA
 • Viritys värinällä: yksi napautus tarkoittaa kiristä, kaksi löysää ja pitkä surina, että olet vireessä
-• Viritys äänellä: lyhyet äänet kertovat, oletko liian korkealla vai matalalla, ja kello soi, kun olet vireessä
+• Viritys äänellä: pehmeitä ääniä, matalia kun olet liian matalalla, korkeita kun liian korkealla, hitaampia lähempänä, ja sointu, kun olet vireessä
+• Viritys puheella: ääni sanoo, mihin suuntaan, kuinka paljon ja milloin olet vireessä
 • TalkBack kertoo ensin, mitä tehdä (”Kiristä, E 2, 12 senttiä matalalla”), eikä koskaan puhu kielesi päälle
 
 TEE SIITÄ OMASI

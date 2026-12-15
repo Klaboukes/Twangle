@@ -39,7 +39,8 @@ EN TU MUÑECA
 
 AFINA SIN MIRAR
 • Guía por vibración: un toque es tensar, dos es aflojar, uno largo es que está afinado
-• Guía por sonido: sonidos cortos te dicen si está demasiado alto o bajo, y suena una campana cuando está afinado
+• Guía por sonido: sonidos suaves, graves si está bajo, agudos si está alto, más lentos al acercarte, y un acorde cuando está afinado
+• Guía por voz: una voz dice hacia dónde, cuánto y cuándo está afinado
 • TalkBack dice primero qué hacer («Tensa, Mi 2, 12 cents bajo») y nunca habla por encima de tu cuerda
 
 A TU GUSTO

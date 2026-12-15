@@ -39,7 +39,8 @@ NA NADGARSTKU
 
 STROJENIE BEZ PATRZENIA
 • Podpowiedź wibracją: jeden impuls to podciągnij, dwa to popuść, długi to nastrojone
-• Podpowiedź dźwiękiem: krótkie dźwięki mówią, czy za wysoko, czy za nisko, a dzwonek brzmi, gdy jest czysto
+• Podpowiedź dźwiękiem: miękkie dźwięki, niskie – za nisko, wysokie – za wysoko, wolniejsze – już blisko, a akord – nastrojone
+• Podpowiedź głosem: głos mówi, w którą stronę, o ile i kiedy nastrojone
 • TalkBack najpierw mówi, co zrobić („Podciągnij, E 2, 12 centów za nisko”), i nigdy nie zagłusza twojej struny
 
 DOPASUJ DO SIEBIE

@@ -1,0 +1,7 @@
+Stimmgerät und Metronom für Gitarre, Bass, Ukulele, Geige. Werbefrei. Offline.
+
+- Gestimmt heißt jetzt: auf 2 Cent genau. Lieber 5? Einstellungen, Großzügiger stimmen.
+- Stimmen ohne hinzusehen: per Ansage, Saite für Saite, und Klänge, die sagen, wie nah du bist.
+- TalkBack ist überall klarer.
+- Im Querformat steht die Anzeige neben den Bedienelementen.
+- Uhr: das Aussehen des Handys, wählen, was du stimmst, Schläge pro Takt beim Metronom.

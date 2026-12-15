@@ -1,0 +1,7 @@
+Stämmare och metronom för gitarr, bas, ukulele och fiol. Ingen reklam. Offline.
+
+- Stämd betyder nu inom 2 cent. Hellre 5? Inställningar, Mindre exakt stämning.
+- Stäm utan att titta: en röstguide, en sträng i taget och en ljudguide som säger hur nära du är.
+- TalkBack är tydligare på varje skärm.
+- Liggande står mätaren bredvid knapparna.
+- Klocka: telefonens utseende, välj vad du stämmer, slag per takt på metronomen.

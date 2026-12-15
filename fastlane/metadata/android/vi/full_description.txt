@@ -39,7 +39,8 @@ TRÊN CỔ TAY
 
 LÊN DÂY KHÔNG CẦN NHÌN
 • Rung chỉ dẫn: rung một lần là căng lên, hai lần là chùng xuống, rung dài là đã chuẩn
-• Âm thanh chỉ dẫn: âm ngắn báo quá cao hay quá thấp, và tiếng chuông vang lên khi đã chuẩn
+• Âm thanh chỉ dẫn: tiếng êm, trầm khi quá thấp, cao khi quá cao, chậm dần khi gần chuẩn, và một hợp âm khi đã chuẩn
+• Giọng nói chỉ dẫn: một giọng nói cho biết hướng nào, lệch bao nhiêu và khi nào đã chuẩn
 • TalkBack nói việc cần làm trước ("Căng lên, E 2, thấp 12 cent") và không bao giờ nói đè lên tiếng đàn
 
 THEO CÁCH CỦA BẠN

@@ -39,7 +39,8 @@ BİLEĞİNDE
 
 BAKMADAN AKORT ET
 • Titreşim rehberi: bir titreşim yükselt, iki titreşim düşür, uzun bir titreşim akortlu demek
-• Ses rehberi: kısa sesler çok yüksek mi çok düşük mü olduğunu söyler, akortlu olunca bir zil çalar
+• Ses rehberi: yumuşak sesler, çok düşükse kalın, çok yüksekse ince, yaklaştıkça yavaşlar, akortlu olunca bir akor çalar
+• Konuşan rehber: bir ses hangi yöne, ne kadar ve ne zaman akortlu olduğunu söyler
 • TalkBack önce ne yapacağını söyler ("Yükselt, Mi 2, 12 sent düşük") ve telinin sesini asla bastırmaz
 
 SANA GÖRE
