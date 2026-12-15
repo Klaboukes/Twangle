@@ -13,6 +13,7 @@ import android.view.accessibility.AccessibilityManager
 import androidx.annotation.RequiresApi
 import androidx.annotation.RequiresPermission
 import androidx.core.content.ContextCompat
+import io.github.klaboukes.twangle.core.dsp.pitch.UltrasoundFilter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.flow
@@ -33,6 +34,8 @@ import kotlinx.coroutines.flow.flowOn
  * ([SampleFormat.PCM_16BIT], tried only once the whole float search failed); [Pcm16Reads] turns
  * its samples into floats in −1..1, so the chunks are the same either way. Like the rate, the
  * format that opened is tried first next time.
+ * Ultrasound is filtered out of every chunk ([UltrasoundFilter]): a phone whose proximity sensor is one fills the
+ * microphone with it while TalkBack is on.
  * Chunks last about 21 ms at any rate unless [chunkSize] is given.
  *
  * The blocking `read()` runs on a thread of the recorder's own at audio priority
@@ -50,12 +53,13 @@ import kotlinx.coroutines.flow.flowOn
  * ([retryingBusyStart]).
  *
  * [formats] are the sample formats to try, in order: both in the app; the on-device tests pass
- * 16-bit alone to record that way on a phone that would take float.
+ * 16-bit alone to record that way on a phone that would take float, and no [filtersUltrasound] to see its steps.
  */
 class AndroidAudioRecorder internal constructor(
     context: Context,
     private val chunkSize: Int?,
     private val formats: List<SampleFormat>,
+    private val filtersUltrasound: Boolean = true,
 ) : AudioRecorder {
 
     constructor(context: Context, chunkSize: Int? = null) : this(context, chunkSize, SampleFormat.entries)
@@ -128,12 +132,15 @@ class AndroidAudioRecorder internal constructor(
         openRecordings.opened()
         try {
             config = opened
+            val ultrasound = if (filtersUltrasound) UltrasoundFilter(rate) else null
             val pool = Array(POOL_SIZE) { FloatArray(opened.chunkSize) }
             var next = 0
             while (true) {
                 val chunk = pool[next]
                 next = (next + 1) % POOL_SIZE
                 reader.fill(chunk)
+                // After the reader, which tells a dead input by its exact zeros.
+                ultrasound?.process(chunk, 0, chunk.size)
                 emit(chunk)
             }
         } finally {

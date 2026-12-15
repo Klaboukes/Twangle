@@ -10,6 +10,84 @@ class SpokenReadingThrottleTest {
 
     private val throttle = SpokenReadingThrottle(settleMillis = 400, listeningSettleMillis = 1_500, repeatMillis = 2_000)
 
+    @Test
+    fun `the next string is said soon as it comes, and after that only once a drop-out has lasted`() {
+        val inTune = SpokenReadingKey("E2", SpokenSide.IN_TUNE)
+        val next = "Next: fifth string, A 2"
+        throttle.publish("Play the sixth string, E 2", null, 0)
+        throttle.publish("In tune, E 2, 1 of 6 tuned", inTune, 1_000)
+        assertEquals(400L, throttle.delayFor(next, null, 5_000, prompt = true))
+        throttle.publish(next, null, 5_400)
+        assertTrue(throttle.announced)
+        throttle.publish("Tighten, A 2, 12 cents flat", SpokenReadingKey("A2", SpokenSide.FLAT), 8_000)
+        assertEquals(1_500L, throttle.delayFor(next, null, 10_000, prompt = true))
+    }
+
+    /** As the phone paces a plucked note: heard settling for 1.2 s first. */
+    private fun settling() = SpokenReadingThrottle(readingSettleMillis = 300, noteSettleMillis = 1_200).also { it.publish("Play a string", null, 0) }
+
+    @Test
+    fun `a plucked note is heard settling before its first reading, what changes after that is said at once`() {
+        val paced = settling()
+        assertEquals(1_200L, paced.delayFor("Loosen, E 2, 6 cents sharp", eSharp, 1_000))
+        assertEquals(700L, paced.delayFor("Loosen, E 2, 4 cents sharp", eSharp, 1_500))
+        // Settled into tune meanwhile: only that is said, still 1.2 s after the pluck.
+        assertEquals(500L, paced.delayFor("In tune, E 2", eInTune, 1_700))
+        paced.publish("In tune, E 2", eInTune, 2_200)
+        assertFalse(paced.holdsUnsaid)
+        assertEquals("the peg turned", 300L, paced.delayFor("Loosen, E 2, 9 cents sharp", eSharp, 3_000))
+        // Another string, and the same one after a silence, are plucks of their own.
+        assertEquals(1_200L, paced.delayFor("Tighten, A 2, 9 cents flat", SpokenReadingKey("A2", SpokenSide.FLAT), 4_000))
+        paced.delayFor("Play a string", null, 4_500)
+        assertEquals(1_200L, paced.delayFor("Tighten, A 2, 9 cents flat", SpokenReadingKey("A2", SpokenSide.FLAT), 5_000))
+    }
+
+    @Test
+    fun `a reading held back is said as soon as it may be, and not when its note dies away`() {
+        val paced = settling()
+        paced.hold(eInTune, 1_000)
+        paced.hold(eInTune, 1_900)
+        // In tune for a second: its time has run, only the note's settling is left.
+        assertEquals(200L, paced.delayFor("In tune, E 2", eInTune, 2_000))
+        val passing = settling()
+        passing.delayFor("Tighten, E 2, 6 cents flat", eFlat, 1_000)
+        passing.hold(eInTune, 1_700)
+        passing.delayFor("Play a string", null, 2_000)
+        assertFalse("neither the old word nor in tune", passing.holdsUnsaid)
+    }
+
+    @Test
+    fun `a drop-out doesn't start the wait again`() {
+        val paced = settling()
+        paced.delayFor("Loosen, E 2, 6 cents sharp", eSharp, 1_000)
+        paced.delayFor("Play a string", null, 1_600)
+        assertEquals(400L, paced.delayFor("Loosen, E 2, 5 cents sharp", eSharp, 1_800))
+    }
+
+    @Test
+    fun `a note that dies away before it has settled has its last reading said then`() {
+        val paced = settling()
+        paced.delayFor("Loosen, E 2, 6 cents sharp", eSharp, 1_000)
+        paced.delayFor("Loosen, E 2, 4 cents sharp", eSharp, 1_600)
+        assertTrue(paced.holdsUnsaid)
+        paced.delayFor("Play a string", null, 1_700)
+        val unsaid = paced.takeUnsaid()
+        assertEquals("Loosen, E 2, 4 cents sharp", unsaid?.text)
+        assertEquals(eSharp, unsaid?.key)
+        assertNull("once", paced.takeUnsaid())
+    }
+
+    @Test
+    fun `a blip whose word hadn't lasted is not said when it dies away`() {
+        val paced = settling()
+        paced.delayFor("Loosen, E 2, 6 cents sharp", eSharp, 1_000)
+        paced.delayFor("Play a string", null, 1_200)
+        assertNull(paced.takeUnsaid())
+        paced.delayFor("E 2, 1 cent sharp", SpokenReadingKey("E2", null), 3_000)
+        paced.delayFor("Play a string", null, 3_900)
+        assertNull("no word", paced.takeUnsaid())
+    }
+
     private fun publishAt(text: String, key: Any?, now: Long) {
         assertEquals(0L, throttle.delayFor(text, key, now))
         throttle.publish(text, key, now)

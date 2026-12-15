@@ -84,7 +84,7 @@
     <string name="tuner_hint_next_string">Volgende: %1$s</string>
     <string name="tuner_spoken_hint_play_locked_string">Speel de %1$s snaar, %2$s</string>
     <string name="tuner_spoken_hint_next_string">Volgende: %1$s snaar, %2$s</string>
-    <string name="tuner_hint_all_in_tune">Zuiver. Speel maar.</string>
+    <string name="tuner_hint_all_in_tune">Alle snaren zuiver. Speel maar.</string>
     <string name="tuner_how_it_works_taps">Tijdens het stemmen tikt de telefoon: één tik voor strakker, twee voor losser, een lange trilling als het zuiver is. Dit stel je in bij Instellingen, Zonder te kijken. %1$s</string>
     <string name="tuner_how_it_works_switches">Hulp om te stemmen zonder te kijken vind je in Instellingen, Zonder te kijken. %1$s</string>
     <string name="tuner_hint_playing">%1$s klinkt</string>
@@ -230,7 +230,7 @@
     <string name="tuner_trail_bending_down">buigt omlaag</string>
     <string name="tuner_spoken_wavering">wisselend</string>
     <string name="tuner_spoken_strings_tuned">%1$d van %2$d gestemd</string>
-    <string name="tuner_spoken_all_strings_tuned">alle snaren zuiver</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Scherm gaat zo uit</string>
     <string name="tuner_screen_off_keep_on">Tik om het aan te houden</string>
     <string name="tuner_screen_off_keep_on_screen_reader">Speel een snaar of dubbeltik om het aan te houden</string>

@@ -177,6 +177,7 @@ fun TunerContent(
     sharesScreen: Boolean = windowSharesScreen(),
     voice: ((String) -> Unit)? = null,
     howItWorks: HowItWorks = HowItWorks.NONE,
+    soundGuide: Boolean = false,
     onHowItWorksSaid: () -> Unit = {},
 ) {
     // The little state of its own: focus mode's controls, the ruler's last note, TalkBack's pacing of the word.
@@ -274,7 +275,7 @@ fun TunerContent(
     val word = @Composable { compact: Boolean, start: Boolean ->
         TunerWord(
             state, mode, look, ticks, stringTickOff, soundingString, strumShown, strumCheck, contentState,
-            compact = compact, start = start, stringByString = stringByString, voice = voice,
+            compact = compact, start = start, stringByString = stringByString, voice = voice, soundGuide = soundGuide,
             howItWorks = howItWorks, onHowItWorksSaid = onHowItWorksSaid,
         )
     }

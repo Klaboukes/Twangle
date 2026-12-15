@@ -202,7 +202,7 @@ class RatingMomentTest {
 
     @Test
     fun `with a screen reader on it waits until the voice has been quiet a moment`() = runTest(dispatcher) {
-        // Phase 99: never over TalkBack saying "all strings in tune".
+        // Phase 99: never over TalkBack saying "All strings in tune. Play.".
         val speech = FakeScreenReaderSpeech(on = true)
         val vm = TunerViewModel(
             // Silence long enough for the whole wait: the recording's end would end the listening, and the wait with it.
@@ -217,10 +217,11 @@ class RatingMomentTest {
         advanceTimeBy(4_000)
         assertFalse("not while it speaks", vm.ratingDue.value)
         speech.isSpeaking = false
-        advanceTimeBy(RatingMoment.SPEECH_QUIET_MILLIS - 100)
-        assertFalse("not right after it", vm.ratingDue.value)
+        // "In tune. 6 of 6 tuned" said, the tuner shows it for the pause, then TalkBack says every string is.
+        advanceTimeBy((StringOrder.PAUSE_SECONDS * 1000).toLong() + 400)
+        assertFalse("not in the pause after it", vm.ratingDue.value)
         speech.isSpeaking = true
-        advanceTimeBy(500)
+        advanceTimeBy(2_500)
         speech.isSpeaking = false
         advanceTimeBy(RatingMoment.SPEECH_QUIET_MILLIS - 100)
         assertFalse("a phrase more starts the wait again", vm.ratingDue.value)

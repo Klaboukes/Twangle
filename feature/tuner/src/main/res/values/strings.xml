@@ -164,8 +164,8 @@
     <string name="tuner_how_it_works_switches">Helpers for tuning without looking are in Settings, Without looking. %1$s</string>
     <!-- While a string's reference tone sounds (a long-press on the string). %1$s is its note and octave, e.g. "D3". -->
     <string name="tuner_hint_playing">Playing %1$s</string>
-    <!-- Tuner, under the meter while nothing is heard, once every string has been in tune (only with the Tick off tuned strings setting on): the guitar is tuned, go and play music. Short; settings_string_tick_off_summary quotes it. -->
-    <string name="tuner_hint_all_in_tune">In tune. Play.</string>
+    <!-- Tuner, under the meter while nothing is heard, once every string has been in tune (only with the Tick off tuned strings setting on): the guitar is tuned, go and play music. TalkBack says it too, after the last string's "In tune, 6 of 6 tuned". Short; settings_string_tick_off_summary quotes it. -->
+    <string name="tuner_hint_all_in_tune">All strings in tune. Play.</string>
     <!-- TalkBack: what tapping a string button does: the tuner listens for that string only ("Double-tap to …" is added by Android). -->
     <string name="tuner_string_lock">Lock to this string</string>
     <!-- TalkBack: what tapping the locked string button does: the tuner goes back to finding the string by itself. -->
@@ -421,10 +421,10 @@
     <string name="tuner_trail_bending_down">bending down</string>
     <!-- TalkBack: added after the spoken reading while the lens shows the trail ("A 2, 10 cents sharp, wavering"): the note wobbles up and down (vibrato, an unsteady hand) without going anywhere. -->
     <string name="tuner_spoken_wavering">wavering</string>
-    <!-- TalkBack: added after "In tune, A 2" while the Tick off tuned strings setting is on (on by itself with TalkBack): how many of the instrument's strings have been in tune since the tuner opened, this one included ("In tune, A 2, 4 of 6 tuned"). %1$d strings done of %2$d. Lower case, it follows a comma. -->
+    <!-- TalkBack: said after "In tune, A 2" while the Tick off tuned strings setting is on (on by itself with TalkBack): how many of the instrument's strings have been in tune since the tuner opened, this one included ("In tune, A 2. 4 of 6 tuned"). %1$d strings done of %2$d. -->
     <string name="tuner_spoken_strings_tuned">%1$d of %2$d tuned</string>
-    <!-- TalkBack: added after "In tune, E 4" instead of the count above when this was the last string still to tune: every string is now in tune ("In tune, E 4, all strings in tune"). Lower case, it follows a comma. -->
-    <string name="tuner_spoken_all_strings_tuned">all strings in tune</string>
+    <!-- TalkBack: the reading of a string in tune, then how many strings are done, with a short breath between the two ("In tune, E 2. 1 of 6 tuned"). %1$s the reading, %2$s the count (tuner_spoken_strings_tuned). Use the mark that ends a sentence in your language. -->
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <!-- Keep screen on's warning, 10 s before the screen is left to the phone's own timeout after 3 minutes without playing. -->
     <string name="tuner_screen_off_soon">Screen turns off soon</string>
     <!-- Keep screen on's warning, the line under "Screen turns off soon": a tap keeps the screen on. -->

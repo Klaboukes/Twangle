@@ -113,6 +113,8 @@
     <string name="settings_sound_guide_title">Sound guide</string>
     <!-- The line under the Sound guide switch: two short notes going up mean the string is too high, going down too low, and a soft bell means it is in tune. Use the same words for too high, too low and in tune as the tuner (tuner_word_too_high, tuner_word_too_low and the in-tune word). -->
     <string name="settings_sound_guide_summary">Short sounds while you tune: up when too high, down when too low, a bell when in tune</string>
+    <!-- A second line under the Sound guide switch, only while it is on and TalkBack (or another screen reader) is too: the sounds say which way to turn the peg, so TalkBack says only which string to play and when it is in tune. -->
+    <string name="settings_sound_guide_talkback">TalkBack then says only which string to play and when it\'s in tune</string>
     <!-- Title of a choice (three radio buttons), shown under the Sound guide switch while it is on: how long the soft bell rings when the string is in tune. -->
     <string name="settings_in_tune_sound_title">In-tune bell</string>
     <!-- In-tune bell choice, the default: a short ring (0.3 seconds). -->
@@ -124,9 +126,9 @@
     <!-- Switch title: a help for beginners, off by default: each string's round button (peg) on the tuner gets a small check mark once that string is in tune. -->
     <string name="settings_string_tick_off_title">Tick off tuned strings</string>
     <!-- The line under the Tick off tuned strings switch. The quoted words are the tuner's own line once every string is in tune (tuner_hint_all_in_tune): use the same translation. -->
-    <string name="settings_string_tick_off_summary">A check on each string once it\'s in tune, and “In tune. Play.” when all are</string>
-    <!-- The line under the Tick off tuned strings switch instead of the one above while TalkBack (or another screen reader) is on: what TalkBack then says as strings come in tune. The quoted words are TalkBack's own words on the tuner: "4 of 6 tuned" is tuner_spoken_strings_tuned with 4 and 6, "all strings in tune" is tuner_spoken_all_strings_tuned; use the same translations. -->
-    <string name="settings_string_tick_off_summary_spoken">Says “4 of 6 tuned” as each string comes in tune, and “all strings in tune” with the last</string>
+    <string name="settings_string_tick_off_summary">A check on each string once it\'s in tune, and “All strings in tune. Play.” when all are</string>
+    <!-- The line under the Tick off tuned strings switch instead of the one above while TalkBack (or another screen reader) is on: what TalkBack then says as strings come in tune. The quoted words are TalkBack's own words on the tuner: "4 of 6 tuned" is tuner_spoken_strings_tuned with 4 and 6, "All strings in tune. Play." is tuner_hint_all_in_tune; use the same translations. -->
+    <string name="settings_string_tick_off_summary_spoken">Says “4 of 6 tuned” as each string comes in tune, and “All strings in tune. Play.” when all are</string>
     <!-- Settings, While tuning: a switch. With it on, the tuner listens for one string at a time in guitar mode, the lowest not yet in tune first, and moves on to the next by itself once that one is in tune. Short. -->
     <string name="settings_string_by_string_title">One string at a time</string>
     <!-- The line under the One string at a time switch: the tuner reads every note as the string it waits for (lowest first), and once it is in tune goes on to the next string. -->

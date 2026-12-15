@@ -75,3 +75,4 @@
 #155 none   small things for TalkBack: Ear training's verdict before the tally, Listen's line said once from a layer of its own, the tuning sheet's Lower by live only after a step, no volume panel with a screen reader on; nothing drawn changes
 #157 none   TalkBack's words and stops only (roots said in lower case, tick-box groups as lists, the speed trainer's and A4's spoken names); nothing drawn changes
 #160 none   How this works opens a short panel in Settings (no store picture shows Settings); the screens in the store pictures are unchanged
+#161 none   TalkBack's words, pacing and focus, the microphone's filter and when a string counts as tuned; the one drawn text that changes (All strings in tune. Play.) shows only with the tick-off on, which no store picture has

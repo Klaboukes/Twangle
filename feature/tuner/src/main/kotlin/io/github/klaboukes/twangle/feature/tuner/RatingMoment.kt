@@ -38,7 +38,7 @@ object RatingMoment {
 
     /**
      * With a screen reader on (Phase 99), its voice has said nothing this long too before the window is asked for: the
-     * last reading, "all strings in tune" with it, takes up to 2.4 s to say (the Xiaomi, TalkBack 17), and a phrase
+     * last reading, "6 of 6 tuned" with it, takes up to 2.4 s to say (the Xiaomi, TalkBack 17), and a phrase
      * follows the one before within 0.1 s, so this much silence means it has finished.
      */
     const val SPEECH_QUIET_MILLIS = 1_500L
@@ -51,8 +51,8 @@ object RatingMoment {
  * Follows which strings of the tuning are ticked off in one listening session: fed every tuner
  * state, it keeps them ([tuned], the strings ticked off on their buttons, Phase 65) and says true
  * once, at the state where the last string not yet ticked comes in tune (Google's rating window).
- * Only guitar mode counts, locked or not, by the tuner's own in-tune rule ([TunerUiState.Detected.inTune]:
- * held in the window for a moment, so a needle passing through 0 counts nothing); chromatic mode and
+ * Only guitar mode counts, locked or not, once the string has stayed in tune ([TunerUiState.Detected.stayedInTune]:
+ * a second within the window, so a peg turned past the note counts nothing); chromatic mode and
  * the tools count nothing. A ticked string loses its tick once it is played clearly out of tune
  * again (owner, 2026-11-01): by the tuner's own out-of-tune rule, the hint line saying "Tune up" or
  * "Tune down" (which it does only past the in-tune window's exit margin and after its own settling,
@@ -101,7 +101,8 @@ class AllStringsInTune(private val frameSeconds: Float) {
             return false
         }
         val bit = 1L shl target
-        if (!state.inTune) {
+        if (!state.stayedInTune) {
+            // On its way in (in tune, but not yet for a second) or off.
             followOff(state, target, bit, outCents)
             return false
         }

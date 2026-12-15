@@ -5,6 +5,8 @@ import io.github.klaboukes.twangle.feature.tuner.TuneWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class SpokenReadingKeyTest {
@@ -75,5 +77,22 @@ class SpokenReadingKeyTest {
         val throttle = SpokenReadingThrottle()
         throttle.publish("Tighten, E 2, about 7 half steps flat", seven, 0)
         assertEquals(1_500L, throttle.delayFor("Tighten, E 2, about 6 half steps flat", six, 500))
+    }
+
+    /** The owner's guitar check, 2026-12-15: "Tighten, 2 cents sharp", and "In tune" as the needle passed 0. */
+    @Test
+    fun `a word the number disagrees with is not said, nor in tune before the string stayed there`() {
+        fun readout(cents: Float, stayed: Boolean = false) = NoteReadout("E", 2, cents, inTune = stayed, stayedInTune = stayed)
+        assertTrue(mayBeSaid(readout(-5f), TuneWord.TIGHTEN))
+        assertFalse(mayBeSaid(readout(2f), TuneWord.TIGHTEN))
+        assertFalse("0 cents", mayBeSaid(readout(-0.3f), TuneWord.TIGHTEN))
+        assertTrue(mayBeSaid(readout(5f), TuneWord.LOOSEN))
+        assertFalse(mayBeSaid(readout(-2f), TuneWord.LOOSEN))
+        assertFalse(mayBeSaid(readout(0f), TuneWord.IN_TUNE))
+        assertTrue(mayBeSaid(readout(0f, stayed = true), TuneWord.IN_TUNE))
+        // With the sound guide on its sounds say which way; in tune and a far-off string's half steps are still said.
+        assertFalse(mayBeSaid(readout(-5f), TuneWord.TIGHTEN, soundGuide = true))
+        assertTrue(mayBeSaid(readout(-700f), TuneWord.TIGHTEN, soundGuide = true, farOff = 7))
+        assertTrue(mayBeSaid(readout(0f, stayed = true), TuneWord.IN_TUNE, soundGuide = true))
     }
 }

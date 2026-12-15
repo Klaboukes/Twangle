@@ -35,6 +35,12 @@ internal class TunerContentState(
 
     /** Whether the word says how the helpers work before its first hint this visit (Phase 99). */
     val howItWorks = HowItWorksLatch()
+
+    /** While the tuner opens under a screen reader, whose focus is on its way to the word ([rememberOpeningFocus]). */
+    var opening by mutableStateOf(false)
+
+    /** Whether no screen reader was on at some time since the tuner showed. */
+    var sawNoScreenReader = false
 }
 
 /** [TunerContentState], made once for as long as [TunerContent] is shown. */

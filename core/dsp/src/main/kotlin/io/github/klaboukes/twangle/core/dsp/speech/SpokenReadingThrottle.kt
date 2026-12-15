@@ -12,6 +12,11 @@ import kotlin.math.max
  *   [readingSettleMillis], or [unsettledMillis] while its word hasn't settled ([SpokenReadingKey.side]
  *   null), so the first thing said after a pluck is what to do, never the note and cents alone a
  *   moment before the word (Phase 94: at 400 ms, 25 of 1,530 simulated plucks said that first);
+ * - and a played note's first reading never before the note has been heard for [noteSettleMillis]: the tuner sets
+ *   the microphone aside while TalkBack talks, so a reading said at once was the pluck's sharp start, and the string
+ *   was never heard settling (the owner's guitar check, 2026-12-15). What changes while the note rings on ("In tune"
+ *   as the peg turns) is said as soon as ever, and a note that dies away sooner has its last reading said then
+ *   ([takeUnsaid]);
  * - a played note's reading ([SpokenReadingKey]) is spoken once per situation: while only its cents
  *   move, TalkBack keeps the text it was given, cents included, until the note, the word (Tighten ↔
  *   Loosen, in tune) or what else it says in words changes, so a sound TalkBack's own voice slipped
@@ -42,6 +47,7 @@ class SpokenReadingThrottle(
     private val repeatMillis: Long = DEFAULT_REPEAT_MILLIS,
     private val readingSettleMillis: Long = settleMillis,
     private val unsettledMillis: Long = DEFAULT_UNSETTLED_SETTLE_MILLIS,
+    private val noteSettleMillis: Long = 0L,
 ) {
     /** The text TalkBack was last given, or null before the first one. */
     var published: String? = null
@@ -70,8 +76,22 @@ class SpokenReadingThrottle(
     private var candidateKey: Any? = NO_KEY
     private var candidateSinceMillis = 0L
 
-    /** How long to wait before [text] may be published (0 = now), or null if it already is or is held. */
-    fun delayFor(text: String, key: Any?, nowMillis: Long): Long? {
+    // The played note heard last, since when, and since when it isn't ([NOT_QUIET]: it is heard now).
+    private var heardNote: String? = null
+    private var heardSinceMillis = 0L
+    private var quietSinceMillis = NOT_QUIET
+
+    // A reading held back only until its note has settled, for [takeUnsaid].
+    private var unsaid: UnsaidReading? = null
+
+    /**
+     * How long to wait before [text] may be published (0 = now), or null if it already is or is held. [prompt]: a
+     * no-note text that comes when it should be said ("Next: fifth string, A 2", after the tuner's own pause), so the
+     * first time it waits [settleMillis] only; said already, it waits as any other, or a drop-out would publish it.
+     */
+    fun delayFor(text: String, key: Any?, nowMillis: Long, prompt: Boolean = false): Long? {
+        val note = (key as? SpokenReadingKey)?.note
+        hears(note, nowMillis)
         if (text == published) return null
         if (key != candidateKey) {
             candidateKey = key
@@ -85,12 +105,58 @@ class SpokenReadingThrottle(
             // A far-off string a half step nearer (or further): said again, at the steady pace.
             key is SpokenReadingKey && publishedKey is SpokenReadingKey && key.onlyFarOffMovedFrom(publishedKey as SpokenReadingKey) ->
                 max(candidateSinceMillis + readingSettleMillis, publishedAtMillis + repeatMillis)
+            key == null && prompt && text != lastIdleText && text != idleTextBefore -> candidateSinceMillis + settleMillis
             key == null -> candidateSinceMillis + listeningSettleMillis
             key is SpokenReadingKey && key.side == null -> candidateSinceMillis + unsettledMillis
             key is SpokenReadingKey -> candidateSinceMillis + readingSettleMillis
             else -> candidateSinceMillis + settleMillis
         }
-        return max(0L, readyAtMillis - nowMillis)
+        // A note just plucked is heard settling first; the very first text (the region's name) is never held back.
+        val settledAtMillis = if (note != null && published != null) heardSinceMillis + noteSettleMillis else nowMillis
+        if (settledAtMillis > max(readyAtMillis, nowMillis)) unsaid = UnsaidReading(text, key as SpokenReadingKey, readyAtMillis)
+        return max(0L, max(readyAtMillis, settledAtMillis) - nowMillis)
+    }
+
+    /**
+     * A reading of [key] is shown that must not be said yet (the tuner's "In tune" before the string has stayed there):
+     * only its time runs, so it is said as soon as it may be.
+     */
+    fun hold(key: SpokenReadingKey, nowMillis: Long) {
+        hears(key.note, nowMillis)
+        if (key != candidateKey) {
+            candidateKey = key
+            candidateSinceMillis = nowMillis
+        }
+    }
+
+    /** Keeps how long the played [note] (null: none) has been heard. */
+    private fun hears(note: String?, nowMillis: Long) {
+        if (note == null) {
+            if (quietSinceMillis == NOT_QUIET) quietSinceMillis = nowMillis
+        } else {
+            val ended = quietSinceMillis != NOT_QUIET && nowMillis - quietSinceMillis > NOTE_GAP_MILLIS
+            if (note != heardNote || ended) heardSinceMillis = nowMillis
+            heardNote = note
+            quietSinceMillis = NOT_QUIET
+            unsaid = null
+        }
+    }
+
+    /** Whether a reading waits only for its note to settle ([takeUnsaid]). */
+    val holdsUnsaid: Boolean get() = unsaid != null
+
+    /** A reading that was ready to be said at [readyAtMillis] but for its note's settling. */
+    class UnsaidReading(val text: String, val key: SpokenReadingKey, internal val readyAtMillis: Long)
+
+    /**
+     * The last reading of a note that died away before it had settled, to be said now that the note is gone, or null:
+     * a short note (a damped pluck, an old string) is then not met with silence. Ask it [NOTE_GAP_MILLIS] after the
+     * note went, so a drop-out isn't taken for its end; a reading whose word hadn't lasted is let go.
+     */
+    fun takeUnsaid(): UnsaidReading? {
+        val reading = unsaid ?: return null
+        unsaid = null
+        return reading.takeIf { it.key.side != null && quietSinceMillis != NOT_QUIET && quietSinceMillis >= it.readyAtMillis }
     }
 
     /**
@@ -109,6 +175,7 @@ class SpokenReadingThrottle(
         sameNote = note != null && note == lastReadingNote
         if (note != null) lastReadingNote = note
         published = text
+        unsaid = null
         publishedKey = key
         publishedAtMillis = nowMillis
         // What is said is the situation now: a later one is timed from when it comes.
@@ -132,6 +199,19 @@ class SpokenReadingThrottle(
         /** How long a reading whose word hasn't settled yet must hold before it is said: about never after a pluck. */
         const val DEFAULT_UNSETTLED_SETTLE_MILLIS = 1_000L
         const val DEFAULT_LISTENING_SETTLE_MILLIS = 1_500L
+
+        /**
+         * How long a plucked note is heard before its first reading is said (the phone and the watch). Measured on the
+         * real recordings (`SpokenPluckTest`): at once, the cents said were 2.4 from where the string rang a second
+         * later (the median; over 2, the in-tune window, on 66 % of plucks); after 0.6 s 1.2 (44 %), 0.8 s 0.9 (28 %),
+         * 1 s 0.8 (20 %), 1.2 s 0.7 (8 %), and 1.5 s no better (12 %, as the plucked high strings fade).
+         */
+        const val NOTE_SETTLE_MILLIS = 1_200L
+
+        /** A note away for no longer than this is the same pluck still; longer, it has died away. */
+        const val NOTE_GAP_MILLIS = 300L
+
+        private const val NOT_QUIET = -1L
         const val DEFAULT_REPEAT_MILLIS = 2_000L
 
         private val NO_KEY = Any()

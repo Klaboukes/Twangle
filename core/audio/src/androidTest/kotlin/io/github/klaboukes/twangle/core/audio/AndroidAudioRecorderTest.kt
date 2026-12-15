@@ -64,7 +64,8 @@ class AndroidAudioRecorderTest {
     @Test
     fun recordsIn16BitWhereFloatIsRefused() = runBlocking {
         // As on a phone that refuses float: the 16-bit path alone, on this phone's real microphone.
-        val pcm16 = AndroidAudioRecorder(context, null, listOf(SampleFormat.PCM_16BIT))
+        // Without the ultrasound filter, which turns the 16-bit steps into other numbers.
+        val pcm16 = AndroidAudioRecorder(context, null, listOf(SampleFormat.PCM_16BIT), filtersUltrasound = false)
         val chunks = pcm16.chunks().map { it.copyOf() }.take(CHUNKS).toList()
 
         assertEquals(CHUNKS, chunks.size)

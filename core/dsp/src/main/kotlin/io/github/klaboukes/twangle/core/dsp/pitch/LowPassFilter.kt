@@ -27,8 +27,8 @@ internal class LowPassFilter(sampleRate: Int, cutoffHz: Float) {
      */
     val settleSamples: Int = ceil(18.5 / (2 * PI * cutoffHz / sampleRate * cos(3 * PI / 8))).toInt()
 
-    private val first = Section(sampleRate, cutoffHz, q = 1.0 / (2 * cos(PI / 8)))
-    private val second = Section(sampleRate, cutoffHz, q = 1.0 / (2 * cos(3 * PI / 8)))
+    private val first = LowPassSection(sampleRate, cutoffHz, q = 1.0 / (2 * cos(PI / 8)))
+    private val second = LowPassSection(sampleRate, cutoffHz, q = 1.0 / (2 * cos(3 * PI / 8)))
 
     /** Writes the filtered first [length] samples of [input] into [output]. */
     fun process(input: FloatArray, output: FloatArray, length: Int) {
@@ -38,38 +38,38 @@ internal class LowPassFilter(sampleRate: Int, cutoffHz: Float) {
             output[i] = second.next(first.next(input[i].toDouble())).toFloat()
         }
     }
+}
 
-    // Transposed direct form II biquad (Cookbook LPF coefficients, normalised by a0).
-    private class Section(sampleRate: Int, cutoffHz: Float, q: Double) {
-        private val b0: Double
-        private val b1: Double
-        private val b2: Double
-        private val a1: Double
-        private val a2: Double
-        private var z1 = 0.0
-        private var z2 = 0.0
+/** One low-pass biquad, transposed direct form II (Cookbook LPF coefficients, normalised by a0). */
+internal class LowPassSection(sampleRate: Int, cutoffHz: Float, q: Double) {
+    private val b0: Double
+    private val b1: Double
+    private val b2: Double
+    private val a1: Double
+    private val a2: Double
+    private var z1 = 0.0
+    private var z2 = 0.0
 
-        init {
-            val w0 = 2 * PI * cutoffHz / sampleRate
-            val alpha = sin(w0) / (2 * q)
-            val a0 = 1 + alpha
-            b1 = (1 - cos(w0)) / a0
-            b0 = b1 / 2
-            b2 = b0
-            a1 = -2 * cos(w0) / a0
-            a2 = (1 - alpha) / a0
-        }
+    init {
+        val w0 = 2 * PI * cutoffHz / sampleRate
+        val alpha = sin(w0) / (2 * q)
+        val a0 = 1 + alpha
+        b1 = (1 - cos(w0)) / a0
+        b0 = b1 / 2
+        b2 = b0
+        a1 = -2 * cos(w0) / a0
+        a2 = (1 - alpha) / a0
+    }
 
-        fun reset() {
-            z1 = 0.0
-            z2 = 0.0
-        }
+    fun reset() {
+        z1 = 0.0
+        z2 = 0.0
+    }
 
-        fun next(x: Double): Double {
-            val y = b0 * x + z1
-            z1 = b1 * x - a1 * y + z2
-            z2 = b2 * x - a2 * y
-            return y
-        }
+    fun next(x: Double): Double {
+        val y = b0 * x + z1
+        z1 = b1 * x - a1 * y + z2
+        z2 = b2 * x - a2 * y
+        return y
     }
 }

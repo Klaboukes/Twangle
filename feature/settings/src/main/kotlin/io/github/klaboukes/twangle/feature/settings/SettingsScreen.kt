@@ -535,6 +535,7 @@ private fun SettingsGroups(
                 SwitchSetting(
                     title = stringResource(R.string.settings_sound_guide_title),
                     summary = stringResource(R.string.settings_sound_guide_summary),
+                    note = if (screenReaderOn && settings.soundGuide) stringResource(R.string.settings_sound_guide_talkback) else null,
                     checked = settings.soundGuide,
                     onCheckedChange = onSoundGuideChange,
                     modifier = Modifier.testTag(SOUND_GUIDE_SETTING_TAG),

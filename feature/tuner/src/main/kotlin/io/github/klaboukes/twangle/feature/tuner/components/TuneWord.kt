@@ -76,7 +76,30 @@ data class NoteReadout(
     val inTune: Boolean = false,
     /** The tuner's cue, held steady by the tuner; by default the plain one for [cents]. */
     val hint: TunerHint? = tunerHintFor(cents, inTune),
+    /** In tune for a second ([TunerUiState.Detected.stayedInTune]): only then is "In tune" said. */
+    val stayedInTune: Boolean = inTune,
 )
+
+/**
+ * Whether a screen reader may say [readout] with its [word] now (the owner's guitar check, 2026-12-15). Not yet: "In
+ * tune" before the string has stayed there, as a peg turned past the note shows it for a moment; nor a direction the
+ * cents no longer agree with ("Tighten, 2 cents sharp"), since the word is held steady while the number runs on.
+ *
+ * With the [soundGuide] on no direction at all (the owner, the same day: "you now get 2 feedbacks in different ways",
+ * and the voice and the sounds together left the microphone no room): the sounds say which way and how close. The voice
+ * keeps what they can't say: which string, in tune and how many are, and a string [farOff] its half steps, where the
+ * sounds are all alike.
+ */
+internal fun mayBeSaid(readout: NoteReadout, word: TuneWord, soundGuide: Boolean = false, farOff: Int = 0): Boolean = when (word) {
+    TuneWord.TIGHTEN, TuneWord.TOO_LOW, TuneWord.LOOSEN, TuneWord.TOO_HIGH -> (!soundGuide || farOff != 0) && agrees(readout, word)
+    TuneWord.IN_TUNE -> readout.stayedInTune
+    TuneWord.PLAY -> true
+}
+
+private fun agrees(readout: NoteReadout, word: TuneWord): Boolean = when (word) {
+    TuneWord.TIGHTEN, TuneWord.TOO_LOW -> readout.cents.roundToInt() < 0
+    else -> readout.cents.roundToInt() > 0
+}
 
 /**
  * The word under the lens (2.0, Phase 71; docs/architecture/v2-plan.md, *The lens*): one word that says what to do
@@ -92,13 +115,13 @@ data class NoteReadout(
  * light background it is taken a little toward the ink, as much as the amber needs to read ([wordInkShare]). A
  * [tip] about the sound ("Play a bit louder") takes the small line's place, in the accent colour; without a note,
  * [quietSmall] goes there too, in the cents' colour (the strum check's "Pluck the pale ones on their own"). With [quietInTune]
- * (every string ticked off, the string tick-off's "In tune. Play.") the [quiet] text is in the in-tune colour,
+ * (every string ticked off, the string tick-off's "All strings in tune. Play.") the [quiet] text is in the in-tune colour,
  * taken toward the ink as the word is.
  *
  * For TalkBack it is the tuner's one speaking item (the lens and the ruler are silent): a polite live region that
  * says "Tighten, E 2, 12 cents flat", "In tune, E 2", "Too high, A 3, 8 cents sharp" (what to do first, Phase 94;
  * the [tip] in the word's place, the trail's [motion] last: "Tighten, …, wavering"; in tune, [progress], how many strings
- * are done: "In tune, A 2, 4 of 6 tuned", Phase 98), shorter for the note said last
+ * are done: "In tune, A 2. 4 of 6 tuned", Phase 98), shorter for the note said last
  * ("Tighten, 12 cents", "In tune": [shortSpokenReading]), or [spokenQuiet] without a note, paced by [speech] so it
  * doesn't talk over itself (pass the screen's one [PacedSpeech]): a reading once its note has settled, then again
  * only for in tune, Tighten ↔ Loosen or another note, never while only its cents move ([spokenReadingKey]); far off its
@@ -119,6 +142,9 @@ data class NoteReadout(
  *
  * [spokenQuietStandsFor], when given, is the shorter text [spokenQuiet] counts as having said too (Phase 99: the tuner's
  * first words under a screen reader, how its helpers work and then the hint, stand for the hint alone).
+ * [soundGuide]: the sound guide is on and says which way and how close, so the voice leaves the direction to it.
+ * [stated]: what it says with nothing heard is there for TalkBack's focus and not announced (the tuner opening);
+ * [spokenModifier] is put on the layer that speaks. [spokenQuietPrompt]: [spokenQuiet] is said as soon as it comes ("Next: fifth string, A 2", after the tuner's pause).
  */
 @Composable
 fun TuneWordLine(
@@ -129,6 +155,7 @@ fun TuneWordLine(
     modifier: Modifier = Modifier,
     spokenQuiet: String = quiet,
     spokenQuietStandsFor: String? = null,
+    spokenQuietPrompt: Boolean = false,
     quietSmall: String? = null,
     tip: ReceptionTip? = null,
     motion: String? = null,
@@ -141,6 +168,9 @@ fun TuneWordLine(
     hushed: Boolean = false,
     speech: PacedSpeech = rememberPacedSpeech(),
     voice: ((String) -> Unit)? = null,
+    stated: Boolean = false,
+    soundGuide: Boolean = false,
+    spokenModifier: Modifier = Modifier,
 ) {
     val held = remember { HeldWord() }
     val textAlign = if (start) TextAlign.Start else TextAlign.Center
@@ -177,16 +207,24 @@ fun TuneWordLine(
         centsInPlace -> ""
         else -> centsText(readout.cents)
     }
-    // Said after the reading: the trail's motion, then how many strings are done (Phase 98).
-    val separator = stringResource(R.string.tuner_spoken_separator)
-    val after = listOfNotNull(motion, progress).takeIf { it.isNotEmpty() }?.joinToString(separator)
+    // How many strings are done (Phase 98) comes last, a sentence of its own: the voice takes a breath between "In tune"
+    // and the count (the owner, 2026-12-15).
+    @Composable
+    fun withProgress(reading: String): String = if (progress == null) reading else stringResource(R.string.tuner_spoken_then, reading, progress)
+    val after = listOfNotNull(motion, progress).takeIf { it.isNotEmpty() }?.joinToString("/")
+    // A reading that says what to do leaves the tip about the sound to the screen: said in the word's place it took the
+    // one thing a blind player tunes by, and set TalkBack talking over the string again (2026-12-15).
+    val spokenTip = tipText.takeIf { directionText == null && word != TuneWord.IN_TUNE }
     val spoken = pacedSpeech(
-        text = if (readout != null) spokenReading(readout, directionText, tipText, after, farOff) else tipText ?: spokenQuiet,
-        key = readout?.let { spokenReadingKey(it, word, tipText, after, farOff) },
+        text = if (readout != null) withProgress(spokenReading(readout, directionText, spokenTip, motion, farOff)) else tipText ?: spokenQuiet,
+        key = readout?.let { spokenReadingKey(it, word, spokenTip, after, farOff) },
         speech = speech,
-        short = if (readout != null && tipText == null) shortSpokenReading(readout, directionText, after, farOff) else null,
+        hold = readout != null && !mayBeSaid(readout, word, soundGuide, farOff),
+        short = if (readout != null && spokenTip == null) shortSpokenReading(readout, directionText, motion, farOff)?.let { withProgress(it) } else null,
         voice = voice.takeIf { !hushed },
         standsFor = spokenQuietStandsFor.takeIf { readout == null && tipText == null },
+        stated = stated,
+        prompt = spokenQuietPrompt && readout == null && tipText == null,
     )
     val colors = MaterialTheme.colorScheme
     val tokens = MaterialTheme.styleTokens
@@ -252,6 +290,7 @@ fun TuneWordLine(
             Modifier
                 .matchParentSize()
                 .testTag(TunerTestTags.WORD)
+                .then(spokenModifier)
                 .semantics {
                     if (spoken.isEmpty()) {
                         hideFromAccessibility()

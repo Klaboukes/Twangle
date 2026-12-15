@@ -10,14 +10,18 @@ import kotlin.math.log2
  * "in tune" for the wrong one. In guitar mode the tuner locks itself to the lowest string not yet ticked off since it
  * opened ([AllStringsInTune]'s strings), reads every note against it, and once that string is in tune moves the lock
  * to the next string not yet ticked off: the next one up, after the highest back to the lowest left. With every string
- * ticked off the lock lets go (the tuner picks the string again, and "In tune. Play." shows); a string that loses its
+ * ticked off the lock lets go (the tuner picks the string again, and "All strings in tune. Play." shows); a string that loses its
  * tick later is locked again.
  *
  * It moves on only after the locked string was heard in tune since the lock came to it, so a player's tap on a string
- * ticked off already (to check it) locks it as before, and the order goes on from it once it is in tune again. It
- * moves on as soon as the tuner no longer shows that string in tune (the string fell quiet, or TalkBack began saying
- * "In tune, E 2, 1 of 6 tuned", whose frames the tuner sets aside), or after [MOVE_ON_SECONDS] in tune: by then the in-tune
- * reading has been given to TalkBack (it is said once it has lasted 0.3 s), and a sighted player has seen it.
+ * ticked off already (to check it) locks it as before, and the order goes on from it once it is in tune again.
+ *
+ * **The pause** (the owner's guitar check of 2026-12-15: it went on the moment TalkBack began saying "In tune", with no
+ * time to see or hear that the string was): it moves on [PAUSE_SECONDS] after the string has stayed in tune
+ * ([TunerUiState.Detected.stayedInTune], a second within the window, so never as the needle passes 0), counted from the
+ * end of a voice saying so ([voiceSpeaks]), and the tuner keeps showing "In tune" until then ([pausing]). Turned out of
+ * tune meanwhile ([hearsOff]), the string is read as ever and has to stay in tune again; another string played ends the
+ * pause at once ([hearsAnother]), so a player who knows what comes next never waits.
  *
  * Fed every tuner state on the DSP thread ([TunerViewModel]); [update] says what the lock should be. The player's own
  * changes come from the screen: a tap on a peg locks it as before and the order goes on from it, and a tap on the
@@ -33,10 +37,16 @@ internal class StringOrder(private val frameSeconds: Float) {
     private var first = true
     private var tuning: Tuning? = null
 
-    // The lock being watched (the order's own or a tap's), whether it was heard in tune since, and for how long.
+    // The lock being watched (the order's own or a tap's), whether it was heard in tune since, how much of the pause
+    // has passed, and how long another string has been heard in it.
     private var watched = NO_STRING
     private var heardInTune = false
-    private var inTuneSeconds = 0f
+    private var pauseSeconds = 0f
+    private var anotherSeconds = 0f
+    private var offSeconds = 0f
+
+    /** Whether the locked string was in tune and the order waits before it moves on: the tuner keeps showing it. */
+    val pausing: Boolean get() = heardInTune
 
     // The lock the order set itself, which it lets go while the strum check is in play.
     private var own = NO_STRING
@@ -47,8 +57,42 @@ internal class StringOrder(private val frameSeconds: Float) {
         tuning = null
         watched = NO_STRING
         own = NO_STRING
+        forget()
+    }
+
+    private fun forget() {
         heardInTune = false
-        inTuneSeconds = 0f
+        pauseSeconds = 0f
+        anotherSeconds = 0f
+        offSeconds = 0f
+    }
+
+    /** A voice (TalkBack's or Twangle's own) speaks now: the pause starts once it has finished. */
+    fun voiceSpeaks() {
+        pauseSeconds = 0f
+    }
+
+    /**
+     * Whether [reading], heard in the pause after the string at [hz], is another string's note (more than
+     * [RingingString.NEAR_CENTS] off, and no pluck's attack). Heard for [ANOTHER_SECONDS], it ends the pause.
+     */
+    fun hearsAnother(reading: PitchReading, hz: Float): Boolean {
+        val another = reading.isPitched && !reading.settling && abs(1200f * log2(reading.frequencyHz / hz)) > RingingString.NEAR_CENTS
+        anotherSeconds = if (another) anotherSeconds + frameSeconds else 0f
+        return another
+    }
+
+    /**
+     * Feeds [own], what the tuner reads of the string in the pause, and says whether it ends the pause: the string is
+     * more than [outCents] (the window's exit margin) off for [OFF_SECONDS], longer than a pluck starts sharp. It then
+     * has to stay in tune again.
+     */
+    fun hearsOff(own: TunerUiState, outCents: Float): Boolean {
+        val off = own is TunerUiState.Detected && own.hint?.isDirection == true && abs(own.cents) > outCents
+        offSeconds = if (off) offSeconds + frameSeconds else 0f
+        if (offSeconds < OFF_SECONDS - EPSILON_SECONDS) return false
+        forget()
+        return true
     }
 
     /**
@@ -75,23 +119,23 @@ internal class StringOrder(private val frameSeconds: Float) {
         }
         if (locked != watched) {
             watched = locked
-            heardInTune = false
-            inTuneSeconds = 0f
+            forget()
         }
-        val inTuneHere = state is TunerUiState.Detected && state.targetString == locked && state.inTune
-        if (inTuneHere) {
-            heardInTune = true
-            inTuneSeconds += frameSeconds
-        }
-        if (!heardInTune || (inTuneHere && inTuneSeconds < MOVE_ON_SECONDS - EPSILON_SECONDS)) return KEEP
+        val here = (state as? TunerUiState.Detected)?.takeIf { it.targetString == locked }
+        if (here != null && here.stayedInTune) heardInTune = true
+        if (!heardInTune) return KEEP
         if (locked >= count || tuned and (1L shl locked) == 0L) {
             // Its tick went again (played clearly out of tune): the order waits for it to come back.
-            heardInTune = false
-            inTuneSeconds = 0f
+            forget()
             return KEEP
         }
+        // Read off at this moment (it may be on its way out, [hearsOff]): the pause doesn't run on.
+        if (offSeconds == 0f) pauseSeconds += frameSeconds
+        val waited = pauseSeconds >= PAUSE_SECONDS - EPSILON_SECONDS || anotherSeconds >= ANOTHER_SECONDS - EPSILON_SECONDS
+        if (!waited) return KEEP
         movedFrom = locked
         watched = NO_STRING
+        forget()
         return lockTo(nextNotTuned(tuned, count, after = locked), locked)
     }
 
@@ -103,8 +147,7 @@ internal class StringOrder(private val frameSeconds: Float) {
     fun pause(locked: Int?): Int {
         movedFrom = NO_STRING
         watched = NO_STRING
-        heardInTune = false
-        inTuneSeconds = 0f
+        forget()
         if (locked == null || locked != own) return KEEP
         own = NO_STRING
         return NO_LOCK
@@ -131,8 +174,17 @@ internal class StringOrder(private val frameSeconds: Float) {
         /** No string. */
         const val NO_STRING = -1
 
-        /** In tune this long, the order moves on even while the string still rings in tune. */
-        const val MOVE_ON_SECONDS = 1f
+        /**
+         * The pause between a string in tune (or the end of the voice saying so) and the next: long enough to see the
+         * green and take a breath, short enough that six strings don't drag.
+         */
+        const val PAUSE_SECONDS = 1.5f
+
+        /** Off this long in the pause, the string is being turned again: longer than a pluck starts sharp (0.5 s). */
+        const val OFF_SECONDS = 0.6f
+
+        /** Another string heard this long in the pause is the player going on already. */
+        const val ANOTHER_SECONDS = 0.1f
 
         private const val EPSILON_SECONDS = 1e-4f
 

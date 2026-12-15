@@ -76,26 +76,30 @@ class ScreenReaderSpeechTunerTest {
     }
 
     @Test
-    fun `going string by string, the lock moves on as TalkBack says in tune, and the string ringing on is not read after`() =
+    fun `going string by string, in tune stays while TalkBack says it and for a pause, and the string ringing on is not read after`() =
         runTest(dispatcher) {
             // Phase 98: with TalkBack on, string by string is on until the player sets it.
             val speech = FakeScreenReaderSpeech(on = true)
-            val recorder = FakeAudioRecorder(TestSignals.sawtooth(82.40689f, length = 48_000 * 5))
+            val recorder = FakeAudioRecorder(TestSignals.sawtooth(82.40689f, length = 48_000 * 8))
             val vm = viewModel(recorder, speech)
             backgroundScope.launch { vm.state.collect {} }
-            advanceTimeBy(700)
+            advanceTimeBy(1_600)
             val inTune = vm.shows() as TunerUiState.Detected
-            assertTrue("the low E in tune, was $inTune", inTune.inTune)
+            assertTrue("the low E stayed in tune, was $inTune", inTune.stayedInTune)
             assertEquals(0, inTune.lockedString)
 
-            // TalkBack starts saying "In tune, E 2, 1 of 6 tuned": the lock goes on to the A string at once.
+            // TalkBack says "In tune, E 2. 1 of 6 tuned": the green stays, and the lock (the owner, 2026-12-15: it went
+            // on at once, with no time to see the string was in tune).
+            val seen = mutableListOf<TunerUiState>()
+            val watching = backgroundScope.launch { vm.state.collect { seen += it } }
             speech.isSpeaking = true
-            advanceTimeBy(100)
-            assertEquals(1, (vm.shows() as TunerUiState.Listening).lockedString)
-            advanceTimeBy(1_500)
+            advanceTimeBy(1_600)
             speech.isSpeaking = false
-            // After the voice and its tail the low E still rings: never read against the A string.
-            advanceTimeBy(1_500)
+            advanceTimeBy((StringOrder.PAUSE_SECONDS * 1000).toLong() - 100)
+            assertTrue("in tune throughout, was $seen", seen.all { it is TunerUiState.Detected && it.inTune && it.lockedString == 0 })
+            watching.cancel()
+            // The pause is over and the low E still rings: never read against the A string.
+            advanceTimeBy(600)
             val after = vm.shows()
             assertTrue("waits for the A string, was $after", after is TunerUiState.Listening && after.lockedString == 1)
         }

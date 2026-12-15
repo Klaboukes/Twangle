@@ -10,6 +10,7 @@ import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
 import io.github.klaboukes.twangle.core.dsp.music.PitchClass
 import io.github.klaboukes.twangle.core.dsp.music.Tuning
 import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneDetector
+import io.github.klaboukes.twangle.core.dsp.smoothing.StayInTune
 import io.github.klaboukes.twangle.core.dsp.strum.StrumVerdict
 import io.github.klaboukes.twangle.core.settings.TunerMode
 import kotlin.math.abs
@@ -89,6 +90,11 @@ sealed interface TunerUiState {
          * of the notations, from [frequencyHz] and [cents]).
          */
         val targetMidi: Int = targetMidiOf(noteName, octave, notation, frequencyHz, a4Hz, cents),
+        /**
+         * In tune and *stayed* there ([StayInTune], a second within the window): only then is the string ticked off,
+         * said to be in tune and, one string at a time, done. [TunerInterpreter] sets it.
+         */
+        val stayedInTune: Boolean = inTune,
     ) : TunerUiState
 
     /**
@@ -164,6 +170,7 @@ internal fun TunerUiState.looksLike(other: TunerUiState): Boolean {
         hint == other.hint &&
         tip == other.tip &&
         targetMidi == other.targetMidi &&
+        stayedInTune == other.stayedInTune &&
         shownCents(cents) == shownCents(other.cents) &&
         abs(meterCents(cents) - meterCents(other.cents)) < NEEDLE_STEP_CENTS &&
         abs(reception - other.reception) < RECEPTION_STEP

@@ -92,6 +92,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
+import androidx.compose.ui.test.isFocused
+import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.rules.Timeout
@@ -196,6 +198,7 @@ class TunerContentTest {
         touchExploration: Boolean = false,
         sharesScreen: Boolean = false,
         howItWorks: HowItWorks = HowItWorks.NONE,
+        soundGuide: Boolean = false,
     ) {
         shownHowItWorks.value = howItWorks
         shownMode.value = mode
@@ -219,7 +222,10 @@ class TunerContentTest {
                 }
                 theme {
                     tokens = MaterialTheme.styleTokens
-                    if (!shownGone.value) CompositionLocalProvider(LocalScreenTint provides screenTint) {
+                    if (!shownGone.value) CompositionLocalProvider(
+                        LocalScreenTint provides screenTint,
+                        LocalTouchExplorationOverride provides touchExploration.takeIf { it },
+                    ) {
                     TunerContent(
                         shownState.value,
                         shownMode.value,
@@ -249,6 +255,7 @@ class TunerContentTest {
                         sharesScreen = shownSharesScreen.value,
                         voice = { voiced += it },
                         howItWorks = shownHowItWorks.value,
+                        soundGuide = soundGuide,
                         onHowItWorksSaid = {
                             howItWorksSaid++
                             shownHowItWorks.value = HowItWorks.NONE
@@ -948,7 +955,7 @@ class TunerContentTest {
         compose.onNode(peg("A 2", 5)).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
-    /** The string tick-off off (its default, 2.0): no check on any peg, TalkBack hears no "Tuned", and no "In tune. Play.". */
+    /** The string tick-off off (its default, 2.0): no check on any peg, TalkBack hears no "Tuned", and no "All strings in tune. Play.". */
     @Test
     fun ticksFollowTheStringTickOffSwitch() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD, lockedString = 1))
@@ -966,7 +973,7 @@ class TunerContentTest {
     }
 
     /**
-     * The string tick-off on and every string ticked: while nothing is heard the word says "In tune. Play." (a locked
+     * The string tick-off on and every string ticked: while nothing is heard the word says "All strings in tune. Play." (a locked
      * string too), TalkBack says it, and a note heard again reads as usual; one string short of all, it asks as before.
      */
     @Test
@@ -996,12 +1003,12 @@ class TunerContentTest {
     }
 
     @Test
-    fun dutchEveryStringTickedSaysZuiverSpeelMaar() {
+    fun dutchEveryStringTickedSaysAlleSnarenZuiver() {
         show(TunerUiState.Listening(TunerMode.AUTO, Tunings.STANDARD), locale = "nl", stringTickOff = true)
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b111111L)
         compose.waitForIdle()
-        assertEquals("Zuiver. Speel maar.", dutch.getString(R.string.tuner_hint_all_in_tune))
-        compose.onNodeWithText("Zuiver. Speel maar.").assertIsDisplayed()
+        assertEquals("Alle snaren zuiver. Speel maar.", dutch.getString(R.string.tuner_hint_all_in_tune))
+        compose.onNodeWithText("Alle snaren zuiver. Speel maar.").assertIsDisplayed()
     }
 
     /** A reference tone sounding still says which ("Playing D3"), and Any note has no strings to tick. */
@@ -1505,10 +1512,20 @@ class TunerContentTest {
     }
 
     @Test
-    fun talkBackHearsTheTipInsteadOfTheWord() {
+    fun talkBackHearsWhatToDoNotTheTipAndNothingThatIsNotSo() {
+        // The tip is on screen; TalkBack says the direction (2026-12-15, the owner's guitar check).
         show(detected(-12.3f).copy(tip = ReceptionTip.TOO_SOFT))
-        val tip = text(R.string.tuner_tip_too_soft)
-        compose.onNode(hasContentDescription("$tip, E 2, $twelveCentsFlat")).assertExists()
+        wordCents.assertTextEquals(text(R.string.tuner_tip_too_soft))
+        assertSpokenSoon("Tighten, E 2, $twelveCentsFlat")
+        // The peg turned past the note: the word still held, then in tune for a moment; neither is said.
+        shownState.value = detected(2f).copy(hint = TunerHint.TUNE_UP)
+        compose.waitForIdle()
+        shownState.value = detected(0.4f, inTune = true).copy(stayedInTune = false)
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.waitForIdle()
+        assertSpokenSoon("Tighten, E 2, $twelveCentsFlat")
+        shownState.value = detected(0.4f, inTune = true)
+        assertSpokenSoon("In tune")
     }
 
     /** The whole screen's tint (Phase 71): toward the reading's tone while a note is heard, off in the quiet state. */
@@ -1727,20 +1744,53 @@ class TunerContentTest {
         assertSpokenSoon("Tighten, E 2, 12 cents flat")
     }
 
+    /** The sounds say which way and how close, so the voice says what they can't (the owner, 2026-12-15). */
+    @Test
+    fun withTheSoundGuideTheVoiceLeavesTheDirectionToIt() {
+        show(listening.copy(lockedString = 0), stringTickOff = true, stringByString = true, soundGuide = true)
+        assertSpokenSoon("Play the sixth string, E 2")
+        shownState.value = detected(-12.3f)
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.waitForIdle()
+        compose.onNodeWithTag(TunerTestTags.WORD).assert(hasContentDescription("Play the sixth string, E 2"))
+        shownState.value = detected(0.4f, inTune = true)
+        assertSpokenSoon("In tune, E 2. 1 of 6 tuned")
+    }
+
+    /**
+     * The owner's guitar check, 2026-12-15: TalkBack said "Twangle. Settings, button" as the tuner opened and nothing of
+     * the string it waits for. Its focus comes to the word, whose first words are there for it and not announced too; with
+     * the focus there the waiting line doesn't come back after a pluck, as TalkBack would say it each time.
+     */
+    @Test
+    fun asTheTunerOpensTalkBacksFocusComesToWhatToPlay() {
+        show(listening.copy(lockedString = 0), stringTickOff = true, stringByString = true, touchExploration = true)
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag(TunerTestTags.WORD) and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        val spoken = compose.onNodeWithTag(TunerTestTags.WORD)
+        spoken.assert(hasContentDescription("Play the sixth string, E 2"))
+        spoken.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+        shownState.value = detected(-12.3f)
+        assertSpokenSoon("Tighten, E 2, 12 cents flat")
+        shownState.value = listening.copy(lockedString = 0)
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.waitForIdle()
+        spoken.assert(hasContentDescription("Tighten, E 2, 12 cents flat"))
+    }
+
     /** Phase 98: with the tick-off on, "In tune" says how many strings are done, this one counted at once. */
     @Test
     fun inTuneSaysHowManyStringsAreDone() {
         show(detected(-0.5f, inTune = true), stringTickOff = true)
-        assertSpokenSoon("In tune, E 2, 1 of 6 tuned")
+        assertSpokenSoon("In tune, E 2. 1 of 6 tuned")
         shownState.value = listening
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b000001L)
         assertSpokenSoon(context.getString(R.string.tuner_hint_play_string))
         shownState.value = detected(0.5f, targetString = 1, inTune = true, noteName = "A")
-        assertSpokenSoon("In tune, A 2, 2 of 6 tuned")
+        assertSpokenSoon("In tune, A 2. 2 of 6 tuned")
         shownState.value = listening
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b011111L)
         shownState.value = detected(0.2f, targetString = 5, inTune = true, noteName = "E")
-        assertSpokenSoon("In tune, E 2, all strings in tune")
+        assertSpokenSoon("In tune, E 2. 6 of 6 tuned")
     }
 
     /** Without the tick-off "In tune" says no count. */
@@ -1755,13 +1805,13 @@ class TunerContentTest {
         compose.onNodeWithText(context.getString(R.string.tuner_hint_play_locked_string, "E2")).assertIsDisplayed()
         shownState.value = detected(0.3f, inTune = true)
         shownTuned.value = TunedStrings(Tunings.STANDARD, 0b1L)
-        assertSpokenSoon("In tune, E 2, 1 of 6 tuned")
+        assertSpokenSoon("In tune, E 2. 1 of 6 tuned")
         shownState.value = listening.copy(lockedString = 1)
         compose.onNodeWithText(context.getString(R.string.tuner_hint_next_string, "A2")).assertIsDisplayed()
         // Phase 99: with the string's number, as guitarists count.
         assertSpokenSoon("Next: fifth string, A 2")
         compose.runOnIdle {
-            assertTrue("the spoken guide's words: $voiced", voiced.containsAll(listOf("In tune, E 2, 1 of 6 tuned", "Next: fifth string, A 2")))
+            assertTrue("the spoken guide's words: $voiced", voiced.containsAll(listOf("In tune, E 2. 1 of 6 tuned", "Next: fifth string, A 2")))
         }
     }
 
@@ -1790,7 +1840,7 @@ class TunerContentTest {
     @Test
     fun inTuneSaysHowManyStringsAreDoneInDutch() {
         show(detected(-0.5f, inTune = true), stringTickOff = true, locale = "nl")
-        assertSpokenSoon("Zuiver, e 2, 1 van 6 gestemd")
+        assertSpokenSoon("Zuiver, e 2. 1 van 6 gestemd")
     }
 
     @Test

@@ -109,6 +109,24 @@ class PitchChainTest {
     }
 
     @Test
+    fun `a voice of the phone's own doesn't count as the room's noise`() {
+        // A quiet room, 3 s of loud noise as speech's hiss makes it, then a note as loud as that.
+        fun floorAfter(learns: Boolean): Pair<Float, Float> {
+            val chain = PitchChain(48_000)
+            chain.read(TestSignals.noise(48_000, rms = 0.002f))
+            chain.learnsRoom = learns
+            chain.read(TestSignals.noise(48_000 * 3, rms = 0.1f))
+            chain.learnsRoom = true
+            val note = chain.read(TestSignals.sawtooth(110f, length = 24_000, amplitude = 0.1f)).last()
+            return note.floorDbfs to note.snrDb
+        }
+        val heard = floorAfter(learns = true)
+        val kept = floorAfter(learns = false)
+        assertTrue("until 2026-12-15 the voice was the room: $heard", heard.first > -38f && heard.second < 8f)
+        assertTrue("the quiet room, and a clear note: $kept", kept.first < -50f && kept.second > 20f)
+    }
+
+    @Test
     fun `a skipped frame is never heard, and the reading before it stays`() {
         val chain = PitchChain(48_000)
         val note = TestSignals.sine(220f, length = 48_000)

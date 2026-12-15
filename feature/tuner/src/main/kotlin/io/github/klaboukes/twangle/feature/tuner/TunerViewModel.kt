@@ -262,6 +262,10 @@ class TunerViewModel(
         combine(loaded, screenReaderSpeech.screenReaderOn) { settings, screenReader -> settings.stringByStringOn(screenReader) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, saved.stringByString == true)
 
+    /** Whether the sound guide is on: the voice leaves the direction to it. */
+    val soundGuide: StateFlow<Boolean> =
+        loaded.map { it.soundGuide }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     /**
      * Whether guitar mode goes one string at a time (Phase 98, [StringOrder]): the lock moves on by itself, and while
      * nothing is heard the word says which string is next ("Next: A2").
@@ -285,7 +289,7 @@ class TunerViewModel(
     }.distinctUntilChanged()
 
     /**
-     * Whether the pegs tick off the strings tuned, "In tune. Play." shows once all are and TalkBack's "In tune" says how
+     * Whether the pegs tick off the strings tuned, "All strings in tune. Play." shows once all are and TalkBack's "In tune" says how
      * many are done (the string tick-off, a saved setting; 2.0, Phase 71): never set, it follows the screen reader
      * (Phase 98, [AppSettings.stringTickOffOn]); on too while going string by string ([stringByString]).
      */
@@ -800,7 +804,7 @@ class TunerViewModel(
 
     /**
      * With a screen reader on, returns once its voice has been quiet for [RatingMoment.SPEECH_QUIET_MILLIS] (Phase 99):
-     * TalkBack saying "In tune, E 4, all strings in tune" is never talked over by Google's rating window, which
+     * TalkBack saying "In tune, E 4. 6 of 6 tuned" is never talked over by Google's rating window, which
      * TalkBack would start to read at once. The tuner shows no note while the voice plays (its frames set aside), so
      * the quiet wait before it can end in the middle of the speech. Without a screen reader, returns at once.
      */
@@ -868,6 +872,15 @@ class TunerViewModel(
         if (from != StringOrder.NO_STRING && from < current.stringHz.size) ringing.start(current.stringHz[from]) else ringing.stop()
     }
 
+    /**
+     * Whether the tuner goes on showing [inTune], the locked string's last reading in tune, in the pause before [order]
+     * moves on: only while that string is still the locked one in guitar mode with *One string at a time* on.
+     */
+    private fun pausesOn(inTune: TunerUiState.Detected, order: StringOrder, current: TunerOptions): Boolean =
+        order.pausing && stringByStringOn.value && current.mode == TunerMode.AUTO && !current.intonationChecking &&
+            !strumOn.value && heardNow.value == HeardStrum.None && inTune.tuning == current.tuning &&
+            inTune.a4Hz == current.a4Hz && inTune.targetString != null && inTune.targetString == lockedString.value
+
     /** Publishes [allInTune]'s strings in tune as [tunedStrings], only when they changed (a few times a session). */
     private fun publishTuned(allInTune: AllStringsInTune) {
         val mask = allInTune.tuned
@@ -914,9 +927,11 @@ class TunerViewModel(
 
         /**
          * After the frames set aside for the sound guide's sound, the tuner hears the string this long before the guide
-         * may play again: a few readings, so the next sound says what the string does now, not what it did before.
+         * may play again, so the next sound says what the string does now, not what it did before. 0.1 s until
+         * 2026-12-15, when near the note the tuner heard the string for a quarter of the time only (the owner: "no room
+         * for the mic to listen"); now it is half.
          */
-        const val GUIDE_LISTEN_SECONDS = 0.1f
+        const val GUIDE_LISTEN_SECONDS = 0.25f
 
         /** The guide's target while no note is heard (any number does: the cue says there is none). */
         private const val NO_GUIDE_TARGET = Int.MIN_VALUE
@@ -994,6 +1009,10 @@ class TunerViewModel(
         // Whether this frame was set aside for the guide's sound, and what the tuner showed before it.
         var heldForGuide = false
         var lastShown: TunerUiState? = null
+        // String by string: the last reading in tune, shown on in the pause before the next string ([StringOrder.pausing]),
+        // and whether this frame shows it so.
+        var inTuneShown: TunerUiState.Detected? = null
+        var keptInTune = false
         // Whether the last reading was the 12th-fret check's: the tuner's smoothing starts afresh after it.
         var elsewhere = false
         // The strum analysis beside the tuner hears what the tuner hears while the strum check's button is on, unless
@@ -1018,6 +1037,8 @@ class TunerViewModel(
                 // The window follows the tuning's lowest string (bass notes need the longer one).
                 range = { (options.value ?: initial).pitchRange },
                 hearing = hearing,
+                // The app's own sound and a screen reader's voice are no part of the room's noise.
+                ownSound = { ignoredFrames > 0 || guideSetAside > 0 || speaking.value || toneActive() || guideSounds.isSounding.value },
             ).filter { reading ->
                 // The analysis beside the tuner has a flow of its own; the tuner's state goes on.
                 val current = options.value ?: initial
@@ -1050,6 +1071,10 @@ class TunerViewModel(
                     interpreter = TunerInterpreter(pipeline.frameSeconds)
                 }
                 heldForGuide = false
+                keptInTune = false
+                if (toneActive()) inTuneShown = null
+                if (speaking.value) order.voiceSpeaks()
+                val kept = inTuneShown?.takeIf { pausesOn(it, order, current) }
                 if (toneActive()) ignoredFrames = maxOf(ignoredFrames, tailFrames + 1)
                 if (speaking.value) ignoredFrames = maxOf(ignoredFrames, speechTailFrames + 1)
                 if (ignoredFrames > 0) {
@@ -1057,6 +1082,11 @@ class TunerViewModel(
                     // instead, and start the smoothing afresh afterwards so nothing of that sound carries over.
                     if (--ignoredFrames == 0) interpreter = TunerInterpreter(pipeline.frameSeconds)
                     guideSetAside = 0
+                    // "In tune" stays while the voice says it, and for the pause after.
+                    if (kept != null) {
+                        keptInTune = true
+                        return@map kept
+                    }
                     return@map (if (current.intonationChecking) intonationInterpreter.shown(current) else interpreter.listening(current))
                         .also { lastShown = it }
                 }
@@ -1071,6 +1101,7 @@ class TunerViewModel(
                     // afterwards, as the string rings on under the sound (a reading skipped, not a new start).
                     guideSetAside--
                     heldForGuide = true
+                    interpreter.unheardFrame()
                     return@map held
                 }
                 guideSetAside = 0
@@ -1085,7 +1116,19 @@ class TunerViewModel(
                     // Something else is heard: read afresh, nothing of the ringing string carried over.
                     interpreter = TunerInterpreter(pipeline.frameSeconds)
                 }
+                if (kept != null && order.hearsAnother(reading, current.stringHz[kept.targetString!!])) {
+                    // The player goes on already: "In tune" for the moment it takes to be sure, never read against this string.
+                    keptInTune = true
+                    return@map kept
+                }
                 val own = interpreter.interpret(reading, current)
+                if (kept != null && !order.hearsOff(own, InTuneDetector.exitCentsFor(current.inTunePrecision))) {
+                    // Ringing on or fallen quiet: "In tune" until the pause is over.
+                    publishHeard(heardShown.tuner(own))
+                    keptInTune = true
+                    return@map kept
+                }
+                inTuneShown = (own as? TunerUiState.Detected)?.takeIf { it.stayedInTune }
                 // What the tuner heard besides one string follows the tuner's own reading; while a strum rings, the
                 // note read is one of the strum's, so the tuner waits instead (the lens and the ruler quiet).
                 publishHeard(heardShown.tuner(own))
@@ -1096,6 +1139,12 @@ class TunerViewModel(
                     // The guide's own sound: its time runs on, nothing else changes (the strings ticked off and the
                     // rating's wait follow the string, not a held frame).
                     guide.hold(pipeline.frameSeconds)
+                    return@onEach
+                }
+                if (keptInTune) {
+                    // The pause before the next string: only its time runs on, and the guides have said their part.
+                    guide.hold(pipeline.frameSeconds)
+                    followStringOrder(order, ringing, it, allInTune)
                     return@onEach
                 }
                 val precision = (options.value ?: initial).inTunePrecision

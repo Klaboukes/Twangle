@@ -23,8 +23,8 @@ import kotlin.math.abs
 
 /**
  * What the watch's polite live region gives TalkBack, paced by the phone's [SpokenReadingThrottle]
- * (`:core:dsp`): the first text at once, a new note or word (Tighten, Loosen, In tune) after 400 ms (a reading with no word
- * yet after a second), losing
+ * (`:core:dsp`): the first text at once, a plucked note once it has been heard settling for 1.2 s, a new word after that
+ * (Tighten, Loosen, In tune) after 400 ms (a reading with no word yet after a second), losing
  * the note after 1.5 s, the cents alone never (Phase 81: a reading is said once); "Play a note" again after a pluck dies away
  * is held for a touch, not announced ([announced]). The phone's `PacedSpeech` does the same; this one
  * keeps the watch free of the phone's design system. Remember it above the tuner's states, so the
@@ -37,7 +37,8 @@ import kotlin.math.abs
  */
 @Stable
 class WatchPacedSpeech {
-    private val throttle = SpokenReadingThrottle()
+    // A plucked note is heard settling before its first reading is said, as on the phone (2026-12-15).
+    private val throttle = SpokenReadingThrottle(noteSettleMillis = SpokenReadingThrottle.NOTE_SETTLE_MILLIS)
 
     /** The text TalkBack has been given, "" before the first. */
     var spoken by mutableStateOf("")
@@ -52,8 +53,19 @@ class WatchPacedSpeech {
 
     /** Waits as long as the throttle says, then gives TalkBack [text]; nothing if it already has it. */
     suspend fun offer(text: String, key: Any?) {
-        val wait = throttle.delayFor(text, key, SystemClock.uptimeMillis()) ?: return
+        var wait = throttle.delayFor(text, key, SystemClock.uptimeMillis())
+        if (key == null && throttle.holdsUnsaid) {
+            // A note that died away before it had settled: its last reading now, then this text.
+            delay(SpokenReadingThrottle.NOTE_GAP_MILLIS)
+            throttle.takeUnsaid()?.let { say(it.text, it.key) }
+            wait = throttle.delayFor(text, null, SystemClock.uptimeMillis())
+        }
+        if (wait == null) return
         if (wait > 0) delay(wait)
+        say(text, key)
+    }
+
+    private fun say(text: String, key: Any?) {
         val first = spoken.isEmpty()
         throttle.publish(text, key, SystemClock.uptimeMillis())
         announced = throttle.announced && !first

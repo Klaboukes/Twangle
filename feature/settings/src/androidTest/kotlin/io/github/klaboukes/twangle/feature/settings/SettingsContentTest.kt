@@ -517,15 +517,15 @@ class SettingsContentTest {
 
     /**
      * The string tick-off's switch (2.0, Phase 71), off by default, in Without looking since Phase 99: its words name the ticks and
-     * "In tune. Play.", in Dutch too. 1.1's "Show tuning help" is gone (the word under the lens always shows).
+     * "All strings in tune. Play.", in Dutch too. 1.1's "Show tuning help" is gone (the word under the lens always shows).
      */
     @Test
     fun theStringTickOffSwitchIsOffByDefaultAndNamesTheTicks() =
-        assertStringTickOffSwitch("en", "Tick off tuned strings", "In tune. Play.")
+        assertStringTickOffSwitch("en", "Tick off tuned strings", "All strings in tune. Play.")
 
     @Test
     fun dutchStringTickOffSwitchIsOffByDefaultAndNamesTheTicks() =
-        assertStringTickOffSwitch("nl", "Gestemde snaren afvinken", "Zuiver. Speel maar.")
+        assertStringTickOffSwitch("nl", "Gestemde snaren afvinken", "Alle snaren zuiver. Speel maar.")
 
     private fun assertStringTickOffSwitch(locale: String, title: String, allInTune: String) {
         show(AppSettings(), locale = locale)
@@ -613,6 +613,13 @@ class SettingsContentTest {
             .assert(hasText(context.getString(R.string.settings_string_tick_off_summary_spoken)))
     }
 
+    @Test
+    fun theSoundGuideSaysWhatTalkBackLeavesToIt() {
+        show(AppSettings(soundGuide = true), screenReaderOn = true)
+        compose.onNodeWithText(context.getString(R.string.settings_sound_guide_title)).performScrollTo()
+            .assert(hasText(context.getString(R.string.settings_sound_guide_talkback)))
+    }
+
     /** In Dutch, plain and short: "Aan zolang TalkBack aan staat", and the tuner's own spoken words for the count. */
     @Test
     fun dutchRowsSayWhatTalkBackChanges() {
@@ -621,7 +628,7 @@ class SettingsContentTest {
         assertEquals("Aan zolang TalkBack aan staat", res.getString(R.string.settings_on_with_talkback))
         compose.onNodeWithText("Stemmen op gevoel").performScrollTo().assertIsOn().assert(hasText("Aan zolang TalkBack aan staat"))
         val tickOff = res.getString(R.string.settings_string_tick_off_summary_spoken)
-        assertTrue("the tuner's spoken count: $tickOff", "4 van 6 gestemd" in tickOff && "alle snaren zuiver" in tickOff)
+        assertTrue("the tuner's spoken count: $tickOff", "4 van 6 gestemd" in tickOff && "Alle snaren zuiver. Speel maar." in tickOff)
         compose.onNodeWithText("Gestemde snaren afvinken").performScrollTo().assertIsOn().assert(hasText(tickOff))
         compose.onNodeWithText("Gesproken hulp").performScrollTo()
             .assert(hasText("TalkBack zegt de meting al, dus deze hulp blijft stil"))
