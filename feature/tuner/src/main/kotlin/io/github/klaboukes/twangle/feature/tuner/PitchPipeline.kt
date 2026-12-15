@@ -3,6 +3,7 @@ package io.github.klaboukes.twangle.feature.tuner
 import io.github.klaboukes.twangle.core.audio.AudioRecorder
 import io.github.klaboukes.twangle.core.audio.AudioRecorderException
 import io.github.klaboukes.twangle.core.dsp.buffer.FrameAssembler
+import io.github.klaboukes.twangle.core.dsp.guide.BeatNotch
 import io.github.klaboukes.twangle.core.dsp.level.NoiseFloorTracker
 import io.github.klaboukes.twangle.core.dsp.pitch.AnalysisSettings
 import io.github.klaboukes.twangle.core.dsp.pitch.Clarity
@@ -100,15 +101,20 @@ class PitchPipeline(
      * for changed), when a sudden sound is heard, decided or stops ringing, and with each reading of a strum of open
      * strings or a chord. Paused (a tone, the 12th-fret check) it says the latest strum no longer rings; it picks up
      * again without starting afresh, the strums counted on. [ownSound] says whether the phone's own sound or a screen
-     * reader's voice may be heard now: it doesn't count as the room's noise ([PitchChain.learnsRoom]). [range],
-     * [hearing] and [ownSound] are asked for every chunk and must not allocate. (Until 2.0's Phase 74 the strum check and the chord name were tools of their own here, which
+     * reader's voice may be heard now: it doesn't count as the room's noise ([PitchChain.learnsRoom]). [beatsFor] is
+     * the pitch the string is tuned to while the sound guide's beats may sound for it, NaN otherwise: they are taken out
+     * of what the tuner hears ([BeatNotch]). [range], [hearing], [ownSound] and [beatsFor] are asked for every chunk and must not allocate. (Until 2.0's Phase 74 the strum check and the chord name were tools of their own here, which
      * took the microphone's chunks from the tuner while they were on.)
      */
     fun listen(
         range: () -> PitchRange = { PitchRange.STANDARD },
         hearing: StrumHearing? = null,
         ownSound: () -> Boolean = { false },
+        beatsFor: () -> Float = { Float.NaN },
     ): Flow<PipelineReading> = flow {
+        var notch: BeatNotch? = null
+        // The tuner's own copy of a chunk while the beats are taken out: the recorder's array is left as it is.
+        var own = FloatArray(0)
         var tuner = PitchChain(supportedRate())
         // Made the first time the analysis beside the tuner starts: its buffers are large.
         var watcher: StrumWatcher? = null
@@ -121,14 +127,27 @@ class PitchPipeline(
                 first = false
                 // The microphone may have opened at another rate than expected (AudioRecorder.config).
                 val rate = supportedRate()
-                if (rate != tuner.sampleRate) tuner = PitchChain(rate)
+                if (rate != tuner.sampleRate) {
+                    tuner = PitchChain(rate)
+                    notch = null
+                }
             }
             val rate = tuner.sampleRate
+            val beats = beatsFor()
+            var heardChunk = chunk
+            if (!beats.isNaN()) {
+                if (own.size != chunk.size) own = FloatArray(chunk.size)
+                chunk.copyInto(own)
+                val filter = notch ?: BeatNotch(rate).also { notch = it }
+                filter.tuneTo(beats)
+                filter.process(own, 0, own.size)
+                heardChunk = own
+            }
             var pos = 0
-            while (pos < chunk.size) {
+            while (pos < heardChunk.size) {
                 tuner.range = range()
                 tuner.learnsRoom = !ownSound()
-                pos += tuner.push(chunk, pos, chunk.size - pos)
+                pos += tuner.push(heardChunk, pos, heardChunk.size - pos)
                 if (tuner.analyse()) {
                     val pitch = tuner.pitch
                     emit(

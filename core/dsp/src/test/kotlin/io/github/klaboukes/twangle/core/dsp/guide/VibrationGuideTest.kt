@@ -190,6 +190,19 @@ class VibrationGuideTest {
     }
 
     @Test
+    fun `the sound guide's beats slow down towards the note, and turn round soon`() {
+        val beats = GuideTiming.BEATS
+        assertEquals(0.6f, beats.intervalSeconds(40f), 1e-6f)
+        assertEquals(1.3f, beats.intervalSeconds(-2f), 1e-6f)
+        assertTrue(beats.intervalSeconds(20f) < beats.intervalSeconds(8f))
+        val guide = VibrationGuide(beats)
+        assertEquals(GuidePulse.TIGHTEN, guide.update(GuideCue.TIGHTEN, -3f, E2, FRAME))
+        var seconds = 0f
+        while (guide.update(GuideCue.LOOSEN, 3f, E2, FRAME) == GuidePulse.NONE) seconds += FRAME
+        assertEquals("turned too far: heard before the next slow beat", 0.6f, seconds, 2 * FRAME)
+    }
+
+    @Test
     fun `on the watch the groups come 1_5 s apart far off, 0_8 s at the edge, and the taps follow the same rule`() {
         val watch = VibrationGuide(GuideTiming.WATCH)
         assertEquals(1.5f, GuideTiming.WATCH.intervalSeconds(40f), 1e-6f)

@@ -6,9 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Plays the sound guide's sounds (Phase 94, `GuideSounds` in `:core:dsp`): steps up for a string too high
- * ([GuidePulse.LOOSEN]), down for too low ([GuidePulse.TIGHTEN]), the step narrower the closer the string is (Phase
- * 98), a soft bell in tune ([GuidePulse.IN_TUNE]). The tuner calls it from its analysis thread a few times a second at most; [play] and [stop] return at once.
+ * Plays the sound guide's sounds (`GuideSounds` in `:core:dsp`), in the note being tuned: a high beat for a string too
+ * high ([GuidePulse.LOOSEN]), a low one for too low ([GuidePulse.TIGHTEN]), a soft chord in tune ([GuidePulse.IN_TUNE]). The tuner calls it from its analysis thread a few times a second at most; [play] and [stop] return at once.
  */
 interface GuideSoundPlayer {
 
@@ -19,11 +18,11 @@ interface GuideSoundPlayer {
     val isSounding: StateFlow<Boolean>
 
     /**
-     * Plays [pulse]'s sound now ([GuidePulse.NONE] plays nothing), the in-tune bell [inTuneSeconds] long, a step as
-     * narrow as [closeness] says (0 far off, a major third; 1 at the in-tune window's edge, a semitone;
+     * Plays [pulse]'s sound now ([GuidePulse.NONE] plays nothing) for a string tuned to [targetHz], the in-tune chord
+     * [inTuneSeconds] long, a beat as long as [closeness] says (0 far off, 1 at the in-tune window's edge;
      * `VibrationGuide.closeness`).
      */
-    fun play(pulse: GuidePulse, inTuneSeconds: Float, closeness: Float = 0f)
+    fun play(pulse: GuidePulse, targetHz: Float, inTuneSeconds: Float, closeness: Float = 0f)
 
     /** Stops a sound that is playing (a fade of a few ms), e.g. when the tuner is left. */
     fun stop()
@@ -33,7 +32,7 @@ interface GuideSoundPlayer {
         val NONE: GuideSoundPlayer = object : GuideSoundPlayer {
             override val isSounding: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
 
-            override fun play(pulse: GuidePulse, inTuneSeconds: Float, closeness: Float) = Unit
+            override fun play(pulse: GuidePulse, targetHz: Float, inTuneSeconds: Float, closeness: Float) = Unit
 
             override fun stop() = Unit
         }

@@ -531,7 +531,7 @@ private fun SettingsGroups(
                 )
                 // The sound guide (Phase 94): the same pace and rule in sound, a switch of its own so either or both can
                 // be on. Off until the player turns it on, TalkBack or not: a sound from the speaker is what blind
-                // players disliked most in phone tuners. The bell's length shows only while it is on.
+                // players disliked most in phone tuners. The chord's length shows only while it is on.
                 SwitchSetting(
                     title = stringResource(R.string.settings_sound_guide_title),
                     summary = stringResource(R.string.settings_sound_guide_summary),

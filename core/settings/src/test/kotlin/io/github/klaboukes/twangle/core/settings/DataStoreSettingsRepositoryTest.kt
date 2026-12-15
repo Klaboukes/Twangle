@@ -112,7 +112,7 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(true, settings.vibrateInTune)
         assertEquals("the vibration guide was never set: it follows the screen reader", null, settings.vibrationGuide)
         assertEquals("the sound guide is off until the player turns it on", false, settings.soundGuide)
-        assertEquals("the in-tune bell is short to start with", InTuneSoundLength.SHORT, settings.inTuneSoundLength)
+        assertEquals("the in-tune chord is a second long to start with", InTuneSoundLength.ONE_SECOND, settings.inTuneSoundLength)
         assertEquals("the string tick-off is unset on a fresh install", null, settings.stringTickOff)
         assertFalse("so off without a screen reader", settings.stringTickOffOn(screenReaderOn = false))
         assertTrue("and on with one", settings.stringTickOffOn(screenReaderOn = true))

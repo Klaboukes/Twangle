@@ -107,9 +107,10 @@ enum class UnderMeter {
 }
 
 /**
- * How long the sound guide's in-tune bell rings (Phase 94): the player's choice, as the blind reviewer of 2026-11-23
- * asked. Short by default (the owner's pick, 2026-11-24). While it rings the tuner can't hear the string, so a longer
- * bell is a longer wait before it hears a string that slips. Saved by [name] under `in_tune_sound_length`, so don't
+ * How long the sound guide's in-tune chord sounds (Phase 94): the player's choice, as the blind reviewer of 2026-11-23
+ * asked. One second by default, so it comes to rest (2026-12-15, with the beats; the bell before them was short, the
+ * owner's pick of 2026-11-24). While it sounds the tuner can't hear the string, so a longer
+ * one is a longer wait before it hears a string that slips. Saved by [name] under `in_tune_sound_length`, so don't
  * rename the entries.
  */
 enum class InTuneSoundLength(val seconds: Float) {
@@ -119,7 +120,7 @@ enum class InTuneSoundLength(val seconds: Float) {
     ;
 
     companion object {
-        val DEFAULT = SHORT
+        val DEFAULT = ONE_SECOND
     }
 }
 
@@ -207,7 +208,7 @@ data class AppSettings(
      * own beside [vibrationGuide], so either or both can be on.
      */
     val soundGuide: Boolean = false,
-    /** How long the sound guide's in-tune bell rings ([InTuneSoundLength]). */
+    /** How long the sound guide's in-tune chord sounds ([InTuneSoundLength]). */
     val inTuneSoundLength: InTuneSoundLength = InTuneSoundLength.DEFAULT,
     /**
      * The string tick-off (2.0, Phase 71), a beginner's help: each peg gets a check once its string is in tune, and

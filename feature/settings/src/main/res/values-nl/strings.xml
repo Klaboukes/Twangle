@@ -62,9 +62,9 @@
     <string name="settings_vibration_guide_title">Stemmen op gevoel</string>
     <string name="settings_vibration_guide_summary">Tikjes tijdens het stemmen: één = strakker, twee = losser, lang = zuiver</string>
     <string name="settings_sound_guide_title">Stemmen op geluid</string>
-    <string name="settings_sound_guide_summary">Korte geluidjes tijdens het stemmen: omhoog = te hoog, omlaag = te laag, belletje = zuiver</string>
+    <string name="settings_sound_guide_summary">Zachte tonen tijdens het stemmen: laag = te laag, hoog = te hoog, langzamer als je dichterbij komt, een akkoord = zuiver</string>
     <string name="settings_sound_guide_talkback">TalkBack zegt dan alleen welke snaar je speelt en wanneer die zuiver is</string>
-    <string name="settings_in_tune_sound_title">Belletje bij zuiver</string>
+    <string name="settings_in_tune_sound_title">Akkoord bij zuiver</string>
     <string name="settings_in_tune_sound_short">Kort</string>
     <string name="settings_in_tune_sound_one_second">1 seconde</string>
     <string name="settings_in_tune_sound_two_seconds">2 seconden</string>

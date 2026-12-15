@@ -59,7 +59,10 @@ enum class GuidePulse {
  * Time is counted in analysis frames (each [update] adds its frame's duration), as [GuideCue]'s source does, so it
  * needs no clock. Allocation-free and not thread-safe.
  */
-class VibrationGuide(val timing: GuideTiming = GuideTiming.PHONE) {
+class VibrationGuide(
+    /** How long and how far apart; the tuner changes it as the sound guide is turned on or off. */
+    var timing: GuideTiming = GuideTiming.PHONE,
+) {
     private var nowSeconds = 0.0
 
     /** The note the taps are about, or [NO_TARGET]. */
@@ -132,7 +135,7 @@ class VibrationGuide(val timing: GuideTiming = GuideTiming.PHONE) {
     private fun taps(wanted: GuidePulse, cents: Float, edgeCents: Float): GuidePulse {
         val gap = when {
             lastStart == NEVER -> 0.0
-            wanted != direction -> timing.nearIntervalSeconds.toDouble()
+            wanted != direction -> timing.swapSeconds.toDouble()
             else -> timing.intervalSeconds(cents, edgeCents).toDouble()
         }
         // Never over the buzz: its last part would hide the first tap.
@@ -224,6 +227,8 @@ data class GuideTiming(
     val buzzGapSeconds: Float,
     val farIntervalSeconds: Float,
     val nearIntervalSeconds: Float,
+    /** How soon after a group the other direction may come: a player who turned too far hears it soon. */
+    val swapSeconds: Float = nearIntervalSeconds,
 ) {
     /** How long a loosen pair keeps the motor busy, from its first tap's start to its second's end. */
     val pairLengthSeconds: Float get() = pairSeconds + tapSeconds
@@ -248,6 +253,14 @@ data class GuideTiming(
             farIntervalSeconds = VibrationGuide.FAR_INTERVAL_SECONDS,
             nearIntervalSeconds = VibrationGuide.NEAR_INTERVAL_SECONDS,
         )
+
+        /**
+         * With the sound guide on (2026-12-15, [GuideSounds]): beats that slow down as the string nears and come to rest
+         * in tune, as a strobe's bars do, 0.6 s apart far off easing to 1.3 s at the window's edge. Between two the tuner
+         * hears the string for about 0.2 s far off and 0.8 s near it, the most where it counts most. The taps, when the
+         * vibration guide is on too, come with the beats, so one hand never feels another pace than the ear hears.
+         */
+        val BEATS = PHONE.copy(farIntervalSeconds = 0.6f, nearIntervalSeconds = 1.3f, swapSeconds = 0.6f)
 
         /**
          * The watch's (Phase 85): its motor must run far longer to be felt while playing. On the owner's Galaxy Watch 5
