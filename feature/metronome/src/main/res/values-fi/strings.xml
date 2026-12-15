@@ -6,6 +6,10 @@
         <item quantity="one">%1$d isku minuutissa, %2$s</item>
         <item quantity="other">%1$d iskua minuutissa, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d isku minuutissa</item>
+        <item quantity="other">%1$d iskua minuutissa</item>
+    </plurals>
     <string name="metronome_tempo_line">iskua minuutissa · %1$s</string>
     <string name="metronome_slower">Hitaammin</string>
     <string name="metronome_faster">Nopeammin</string>
@@ -66,6 +70,10 @@
     <string name="metronome_listening">Kuunnellaan…</string>
     <string name="metronome_listening_bpm">Kuunnellaan… %1$s %2$s</string>
     <string name="metronome_heard">Kuultu</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Kuultu: %1$d isku minuutissa</item>
+        <item quantity="other">Kuultu: %1$d iskua minuutissa</item>
+    </plurals>
     <string name="metronome_use">Käytä</string>
     <string name="metronome_not_now">Ei nyt</string>
     <string name="metronome_listen_speed">Nopeus</string>

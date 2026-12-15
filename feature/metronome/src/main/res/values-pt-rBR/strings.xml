@@ -7,6 +7,11 @@
         <item quantity="many">%1$d batidas por minuto, %2$s</item>
         <item quantity="other">%1$d batidas por minuto, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d batida por minuto</item>
+        <item quantity="many">%1$d batidas por minuto</item>
+        <item quantity="other">%1$d batidas por minuto</item>
+    </plurals>
     <string name="metronome_tempo_line">batidas por minuto · %1$s</string>
     <string name="metronome_slower">Mais lento</string>
     <string name="metronome_faster">Mais rápido</string>
@@ -69,6 +74,11 @@
     <string name="metronome_listening">Ouvindo…</string>
     <string name="metronome_listening_bpm">Ouvindo… %1$s %2$s</string>
     <string name="metronome_heard">Detectado</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Detectado: %1$d batida por minuto</item>
+        <item quantity="many">Detectado: %1$d batidas por minuto</item>
+        <item quantity="other">Detectado: %1$d batidas por minuto</item>
+    </plurals>
     <string name="metronome_use">Usar</string>
     <string name="metronome_not_now">Agora não</string>
     <string name="metronome_listen_speed">Velocidade</string>

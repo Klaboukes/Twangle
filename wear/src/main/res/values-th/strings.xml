@@ -17,6 +17,7 @@
     <string name="wear_word_loosen">จูนลง</string>
     <string name="wear_spoken_sharp">%1$s ชาร์ป</string>
     <string name="wear_vibration_guide">สั่นช่วยจูน</string>
+    <string name="wear_vibration_guide_line">สั่นหนึ่งครั้ง: จูนขึ้น สองครั้ง: จูนลง สั่นยาว: ตรงเสียง</string>
     <string name="wear_settings_header">การตั้งค่า</string>
     <string name="wear_a4_title">ระดับเสียงอ้างอิง</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -68,6 +69,10 @@
     <plurals name="wear_metronome_tempo">
         <item quantity="other">%1$d จังหวะต่อนาที</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">เทมโป</string>
+    <string name="wear_page_metronome">เมโทรนอม</string>
+    <string name="wear_page_go_metronome">ไปที่เมโทรนอม</string>
+    <string name="wear_page_go_tuner">ไปที่จูนเนอร์</string>
     <string name="wear_metronome_start">เริ่ม</string>
     <string name="wear_metronome_stop">หยุด</string>
     <string name="wear_metronome_click">เสียงคลิก</string>

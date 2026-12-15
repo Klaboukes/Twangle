@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">ట్యూనింగ్</string>
     <string name="settings_group_while_tuning">ట్యూన్ చేస్తున్నప్పుడు</string>
+    <string name="settings_group_without_looking">చూడకుండా</string>
+    <string name="settings_how_it_works_title">ఇది ఎలా పని చేస్తుంది</string>
+    <string name="settings_how_it_works_summary">ట్యాప్‌ల అర్థం, ఇక్కడి సహాయాలు</string>
+    <string name="settings_how_it_works_taps">వైబ్రేషన్ గైడ్ ఆన్‌లో ఉంటే, ట్యూన్ చేస్తున్నప్పుడు ఫోన్ ట్యాప్ చేస్తుంది: బిగించడానికి ఒక ట్యాప్, సడలించడానికి రెండు, శ్రుతి సరైతే పొడవైన వైబ్రేషన్.</string>
+    <string name="settings_how_it_works_helpers">చూడకుండా ట్యూన్ చేయడానికి తోడ్పడేవన్నీ ఇక్కడే, ఈ గ్రూప్‌లో ఉన్నాయి. ఒక్కోదాన్ని మీకు నచ్చినట్టు ఆన్ లేదా ఆఫ్ చేయండి.</string>
+    <string name="settings_how_it_works_website">Twangle వెబ్‌సైట్‌లో మరిన్ని వివరాలు</string>
     <string name="settings_group_look">రూపం</string>
 
     <string name="settings_a4_title">రిఫరెన్స్ పిచ్ (A4)</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">A4ను 1 Hz తగ్గించు</string>
     <string name="settings_a4_raise">A4ను 1 Hz పెంచు</string>
     <string name="settings_a4_reset">%1$d Hzకి రీసెట్ చేయి</string>
+    <string name="settings_relaxed_title">సులభ ట్యూనింగ్</string>
+    <string name="settings_relaxed_summary">2కు బదులు 5 సెంట్ల లోపు ఉంటే శ్రుతి సరి</string>
 
     <string name="settings_notation_title">నోట్ పేర్లు</string>
     <string name="settings_notation_sharps">షార్ప్‌లు: C, C♯, D …</string>
@@ -49,13 +57,24 @@
     <string name="settings_vibration_guide_title">వైబ్రేషన్ గైడ్</string>
     <string name="settings_vibration_guide_summary">ట్యూన్ చేస్తున్నప్పుడు ట్యాప్‌లు: బిగించడానికి ఒకటి, సడలించడానికి రెండు, శ్రుతి సరైతే పొడవైనది</string>
     <string name="settings_sound_guide_title">సౌండ్ గైడ్</string>
-    <string name="settings_sound_guide_summary">ట్యూన్ చేస్తున్నప్పుడు చిన్న ధ్వనులు: మరీ ఎక్కువైతే పైకి, మరీ తక్కువైతే కిందికి, శ్రుతి సరైతే గంట</string>
-    <string name="settings_in_tune_sound_title">శ్రుతి సరైనప్పుడు గంట</string>
+    <string name="settings_sound_guide_summary">ట్యూన్ చేస్తున్నప్పుడు మృదువైన బీట్‌లు: మరీ తక్కువైతే తక్కువ నోట్, మరీ ఎక్కువైతే ఎక్కువ నోట్, దగ్గరయ్యే కొద్దీ నెమ్మదిగా, శ్రుతి సరైతే కార్డ్</string>
+    <string name="settings_sound_guide_talkback">అప్పుడు TalkBack ఏ తీగను మీటాలో, అది ఎప్పుడు శ్రుతి సరైందో మాత్రమే చెబుతుంది</string>
+    <string name="settings_in_tune_sound_title">శ్రుతి సరైనప్పుడు కార్డ్</string>
     <string name="settings_in_tune_sound_short">కొద్దిసేపు</string>
     <string name="settings_in_tune_sound_one_second">1 సెకను</string>
     <string name="settings_in_tune_sound_two_seconds">2 సెకన్లు</string>
     <string name="settings_string_tick_off_title">ట్యూన్ అయిన తీగలకు టిక్</string>
-    <string name="settings_string_tick_off_summary">ప్రతి తీగ శ్రుతిలోకి రాగానే దానిపై టిక్, అన్నీ వచ్చాక “శ్రుతి సరి. వాయించండి.”</string>
+    <string name="settings_string_tick_off_summary">ప్రతి తీగ శ్రుతిలోకి రాగానే దానిపై టిక్, అన్నీ వచ్చాక “అన్ని తీగలు శ్రుతిలో ఉన్నాయి. వాయించండి.”</string>
+    <string name="settings_string_tick_off_summary_spoken">ప్రతి తీగ శ్రుతిలోకి రాగానే “ట్యూన్ అయినవి: 6లో 4” అని, అన్నీ వచ్చాక “అన్ని తీగలు శ్రుతిలో ఉన్నాయి. వాయించండి.” అని చెబుతుంది</string>
+    <string name="settings_string_by_string_title">ఒకసారికి ఒక తీగ</string>
+    <string name="settings_string_by_string_summary">ఒక్క తీగనే వింటుంది, అన్నిటికంటే తక్కువ శ్రుతి తీగ ముందు, అది శ్రుతిలోకి రాగానే తర్వాతి దానికి వెళ్తుంది</string>
+    <string name="settings_repeat_tone_title">తీగ నోట్ పునరావృతం</string>
+    <string name="settings_repeat_tone_summary">నొక్కి ఉంచిన తీగ నోట్ మీరు ట్యాప్ చేసే వరకు కొన్ని సెకన్లకోసారి మళ్లీ వినిపిస్తుంది</string>
+    <string name="settings_spoken_guide_title">వాయిస్ గైడ్</string>
+    <string name="settings_spoken_guide_summary">ట్యూన్ చేస్తున్నప్పుడు రీడింగ్‌ను పైకి చెబుతుంది: ఏ వైపు, ఎంత, ఎప్పుడు శ్రుతి సరి</string>
+    <string name="settings_spoken_guide_no_engine">దీనికి టెక్స్ట్-టు-స్పీచ్ కావాలి, అది ఈ ఫోన్‌లో లేదు</string>
+    <string name="settings_on_with_talkback">TalkBack ఆన్‌లో ఉన్నంత వరకు ఆన్</string>
+    <string name="settings_spoken_guide_talkback">TalkBack ఇప్పటికే రీడింగ్ చెబుతుంది, కాబట్టి ఇది మౌనంగా ఉంటుంది</string>
 
     <string name="settings_language_title">భాష</string>
     <string name="settings_language_phone">ఫోన్ భాష</string>

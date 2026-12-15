@@ -76,8 +76,13 @@
     <string name="tuner_hint_play_string">አንድ ክር ይምቱ</string>
     <string name="tuner_hint_play_note">አንድ ኖታ ይጫወቱ</string>
     <string name="tuner_hint_play_locked_string">የ%1$s ክሩን ይምቱ</string>
+    <string name="tuner_hint_next_string">ቀጣይ፦ %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">ይምቱ፦ %1$s ክር፣ %2$s</string>
+    <string name="tuner_spoken_hint_next_string">ቀጣይ፦ %1$s ክር፣ %2$s</string>
+    <string name="tuner_how_it_works_taps">በሚቃኙበት ጊዜ ስልኩ ይነዝራል፦ አንድ ንዝረት ለማጥበቅ፣ ሁለት ለማላላት፣ ሲቃኝ ረጅም። ይህን ለመቀየር ወደ ቅንብሮች፣ «ሳይመለከቱ» ይሂዱ። %1$s</string>
+    <string name="tuner_how_it_works_switches">ሳይመለከቱ ለመቃኘት የሚረዱ አጋዦች በቅንብሮች፣ «ሳይመለከቱ» ውስጥ ናቸው። %1$s</string>
     <string name="tuner_hint_playing">%1$s በመጫወት ላይ</string>
-    <string name="tuner_hint_all_in_tune">ተቃኝቷል። ይጫወቱ።</string>
+    <string name="tuner_hint_all_in_tune">ሁሉም ክሮች ተቃኝተዋል። ይጫወቱ።</string>
     <string name="tuner_string_lock">በዚህ ክር ላይ መቆለፍ</string>
     <string name="tuner_string_unlock">ክሮችን በራስ-ሰር መምረጥ</string>
     <string name="tuner_string_locked">ተቆልፏል</string>
@@ -104,6 +109,18 @@
         <item quantity="one">%1$d ሴንት</item>
         <item quantity="other">%1$d ሴንት</item>
     </plurals>
+    <string name="tuner_half_step_flat">ግማሽ ደረጃ ገደማ ዝቅ</string>
+    <string name="tuner_half_step_sharp">ግማሽ ደረጃ ገደማ ከፍ</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">%1$d ግማሽ ደረጃ ገደማ ዝቅ</item>
+        <item quantity="other">%1$d ግማሽ ደረጃዎች ገደማ ዝቅ</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">%1$d ግማሽ ደረጃ ገደማ ከፍ</item>
+        <item quantity="other">%1$d ግማሽ ደረጃዎች ገደማ ከፍ</item>
+    </plurals>
+    <string name="tuner_octave_flat">አንድ ኦክታቭ ገደማ ዝቅ</string>
+    <string name="tuner_octave_sharp">አንድ ኦክታቭ ገደማ ከፍ</string>
     <string name="tuner_tip_too_soft">ትንሽ ጮክ ብለው ይጫወቱ</string>
     <string name="tuner_tip_too_noisy">ጫጫታ በዝቷል፣ ስልኩን ያቅርቡ</string>
     <string name="tuner_tip_too_loud">በጣም ይጮኻል፣ ስልኩን ያርቁ</string>
@@ -114,6 +131,8 @@
     <string name="tuner_spoken_separator">"፣ "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s፣ ከኦክታቭ ክር ጋር</string>
+    <string name="tuner_spoken_numbered_string">%1$s ክር፣ %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s ክር</string>
     <string name="tuner_spoken_tuning">%1$s፣ %2$s</string>
     <string name="tuner_spoken_picker">%1$s፣ %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -166,8 +185,10 @@
     <string name="tuner_intonation_choose_string">ክር ይምረጡ</string>
     <string name="tuner_intonation_choose_detail">መጀመሪያ ይቃኙት፣ ከዚያ ይፈትሹት</string>
     <string name="tuner_intonation_play_open">የ%1$s ክሩን ክፍት አድርገው ይምቱ</string>
+    <string name="tuner_intonation_spoken_play_open">ክፍት አድርገው ይምቱ፦ %1$s ክር፣ %2$s</string>
     <string name="tuner_intonation_let_ring">እንዲጮኽ ይተዉት</string>
     <string name="tuner_intonation_tune_first">መጀመሪያ የ%1$s ክሩን ይቃኙ</string>
+    <string name="tuner_intonation_spoken_tune_first">መጀመሪያ ይቃኙ፦ %1$s ክር፣ %2$s</string>
     <string name="tuner_intonation_press_fret">አሁን 12ኛው ፍሬት ላይ ይጫኑት</string>
     <string name="tuner_intonation_press_detail">አጥብቀው ይጫኑት፣ በቀስታ አይንኩት</string>
     <string name="tuner_intonation_not_octave">ያ ኦክታቩ አልነበረም</string>
@@ -200,6 +221,9 @@
     <string name="tuner_trail_bending_up">ወደ ላይ እየተሳበ</string>
     <string name="tuner_trail_bending_down">ወደ ታች እየተሳበ</string>
     <string name="tuner_spoken_wavering">እየተወዛወዘ</string>
+    <string name="tuner_spoken_strings_tuned">የተቃኙ፦ %1$d ከ%2$d</string>
+    <string name="tuner_spoken_then">%1$s። %2$s</string>
     <string name="tuner_screen_off_soon">ማያ ገጹ በቅርቡ ይጠፋል</string>
     <string name="tuner_screen_off_keep_on">እንዲበራ ለማቆየት መታ ያድርጉ</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">እንዲበራ ለማቆየት ክር ይምቱ ወይም ሁለቴ መታ ያድርጉ</string>
 </resources>

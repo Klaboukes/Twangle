@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">Petik satu senar</string>
     <string name="tuner_hint_play_note">Mainkan nada</string>
     <string name="tuner_hint_play_locked_string">Petik senar %1$s</string>
+    <string name="tuner_hint_next_string">Berikutnya: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Petik senar %1$s, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Berikutnya: senar %1$s, %2$s</string>
+    <string name="tuner_how_it_works_taps">Saat Anda menyetem, ponsel bergetar: satu ketukan untuk mengencangkan, dua untuk mengendurkan, getaran panjang jika sudah pas. Untuk mengubahnya, buka Setelan, Tanpa melihat. %1$s</string>
+    <string name="tuner_how_it_works_switches">Bantuan untuk menyetem tanpa melihat ada di Setelan, Tanpa melihat. %1$s</string>
     <string name="tuner_hint_playing">Memutar %1$s</string>
-    <string name="tuner_hint_all_in_tune">Sudah pas. Ayo main.</string>
+    <string name="tuner_hint_all_in_tune">Semua senar pas. Ayo main.</string>
     <string name="tuner_string_lock">Kunci ke senar ini</string>
     <string name="tuner_string_unlock">Pilih senar otomatis</string>
     <string name="tuner_string_locked">Terkunci</string>
@@ -100,6 +105,16 @@
     <plurals name="tuner_cents_off">
         <item quantity="other">%1$d sen</item>
     </plurals>
+    <string name="tuner_half_step_flat">sekitar setengah nada terlalu rendah</string>
+    <string name="tuner_half_step_sharp">sekitar setengah nada terlalu tinggi</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="other">sekitar %1$d semiton terlalu rendah</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="other">sekitar %1$d semiton terlalu tinggi</item>
+    </plurals>
+    <string name="tuner_octave_flat">sekitar satu oktaf terlalu rendah</string>
+    <string name="tuner_octave_sharp">sekitar satu oktaf terlalu tinggi</string>
     <string name="tuner_tip_too_soft">Mainkan lebih keras</string>
     <string name="tuner_tip_too_noisy">Terlalu bising, dekatkan ponsel</string>
     <string name="tuner_tip_too_loud">Terlalu keras, jauhkan ponsel</string>
@@ -110,6 +125,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, dengan senar oktaf</string>
+    <string name="tuner_spoken_numbered_string">senar %1$s, %2$s</string>
+    <string name="tuner_spoken_string_number">senar %1$s</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -161,8 +178,10 @@
     <string name="tuner_intonation_choose_string">Pilih satu senar</string>
     <string name="tuner_intonation_choose_detail">Setem dulu, lalu cek</string>
     <string name="tuner_intonation_play_open">Petik senar %1$s lepas</string>
+    <string name="tuner_intonation_spoken_play_open">Petik senar %1$s lepas, %2$s</string>
     <string name="tuner_intonation_let_ring">Biarkan berbunyi</string>
     <string name="tuner_intonation_tune_first">Setem dulu senar %1$s</string>
+    <string name="tuner_intonation_spoken_tune_first">Setem dulu senar %1$s, %2$s</string>
     <string name="tuner_intonation_press_fret">Sekarang tekan di fret ke-12</string>
     <string name="tuner_intonation_press_detail">Tekan, jangan hanya disentuh</string>
     <string name="tuner_intonation_not_octave">Itu bukan oktafnya</string>
@@ -194,6 +213,9 @@
     <string name="tuner_trail_bending_up">naik</string>
     <string name="tuner_trail_bending_down">turun</string>
     <string name="tuner_spoken_wavering">naik-turun</string>
+    <string name="tuner_spoken_strings_tuned">%1$d dari %2$d sudah pas</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Layar akan segera mati</string>
     <string name="tuner_screen_off_keep_on">Ketuk agar tetap menyala</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Petik satu senar atau ketuk dua kali agar tetap menyala</string>
 </resources>

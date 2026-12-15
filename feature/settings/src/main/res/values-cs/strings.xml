@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">Ladění</string>
     <string name="settings_group_while_tuning">Při ladění</string>
+    <string name="settings_group_without_looking">Bez dívání</string>
+    <string name="settings_how_it_works_title">Jak to funguje</string>
+    <string name="settings_how_it_works_summary">Co znamenají ťuknutí a jaká pomoc je tady</string>
+    <string name="settings_how_it_works_taps">Když je zapnuté Vibrační navádění, telefon při ladění ťuká: jedno ťuknutí přitáhni, dvě povol, dlouhé naladěno.</string>
+    <string name="settings_how_it_works_helpers">Všechna pomoc pro ladění bez dívání je tady, v této skupině. Každou funkci si zapni nebo vypni, jak chceš.</string>
+    <string name="settings_how_it_works_website">Více na webu Twangle</string>
     <string name="settings_group_look">Vzhled</string>
 
     <string name="settings_a4_title">Ladicí tón (A4)</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Snížit A4 o 1 Hz</string>
     <string name="settings_a4_raise">Zvýšit A4 o 1 Hz</string>
     <string name="settings_a4_reset">Vrátit na %1$d Hz</string>
+    <string name="settings_relaxed_title">Volnější ladění</string>
+    <string name="settings_relaxed_summary">Naladěno do 5 centů místo 2</string>
 
     <string name="settings_notation_title">Názvy tónů</string>
     <string name="settings_notation_sharps">Křížky: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Vibrační navádění</string>
     <string name="settings_vibration_guide_summary">Ťuknutí při ladění: jedno přitáhni, dvě povol, dlouhé naladěno</string>
     <string name="settings_sound_guide_title">Zvukové navádění</string>
-    <string name="settings_sound_guide_summary">Krátké zvuky při ladění: nahoru – moc vysoko, dolů – moc nízko, zvoneček – naladěno</string>
-    <string name="settings_in_tune_sound_title">Zvoneček při naladění</string>
+    <string name="settings_sound_guide_summary">Jemné tóny při ladění: nízké – moc nízko, vysoké – moc vysoko, pomalejší – už blízko, akord – naladěno</string>
+    <string name="settings_sound_guide_talkback">TalkBack pak říká jen, kterou strunu zahrát a kdy je naladěná</string>
+    <string name="settings_in_tune_sound_title">Akord při naladění</string>
     <string name="settings_in_tune_sound_short">Krátce</string>
     <string name="settings_in_tune_sound_one_second">1 sekunda</string>
     <string name="settings_in_tune_sound_two_seconds">2 sekundy</string>
     <string name="settings_string_tick_off_title">Odškrtávat naladěné struny</string>
-    <string name="settings_string_tick_off_summary">Fajfka u každé naladěné struny a „Naladěno. Hraj.“, když jsou všechny</string>
+    <string name="settings_string_tick_off_summary">Fajfka u každé naladěné struny a „Všechny struny naladěné. Hraj.“, když jsou všechny</string>
+    <string name="settings_string_tick_off_summary_spoken">Řekne „4 z 6 naladěno“ po naladění každé struny a „Všechny struny naladěné. Hraj.“, když jsou všechny</string>
+    <string name="settings_string_by_string_title">Po jedné struně</string>
+    <string name="settings_string_by_string_summary">Poslouchá jednu strunu, od nejnižší, a po naladění přejde na další</string>
+    <string name="settings_repeat_tone_title">Opakovat tón struny</string>
+    <string name="settings_repeat_tone_summary">Tón podržené struny zní znovu každých pár sekund, dokud neklepneš</string>
+    <string name="settings_spoken_guide_title">Hlasové navádění</string>
+    <string name="settings_spoken_guide_summary">Při ladění říká údaj nahlas: kterým směrem, o kolik a kdy je naladěno</string>
+    <string name="settings_spoken_guide_no_engine">Potřebuje převod textu na řeč, a ten v tomto telefonu není</string>
+    <string name="settings_on_with_talkback">Zapnuto, dokud je zapnutý TalkBack</string>
+    <string name="settings_spoken_guide_talkback">TalkBack už údaj říká, takže toto navádění mlčí</string>
 
     <string name="settings_language_title">Jazyk</string>
     <string name="settings_language_phone">Jazyk telefonu</string>

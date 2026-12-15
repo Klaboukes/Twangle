@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">Bir tel çal</string>
     <string name="tuner_hint_play_note">Bir nota çal</string>
     <string name="tuner_hint_play_locked_string">%1$s telini çal</string>
+    <string name="tuner_hint_next_string">Sonraki: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s teli çal, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Sonraki: %1$s tel, %2$s</string>
+    <string name="tuner_how_it_works_taps">Sen akort ederken telefon titreşir: bir kez yükselt, iki kez düşür, uzun ise akortlu. Bunu değiştirmek için Ayarlar, Bakmadan bölümüne git. %1$s</string>
+    <string name="tuner_how_it_works_switches">Bakmadan akort etmek için yardımcılar Ayarlar, Bakmadan bölümünde. %1$s</string>
     <string name="tuner_hint_playing">%1$s çalıyor</string>
-    <string name="tuner_hint_all_in_tune">Akort tamam. Çal.</string>
+    <string name="tuner_hint_all_in_tune">Tüm teller akortlu. Çal.</string>
     <string name="tuner_string_lock">Bu tele sabitle</string>
     <string name="tuner_string_unlock">Telleri otomatik seç</string>
     <string name="tuner_string_locked">Sabitlendi</string>
@@ -104,6 +109,18 @@
         <item quantity="one">%1$d sent</item>
         <item quantity="other">%1$d sent</item>
     </plurals>
+    <string name="tuner_half_step_flat">yaklaşık yarım ses düşük</string>
+    <string name="tuner_half_step_sharp">yaklaşık yarım ses yüksek</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">yaklaşık %1$d yarım ses düşük</item>
+        <item quantity="other">yaklaşık %1$d yarım ses düşük</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">yaklaşık %1$d yarım ses yüksek</item>
+        <item quantity="other">yaklaşık %1$d yarım ses yüksek</item>
+    </plurals>
+    <string name="tuner_octave_flat">yaklaşık bir oktav düşük</string>
+    <string name="tuner_octave_sharp">yaklaşık bir oktav yüksek</string>
     <string name="tuner_tip_too_soft">Biraz daha güçlü çal</string>
     <string name="tuner_tip_too_noisy">Çok gürültülü, telefonu yaklaştır</string>
     <string name="tuner_tip_too_loud">Çok yüksek, telefonu uzaklaştır</string>
@@ -114,6 +131,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, oktav telli</string>
+    <string name="tuner_spoken_numbered_string">%1$s tel, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s tel</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -166,8 +185,10 @@
     <string name="tuner_intonation_choose_string">Bir tel seç</string>
     <string name="tuner_intonation_choose_detail">Önce akort et, sonra kontrol et</string>
     <string name="tuner_intonation_play_open">%1$s telini boş çal</string>
+    <string name="tuner_intonation_spoken_play_open">%1$s teli boş çal, %2$s</string>
     <string name="tuner_intonation_let_ring">Bırak çınlasın</string>
     <string name="tuner_intonation_tune_first">Önce %1$s telini akort et</string>
+    <string name="tuner_intonation_spoken_tune_first">Önce %1$s teli akort et, %2$s</string>
     <string name="tuner_intonation_press_fret">Şimdi 12. perdeye bas</string>
     <string name="tuner_intonation_press_detail">Hafifçe değil, bastırarak</string>
     <string name="tuner_intonation_not_octave">Bu oktav değildi</string>
@@ -200,6 +221,9 @@
     <string name="tuner_trail_bending_up">yükseliyor</string>
     <string name="tuner_trail_bending_down">alçalıyor</string>
     <string name="tuner_spoken_wavering">dalgalanıyor</string>
+    <string name="tuner_spoken_strings_tuned">%2$d telden %1$d tanesi akortlu</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Ekran birazdan kapanacak</string>
     <string name="tuner_screen_off_keep_on">Açık tutmak için dokun</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Açık tutmak için bir tel çal veya iki kez dokun</string>
 </resources>

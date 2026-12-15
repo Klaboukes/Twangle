@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">Επιλέξτε άλλο όργανο</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, σχήμα %2$d από %3$d</string>
+    <string name="practice_spoken_numbered_string">%1$s χορδή, %2$s</string>
+    <string name="practice_spoken_short_numbered_string">κοντή %1$s χορδή, %2$s</string>
     <string name="practice_spoken_muted">%1$s, δεν παίζεται</string>
     <string name="practice_spoken_open">%1$s, ανοιχτή</string>
     <string name="practice_spoken_fret">%1$s, τάστο %2$d, δάχτυλο %3$d, %4$s</string>

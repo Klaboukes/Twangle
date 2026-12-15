@@ -23,6 +23,7 @@
     <string name="wear_word_loosen">Afloja</string>
     <string name="wear_spoken_sharp">%1$s sostenido</string>
     <string name="wear_vibration_guide">Guía por vibración</string>
+    <string name="wear_vibration_guide_line">Un toque: tensa. Dos: afloja. Largo: afinado</string>
     <string name="wear_settings_header">Ajustes</string>
     <string name="wear_a4_title">Tono de referencia</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -76,6 +77,10 @@
         <item quantity="many">%1$d pulsos por minuto</item>
         <item quantity="other">%1$d pulsos por minuto</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metrónomo</string>
+    <string name="wear_page_go_metronome">Ir al metrónomo</string>
+    <string name="wear_page_go_tuner">Ir al afinador</string>
     <string name="wear_metronome_start">Iniciar</string>
     <string name="wear_metronome_stop">Detener</string>
     <string name="wear_metronome_click">Sonido de clic</string>

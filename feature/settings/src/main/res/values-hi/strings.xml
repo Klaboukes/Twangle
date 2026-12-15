@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">रूप-रंग</string>
     <string name="settings_group_while_tuning">ट्यून करते समय</string>
+    <string name="settings_group_without_looking">बिना देखे</string>
+    <string name="settings_how_it_works_title">यह कैसे काम करता है</string>
+    <string name="settings_how_it_works_summary">टैप का मतलब, और यहाँ की मदद</string>
+    <string name="settings_how_it_works_taps">वाइब्रेशन गाइड चालू होने पर, ट्यून करते समय फ़ोन टैप करता है: एक टैप यानी कसें, दो यानी ढीला करें, लंबा वाइब्रेशन यानी सुर में।</string>
+    <string name="settings_how_it_works_helpers">बिना देखे ट्यून करने में मदद करने वाली हर चीज़ यहीं, इस समूह में है। जिसे चाहें चालू या बंद करें।</string>
+    <string name="settings_how_it_works_website">Twangle की वेबसाइट पर और जानें</string>
 
     <string name="settings_a4_title">रेफ़रेंस पिच (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">A4 को 1\u00A0Hz घटाएँ</string>
     <string name="settings_a4_raise">A4 को 1\u00A0Hz बढ़ाएँ</string>
     <string name="settings_a4_reset">%1$d\u00A0Hz पर रीसेट करें</string>
+    <string name="settings_relaxed_title">आसान ट्यूनिंग</string>
+    <string name="settings_relaxed_summary">2 के बजाय 5 सेंट के अंदर हो तो सुर में</string>
 
     <string name="settings_notation_title">नोट के नाम</string>
     <string name="settings_notation_sharps">शार्प: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">वाइब्रेशन गाइड</string>
     <string name="settings_vibration_guide_summary">ट्यून करते समय टैप: एक यानी कसें, दो यानी ढीला करें, सुर में आने पर लंबा</string>
     <string name="settings_sound_guide_title">साउंड गाइड</string>
-    <string name="settings_sound_guide_summary">ट्यून करते समय छोटी आवाज़ें: बहुत ऊँचा हो तो ऊपर, बहुत नीचा हो तो नीचे, सुर में आने पर घंटी</string>
-    <string name="settings_in_tune_sound_title">सुर में आने पर घंटी</string>
+    <string name="settings_sound_guide_summary">ट्यून करते समय हल्की बीट: बहुत नीचा हो तो नीचा सुर, बहुत ऊँचा हो तो ऊँचा सुर, करीब आने पर धीमी, सुर में आने पर कॉर्ड</string>
+    <string name="settings_sound_guide_talkback">तब TalkBack सिर्फ़ बताता है कि कौन-सा तार बजाना है और वह कब सुर में है</string>
+    <string name="settings_in_tune_sound_title">सुर में आने पर कॉर्ड की आवाज़</string>
     <string name="settings_in_tune_sound_short">छोटी</string>
     <string name="settings_in_tune_sound_one_second">1 सेकंड</string>
     <string name="settings_in_tune_sound_two_seconds">2 सेकंड</string>
     <string name="settings_string_tick_off_title">ट्यून हुए तारों पर टिक</string>
-    <string name="settings_string_tick_off_summary">सुर में आते ही हर तार पर टिक, और सब सुर में होने पर “सुर में। अब बजाएँ।”</string>
+    <string name="settings_string_tick_off_summary">सुर में आते ही हर तार पर टिक, और सब सुर में होने पर “सभी तार सुर में। अब बजाएँ।”</string>
+    <string name="settings_string_tick_off_summary_spoken">हर तार के सुर में आने पर “6 में से 4 ट्यून”, और सब सुर में होने पर “सभी तार सुर में। अब बजाएँ।” बोलता है</string>
+    <string name="settings_string_by_string_title">एक बार में एक तार</string>
+    <string name="settings_string_by_string_summary">एक ही तार सुनता है, सबसे नीचे सुर वाला पहले, और उसके सुर में आते ही अगले पर जाता है</string>
+    <string name="settings_repeat_tone_title">तार का नोट दोहराएँ</string>
+    <string name="settings_repeat_tone_summary">दबाकर रखे तार का नोट हर कुछ सेकंड में फिर बजता है, जब तक आप टैप न करें</string>
+    <string name="settings_spoken_guide_title">वॉइस गाइड</string>
+    <string name="settings_spoken_guide_summary">ट्यून करते समय रीडिंग बोलकर बताता है: किस ओर, कितना, और कब सुर में है</string>
+    <string name="settings_spoken_guide_no_engine">लिखाई को बोली में बदलने की सुविधा चाहिए, जो इस फ़ोन में नहीं है</string>
+    <string name="settings_on_with_talkback">TalkBack चालू रहने तक चालू</string>
+    <string name="settings_spoken_guide_talkback">TalkBack पहले से रीडिंग बोलता है, इसलिए यह चुप रहता है</string>
 
     <string name="settings_language_title">भाषा</string>
     <string name="settings_language_phone">फ़ोन की भाषा</string>

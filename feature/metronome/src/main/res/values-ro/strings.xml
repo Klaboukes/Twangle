@@ -7,6 +7,11 @@
         <item quantity="few">%1$d bătăi pe minut, %2$s</item>
         <item quantity="other">%1$d de bătăi pe minut, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d bătaie pe minut</item>
+        <item quantity="few">%1$d bătăi pe minut</item>
+        <item quantity="other">%1$d de bătăi pe minut</item>
+    </plurals>
     <string name="metronome_tempo_line">bătăi pe minut · %1$s</string>
     <string name="metronome_slower">Mai lent</string>
     <string name="metronome_faster">Mai rapid</string>
@@ -71,6 +76,11 @@
     <string name="metronome_listening">Se ascultă…</string>
     <string name="metronome_listening_bpm">Se ascultă… %1$s %2$s</string>
     <string name="metronome_heard">Auzit</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Auzit: %1$d bătaie pe minut</item>
+        <item quantity="few">Auzit: %1$d bătăi pe minut</item>
+        <item quantity="other">Auzit: %1$d de bătăi pe minut</item>
+    </plurals>
     <string name="metronome_use">Folosiți</string>
     <string name="metronome_not_now">Nu acum</string>
     <string name="metronome_listen_speed">Viteză</string>

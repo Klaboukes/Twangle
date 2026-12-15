@@ -21,6 +21,7 @@
     <string name="wear_word_loosen">Löysää</string>
     <string name="wear_spoken_sharp">%1$s ylennetty</string>
     <string name="wear_vibration_guide">Viritys värinällä</string>
+    <string name="wear_vibration_guide_line">Yksi napautus: kiristä. Kaksi: löysää. Pitkä: vireessä</string>
     <string name="wear_settings_header">Asetukset</string>
     <string name="wear_a4_title">Vertailusävel</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -73,6 +74,10 @@
         <item quantity="one">%1$d isku minuutissa</item>
         <item quantity="other">%1$d iskua minuutissa</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronomi</string>
+    <string name="wear_page_go_metronome">Siirry metronomiin</string>
+    <string name="wear_page_go_tuner">Siirry virittimeen</string>
     <string name="wear_metronome_start">Käynnistä</string>
     <string name="wear_metronome_stop">Pysäytä</string>
     <string name="wear_metronome_click">Napsautusääni</string>

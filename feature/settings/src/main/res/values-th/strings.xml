@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">รูปลักษณ์</string>
     <string name="settings_group_while_tuning">ขณะจูน</string>
+    <string name="settings_group_without_looking">ไม่ต้องมองจอ</string>
+    <string name="settings_how_it_works_title">วิธีการทำงาน</string>
+    <string name="settings_how_it_works_summary">ความหมายของการสั่น และตัวช่วยในกลุ่มนี้</string>
+    <string name="settings_how_it_works_taps">เมื่อเปิด “สั่นช่วยจูน” โทรศัพท์จะสั่นขณะจูน หนึ่งครั้งให้จูนขึ้น สองครั้งให้จูนลง สั่นยาวเมื่อตรงเสียง</string>
+    <string name="settings_how_it_works_helpers">ตัวช่วยทั้งหมดสำหรับจูนโดยไม่ต้องมองจออยู่ในกลุ่มนี้ เปิดหรือปิดแต่ละอย่างได้ตามต้องการ</string>
+    <string name="settings_how_it_works_website">ดูเพิ่มเติมที่เว็บ\u2060ไซต์ของ Twangle</string>
 
     <string name="settings_a4_title">ระดับเสียงอ้างอิง (A4)</string>
     <string name="settings_a4_value">%1$d Hz</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">ลด A4 ลง 1 Hz</string>
     <string name="settings_a4_raise">เพิ่ม A4 ขึ้น 1 Hz</string>
     <string name="settings_a4_reset">รีเซ็ตเป็น %1$d Hz</string>
+    <string name="settings_relaxed_title">จูนแบบผ่อนปรน</string>
+    <string name="settings_relaxed_summary">ถือว่าตรงเสียงเมื่อเพี้ยนไม่เกิน 5 เซนต์ แทนที่จะเป็น 2</string>
 
     <string name="settings_notation_title">ชื่อโน้ต</string>
     <string name="settings_notation_sharps">ชาร์ป: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">สั่นช่วยจูน</string>
     <string name="settings_vibration_guide_summary">สั่นขณะจูน หนึ่งครั้งให้จูนขึ้น สองครั้งให้จูนลง สั่นยาวเมื่อตรงเสียง</string>
     <string name="settings_sound_guide_title">เสียงช่วยจูน</string>
-    <string name="settings_sound_guide_summary">เสียงสั้นๆ ขณะจูน เสียงไล่ขึ้นเมื่อสูงไป เสียงไล่ลงเมื่อต่ำไป เสียงกระดิ่งเมื่อตรงเสียง</string>
-    <string name="settings_in_tune_sound_title">กระดิ่งเมื่อตรงเสียง</string>
+    <string name="settings_sound_guide_summary">เสียงนุ่มๆ ขณะจูน เสียงต่ำเมื่อต่ำไป เสียงสูงเมื่อสูงไป ช้าลงเมื่อใกล้ตรง เสียงคอร์ดเมื่อตรงเสียง</string>
+    <string name="settings_sound_guide_talkback">TalkBack จะบอกแค่ว่าต้องเล่นสายไหน และเมื่อสายนั้นตรงเสียง</string>
+    <string name="settings_in_tune_sound_title">คอร์ดเมื่อตรงเสียง</string>
     <string name="settings_in_tune_sound_short">สั้น</string>
     <string name="settings_in_tune_sound_one_second">1 วินาที</string>
     <string name="settings_in_tune_sound_two_seconds">2 วินาที</string>
     <string name="settings_string_tick_off_title">ติ๊กสายที่จูนแล้ว</string>
-    <string name="settings_string_tick_off_summary">ติ๊กที่สายแต่ละสายเมื่อตรงเสียง และขึ้น “ตรงเสียงแล้ว เล่นได้เลย” เมื่อครบทุกสาย</string>
+    <string name="settings_string_tick_off_summary">ติ๊กที่สายแต่ละสายเมื่อตรงเสียง และขึ้น “ตรงเสียงทุกสายแล้ว เล่นได้เลย” เมื่อครบทุกสาย</string>
+    <string name="settings_string_tick_off_summary_spoken">พูดว่า “จูนแล้ว 4 จาก 6 สาย” เมื่อแต่ละสายตรงเสียง และ “ตรงเสียงทุกสายแล้ว เล่นได้เลย” เมื่อครบทุกสาย</string>
+    <string name="settings_string_by_string_title">จูนทีละสาย</string>
+    <string name="settings_string_by_string_summary">ฟังทีละสาย เริ่มจากสายเสียงต่ำสุด แล้วไปสายถัดไปเมื่อตรงเสียง</string>
+    <string name="settings_repeat_tone_title">เล่นโน้ตของสายซ้ำ</string>
+    <string name="settings_repeat_tone_summary">โน้ตของสายที่แตะค้างไว้จะเล่นซ้ำทุกไม่กี่วินาที จนกว่าคุณจะแตะ</string>
+    <string name="settings_spoken_guide_title">เสียงพูดช่วยจูน</string>
+    <string name="settings_spoken_guide_summary">อ่านค่าที่วัดได้ให้ฟังขณะจูน ต้องจูนไปทางไหน เพี้ยนเท่าไร และเมื่อตรงเสียง</string>
+    <string name="settings_spoken_guide_no_engine">ต้องใช้การอ่านออกเสียงข้อความ ซึ่งโทรศัพท์นี้ไม่มี</string>
+    <string name="settings_on_with_talkback">เปิดอยู่ขณะที่ TalkBack เปิด</string>
+    <string name="settings_spoken_guide_talkback">TalkBack อ่านค่าให้อยู่แล้ว ตัวช่วยนี้จึงเงียบไว้</string>
 
     <string name="settings_language_title">ภาษา</string>
     <string name="settings_language_phone">ภาษาของโทรศัพท์</string>

@@ -77,8 +77,13 @@
     <string name="tuner_hint_play_string">Zahraj strunu</string>
     <string name="tuner_hint_play_note">Zahraj tón</string>
     <string name="tuner_hint_play_locked_string">Zahraj strunu %1$s</string>
+    <string name="tuner_hint_next_string">Další: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Zahraj: %1$s struna, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Další: %1$s struna, %2$s</string>
+    <string name="tuner_how_it_works_taps">Při ladění telefon ťuká: jedno ťuknutí přitáhni, dvě povol, dlouhé naladěno. Chceš-li to změnit, otevři Nastavení, Bez dívání. %1$s</string>
+    <string name="tuner_how_it_works_switches">Pomoc pro ladění bez dívání najdeš tady: Nastavení, Bez dívání. %1$s</string>
     <string name="tuner_hint_playing">Hraje %1$s</string>
-    <string name="tuner_hint_all_in_tune">Naladěno. Hraj.</string>
+    <string name="tuner_hint_all_in_tune">Všechny struny naladěné. Hraj.</string>
     <string name="tuner_string_lock">Zamknout na tuto strunu</string>
     <string name="tuner_string_unlock">Vybírat struny automaticky</string>
     <string name="tuner_string_locked">Zamčeno</string>
@@ -112,6 +117,22 @@
         <item quantity="many">%1$d centu</item>
         <item quantity="other">%1$d centů</item>
     </plurals>
+    <string name="tuner_half_step_flat">asi o půltón níž</string>
+    <string name="tuner_half_step_sharp">asi o půltón výš</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">asi o %1$d půltón níž</item>
+        <item quantity="few">asi o %1$d půltóny níž</item>
+        <item quantity="many">asi o %1$d půltónu níž</item>
+        <item quantity="other">asi o %1$d půltónů níž</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">asi o %1$d půltón výš</item>
+        <item quantity="few">asi o %1$d půltóny výš</item>
+        <item quantity="many">asi o %1$d půltónu výš</item>
+        <item quantity="other">asi o %1$d půltónů výš</item>
+    </plurals>
+    <string name="tuner_octave_flat">asi o oktávu níž</string>
+    <string name="tuner_octave_sharp">asi o oktávu výš</string>
     <string name="tuner_tip_too_soft">Hraj trochu hlasitěji</string>
     <string name="tuner_tip_too_noisy">Moc hluku, dej telefon blíž</string>
     <string name="tuner_tip_too_loud">Moc hlasité, dej telefon dál</string>
@@ -122,6 +143,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, s oktávovou strunou</string>
+    <string name="tuner_spoken_numbered_string">%1$s struna, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s struna</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -176,8 +199,10 @@
     <string name="tuner_intonation_choose_string">Vyber strunu</string>
     <string name="tuner_intonation_choose_detail">Nejdřív ji nalaď, pak zkontroluj</string>
     <string name="tuner_intonation_play_open">Zahraj prázdnou strunu %1$s</string>
+    <string name="tuner_intonation_spoken_play_open">Zahraj prázdnou strunu: %1$s, %2$s</string>
     <string name="tuner_intonation_let_ring">Nech ji doznít</string>
     <string name="tuner_intonation_tune_first">Nejdřív nalaď strunu %1$s</string>
+    <string name="tuner_intonation_spoken_tune_first">Nejdřív nalaď: %1$s struna, %2$s</string>
     <string name="tuner_intonation_press_fret">Teď ji zmáčkni na 12. pražci</string>
     <string name="tuner_intonation_press_detail">Přimáčkni ji k pražci, nejen se dotkni</string>
     <string name="tuner_intonation_not_octave">To nebyla oktáva</string>
@@ -212,6 +237,9 @@
     <string name="tuner_trail_bending_up">stoupá</string>
     <string name="tuner_trail_bending_down">klesá</string>
     <string name="tuner_spoken_wavering">kolísá</string>
+    <string name="tuner_spoken_strings_tuned">%1$d z %2$d naladěno</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Obrazovka brzy zhasne</string>
     <string name="tuner_screen_off_keep_on">Klepnutím ji necháš svítit</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Zahraj strunu nebo dvakrát klepni, ať nezhasne</string>
 </resources>

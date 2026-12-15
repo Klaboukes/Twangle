@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">彈一根弦</string>
     <string name="tuner_hint_play_note">彈一個音</string>
     <string name="tuner_hint_play_locked_string">彈 %1$s 弦</string>
+    <string name="tuner_hint_next_string">下一根：%1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">彈%1$s弦，%2$s</string>
+    <string name="tuner_spoken_hint_next_string">下一根：%1$s弦，%2$s</string>
+    <string name="tuner_how_it_works_taps">調音時手機會震動：一下調緊，兩下調鬆，長震即已調準。可在「設定」的「不看螢幕調音」中變更。%1$s</string>
+    <string name="tuner_how_it_works_switches">不看螢幕調音的輔助選項在「設定」的「不看螢幕調音」中。%1$s</string>
     <string name="tuner_hint_playing">正在播放 %1$s</string>
-    <string name="tuner_hint_all_in_tune">已調準。開彈吧。</string>
+    <string name="tuner_hint_all_in_tune">所有弦已調準。開彈吧。</string>
     <string name="tuner_string_lock">鎖定這根弦</string>
     <string name="tuner_string_unlock">自動辨識琴弦</string>
     <string name="tuner_string_locked">已鎖定</string>
@@ -100,6 +105,16 @@
     <plurals name="tuner_cents_off">
         <item quantity="other">%1$d 音分</item>
     </plurals>
+    <string name="tuner_half_step_flat">偏低約半音</string>
+    <string name="tuner_half_step_sharp">偏高約半音</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="other">偏低約 %1$d 個半音</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="other">偏高約 %1$d 個半音</item>
+    </plurals>
+    <string name="tuner_octave_flat">偏低約一個八度</string>
+    <string name="tuner_octave_sharp">偏高約一個八度</string>
     <string name="tuner_tip_too_soft">彈大聲一點</string>
     <string name="tuner_tip_too_noisy">太吵了，把手機拿近一點</string>
     <string name="tuner_tip_too_loud">太大聲了，把手機拿遠一點</string>
@@ -110,6 +125,8 @@
     <string name="tuner_spoken_separator">，</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s，附八度弦</string>
+    <string name="tuner_spoken_numbered_string">%1$s弦，%2$s</string>
+    <string name="tuner_spoken_string_number">%1$s弦</string>
     <string name="tuner_spoken_tuning">%1$s，%2$s</string>
     <string name="tuner_spoken_picker">%1$s，%2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -161,8 +178,10 @@
     <string name="tuner_intonation_choose_string">選一根弦</string>
     <string name="tuner_intonation_choose_detail">先調準，再檢查</string>
     <string name="tuner_intonation_play_open">彈空弦 %1$s</string>
+    <string name="tuner_intonation_spoken_play_open">彈%1$s弦空弦，%2$s</string>
     <string name="tuner_intonation_let_ring">讓它繼續響</string>
     <string name="tuner_intonation_tune_first">先把 %1$s 弦調準</string>
+    <string name="tuner_intonation_spoken_tune_first">先把%1$s弦調準，%2$s</string>
     <string name="tuner_intonation_press_fret">現在按住第12格</string>
     <string name="tuner_intonation_press_detail">要按緊，不要輕碰</string>
     <string name="tuner_intonation_not_octave">這不是八度音</string>
@@ -194,6 +213,9 @@
     <string name="tuner_trail_bending_up">音高上升</string>
     <string name="tuner_trail_bending_down">音高下降</string>
     <string name="tuner_spoken_wavering">音高不穩</string>
+    <string name="tuner_spoken_strings_tuned">%2$d 根弦中已調準 %1$d 根</string>
+    <string name="tuner_spoken_then">%1$s。%2$s</string>
     <string name="tuner_screen_off_soon">螢幕即將關閉</string>
     <string name="tuner_screen_off_keep_on">輕觸即可保持開啟</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">彈一根弦或輕觸兩下即可保持開啟</string>
 </resources>

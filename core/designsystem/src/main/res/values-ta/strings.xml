@@ -2,4 +2,12 @@
     <string name="spoken_sharp">%1$s ஷார்ப்</string>
     <string name="spoken_flat">%1$s ஃப்ளாட்</string>
     <string name="instrument_button_action">இசைக்கருவி அல்லது ட்யூனிங்கை மாற்ற</string>
+    <string name="spoken_string_ordinal_1">முதல்</string>
+    <string name="spoken_string_ordinal_2">இரண்டாவது</string>
+    <string name="spoken_string_ordinal_3">மூன்றாவது</string>
+    <string name="spoken_string_ordinal_4">நான்காவது</string>
+    <string name="spoken_string_ordinal_5">ஐந்தாவது</string>
+    <string name="spoken_string_ordinal_6">ஆறாவது</string>
+    <string name="spoken_string_ordinal_7">ஏழாவது</string>
+    <string name="spoken_string_ordinal_8">எட்டாவது</string>
 </resources>

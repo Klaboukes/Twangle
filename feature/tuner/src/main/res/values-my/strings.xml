@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">ကြိုးတစ်ချောင်း တီးပါ</string>
     <string name="tuner_hint_play_note">နုတ်တစ်ခု တီးပါ</string>
     <string name="tuner_hint_play_locked_string">%1$s ကြိုးကို တီးပါ</string>
+    <string name="tuner_hint_next_string">နောက်တစ်ခု: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s ကြိုးကို တီးပါ, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">နောက်တစ်ခု: %1$s ကြိုး, %2$s</string>
+    <string name="tuner_how_it_works_taps">ညှိနေစဉ် ဖုန်းက တုန်ခါသည်: တစ်ချက် တင်းရန်၊ နှစ်ချက် လျှော့ရန်၊ အရှည် အသံမှန်။ ပြောင်းရန် ဆက်တင်များ၏ “မကြည့်ဘဲ ညှိရန်” သို့ သွားပါ။ %1$s</string>
+    <string name="tuner_how_it_works_switches">မကြည့်ဘဲ ညှိရန် အကူအညီများသည် ဆက်တင်များ၏ “မကြည့်ဘဲ ညှိရန်” တွင် ရှိသည်။ %1$s</string>
     <string name="tuner_hint_playing">%1$s ဖွင့်နေသည်</string>
-    <string name="tuner_hint_all_in_tune">အသံမှန်ပြီ။ တီးပါတော့။</string>
+    <string name="tuner_hint_all_in_tune">ကြိုးအားလုံး အသံမှန်ပြီ။ တီးပါတော့။</string>
     <string name="tuner_string_lock">ဤကြိုးတွင် လော့ခ်ချရန်</string>
     <string name="tuner_string_unlock">ကြိုးကို အလိုအလျောက် ရွေးရန်</string>
     <string name="tuner_string_locked">လော့ခ်ချထားသည်</string>
@@ -100,6 +105,16 @@
     <plurals name="tuner_cents_off">
         <item quantity="other">%1$d ဆင့်</item>
     </plurals>
+    <string name="tuner_half_step_flat">ဆီမီတုန်း တစ်ခုခန့် နိမ့်</string>
+    <string name="tuner_half_step_sharp">ဆီမီတုန်း တစ်ခုခန့် မြင့်</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="other">ဆီမီတုန်း %1$d ခုခန့် နိမ့်</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="other">ဆီမီတုန်း %1$d ခုခန့် မြင့်</item>
+    </plurals>
+    <string name="tuner_octave_flat">အော့တေ့ဗ် တစ်ခုခန့် နိမ့်</string>
+    <string name="tuner_octave_sharp">အော့တေ့ဗ် တစ်ခုခန့် မြင့်</string>
     <string name="tuner_tip_too_soft">နည်းနည်း ပိုကျယ်အောင် တီးပါ</string>
     <string name="tuner_tip_too_noisy">ဆူညံလွန်းသည်၊ ဖုန်းကို ပိုနီးအောင် ထားပါ</string>
     <string name="tuner_tip_too_loud">ကျယ်လွန်းသည်၊ ဖုန်းကို ပိုဝေးအောင် ထားပါ</string>
@@ -110,6 +125,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, အော့တေ့ဗ် ကြိုးပါ</string>
+    <string name="tuner_spoken_numbered_string">%1$s ကြိုး, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s ကြိုး</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -161,8 +178,10 @@
     <string name="tuner_intonation_choose_string">ကြိုးတစ်ချောင်း ရွေးပါ</string>
     <string name="tuner_intonation_choose_detail">အရင် ညှိပြီးမှ စစ်ပါ</string>
     <string name="tuner_intonation_play_open">%1$s ကြိုးလွတ်ကို တီးပါ</string>
+    <string name="tuner_intonation_spoken_play_open">%1$s ကြိုးလွတ်ကို တီးပါ, %2$s</string>
     <string name="tuner_intonation_let_ring">အသံ ဆက်မြည်ပါစေ</string>
     <string name="tuner_intonation_tune_first">%1$s ကြိုးကို အရင် ညှိပါ</string>
+    <string name="tuner_intonation_spoken_tune_first">%1$s ကြိုးကို အရင် ညှိပါ, %2$s</string>
     <string name="tuner_intonation_press_fret">ယခု ဖရက် ၁၂ တွင် ဖိပါ</string>
     <string name="tuner_intonation_press_detail">ဖွဖွ မထိဘဲ အပြည့် ဖိပါ</string>
     <string name="tuner_intonation_not_octave">အော့တေ့ဗ် မဟုတ်ပါ</string>
@@ -194,6 +213,9 @@
     <string name="tuner_trail_bending_up">ဘင်းတက်နေသည်</string>
     <string name="tuner_trail_bending_down">ဘင်းဆင်းနေသည်</string>
     <string name="tuner_spoken_wavering">လှုပ်ယမ်းနေသည်</string>
+    <string name="tuner_spoken_strings_tuned">%2$d ကြိုးအနက် %1$d ကြိုး ညှိပြီး</string>
+    <string name="tuner_spoken_then">%1$s။ %2$s</string>
     <string name="tuner_screen_off_soon">မကြာမီ မျက်နှာပြင် ပိတ်မည်</string>
     <string name="tuner_screen_off_keep_on">ဆက်ဖွင့်ထားရန် တို့ပါ</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">ဆက်ဖွင့်ထားရန် ကြိုးတစ်ချောင်း တီးပါ သို့မဟုတ် နှစ်ချက်တို့ပါ</string>
 </resources>

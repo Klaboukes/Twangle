@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Tampilan</string>
     <string name="settings_group_while_tuning">Saat menyetem</string>
+    <string name="settings_group_without_looking">Tanpa melihat</string>
+    <string name="settings_how_it_works_title">Cara kerjanya</string>
+    <string name="settings_how_it_works_summary">Arti ketukannya, dan bantuan yang ada di sini</string>
+    <string name="settings_how_it_works_taps">Jika Panduan getar aktif, ponsel bergetar saat Anda menyetem: satu ketukan untuk mengencangkan, dua untuk mengendurkan, getaran panjang jika sudah pas.</string>
+    <string name="settings_how_it_works_helpers">Semua bantuan untuk menyetem tanpa melihat ada di sini, di grup ini. Aktifkan atau nonaktifkan masing-masing sesuka Anda.</string>
+    <string name="settings_how_it_works_website">Selengkapnya di situs web Twangle</string>
 
     <string name="settings_a4_title">Nada acuan (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Turunkan A4 1\u00A0Hz</string>
     <string name="settings_a4_raise">Naikkan A4 1\u00A0Hz</string>
     <string name="settings_a4_reset">Kembalikan ke %1$d\u00A0Hz</string>
+    <string name="settings_relaxed_title">Stem santai</string>
+    <string name="settings_relaxed_summary">Dianggap pas dalam 5 sen, bukan 2</string>
 
     <string name="settings_notation_title">Nama nada</string>
     <string name="settings_notation_sharps">Kres: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Panduan getar</string>
     <string name="settings_vibration_guide_summary">Ketukan saat menyetem: satu = kencangkan, dua = kendurkan, panjang = pas</string>
     <string name="settings_sound_guide_title">Panduan suara</string>
-    <string name="settings_sound_guide_summary">Bunyi singkat saat menyetem: naik = terlalu tinggi, turun = terlalu rendah, lonceng = pas</string>
-    <string name="settings_in_tune_sound_title">Lonceng saat pas</string>
+    <string name="settings_sound_guide_summary">Bunyi lembut saat menyetem: rendah = terlalu rendah, tinggi = terlalu tinggi, makin lambat saat makin dekat, akor = pas</string>
+    <string name="settings_sound_guide_talkback">TalkBack jadi hanya menyebut senar mana yang harus dipetik dan kapan sudah pas</string>
+    <string name="settings_in_tune_sound_title">Akor saat pas</string>
     <string name="settings_in_tune_sound_short">Singkat</string>
     <string name="settings_in_tune_sound_one_second">1\u00A0detik</string>
     <string name="settings_in_tune_sound_two_seconds">2\u00A0detik</string>
     <string name="settings_string_tick_off_title">Centang senar yang sudah pas</string>
-    <string name="settings_string_tick_off_summary">Centang di tiap senar begitu pas, dan “Sudah pas. Ayo main.” jika semuanya pas</string>
+    <string name="settings_string_tick_off_summary">Centang di tiap senar begitu pas, dan “Semua senar pas. Ayo main.” jika semuanya pas</string>
+    <string name="settings_string_tick_off_summary_spoken">Mengucapkan “4 dari 6 sudah pas” tiap kali satu senar pas, dan “Semua senar pas. Ayo main.” jika semuanya pas</string>
+    <string name="settings_string_by_string_title">Senar satu per satu</string>
+    <string name="settings_string_by_string_summary">Mendengarkan satu senar, mulai dari yang terendah, lalu lanjut ke senar berikutnya begitu pas</string>
+    <string name="settings_repeat_tone_title">Ulangi nada senar</string>
+    <string name="settings_repeat_tone_summary">Nada senar yang ditahan berbunyi lagi tiap beberapa detik, sampai Anda mengetuk</string>
+    <string name="settings_spoken_guide_title">Panduan lisan</string>
+    <string name="settings_spoken_guide_summary">Membacakan hasil ukur saat menyetem: ke arah mana, seberapa jauh, dan kapan sudah pas</string>
+    <string name="settings_spoken_guide_no_engine">Memerlukan text-to-speech, yang tidak ada di ponsel ini</string>
+    <string name="settings_on_with_talkback">Aktif selama TalkBack aktif</string>
+    <string name="settings_spoken_guide_talkback">TalkBack sudah membacakan hasil ukur, jadi panduan ini diam</string>
 
     <string name="settings_language_title">Bahasa</string>
     <string name="settings_language_phone">Bahasa ponsel</string>

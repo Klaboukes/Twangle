@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Utseende</string>
     <string name="settings_group_while_tuning">Mens du stemmer</string>
+    <string name="settings_group_without_looking">Uten å se</string>
+    <string name="settings_how_it_works_title">Slik virker det</string>
+    <string name="settings_how_it_works_summary">Hva vibrasjonene betyr, og hjelpen her</string>
+    <string name="settings_how_it_works_taps">Når vibrasjonsguiden er på, vibrerer telefonen mens du stemmer: én kort vibrasjon for å stramme, to for å slakke, en lang når strengen er stemt.</string>
+    <string name="settings_how_it_works_helpers">Alt som hjelper deg å stemme uten å se, er her i denne gruppen. Slå av og på det du vil.</string>
+    <string name="settings_how_it_works_website">Mer på Twangles nettsted</string>
 
     <string name="settings_a4_title">Referansetone (A4)</string>
     <string name="settings_a4_value">%1$d Hz</string>
@@ -13,6 +19,8 @@
     <string name="settings_a4_raise">Hev A4 med 1 Hz</string>
     <string name="settings_a4_reset">Tilbakestill til %1$d Hz</string>
 
+    <string name="settings_relaxed_title">Romsligere stemming</string>
+    <string name="settings_relaxed_summary">Stemt innenfor 5 cent i stedet for 2</string>
     <string name="settings_notation_title">Tonenavn</string>
     <string name="settings_notation_sharps">Kryss: C, C♯, D …</string>
     <string name="settings_notation_flats">B-er: C, D♭, D …</string>
@@ -48,13 +56,25 @@
     <string name="settings_vibration_guide_title">Vibrasjonsguide</string>
     <string name="settings_vibration_guide_summary">Korte vibrasjoner mens du stemmer: én = stram, to = slakk, lang = stemt</string>
     <string name="settings_sound_guide_title">Lydguide</string>
-    <string name="settings_sound_guide_summary">Korte lyder mens du stemmer: opp = for høy, ned = for lav, bjelle = stemt</string>
-    <string name="settings_in_tune_sound_title">Bjelle ved stemt tone</string>
+    <string name="settings_sound_guide_summary">Myke toner mens du stemmer: lav = for lav, høy = for høy, saktere jo nærmere du kommer, akkord = stemt</string>
+    <string name="settings_sound_guide_talkback">TalkBack sier da bare hvilken streng du skal spille, og når den er stemt</string>
+    <string name="settings_in_tune_sound_title">Akkord ved stemt tone</string>
     <string name="settings_in_tune_sound_short">Kort</string>
     <string name="settings_in_tune_sound_one_second">1 sekund</string>
     <string name="settings_in_tune_sound_two_seconds">2 sekunder</string>
     <string name="settings_string_tick_off_title">Huk av stemte strenger</string>
-    <string name="settings_string_tick_off_summary">En hake på hver streng når den er stemt, og «Stemt. Spill i vei.» når alle er det</string>
+    <string name="settings_string_tick_off_summary">En hake på hver streng når den er stemt, og «Alle strenger stemt. Spill i vei.» når alle er det</string>
+    <string name="settings_string_tick_off_summary_spoken">Sier «4 av 6 stemt» når en streng blir stemt, og «Alle strenger stemt. Spill i vei.» når alle er det</string>
+    <string name="settings_string_by_string_title">Én streng om gangen</string>
+    <string name="settings_string_by_string_summary">Lytter etter én streng, den dypeste først, og går videre til neste når den er stemt</string>
+    <string name="settings_repeat_tone_title">Gjenta strengens tone</string>
+    <string name="settings_repeat_tone_summary">Hold inne en streng, så spilles tonen igjen med noen sekunders mellomrom til du trykker</string>
+    <string name="settings_spoken_guide_title">Taleguide</string>
+    <string name="settings_spoken_guide_summary">Leser opp målingen mens du stemmer: hvilken vei, hvor langt, og når strengen er stemt</string>
+    <string name="settings_spoken_guide_no_engine">Krever tekst-til-tale, som denne telefonen ikke har</string>
+
+    <string name="settings_on_with_talkback">På så lenge TalkBack er på</string>
+    <string name="settings_spoken_guide_talkback">TalkBack leser allerede opp målingen, så denne guiden er stille</string>
 
     <string name="settings_language_title">Språk</string>
     <string name="settings_language_phone">Telefonens språk</string>

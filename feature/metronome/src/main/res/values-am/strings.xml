@@ -6,6 +6,10 @@
         <item quantity="one">%1$d ምት በደቂቃ፣ %2$s</item>
         <item quantity="other">%1$d ምት በደቂቃ፣ %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d ምት በደቂቃ</item>
+        <item quantity="other">%1$d ምት በደቂቃ</item>
+    </plurals>
     <string name="metronome_tempo_line">ምት በደቂቃ · %1$s</string>
     <string name="metronome_slower">ቴምፖ ቀንስ</string>
     <string name="metronome_faster">ቴምፖ ጨምር</string>
@@ -67,6 +71,10 @@
     <string name="metronome_listening">በማዳመጥ ላይ…</string>
     <string name="metronome_listening_bpm">በማዳመጥ ላይ… %1$s %2$s</string>
     <string name="metronome_heard">የተሰማው</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">የተሰማው፦ %1$d ምት በደቂቃ</item>
+        <item quantity="other">የተሰማው፦ %1$d ምት በደቂቃ</item>
+    </plurals>
     <string name="metronome_use">ተጠቀም</string>
     <string name="metronome_not_now">አሁን አይደለም</string>
     <string name="metronome_listen_speed">ፍጥነት</string>

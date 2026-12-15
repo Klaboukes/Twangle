@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Внешний вид</string>
     <string name="settings_group_while_tuning">Во время настройки</string>
+    <string name="settings_group_without_looking">Не глядя</string>
+    <string name="settings_how_it_works_title">Как это работает</string>
+    <string name="settings_how_it_works_summary">Что значат импульсы и какая помощь есть здесь</string>
+    <string name="settings_how_it_works_taps">Когда «Подсказка вибрацией» включена, телефон подаёт импульсы при настройке: один — подтяни, два — ослабь, длинный — настроено.</string>
+    <string name="settings_how_it_works_helpers">Вся помощь для настройки не глядя — здесь, в этой группе. Включай и выключай каждую функцию, как тебе удобно.</string>
+    <string name="settings_how_it_works_website">Подробнее на сайте Twangle</string>
 
     <string name="settings_a4_title">Камертон (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Гц</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Понизить A4 на 1\u00A0Гц</string>
     <string name="settings_a4_raise">Повысить A4 на 1\u00A0Гц</string>
     <string name="settings_a4_reset">Сбросить на %1$d\u00A0Гц</string>
+    <string name="settings_relaxed_title">Нестрогая настройка</string>
+    <string name="settings_relaxed_summary">Настроено в пределах 5 центов, а не 2</string>
 
     <string name="settings_notation_title">Названия нот</string>
     <string name="settings_notation_sharps">Диезы: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Подсказка вибрацией</string>
     <string name="settings_vibration_guide_summary">Импульсы при настройке: один — подтяни, два — ослабь, длинный — настроено</string>
     <string name="settings_sound_guide_title">Подсказка звуком</string>
-    <string name="settings_sound_guide_summary">Короткие звуки при настройке: вверх — высоко, вниз — низко, колокольчик — настроено</string>
-    <string name="settings_in_tune_sound_title">Колокольчик «настроено»</string>
+    <string name="settings_sound_guide_summary">Мягкие звуки при настройке: низкие — низко, высокие — высоко, реже — уже близко, аккорд — настроено</string>
+    <string name="settings_sound_guide_talkback">TalkBack тогда говорит только, какую струну играть и когда она настроена</string>
+    <string name="settings_in_tune_sound_title">Аккорд «настроено»</string>
     <string name="settings_in_tune_sound_short">Коротко</string>
     <string name="settings_in_tune_sound_one_second">1 секунда</string>
     <string name="settings_in_tune_sound_two_seconds">2 секунды</string>
     <string name="settings_string_tick_off_title">Отмечать настроенные струны</string>
-    <string name="settings_string_tick_off_summary">Галочка на каждой струне, когда она настроена, и «Настроено. Играй.», когда все</string>
+    <string name="settings_string_tick_off_summary">Галочка на каждой струне, когда она настроена, и «Все струны настроены. Играй.», когда все</string>
+    <string name="settings_string_tick_off_summary_spoken">Говорит «4 из 6 настроено», когда струна настроена, и «Все струны настроены. Играй.», когда все</string>
+    <string name="settings_string_by_string_title">По одной струне</string>
+    <string name="settings_string_by_string_summary">Слушает одну струну, начиная с самой низкой, и переходит к следующей, когда эта настроена</string>
+    <string name="settings_repeat_tone_title">Повторять ноту струны</string>
+    <string name="settings_repeat_tone_summary">Нота удержанной струны звучит снова каждые несколько секунд, пока не нажмёшь</string>
+    <string name="settings_spoken_guide_title">Подсказка голосом</string>
+    <string name="settings_spoken_guide_summary">Озвучивает показания при настройке: куда крутить, насколько и когда настроено</string>
+    <string name="settings_spoken_guide_no_engine">Нужен синтез речи, а на этом телефоне его нет</string>
+    <string name="settings_on_with_talkback">Включено, пока включён TalkBack</string>
+    <string name="settings_spoken_guide_talkback">TalkBack уже озвучивает показания, поэтому эта подсказка молчит</string>
 
     <string name="settings_language_title">Язык</string>
     <string name="settings_language_phone">Язык телефона</string>

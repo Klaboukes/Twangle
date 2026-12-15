@@ -33,6 +33,7 @@
     <string name="wear_word_loosen">أرخِ</string>
     <string name="wear_spoken_sharp">%1$s دييز</string>
     <string name="wear_vibration_guide">الضبط بالاهتزاز</string>
+    <string name="wear_vibration_guide_line">نقرة: شُدّ. نقرتان: أرخِ. طويلة: مضبوط</string>
     <string name="wear_settings_header">الإعدادات</string>
     <string name="wear_a4_title">النغمة المرجعية</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0هرتز</string>
@@ -89,6 +90,10 @@
         <item quantity="many">%1$d نبضة في الدقيقة</item>
         <item quantity="other">%1$d نبضة في الدقيقة</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">السرعة</string>
+    <string name="wear_page_metronome">المترونوم</string>
+    <string name="wear_page_go_metronome">انتقل إلى المترونوم</string>
+    <string name="wear_page_go_tuner">انتقل إلى الموالف</string>
     <string name="wear_metronome_start">ابدأ</string>
     <string name="wear_metronome_stop">أوقف</string>
     <string name="wear_metronome_click">صوت النقر</string>

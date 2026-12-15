@@ -5,6 +5,9 @@
     <plurals name="metronome_tempo_value">
         <item quantity="other">%1$d ketukan per menit, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="other">%1$d ketukan per menit</item>
+    </plurals>
     <string name="metronome_tempo_line">ketukan per menit · %1$s</string>
     <string name="metronome_slower">Lebih lambat</string>
     <string name="metronome_faster">Lebih cepat</string>
@@ -61,6 +64,9 @@
     <string name="metronome_listening">Mendengarkan…</string>
     <string name="metronome_listening_bpm">Mendengarkan… %1$s %2$s</string>
     <string name="metronome_heard">Terdengar</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="other">Terdengar: %1$d ketukan per menit</item>
+    </plurals>
     <string name="metronome_use">Gunakan</string>
     <string name="metronome_not_now">Nanti saja</string>
     <string name="metronome_listen_speed">Kecepatan</string>

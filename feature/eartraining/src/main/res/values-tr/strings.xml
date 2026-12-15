@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">Akor türü</string>
     <string name="ear_exercise_spoken">Alıştırma: %1$s</string>
     <string name="ear_replay">Tekrar dinle</string>
+    <string name="ear_next">Sonraki soru</string>
     <string name="ear_play_prompt">Enstrümanında çal</string>
     <string name="ear_spoken_heard">Duyulan: %1$s</string>
+    <string name="ear_spoken_two">%1$s. %2$s</string>
     <string name="ear_tally">%1$d / %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="one">%2$d sorudan %1$d doğru</item>

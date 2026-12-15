@@ -6,6 +6,10 @@
         <item quantity="one">%1$d Schlag pro Minute, %2$s</item>
         <item quantity="other">%1$d Schläge pro Minute, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d Schlag pro Minute</item>
+        <item quantity="other">%1$d Schläge pro Minute</item>
+    </plurals>
     <string name="metronome_tempo_line">Schläge pro Minute · %1$s</string>
     <string name="metronome_slower">Langsamer</string>
     <string name="metronome_faster">Schneller</string>
@@ -65,6 +69,10 @@
     <string name="metronome_listening">Höre zu…</string>
     <string name="metronome_listening_bpm">Höre zu… %1$s %2$s</string>
     <string name="metronome_heard">Gehört</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Gehört: %1$d Schlag pro Minute</item>
+        <item quantity="other">Gehört: %1$d Schläge pro Minute</item>
+    </plurals>
     <string name="metronome_use">Übernehmen</string>
     <string name="metronome_not_now">Nicht jetzt</string>
     <string name="metronome_listen_speed">Tempo</string>

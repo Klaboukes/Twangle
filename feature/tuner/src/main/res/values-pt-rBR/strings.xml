@@ -76,8 +76,13 @@
     <string name="tuner_hint_play_string">Toque uma corda</string>
     <string name="tuner_hint_play_note">Toque uma nota</string>
     <string name="tuner_hint_play_locked_string">Toque a corda %1$s</string>
+    <string name="tuner_hint_next_string">Próxima: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Toque a %1$s corda, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Próxima: %1$s corda, %2$s</string>
+    <string name="tuner_how_it_works_taps">Enquanto você afina, o celular dá toques: um para apertar, dois para afrouxar, uma vibração longa quando afinado. Para mudar isso, vá em Configurações, Sem olhar. %1$s</string>
+    <string name="tuner_how_it_works_switches">As ajudas para afinar sem olhar estão em Configurações, Sem olhar. %1$s</string>
     <string name="tuner_hint_playing">Tocando %1$s</string>
-    <string name="tuner_hint_all_in_tune">Tudo afinado. Pode tocar.</string>
+    <string name="tuner_hint_all_in_tune">Todas as cordas afinadas. Pode tocar.</string>
     <string name="tuner_string_lock">Travar nesta corda</string>
     <string name="tuner_string_unlock">Escolher cordas automaticamente</string>
     <string name="tuner_string_locked">Travada</string>
@@ -107,6 +112,20 @@
         <item quantity="many">%1$d cents</item>
         <item quantity="other">%1$d cents</item>
     </plurals>
+    <string name="tuner_half_step_flat">cerca de meio tom abaixo</string>
+    <string name="tuner_half_step_sharp">cerca de meio tom acima</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">cerca de %1$d semitom abaixo</item>
+        <item quantity="many">cerca de %1$d semitons abaixo</item>
+        <item quantity="other">cerca de %1$d semitons abaixo</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">cerca de %1$d semitom acima</item>
+        <item quantity="many">cerca de %1$d semitons acima</item>
+        <item quantity="other">cerca de %1$d semitons acima</item>
+    </plurals>
+    <string name="tuner_octave_flat">cerca de uma oitava abaixo</string>
+    <string name="tuner_octave_sharp">cerca de uma oitava acima</string>
     <string name="tuner_tip_too_soft">Toque um pouco mais forte</string>
     <string name="tuner_tip_too_noisy">Barulho demais, aproxime o celular</string>
     <string name="tuner_tip_too_loud">Alto demais, afaste o celular</string>
@@ -117,6 +136,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, com corda oitavada</string>
+    <string name="tuner_spoken_numbered_string">%1$s corda, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s corda</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -170,8 +191,10 @@
     <string name="tuner_intonation_choose_string">Escolha uma corda</string>
     <string name="tuner_intonation_choose_detail">Afine primeiro, depois teste</string>
     <string name="tuner_intonation_play_open">Toque a corda %1$s solta</string>
+    <string name="tuner_intonation_spoken_play_open">Toque a %1$s corda solta, %2$s</string>
     <string name="tuner_intonation_let_ring">Deixe soar</string>
     <string name="tuner_intonation_tune_first">Afine primeiro a corda %1$s</string>
+    <string name="tuner_intonation_spoken_tune_first">Afine primeiro a %1$s corda, %2$s</string>
     <string name="tuner_intonation_press_fret">Agora pressione na casa 12</string>
     <string name="tuner_intonation_press_detail">Pressione de verdade, sem só encostar</string>
     <string name="tuner_intonation_not_octave">Isso não foi a oitava</string>
@@ -205,6 +228,9 @@
     <string name="tuner_trail_bending_up">subindo</string>
     <string name="tuner_trail_bending_down">descendo</string>
     <string name="tuner_spoken_wavering">oscilando</string>
+    <string name="tuner_spoken_strings_tuned">Afinadas: %1$d de %2$d</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">A tela vai apagar em breve</string>
     <string name="tuner_screen_off_keep_on">Toque para mantê-la ligada</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Toque uma corda ou toque duas vezes na tela para mantê-la ligada</string>
 </resources>

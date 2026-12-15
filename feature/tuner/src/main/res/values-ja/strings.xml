@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">弦を弾いてください</string>
     <string name="tuner_hint_play_note">音を鳴らしてください</string>
     <string name="tuner_hint_play_locked_string">%1$s 弦を弾いてください</string>
+    <string name="tuner_hint_next_string">次：%1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s弦、%2$s を弾いてください</string>
+    <string name="tuner_spoken_hint_next_string">次：%1$s弦、%2$s</string>
+    <string name="tuner_how_it_works_taps">チューニング中にスマートフォンが振動します：1回は締める、2回は緩める、長い振動は合っています。変更するには、「設定」の「画面を見ずに」を開いてください。%1$s</string>
+    <string name="tuner_how_it_works_switches">画面を見ずにチューニングするための補助機能は、「設定」の「画面を見ずに」にあります。%1$s</string>
     <string name="tuner_hint_playing">%1$s を再生中</string>
-    <string name="tuner_hint_all_in_tune">合っています。弾きましょう。</string>
+    <string name="tuner_hint_all_in_tune">すべての弦が合っています。弾きましょう。</string>
     <string name="tuner_string_lock">この弦に固定</string>
     <string name="tuner_string_unlock">弦を自動で選ぶ</string>
     <string name="tuner_string_locked">固定中</string>
@@ -100,6 +105,16 @@
     <plurals name="tuner_cents_off">
         <item quantity="other">%1$d セント</item>
     </plurals>
+    <string name="tuner_half_step_flat">約半音低い</string>
+    <string name="tuner_half_step_sharp">約半音高い</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="other">約 %1$d 半音低い</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="other">約 %1$d 半音高い</item>
+    </plurals>
+    <string name="tuner_octave_flat">約1オクターブ低い</string>
+    <string name="tuner_octave_sharp">約1オクターブ高い</string>
     <string name="tuner_tip_too_soft">強めに弾いてください</string>
     <string name="tuner_tip_too_noisy">周りがうるさすぎます。スマホを近づけてください</string>
     <string name="tuner_tip_too_loud">音が大きすぎます。スマホを離してください</string>
@@ -110,6 +125,8 @@
     <string name="tuner_spoken_separator">、</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s、オクターブ弦付き</string>
+    <string name="tuner_spoken_numbered_string">%1$s弦、%2$s</string>
+    <string name="tuner_spoken_string_number">%1$s弦</string>
     <string name="tuner_spoken_tuning">%1$s、%2$s</string>
     <string name="tuner_spoken_picker">%1$s、%2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -161,8 +178,10 @@
     <string name="tuner_intonation_choose_string">弦を選んでください</string>
     <string name="tuner_intonation_choose_detail">先にチューニングしてからチェック</string>
     <string name="tuner_intonation_play_open">%1$s 弦を開放で弾いてください</string>
+    <string name="tuner_intonation_spoken_play_open">%1$s弦、%2$s を開放で弾いてください</string>
     <string name="tuner_intonation_let_ring">そのまま鳴らしてください</string>
     <string name="tuner_intonation_tune_first">先に %1$s 弦をチューニングしてください</string>
+    <string name="tuner_intonation_spoken_tune_first">先に%1$s弦、%2$s をチューニングしてください</string>
     <string name="tuner_intonation_press_fret">次に12フレットを押さえてください</string>
     <string name="tuner_intonation_press_detail">軽く触れず、しっかり押さえてください</string>
     <string name="tuner_intonation_not_octave">オクターブではありません</string>
@@ -194,6 +213,9 @@
     <string name="tuner_trail_bending_up">上がっている</string>
     <string name="tuner_trail_bending_down">下がっている</string>
     <string name="tuner_spoken_wavering">揺れている</string>
+    <string name="tuner_spoken_strings_tuned">%2$d 本中 %1$d 本チューニング済み</string>
+    <string name="tuner_spoken_then">%1$s。%2$s</string>
     <string name="tuner_screen_off_soon">まもなく画面が消えます</string>
     <string name="tuner_screen_off_keep_on">タップすると消えません</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">弦を弾くかダブルタップすると消えません</string>
 </resources>

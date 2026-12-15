@@ -76,8 +76,13 @@
     <string name="tuner_hint_play_string">एखादी तार वाजवा</string>
     <string name="tuner_hint_play_note">एखादा स्वर वाजवा</string>
     <string name="tuner_hint_play_locked_string">%1$s तार वाजवा</string>
+    <string name="tuner_hint_next_string">पुढची: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s तार वाजवा, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">पुढची: %1$s तार, %2$s</string>
+    <string name="tuner_how_it_works_taps">ट्यून करताना फोन टॅप करतो: एक टॅप म्हणजे ताणा, दोन म्हणजे सैल करा, लांब व्हायब्रेशन म्हणजे सुरात. हे बदलण्यासाठी सेटिंग्जमधील “न पाहता” गटात जा. %1$s</string>
+    <string name="tuner_how_it_works_switches">न पाहता ट्यून करण्यासाठीची मदत सेटिंग्जमधील “न पाहता” गटात आहे. %1$s</string>
     <string name="tuner_hint_playing">%1$s वाजत आहे</string>
-    <string name="tuner_hint_all_in_tune">सुरात. आता वाजवा.</string>
+    <string name="tuner_hint_all_in_tune">सर्व तारा सुरात. आता वाजवा.</string>
     <string name="tuner_string_lock">याच तारेवर लॉक करा</string>
     <string name="tuner_string_unlock">तारा आपोआप निवडा</string>
     <string name="tuner_string_locked">लॉक आहे</string>
@@ -105,6 +110,18 @@
         <item quantity="one">%1$d सेंट</item>
         <item quantity="other">%1$d सेंट</item>
     </plurals>
+    <string name="tuner_half_step_flat">सुमारे एक सेमीटोन कमी</string>
+    <string name="tuner_half_step_sharp">सुमारे एक सेमीटोन जास्त</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">सुमारे %1$d सेमीटोन कमी</item>
+        <item quantity="other">सुमारे %1$d सेमीटोन कमी</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">सुमारे %1$d सेमीटोन जास्त</item>
+        <item quantity="other">सुमारे %1$d सेमीटोन जास्त</item>
+    </plurals>
+    <string name="tuner_octave_flat">सुमारे एक ऑक्टेव्ह कमी</string>
+    <string name="tuner_octave_sharp">सुमारे एक ऑक्टेव्ह जास्त</string>
 
     <string name="tuner_tip_too_soft">थोडे जोरात वाजवा</string>
     <string name="tuner_tip_too_noisy">खूप गोंगाट, फोन जवळ आणा</string>
@@ -116,6 +133,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, ऑक्टेव्ह तारेसह</string>
+    <string name="tuner_spoken_numbered_string">%1$s तार, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s तार</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -168,8 +187,10 @@
     <string name="tuner_intonation_choose_string">एखादी तार निवडा</string>
     <string name="tuner_intonation_choose_detail">आधी ट्यून करा, मग तपासा</string>
     <string name="tuner_intonation_play_open">मोकळी %1$s तार वाजवा</string>
+    <string name="tuner_intonation_spoken_play_open">मोकळी %1$s तार वाजवा, %2$s</string>
     <string name="tuner_intonation_let_ring">ती वाजत राहू द्या</string>
     <string name="tuner_intonation_tune_first">आधी %1$s तार ट्यून करा</string>
+    <string name="tuner_intonation_spoken_tune_first">आधी %1$s तार ट्यून करा, %2$s</string>
     <string name="tuner_intonation_press_fret">आता ती १२व्या फ्रेटवर दाबा</string>
     <string name="tuner_intonation_press_detail">नुसता हलका स्पर्श नको, दाबून धरा</string>
     <string name="tuner_intonation_not_octave">तो ऑक्टेव्ह नव्हता</string>
@@ -203,7 +224,10 @@
     <string name="tuner_trail_bending_up">वर जात आहे</string>
     <string name="tuner_trail_bending_down">खाली जात आहे</string>
     <string name="tuner_spoken_wavering">डळमळत आहे</string>
+    <string name="tuner_spoken_strings_tuned">%2$d पैकी %1$d ट्यून</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
 
     <string name="tuner_screen_off_soon">स्क्रीन लवकरच बंद होईल</string>
     <string name="tuner_screen_off_keep_on">चालू ठेवण्यासाठी टॅप करा</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">चालू ठेवण्यासाठी एखादी तार वाजवा किंवा दोनदा टॅप करा</string>
 </resources>

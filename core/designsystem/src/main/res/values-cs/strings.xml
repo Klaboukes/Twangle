@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s s béčkem</string>
 
     <string name="instrument_button_action">Změnit nástroj nebo ladění</string>
+    <string name="spoken_string_ordinal_1">první</string>
+    <string name="spoken_string_ordinal_2">druhá</string>
+    <string name="spoken_string_ordinal_3">třetí</string>
+    <string name="spoken_string_ordinal_4">čtvrtá</string>
+    <string name="spoken_string_ordinal_5">pátá</string>
+    <string name="spoken_string_ordinal_6">šestá</string>
+    <string name="spoken_string_ordinal_7">sedmá</string>
+    <string name="spoken_string_ordinal_8">osmá</string>
 </resources>

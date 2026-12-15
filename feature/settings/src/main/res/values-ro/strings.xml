@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">Acordaj</string>
     <string name="settings_group_while_tuning">La acordare</string>
+    <string name="settings_group_without_looking">Fără a privi</string>
+    <string name="settings_how_it_works_title">Cum funcționează</string>
+    <string name="settings_how_it_works_summary">Ce înseamnă vibrațiile, și ajutoarele din acest grup</string>
+    <string name="settings_how_it_works_taps">Cu ghidul prin vibrații pornit, telefonul vibrează cât acordați: o dată pentru întindere, de două ori pentru slăbire, lung când e acordat.</string>
+    <string name="settings_how_it_works_helpers">Toate ajutoarele pentru acordarea fără a privi sunt aici, în acest grup. Porniți sau opriți fiecare ajutor după cum doriți.</string>
+    <string name="settings_how_it_works_website">Mai multe pe site-ul Twangle</string>
     <string name="settings_group_look">Aspect</string>
 
     <string name="settings_a4_title">Nota de referință (A4)</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Coborâți A4 cu 1 Hz</string>
     <string name="settings_a4_raise">Ridicați A4 cu 1 Hz</string>
     <string name="settings_a4_reset">Reveniți la %1$d Hz</string>
+    <string name="settings_relaxed_title">Acordaj flexibil</string>
+    <string name="settings_relaxed_summary">Acordat în limita a 5 cenți în loc de 2</string>
 
     <string name="settings_notation_title">Numele notelor</string>
     <string name="settings_notation_sharps">Diezi: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Ghid prin vibrații</string>
     <string name="settings_vibration_guide_summary">Vibrații cât acordați: una pentru întindere, două pentru slăbire, lungă când e acordat</string>
     <string name="settings_sound_guide_title">Ghid prin sunete</string>
-    <string name="settings_sound_guide_summary">Sunete scurte cât acordați: urcă când e prea sus, coboară când e prea jos, un clopoțel când e acordat</string>
-    <string name="settings_in_tune_sound_title">Clopoțel când e acordat</string>
+    <string name="settings_sound_guide_summary">Sunete blânde cât acordați: joase când e prea jos, înalte când e prea sus, mai rare când vă apropiați, un acord când e acordat</string>
+    <string name="settings_sound_guide_talkback">TalkBack spune atunci doar ce coardă să ciupiți și când e acordată</string>
+    <string name="settings_in_tune_sound_title">Acord când e acordat</string>
     <string name="settings_in_tune_sound_short">Scurt</string>
     <string name="settings_in_tune_sound_one_second">1 secundă</string>
     <string name="settings_in_tune_sound_two_seconds">2 secunde</string>
     <string name="settings_string_tick_off_title">Bifați corzile acordate</string>
-    <string name="settings_string_tick_off_summary">O bifă pe fiecare coardă acordată și „Acordat. Cântați.” când sunt toate</string>
+    <string name="settings_string_tick_off_summary">O bifă pe fiecare coardă acordată și „Toate corzile sunt acordate. Cântați.” când sunt toate</string>
+    <string name="settings_string_tick_off_summary_spoken">Spune „Acordate: 4 din 6” la fiecare coardă acordată și „Toate corzile sunt acordate. Cântați.” când sunt toate</string>
+    <string name="settings_string_by_string_title">Câte o coardă pe rând</string>
+    <string name="settings_string_by_string_summary">Ascultă o coardă, întâi cea mai gravă, și trece la următoarea când e acordată</string>
+    <string name="settings_repeat_tone_title">Repetați nota unei corzi</string>
+    <string name="settings_repeat_tone_summary">Nota corzii ținute apăsat se repetă la câteva secunde, până la următoarea atingere</string>
+    <string name="settings_spoken_guide_title">Ghid vocal</string>
+    <string name="settings_spoken_guide_summary">Spune măsurătoarea cu voce tare cât acordați: în ce direcție, cu cât și când e acordat</string>
+    <string name="settings_spoken_guide_no_engine">Necesită transformarea textului în vorbire, pe care acest telefon nu o are</string>
+    <string name="settings_on_with_talkback">Pornit cât timp TalkBack este pornit</string>
+    <string name="settings_spoken_guide_talkback">TalkBack spune deja măsurătoarea, așa că acest ghid rămâne tăcut</string>
 
     <string name="settings_language_title">Limbă</string>
     <string name="settings_language_phone">Limba telefonului</string>

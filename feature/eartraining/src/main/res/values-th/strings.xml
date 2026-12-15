@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">ชนิดคอร์ด</string>
     <string name="ear_exercise_spoken">แบบฝึกหัด: %1$s</string>
     <string name="ear_replay">ฟังอีกครั้ง</string>
+    <string name="ear_next">ข้อถัดไป</string>
     <string name="ear_play_prompt">เล่นตามบนเครื่องดนตรีของคุณ</string>
     <string name="ear_spoken_heard">ได้ยิน: %1$s</string>
+    <string name="ear_spoken_two">%1$s, %2$s</string>
     <string name="ear_tally">%1$d จาก %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="other">ถูก %1$d จาก %2$d</item>

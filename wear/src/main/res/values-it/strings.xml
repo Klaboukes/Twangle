@@ -24,6 +24,7 @@
     <string name="wear_word_loosen">Allenta</string>
     <string name="wear_spoken_sharp">%1$s diesis</string>
     <string name="wear_vibration_guide">Guida a vibrazione</string>
+    <string name="wear_vibration_guide_line">Un colpetto: tendi. Due: allenta. Lungo: intonato</string>
     <string name="wear_settings_header">Impostazioni</string>
     <string name="wear_a4_title">Diapason</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -77,6 +78,10 @@
         <item quantity="many">%1$d battiti al minuto</item>
         <item quantity="other">%1$d battiti al minuto</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronomo</string>
+    <string name="wear_page_go_metronome">Vai al metronomo</string>
+    <string name="wear_page_go_tuner">Vai all\'accordatore</string>
     <string name="wear_metronome_start">Avvia</string>
     <string name="wear_metronome_stop">Ferma</string>
     <string name="wear_metronome_click">Suono del clic</string>

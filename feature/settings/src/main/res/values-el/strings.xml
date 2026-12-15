@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">Κούρδισμα</string>
     <string name="settings_group_while_tuning">Κατά το κούρδισμα</string>
+    <string name="settings_group_without_looking">Χωρίς να κοιτάτε</string>
+    <string name="settings_how_it_works_title">Πώς λειτουργεί</string>
+    <string name="settings_how_it_works_summary">Η σημασία των χτυπημάτων και τα βοηθήματα εδώ</string>
+    <string name="settings_how_it_works_taps">Με τον Οδηγό δόνησης ανοιχτό, το κινητό δονείται όσο κουρδίζετε: ένα χτύπημα για σφίξιμο, δύο για χαλάρωμα, μια μακριά δόνηση όταν είναι κουρδισμένη.</string>
+    <string name="settings_how_it_works_helpers">Όλα τα βοηθήματα για κούρδισμα χωρίς να κοιτάτε είναι εδώ, σε αυτή την ομάδα. Ανοίξτε ή κλείστε το καθένα όπως θέλετε.</string>
+    <string name="settings_how_it_works_website">Περισσότερα στον ιστότοπο του Twangle</string>
     <string name="settings_group_look">Εμφάνιση</string>
 
     <string name="settings_a4_title">Τόνος αναφοράς (A4)</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Μείωση A4 κατά 1 Hz</string>
     <string name="settings_a4_raise">Αύξηση A4 κατά 1 Hz</string>
     <string name="settings_a4_reset">Επαναφορά στα %1$d Hz</string>
+    <string name="settings_relaxed_title">Πιο ελαστικό κούρδισμα</string>
+    <string name="settings_relaxed_summary">Κουρδισμένη με απόκλιση έως 5 σεντ αντί για 2</string>
 
     <string name="settings_notation_title">Ονόματα νοτών</string>
     <string name="settings_notation_sharps">Διέσεις: C, C♯, D …</string>
@@ -49,13 +57,24 @@
     <string name="settings_vibration_guide_title">Οδηγός δόνησης</string>
     <string name="settings_vibration_guide_summary">Χτυπήματα όσο κουρδίζετε: ένα για σφίξιμο, δύο για χαλάρωμα, μακρύ όταν είναι κουρδισμένη</string>
     <string name="settings_sound_guide_title">Οδηγός ήχου</string>
-    <string name="settings_sound_guide_summary">Σύντομοι ήχοι όσο κουρδίζετε: πάνω για πολύ ψηλά, κάτω για πολύ χαμηλά, καμπανάκι για κουρδισμένη</string>
-    <string name="settings_in_tune_sound_title">Καμπανάκι κουρδίσματος</string>
-    <string name="settings_in_tune_sound_short">Σύντομο</string>
+    <string name="settings_sound_guide_summary">Απαλές νότες όσο κουρδίζετε: χαμηλές για πολύ χαμηλά, ψηλές για πολύ ψηλά, πιο αργές όσο πλησιάζετε, συγχορδία για κουρδισμένη</string>
+    <string name="settings_sound_guide_talkback">Το TalkBack λέει τότε μόνο ποια χορδή να παίξετε και πότε είναι κουρδισμένη</string>
+    <string name="settings_in_tune_sound_title">Συγχορδία όταν κουρδιστεί</string>
+    <string name="settings_in_tune_sound_short">Σύντομη</string>
     <string name="settings_in_tune_sound_one_second">1 δευτερόλεπτο</string>
     <string name="settings_in_tune_sound_two_seconds">2 δευτερόλεπτα</string>
     <string name="settings_string_tick_off_title">Σημάδι στις κουρδισμένες χορδές</string>
-    <string name="settings_string_tick_off_summary">Ένα τικ σε κάθε χορδή μόλις κουρδιστεί, και «Κουρδισμένο. Παίξτε.» όταν κουρδιστούν όλες</string>
+    <string name="settings_string_tick_off_summary">Ένα τικ σε κάθε χορδή μόλις κουρδιστεί, και «Όλες οι χορδές κουρδισμένες. Παίξτε.» όταν κουρδιστούν όλες</string>
+    <string name="settings_string_tick_off_summary_spoken">Λέει «Κουρδισμένες: 4 από 6» μόλις κουρδιστεί μια χορδή, και «Όλες οι χορδές κουρδισμένες. Παίξτε.» όταν κουρδιστούν όλες</string>
+    <string name="settings_string_by_string_title">Μία χορδή τη φορά</string>
+    <string name="settings_string_by_string_summary">Ακούει μία χορδή, πρώτα τη χαμηλότερη, και περνά στην επόμενη μόλις κουρδιστεί</string>
+    <string name="settings_repeat_tone_title">Επανάληψη νότας χορδής</string>
+    <string name="settings_repeat_tone_summary">Η νότα της χορδής που κρατάτε πατημένη παίζει ξανά κάθε λίγα δευτερόλεπτα, μέχρι να πατήσετε</string>
+    <string name="settings_spoken_guide_title">Οδηγός ομιλίας</string>
+    <string name="settings_spoken_guide_summary">Λέει δυνατά τη μέτρηση όσο κουρδίζετε: προς τα πού, πόσο, και πότε είναι κουρδισμένη</string>
+    <string name="settings_spoken_guide_no_engine">Χρειάζεται μετατροπή κειμένου σε ομιλία, που αυτό το κινητό δεν έχει</string>
+    <string name="settings_on_with_talkback">Ανοιχτό όσο είναι ανοιχτό το TalkBack</string>
+    <string name="settings_spoken_guide_talkback">Το TalkBack λέει ήδη τη μέτρηση, οπότε αυτός ο οδηγός μένει σιωπηλός</string>
 
     <string name="settings_language_title">Γλώσσα</string>
     <string name="settings_language_phone">Γλώσσα του κινητού</string>

@@ -21,6 +21,7 @@
     <string name="wear_word_loosen">Düşür</string>
     <string name="wear_spoken_sharp">%1$s diyez</string>
     <string name="wear_vibration_guide">Titreşim rehberi</string>
+    <string name="wear_vibration_guide_line">Bir titreşim: yükselt. İki: düşür. Uzun: akortlu</string>
     <string name="wear_settings_header">Ayarlar</string>
     <string name="wear_a4_title">Referans ses</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -73,6 +74,10 @@
         <item quantity="one">Dakikada %1$d vuruş</item>
         <item quantity="other">Dakikada %1$d vuruş</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronom</string>
+    <string name="wear_page_go_metronome">Metronoma git</string>
+    <string name="wear_page_go_tuner">Akort ekranına git</string>
     <string name="wear_metronome_start">Başlat</string>
     <string name="wear_metronome_stop">Durdur</string>
     <string name="wear_metronome_click">Tık sesi</string>

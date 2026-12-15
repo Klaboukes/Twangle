@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">ကော့ဒ် အမျိုးအစား</string>
     <string name="ear_exercise_spoken">လေ့ကျင့်ခန်း: %1$s</string>
     <string name="ear_replay">ထပ်နားထောင်ရန်</string>
+    <string name="ear_next">နောက်မေးခွန်း</string>
     <string name="ear_play_prompt">သင့်တူရိယာပေါ်တွင် တီးပါ</string>
     <string name="ear_spoken_heard">ကြားရသည်: %1$s</string>
+    <string name="ear_spoken_two">%1$s။ %2$s</string>
     <string name="ear_tally">%1$d / %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="other">%2$d ခုတွင် %1$d ခု မှန်</item>

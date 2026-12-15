@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">အခြား တူရိယာ ရွေးရန်</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, ပုံ %3$d ခုအနက် နံပါတ် %2$d</string>
+    <string name="practice_spoken_numbered_string">%1$s ကြိုး, %2$s</string>
+    <string name="practice_spoken_short_numbered_string">%1$s ကြိုးတို, %2$s</string>
     <string name="practice_spoken_muted">%1$s, မတီး</string>
     <string name="practice_spoken_open">%1$s, ကြိုးလွတ်</string>
     <string name="practice_spoken_fret">%1$s, ဖရက် %2$d, လက်ချောင်း %3$d, %4$s</string>

@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">အသံညှိ</string>
     <string name="settings_group_while_tuning">ညှိနေစဉ်</string>
+    <string name="settings_group_without_looking">မကြည့်ဘဲ ညှိရန်</string>
+    <string name="settings_how_it_works_title">အလုပ်လုပ်ပုံ</string>
+    <string name="settings_how_it_works_summary">တုန်ခါချက်များ၏ အဓိပ္ပာယ်နှင့် ဤနေရာရှိ အကူအညီများ</string>
+    <string name="settings_how_it_works_taps">“တုန်ခါမှု လမ်းညွှန်” ဖွင့်ထားလျှင် ညှိနေစဉ် ဖုန်းက တုန်ခါသည်: တစ်ချက် တင်းရန်၊ နှစ်ချက် လျှော့ရန်၊ အရှည် အသံမှန်။</string>
+    <string name="settings_how_it_works_helpers">မကြည့်ဘဲ ညှိရန် အကူအညီအားလုံးသည် ဤအုပ်စုတွင် ရှိသည်။ တစ်ခုချင်းကို စိတ်ကြိုက် ဖွင့်ပါ သို့မဟုတ် ပိတ်ပါ။</string>
+    <string name="settings_how_it_works_website">Twangle ဝက်ဘ်ဆိုက်တွင် ပိုမို ဖတ်ရန်</string>
     <string name="settings_group_look">အသွင်</string>
 
     <string name="settings_a4_title">ရည်ညွှန်း အသံ (A4)</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">A4 ကို ၁ Hz လျှော့ရန်</string>
     <string name="settings_a4_raise">A4 ကို ၁ Hz တိုးရန်</string>
     <string name="settings_a4_reset">%1$d Hz သို့ ပြန်ထားရန်</string>
+    <string name="settings_relaxed_title">လွယ်ကူသော ညှိခြင်း</string>
+    <string name="settings_relaxed_summary">၂ ဆင့်အစား ၅ ဆင့်အတွင်း အသံမှန်</string>
 
     <string name="settings_notation_title">နုတ် အမည်များ</string>
     <string name="settings_notation_sharps">ရှပ်: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">တုန်ခါမှု လမ်းညွှန်</string>
     <string name="settings_vibration_guide_summary">ညှိနေစဉ် တုန်ခါချက်: တစ်ချက် တင်းရန်၊ နှစ်ချက် လျှော့ရန်၊ အရှည် အသံမှန်</string>
     <string name="settings_sound_guide_title">အသံ လမ်းညွှန်</string>
-    <string name="settings_sound_guide_summary">ညှိနေစဉ် အသံတိုများ: အတက် မြင့်လွန်း၊ အဆင်း နိမ့်လွန်း၊ ခေါင်းလောင်းသံ အသံမှန်</string>
-    <string name="settings_in_tune_sound_title">အသံမှန် ခေါင်းလောင်းသံ</string>
+    <string name="settings_sound_guide_summary">ညှိနေစဉ် အသံနုများ: နိမ့်သံ နိမ့်လွန်း၊ မြင့်သံ မြင့်လွန်း၊ နီးလာလျှင် ပိုနှေး၊ ကော့ဒ်သံ အသံမှန်</string>
+    <string name="settings_sound_guide_talkback">ထိုအခါ TalkBack က တီးရမည့် ကြိုးနှင့် အသံမှန်ချိန်ကိုသာ ပြောသည်</string>
+    <string name="settings_in_tune_sound_title">အသံမှန် ကော့ဒ်</string>
     <string name="settings_in_tune_sound_short">တို</string>
     <string name="settings_in_tune_sound_one_second">၁ စက္ကန့်</string>
     <string name="settings_in_tune_sound_two_seconds">၂ စက္ကန့်</string>
     <string name="settings_string_tick_off_title">ညှိပြီး ကြိုးများကို အမှန်ခြစ်ရန်</string>
-    <string name="settings_string_tick_off_summary">ကြိုးတစ်ချောင်း အသံမှန်လျှင် အမှန်ခြစ်၊ အားလုံးမှန်လျှင် “အသံမှန်ပြီ။ တီးပါတော့။”</string>
+    <string name="settings_string_tick_off_summary">ကြိုးတစ်ချောင်း အသံမှန်လျှင် အမှန်ခြစ်၊ အားလုံးမှန်လျှင် “ကြိုးအားလုံး အသံမှန်ပြီ။ တီးပါတော့။”</string>
+    <string name="settings_string_tick_off_summary_spoken">ကြိုးတစ်ချောင်း အသံမှန်လျှင် “၆ ကြိုးအနက် ၄ ကြိုး ညှိပြီး”၊ အားလုံးမှန်လျှင် “ကြိုးအားလုံး အသံမှန်ပြီ။ တီးပါတော့။” ဟု ပြောသည်</string>
+    <string name="settings_string_by_string_title">တစ်ကြိမ်လျှင် ကြိုးတစ်ချောင်း</string>
+    <string name="settings_string_by_string_summary">အနိမ့်ဆုံးကြိုးမှ စ၍ တစ်ချောင်းချင်း နားထောင်ပြီး အသံမှန်လျှင် နောက်ကြိုးသို့ ဆက်သွားသည်</string>
+    <string name="settings_repeat_tone_title">ကြိုး၏ နုတ်ကို ထပ်ဖွင့်ရန်</string>
+    <string name="settings_repeat_tone_summary">ဖိထားသော ကြိုး၏ နုတ်ကို သင် တို့သည်အထိ စက္ကန့်အနည်းငယ်တိုင်း ထပ်ဖွင့်သည်</string>
+    <string name="settings_spoken_guide_title">စကားပြော လမ်းညွှန်</string>
+    <string name="settings_spoken_guide_summary">ညှိနေစဉ် တိုင်းတာချက်ကို အသံထွက် ပြောသည်: မည်သည့်ဘက်၊ မည်မျှကွာ၊ အသံမှန်ချိန်</string>
+    <string name="settings_spoken_guide_no_engine">စာသားမှ အသံပြောင်းခြင်း လိုအပ်သည်၊ ဤဖုန်းတွင် မရှိပါ</string>
+    <string name="settings_on_with_talkback">TalkBack ဖွင့်ထားစဉ် ဖွင့်ထားသည်</string>
+    <string name="settings_spoken_guide_talkback">TalkBack က တိုင်းတာချက်ကို ပြောနေပြီဖြစ်၍ ဤလမ်းညွှန်က တိတ်နေသည်</string>
 
     <string name="settings_language_title">ဘာသာစကား</string>
     <string name="settings_language_phone">ဖုန်း၏ ဘာသာစကား</string>

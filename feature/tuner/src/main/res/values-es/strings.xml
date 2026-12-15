@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">Toca una cuerda</string>
     <string name="tuner_hint_play_note">Toca una nota</string>
     <string name="tuner_hint_play_locked_string">Toca la cuerda %1$s</string>
+    <string name="tuner_hint_next_string">Siguiente: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Toca la %1$s cuerda, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Siguiente: %1$s cuerda, %2$s</string>
+    <string name="tuner_how_it_works_taps">Mientras afinas, el teléfono da toques: uno para tensar, dos para aflojar, una vibración larga si está afinado. Para cambiarlo, ve a Ajustes, Sin mirar. %1$s</string>
+    <string name="tuner_how_it_works_switches">Las ayudas para afinar sin mirar están en Ajustes, Sin mirar. %1$s</string>
     <string name="tuner_hint_playing">Sonando %1$s</string>
-    <string name="tuner_hint_all_in_tune">Todo afinado. ¡A tocar!</string>
+    <string name="tuner_hint_all_in_tune">Todas las cuerdas afinadas. ¡A tocar!</string>
     <string name="tuner_string_lock">Fijar esta cuerda</string>
     <string name="tuner_string_unlock">Elegir cuerdas automáticamente</string>
     <string name="tuner_string_locked">Fijada</string>
@@ -106,6 +111,20 @@
         <item quantity="many">%1$d cents</item>
         <item quantity="other">%1$d cents</item>
     </plurals>
+    <string name="tuner_half_step_flat">alrededor de medio tono por debajo</string>
+    <string name="tuner_half_step_sharp">alrededor de medio tono por encima</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">alrededor de %1$d semitono por debajo</item>
+        <item quantity="many">alrededor de %1$d semitonos por debajo</item>
+        <item quantity="other">alrededor de %1$d semitonos por debajo</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">alrededor de %1$d semitono por encima</item>
+        <item quantity="many">alrededor de %1$d semitonos por encima</item>
+        <item quantity="other">alrededor de %1$d semitonos por encima</item>
+    </plurals>
+    <string name="tuner_octave_flat">alrededor de una octava por debajo</string>
+    <string name="tuner_octave_sharp">alrededor de una octava por encima</string>
     <string name="tuner_tip_too_soft">Toca un poco más fuerte</string>
     <string name="tuner_tip_too_noisy">Demasiado ruido, acerca el teléfono</string>
     <string name="tuner_tip_too_loud">Muy fuerte, aleja el teléfono</string>
@@ -116,6 +135,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, con cuerda octavada</string>
+    <string name="tuner_spoken_numbered_string">%1$s cuerda, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s cuerda</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -169,8 +190,10 @@
     <string name="tuner_intonation_choose_string">Elige una cuerda</string>
     <string name="tuner_intonation_choose_detail">Afínala primero y luego revísala</string>
     <string name="tuner_intonation_play_open">Toca la cuerda %1$s al aire</string>
+    <string name="tuner_intonation_spoken_play_open">Toca la %1$s cuerda al aire, %2$s</string>
     <string name="tuner_intonation_let_ring">Déjala sonar</string>
     <string name="tuner_intonation_tune_first">Afina primero la cuerda %1$s</string>
+    <string name="tuner_intonation_spoken_tune_first">Afina primero la %1$s cuerda, %2$s</string>
     <string name="tuner_intonation_press_fret">Ahora písala en el traste 12</string>
     <string name="tuner_intonation_press_detail">Písala bien, no solo la roces</string>
     <string name="tuner_intonation_not_octave">Eso no era la octava</string>
@@ -204,6 +227,9 @@
     <string name="tuner_trail_bending_up">subiendo</string>
     <string name="tuner_trail_bending_down">bajando</string>
     <string name="tuner_spoken_wavering">oscilando</string>
+    <string name="tuner_spoken_strings_tuned">Afinadas: %1$d de %2$d</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">La pantalla se apagará pronto</string>
     <string name="tuner_screen_off_keep_on">Toca para mantenerla encendida</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Toca una cuerda o pulsa dos veces para mantenerla encendida</string>
 </resources>

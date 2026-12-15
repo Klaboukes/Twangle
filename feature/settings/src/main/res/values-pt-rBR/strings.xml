@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Aparência</string>
     <string name="settings_group_while_tuning">Ao afinar</string>
+    <string name="settings_group_without_looking">Sem olhar</string>
+    <string name="settings_how_it_works_title">Como funciona</string>
+    <string name="settings_how_it_works_summary">O que os toques significam, e as ajudas deste grupo</string>
+    <string name="settings_how_it_works_taps">Com o guia por vibração ligado, o celular dá toques enquanto você afina: um para apertar, dois para afrouxar, uma vibração longa quando afinado.</string>
+    <string name="settings_how_it_works_helpers">Todas as ajudas para afinar sem olhar estão aqui, neste grupo. Ligue ou desligue cada uma como preferir.</string>
+    <string name="settings_how_it_works_website">Mais no site do Twangle</string>
 
     <string name="settings_a4_title">Diapasão (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Baixar A4 em 1\u00A0Hz</string>
     <string name="settings_a4_raise">Subir A4 em 1\u00A0Hz</string>
     <string name="settings_a4_reset">Voltar para %1$d\u00A0Hz</string>
+    <string name="settings_relaxed_title">Afinação flexível</string>
+    <string name="settings_relaxed_summary">Afinado com margem de 5 cents em vez de 2</string>
 
     <string name="settings_notation_title">Nomes das notas</string>
     <string name="settings_notation_sharps">Sustenidos: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Guia por vibração</string>
     <string name="settings_vibration_guide_summary">Toques ao afinar: um para apertar, dois para afrouxar, longo quando afinado</string>
     <string name="settings_sound_guide_title">Guia por som</string>
-    <string name="settings_sound_guide_summary">Sons curtos ao afinar: sobem quando alto demais, descem quando baixo demais, um sino quando afinado</string>
-    <string name="settings_in_tune_sound_title">Sino quando afinado</string>
+    <string name="settings_sound_guide_summary">Sons suaves ao afinar: graves quando baixo demais, agudos quando alto demais, mais lentos ao chegar perto, um acorde quando afinado</string>
+    <string name="settings_sound_guide_talkback">O TalkBack então diz só qual corda tocar e quando ela está afinada</string>
+    <string name="settings_in_tune_sound_title">Acorde quando afinado</string>
     <string name="settings_in_tune_sound_short">Curto</string>
     <string name="settings_in_tune_sound_one_second">1 segundo</string>
     <string name="settings_in_tune_sound_two_seconds">2 segundos</string>
     <string name="settings_string_tick_off_title">Marcar cordas afinadas</string>
-    <string name="settings_string_tick_off_summary">Uma marca em cada corda afinada, e “Tudo afinado. Pode tocar.” quando todas estiverem</string>
+    <string name="settings_string_tick_off_summary">Uma marca em cada corda afinada, e “Todas as cordas afinadas. Pode tocar.” quando todas estiverem</string>
+    <string name="settings_string_tick_off_summary_spoken">Diz “Afinadas: 4 de 6” a cada corda afinada, e “Todas as cordas afinadas. Pode tocar.” quando todas estiverem</string>
+    <string name="settings_string_by_string_title">Uma corda por vez</string>
+    <string name="settings_string_by_string_summary">Ouve uma corda, a mais grave primeiro, e passa para a próxima quando ela está afinada</string>
+    <string name="settings_repeat_tone_title">Repetir a nota de uma corda</string>
+    <string name="settings_repeat_tone_summary">A nota da corda que você segura se repete a cada poucos segundos, até o próximo toque</string>
+    <string name="settings_spoken_guide_title">Guia por voz</string>
+    <string name="settings_spoken_guide_summary">Diz a medição em voz alta ao afinar: para que lado, quanto falta e quando está afinado</string>
+    <string name="settings_spoken_guide_no_engine">Precisa da conversão de texto em voz, que este celular não tem</string>
+    <string name="settings_on_with_talkback">Ligado enquanto o TalkBack estiver ligado</string>
+    <string name="settings_spoken_guide_talkback">O TalkBack já diz a medição, então este guia fica em silêncio</string>
 
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_phone">Idioma do celular</string>

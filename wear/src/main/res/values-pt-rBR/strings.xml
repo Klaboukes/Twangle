@@ -23,6 +23,7 @@
     <string name="wear_word_loosen">Afrouxe</string>
     <string name="wear_spoken_sharp">%1$s sustenido</string>
     <string name="wear_vibration_guide">Guia por vibração</string>
+    <string name="wear_vibration_guide_line">Um toque: aperte. Dois: afrouxe. Longo: afinado</string>
     <string name="wear_settings_header">Configurações</string>
     <string name="wear_a4_title">Diapasão</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -76,6 +77,10 @@
         <item quantity="many">%1$d batidas por minuto</item>
         <item quantity="other">%1$d batidas por minuto</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Andamento</string>
+    <string name="wear_page_metronome">Metrônomo</string>
+    <string name="wear_page_go_metronome">Ir para o metrônomo</string>
+    <string name="wear_page_go_tuner">Ir para o afinador</string>
     <string name="wear_metronome_start">Iniciar</string>
     <string name="wear_metronome_stop">Parar</string>
     <string name="wear_metronome_click">Som de clique</string>

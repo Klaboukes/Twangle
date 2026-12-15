@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">Ackordtyp</string>
     <string name="ear_exercise_spoken">Övning: %1$s</string>
     <string name="ear_replay">Lyssna igen</string>
+    <string name="ear_next">Nästa fråga</string>
     <string name="ear_play_prompt">Spela tonen på ditt instrument</string>
     <string name="ear_spoken_heard">Hört: %1$s</string>
+    <string name="ear_spoken_two">%1$s. %2$s</string>
     <string name="ear_tally">%1$d av %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="one">%1$d av %2$d rätt</item>

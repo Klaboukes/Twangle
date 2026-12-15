@@ -3,4 +3,13 @@
     <string name="spoken_flat">%1$s erniedrigt</string>
 
     <string name="instrument_button_action">Instrument oder Stimmung ändern</string>
+
+    <string name="spoken_string_ordinal_1">erste</string>
+    <string name="spoken_string_ordinal_2">zweite</string>
+    <string name="spoken_string_ordinal_3">dritte</string>
+    <string name="spoken_string_ordinal_4">vierte</string>
+    <string name="spoken_string_ordinal_5">fünfte</string>
+    <string name="spoken_string_ordinal_6">sechste</string>
+    <string name="spoken_string_ordinal_7">siebte</string>
+    <string name="spoken_string_ordinal_8">achte</string>
 </resources>

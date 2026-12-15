@@ -23,6 +23,7 @@
     <string name="wear_word_loosen">Détendez</string>
     <string name="wear_spoken_sharp">%1$s dièse</string>
     <string name="wear_vibration_guide">Guidage par vibration</string>
+    <string name="wear_vibration_guide_line">Une vibration : tendez. Deux : détendez. Longue : juste</string>
     <string name="wear_settings_header">Paramètres</string>
     <string name="wear_a4_title">Diapason</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -76,6 +77,10 @@
         <item quantity="many">%1$d battements par minute</item>
         <item quantity="other">%1$d battements par minute</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Métronome</string>
+    <string name="wear_page_go_metronome">Aller au métronome</string>
+    <string name="wear_page_go_tuner">Aller à l\'accordeur</string>
     <string name="wear_metronome_start">Démarrer</string>
     <string name="wear_metronome_stop">Arrêter</string>
     <string name="wear_metronome_click">Son du clic</string>

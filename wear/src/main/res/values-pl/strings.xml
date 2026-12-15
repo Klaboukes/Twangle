@@ -27,6 +27,7 @@
     <string name="wear_word_loosen">Popuść</string>
     <string name="wear_spoken_sharp">%1$s z krzyżykiem</string>
     <string name="wear_vibration_guide">Podpowiedź wibracją</string>
+    <string name="wear_vibration_guide_line">Jeden impuls: podciągnij. Dwa: popuść. Długi: nastrojone</string>
     <string name="wear_settings_header">Ustawienia</string>
     <string name="wear_a4_title">Dźwięk wzorcowy</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -81,6 +82,10 @@
         <item quantity="many">%1$d uderzeń na minutę</item>
         <item quantity="other">%1$d uderzenia na minutę</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronom</string>
+    <string name="wear_page_go_metronome">Przejdź do metronomu</string>
+    <string name="wear_page_go_tuner">Przejdź do stroika</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Dźwięk kliknięcia</string>

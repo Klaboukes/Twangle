@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">ቅኝት</string>
     <string name="settings_group_while_tuning">ሲቃኙ</string>
+    <string name="settings_group_without_looking">ሳይመለከቱ</string>
+    <string name="settings_how_it_works_title">ይህ እንዴት እንደሚሠራ</string>
+    <string name="settings_how_it_works_summary">የንዝረቶቹ ትርጉም እና እዚህ ያሉት አጋዦች</string>
+    <string name="settings_how_it_works_taps">የንዝረት መመሪያ ሲበራ፣ በሚቃኙበት ጊዜ ስልኩ ይነዝራል፦ አንድ ንዝረት ለማጥበቅ፣ ሁለት ለማላላት፣ ሲቃኝ ረጅም።</string>
+    <string name="settings_how_it_works_helpers">ሳይመለከቱ ለመቃኘት የሚረዱ አጋዦች ሁሉ እዚህ፣ በዚህ ቡድን ውስጥ ናቸው። እያንዳንዱን እንደፈለጉ ያብሩ ወይም ያጥፉ።</string>
+    <string name="settings_how_it_works_website">ተጨማሪ በTwangle ድር ጣቢያ ላይ</string>
     <string name="settings_group_look">ገጽታ</string>
 
     <string name="settings_a4_title">የማጣቀሻ ድምፅ (A4)</string>
@@ -12,6 +18,9 @@
     <string name="settings_a4_lower">A4ን በ1 Hz ዝቅ አድርግ</string>
     <string name="settings_a4_raise">A4ን በ1 Hz ከፍ አድርግ</string>
     <string name="settings_a4_reset">ወደ %1$d Hz መልስ</string>
+
+    <string name="settings_relaxed_title">ዘና ያለ ቅኝት</string>
+    <string name="settings_relaxed_summary">በ2 ፋንታ በ5 ሴንት ውስጥ ሲሆን ተቃኝቷል</string>
 
     <string name="settings_notation_title">የኖታ ስሞች</string>
     <string name="settings_notation_sharps">ሻርፕ፦ C፣ C♯፣ D …</string>
@@ -48,13 +57,25 @@
     <string name="settings_vibration_guide_title">የንዝረት መመሪያ</string>
     <string name="settings_vibration_guide_summary">ሲቃኙ ንዝረቶች፦ አንድ ለማጥበቅ፣ ሁለት ለማላላት፣ ሲቃኝ ረጅም</string>
     <string name="settings_sound_guide_title">የድምፅ መመሪያ</string>
-    <string name="settings_sound_guide_summary">ሲቃኙ አጫጭር ድምፆች፦ ወደ ላይ ከሆነ ከፍ ብሏል፣ ወደ ታች ከሆነ ዝቅ ብሏል፣ ደወል ከሆነ ተቃኝቷል</string>
-    <string name="settings_in_tune_sound_title">ሲቃኝ ደወል</string>
+    <string name="settings_sound_guide_summary">ሲቃኙ ለስላሳ ምቶች፦ ዝቅተኛ ከሆኑ ዝቅ ብሏል፣ ከፍተኛ ከሆኑ ከፍ ብሏል፣ ሲቃረቡ ይዘገያሉ፣ ኮርድ ከሆነ ተቃኝቷል</string>
+    <string name="settings_sound_guide_talkback">ያኔ TalkBack የሚናገረው የትኛውን ክር እንደሚመቱ እና መቼ እንደተቃኘ ብቻ ነው</string>
+    <string name="settings_in_tune_sound_title">ሲቃኝ ኮርድ</string>
     <string name="settings_in_tune_sound_short">አጭር</string>
     <string name="settings_in_tune_sound_one_second">1 ሰከንድ</string>
     <string name="settings_in_tune_sound_two_seconds">2 ሰከንድ</string>
     <string name="settings_string_tick_off_title">የተቃኙ ክሮችን ምልክት አድርግ</string>
-    <string name="settings_string_tick_off_summary">እያንዳንዱ ክር ሲቃኝ ምልክት፣ ሁሉም ሲቃኙ ደግሞ «ተቃኝቷል። ይጫወቱ።»</string>
+    <string name="settings_string_tick_off_summary">እያንዳንዱ ክር ሲቃኝ ምልክት፣ ሁሉም ሲቃኙ ደግሞ «ሁሉም ክሮች ተቃኝተዋል። ይጫወቱ።»</string>
+    <string name="settings_string_tick_off_summary_spoken">እያንዳንዱ ክር ሲቃኝ «የተቃኙ፦ 4 ከ6»፣ ሁሉም ሲቃኙ ደግሞ «ሁሉም ክሮች ተቃኝተዋል። ይጫወቱ።» ይላል</string>
+    <string name="settings_string_by_string_title">በአንድ ጊዜ አንድ ክር</string>
+    <string name="settings_string_by_string_summary">ከዝቅተኛው ጀምሮ አንድ ክር ያዳምጣል፣ ሲቃኝ ወደ ቀጣዩ ያልፋል</string>
+    <string name="settings_repeat_tone_title">የክር ኖታን ድገም</string>
+    <string name="settings_repeat_tone_summary">ተጭነው የያዙት ክር ኖታ መታ እስኪያደርጉ ድረስ በየጥቂት ሰከንዶች ይደገማል</string>
+    <string name="settings_spoken_guide_title">የንግግር መመሪያ</string>
+    <string name="settings_spoken_guide_summary">ሲቃኙ ልኬቱን ጮክ ብሎ ይናገራል፦ ወደየት፣ በምን ያህል እና መቼ እንደተቃኘ</string>
+    <string name="settings_spoken_guide_no_engine">ጽሑፍ-ወደ-ንግግር ያስፈልገዋል፣ ይህ ስልክ ግን የለውም</string>
+
+    <string name="settings_on_with_talkback">TalkBack እስከበራ ድረስ በርቷል</string>
+    <string name="settings_spoken_guide_talkback">TalkBack ልኬቱን አስቀድሞ ስለሚናገር ይህ ዝም ይላል</string>
 
     <string name="settings_language_title">ቋንቋ</string>
     <string name="settings_language_phone">የስልኩ ቋንቋ</string>

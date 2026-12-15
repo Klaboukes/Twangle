@@ -18,6 +18,7 @@
     <string name="wear_word_loosen">풀기</string>
     <string name="wear_spoken_sharp">%1$s 샵</string>
     <string name="wear_vibration_guide">진동 가이드</string>
+    <string name="wear_vibration_guide_line">한 번: 조이기. 두 번: 풀기. 길게: 음이 맞음</string>
     <string name="wear_settings_header">설정</string>
     <string name="wear_a4_title">기준음</string>
     <string name="wear_a4_value">%1$s = %2$d Hz</string>
@@ -69,6 +70,10 @@
     <plurals name="wear_metronome_tempo">
         <item quantity="other">분당 %1$d박</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">템포</string>
+    <string name="wear_page_metronome">메트로놈</string>
+    <string name="wear_page_go_metronome">메트로놈으로 이동</string>
+    <string name="wear_page_go_tuner">튜너로 이동</string>
     <string name="wear_metronome_start">시작</string>
     <string name="wear_metronome_stop">정지</string>
     <string name="wear_metronome_click">클릭음</string>

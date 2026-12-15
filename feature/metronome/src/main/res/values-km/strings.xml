@@ -5,6 +5,9 @@
     <plurals name="metronome_tempo_value">
         <item quantity="other">%1$d ចង្វាក់\u200Bក្នុង\u200Bមួយ\u200Bនាទី, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="other">%1$d ចង្វាក់\u200Bក្នុង\u200Bមួយ\u200Bនាទី</item>
+    </plurals>
     <string name="metronome_tempo_line">ចង្វាក់\u200Bក្នុង\u200Bមួយ\u200Bនាទី · %1$s</string>
     <string name="metronome_slower">យឺត\u200Bជាង</string>
     <string name="metronome_faster">លឿន\u200Bជាង</string>
@@ -60,6 +63,9 @@
     <string name="metronome_listening">កំពុង\u200Bស្ដាប់…</string>
     <string name="metronome_listening_bpm">កំពុង\u200Bស្ដាប់… %1$s %2$s</string>
     <string name="metronome_heard">បាន\u200Bឮ</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="other">បាន\u200Bឮ៖ %1$d ចង្វាក់\u200Bក្នុង\u200Bមួយ\u200Bនាទី</item>
+    </plurals>
     <string name="metronome_use">ប្រើ</string>
     <string name="metronome_not_now">ពេល\u200Bក្រោយ</string>
     <string name="metronome_listen_speed">ល្បឿន</string>

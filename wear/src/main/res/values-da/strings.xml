@@ -20,6 +20,7 @@
     <string name="wear_word_loosen">Slæk</string>
     <string name="wear_spoken_sharp">%1$s med kryds</string>
     <string name="wear_vibration_guide">Vibrationsguide</string>
+    <string name="wear_vibration_guide_line">Én vibration: stram. To: slæk. Lang: stemt</string>
     <string name="wear_settings_header">Indstillinger</string>
     <string name="wear_a4_title">Kammertone</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -72,6 +73,10 @@
         <item quantity="one">%1$d slag pr. minut</item>
         <item quantity="other">%1$d slag pr. minut</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronom</string>
+    <string name="wear_page_go_metronome">Gå til metronomen</string>
+    <string name="wear_page_go_tuner">Gå til tuneren</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Kliklyd</string>

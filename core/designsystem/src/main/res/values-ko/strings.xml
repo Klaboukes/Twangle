@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s 플랫</string>
 
     <string name="instrument_button_action">악기 또는 튜닝 변경</string>
+    <string name="spoken_string_ordinal_1">1번</string>
+    <string name="spoken_string_ordinal_2">2번</string>
+    <string name="spoken_string_ordinal_3">3번</string>
+    <string name="spoken_string_ordinal_4">4번</string>
+    <string name="spoken_string_ordinal_5">5번</string>
+    <string name="spoken_string_ordinal_6">6번</string>
+    <string name="spoken_string_ordinal_7">7번</string>
+    <string name="spoken_string_ordinal_8">8번</string>
 </resources>

@@ -2,4 +2,12 @@
     <string name="spoken_sharp">%1$s ရှပ်</string>
     <string name="spoken_flat">%1$s ဖလက်</string>
     <string name="instrument_button_action">တူရိယာ သို့မဟုတ် ကြိုးညှိပုံ ပြောင်းရန်</string>
+    <string name="spoken_string_ordinal_1">ပထမ</string>
+    <string name="spoken_string_ordinal_2">ဒုတိယ</string>
+    <string name="spoken_string_ordinal_3">တတိယ</string>
+    <string name="spoken_string_ordinal_4">စတုတ္ထ</string>
+    <string name="spoken_string_ordinal_5">ပဉ္စမ</string>
+    <string name="spoken_string_ordinal_6">ဆဋ္ဌမ</string>
+    <string name="spoken_string_ordinal_7">သတ္တမ</string>
+    <string name="spoken_string_ordinal_8">အဋ္ဌမ</string>
 </resources>

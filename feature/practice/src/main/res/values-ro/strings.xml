@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">Alegeți alt instrument</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, poziția %2$d din %3$d</string>
+    <string name="practice_spoken_numbered_string">coarda %1$s, %2$s</string>
+    <string name="practice_spoken_short_numbered_string">coarda %1$s, cea scurtă, %2$s</string>
     <string name="practice_spoken_muted">%1$s, nu se cântă</string>
     <string name="practice_spoken_open">%1$s, liberă</string>
     <string name="practice_spoken_fret">%1$s, tasta %2$d, degetul %3$d, %4$s</string>

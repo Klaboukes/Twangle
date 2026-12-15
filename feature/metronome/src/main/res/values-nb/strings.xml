@@ -6,6 +6,10 @@
         <item quantity="one">%1$d slag i minuttet, %2$s</item>
         <item quantity="other">%1$d slag i minuttet, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d slag i minuttet</item>
+        <item quantity="other">%1$d slag i minuttet</item>
+    </plurals>
     <string name="metronome_tempo_line">slag per minutt · %1$s</string>
     <string name="metronome_slower">Saktere</string>
     <string name="metronome_faster">Raskere</string>
@@ -66,6 +70,10 @@
     <string name="metronome_listening">Lytter…</string>
     <string name="metronome_listening_bpm">Lytter… %1$s %2$s</string>
     <string name="metronome_heard">Hørt</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Hørt: %1$d slag i minuttet</item>
+        <item quantity="other">Hørt: %1$d slag i minuttet</item>
+    </plurals>
     <string name="metronome_use">Bruk</string>
     <string name="metronome_not_now">Ikke nå</string>
     <string name="metronome_listen_speed">Fart</string>

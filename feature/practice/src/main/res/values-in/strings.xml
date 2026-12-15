@@ -43,6 +43,8 @@
     <string name="practice_capo_pick_instrument">Pilih instrumen lain</string>
     <string name="practice_spoken_separator">", "</string>
     <string name="practice_spoken_shape">%1$s, bentuk %2$d dari %3$d</string>
+    <string name="practice_spoken_numbered_string">senar %1$s, %2$s</string>
+    <string name="practice_spoken_short_numbered_string">senar %1$s yang pendek, %2$s</string>
     <string name="practice_spoken_muted">%1$s, tidak dibunyikan</string>
     <string name="practice_spoken_open">%1$s, lepas</string>
     <string name="practice_spoken_fret">%1$s, fret %2$d, jari %3$d, %4$s</string>

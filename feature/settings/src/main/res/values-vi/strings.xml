@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Giao diện</string>
     <string name="settings_group_while_tuning">Khi lên dây</string>
+    <string name="settings_group_without_looking">Không cần nhìn</string>
+    <string name="settings_how_it_works_title">Cách hoạt động</string>
+    <string name="settings_how_it_works_summary">Ý nghĩa các lần rung và các trợ giúp ở đây</string>
+    <string name="settings_how_it_works_taps">Khi bật Rung chỉ dẫn, điện thoại rung lúc bạn lên dây: một lần là căng lên, hai lần là chùng xuống, rung dài là đã chuẩn.</string>
+    <string name="settings_how_it_works_helpers">Mọi trợ giúp để lên dây mà không cần nhìn đều ở đây, trong nhóm này. Bật hoặc tắt từng mục tùy ý bạn.</string>
+    <string name="settings_how_it_works_website">Xem thêm trên trang web của Twangle</string>
 
     <string name="settings_a4_title">Cao độ tham chiếu (A4)</string>
     <string name="settings_a4_value">%1$d Hz</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">Giảm A4 1 Hz</string>
     <string name="settings_a4_raise">Tăng A4 1 Hz</string>
     <string name="settings_a4_reset">Đặt lại về %1$d Hz</string>
+    <string name="settings_relaxed_title">Lên dây thoải mái</string>
+    <string name="settings_relaxed_summary">Chuẩn trong khoảng 5 cent thay vì 2</string>
 
     <string name="settings_notation_title">Tên nốt</string>
     <string name="settings_notation_sharps">Dấu thăng: C, C♯, D …</string>
@@ -48,13 +56,24 @@
     <string name="settings_vibration_guide_title">Rung chỉ dẫn</string>
     <string name="settings_vibration_guide_summary">Rung khi lên dây: một lần là căng lên, hai lần là chùng xuống, dài là đã chuẩn</string>
     <string name="settings_sound_guide_title">Âm thanh chỉ dẫn</string>
-    <string name="settings_sound_guide_summary">Âm ngắn khi lên dây: đi lên là quá cao, đi xuống là quá thấp, tiếng chuông là đã chuẩn</string>
-    <string name="settings_in_tune_sound_title">Chuông khi chuẩn</string>
+    <string name="settings_sound_guide_summary">Tiếng êm khi lên dây: trầm là quá thấp, cao là quá cao, chậm dần khi gần chuẩn, hợp âm là đã chuẩn</string>
+    <string name="settings_sound_guide_talkback">Khi đó TalkBack chỉ nói cần gảy dây nào và khi nào dây đã chuẩn</string>
+    <string name="settings_in_tune_sound_title">Hợp âm khi chuẩn</string>
     <string name="settings_in_tune_sound_short">Ngắn</string>
     <string name="settings_in_tune_sound_one_second">1 giây</string>
     <string name="settings_in_tune_sound_two_seconds">2 giây</string>
     <string name="settings_string_tick_off_title">Đánh dấu dây đã chuẩn</string>
-    <string name="settings_string_tick_off_summary">Dấu tích trên mỗi dây khi đã chuẩn, và “Đã chuẩn. Đàn thôi.” khi tất cả đều chuẩn</string>
+    <string name="settings_string_tick_off_summary">Dấu tích trên mỗi dây khi đã chuẩn, và “Mọi dây đã chuẩn. Đàn thôi.” khi tất cả đều chuẩn</string>
+    <string name="settings_string_tick_off_summary_spoken">Nói “4 trên 6 dây đã chuẩn” khi từng dây chuẩn, và “Mọi dây đã chuẩn. Đàn thôi.” khi tất cả đều chuẩn</string>
+    <string name="settings_string_by_string_title">Từng dây một</string>
+    <string name="settings_string_by_string_summary">Chỉ nghe một dây, dây trầm nhất trước, rồi chuyển sang dây tiếp theo khi đã chuẩn</string>
+    <string name="settings_repeat_tone_title">Lặp lại nốt của dây</string>
+    <string name="settings_repeat_tone_summary">Nốt của dây được giữ sẽ phát lại sau mỗi vài giây, cho đến khi bạn chạm</string>
+    <string name="settings_spoken_guide_title">Giọng nói chỉ dẫn</string>
+    <string name="settings_spoken_guide_summary">Đọc to kết quả đo khi lên dây: hướng nào, lệch bao nhiêu và khi nào đã chuẩn</string>
+    <string name="settings_spoken_guide_no_engine">Cần tính năng chuyển văn bản thành giọng nói, mà điện thoại này không có</string>
+    <string name="settings_on_with_talkback">Bật khi TalkBack đang bật</string>
+    <string name="settings_spoken_guide_talkback">TalkBack đã đọc kết quả đo nên chỉ dẫn này im lặng</string>
 
     <string name="settings_language_title">Ngôn ngữ</string>
     <string name="settings_language_phone">Ngôn ngữ của điện thoại</string>

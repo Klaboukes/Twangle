@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">Hangolás</string>
     <string name="settings_group_while_tuning">Hangolás közben</string>
+    <string name="settings_group_without_looking">Odanézés nélkül</string>
+    <string name="settings_how_it_works_title">Így működik</string>
+    <string name="settings_how_it_works_summary">A rezgések jelentése és az itteni segédfunkciók</string>
+    <string name="settings_how_it_works_taps">Ha a Rezgő útmutató be van kapcsolva, a telefon hangolás közben rezeg: egy rezgés a feszítéshez, kettő a lazításhoz, egy hosszú, ha tiszta.</string>
+    <string name="settings_how_it_works_helpers">Az odanézés nélküli hangolás minden segédfunkciója itt van, ebben a csoportban. Kapcsold be vagy ki őket tetszés szerint.</string>
+    <string name="settings_how_it_works_website">Bővebben a Twangle weboldalán</string>
     <string name="settings_group_look">Megjelenés</string>
 
     <string name="settings_a4_title">Kamarahang (A4)</string>
@@ -12,6 +18,8 @@
     <string name="settings_a4_lower">A4 csökkentése 1 Hz-cel</string>
     <string name="settings_a4_raise">A4 növelése 1 Hz-cel</string>
     <string name="settings_a4_reset">Vissza %1$d Hz-re</string>
+    <string name="settings_relaxed_title">Engedékenyebb hangolás</string>
+    <string name="settings_relaxed_summary">Már 5 centen belül tiszta, nem csak 2-n belül</string>
 
     <string name="settings_notation_title">Hangnevek</string>
     <string name="settings_notation_sharps">Keresztek: C, C♯, D …</string>
@@ -49,13 +57,24 @@
     <string name="settings_vibration_guide_title">Rezgő útmutató</string>
     <string name="settings_vibration_guide_summary">Rezgés hangolás közben: egy a feszítéshez, kettő a lazításhoz, hosszú, ha tiszta</string>
     <string name="settings_sound_guide_title">Hangjelzéses útmutató</string>
-    <string name="settings_sound_guide_summary">Rövid hangok hangolás közben: felfelé, ha túl magas, lefelé, ha túl mély, csengő, ha tiszta</string>
-    <string name="settings_in_tune_sound_title">Csengő, ha tiszta</string>
+    <string name="settings_sound_guide_summary">Lágy hangok hangolás közben: mély, ha túl mély, magas, ha túl magas, egyre lassabb, ahogy közeledsz, akkord, ha tiszta</string>
+    <string name="settings_sound_guide_talkback">A TalkBack ekkor csak azt mondja, melyik húrt pengesd, és mikor tiszta</string>
+    <string name="settings_in_tune_sound_title">Akkord, ha tiszta</string>
     <string name="settings_in_tune_sound_short">Rövid</string>
     <string name="settings_in_tune_sound_one_second">1 másodperc</string>
     <string name="settings_in_tune_sound_two_seconds">2 másodperc</string>
     <string name="settings_string_tick_off_title">Hangolt húrok kipipálása</string>
-    <string name="settings_string_tick_off_summary">Pipa minden húron, ha tiszta, és „Tiszta. Játssz!”, ha mind az</string>
+    <string name="settings_string_tick_off_summary">Pipa minden húron, ha tiszta, és „Minden húr tiszta. Játssz!”, ha mind az</string>
+    <string name="settings_string_tick_off_summary_spoken">Azt mondja, „6 húrból 4 behangolva”, amikor egy húr tiszta lesz, és „Minden húr tiszta. Játssz!”, ha mind az</string>
+    <string name="settings_string_by_string_title">Egyszerre egy húr</string>
+    <string name="settings_string_by_string_summary">Egy húrt figyel, a legmélyebbet először, és ha tiszta, a következőre lép</string>
+    <string name="settings_repeat_tone_title">Húr hangjának ismétlése</string>
+    <string name="settings_repeat_tone_summary">A nyomva tartott húr hangja pár másodpercenként újra megszólal, amíg nem koppintasz</string>
+    <string name="settings_spoken_guide_title">Beszélő útmutató</string>
+    <string name="settings_spoken_guide_summary">Hangolás közben kimondja az értéket: merre, mennyivel, és mikor tiszta</string>
+    <string name="settings_spoken_guide_no_engine">Szövegfelolvasó kell hozzá, de ezen a telefonon nincs</string>
+    <string name="settings_on_with_talkback">Bekapcsolva, amíg a TalkBack is be van</string>
+    <string name="settings_spoken_guide_talkback">A TalkBack már kimondja az értéket, ezért ez csendben marad</string>
 
     <string name="settings_language_title">Nyelv</string>
     <string name="settings_language_phone">A telefon nyelve</string>

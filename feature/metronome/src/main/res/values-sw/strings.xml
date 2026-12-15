@@ -5,6 +5,10 @@
         <item quantity="one">mdundo %1$d kwa dakika, %2$s</item>
         <item quantity="other">midundo %1$d kwa dakika, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">mdundo %1$d kwa dakika</item>
+        <item quantity="other">midundo %1$d kwa dakika</item>
+    </plurals>
     <string name="metronome_tempo_line">midundo kwa dakika · %1$s</string>
     <string name="metronome_slower">Polepole zaidi</string>
     <string name="metronome_faster">Haraka zaidi</string>
@@ -66,6 +70,10 @@
     <string name="metronome_listening">Inasikiliza…</string>
     <string name="metronome_listening_bpm">Inasikiliza… %1$s %2$s</string>
     <string name="metronome_heard">Imesikika</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Imesikika: mdundo %1$d kwa dakika</item>
+        <item quantity="other">Imesikika: midundo %1$d kwa dakika</item>
+    </plurals>
     <string name="metronome_use">Tumia</string>
     <string name="metronome_not_now">Si sasa</string>
     <string name="metronome_listen_speed">Kasi</string>

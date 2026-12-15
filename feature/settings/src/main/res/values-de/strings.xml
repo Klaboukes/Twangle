@@ -5,6 +5,12 @@
 
     <string name="settings_group_look">Aussehen</string>
     <string name="settings_group_while_tuning">Beim Stimmen</string>
+    <string name="settings_group_without_looking">Ohne Hinsehen</string>
+    <string name="settings_how_it_works_title">So funktioniert das</string>
+    <string name="settings_how_it_works_summary">Was die Impulse bedeuten, und die Hilfen hier</string>
+    <string name="settings_how_it_works_taps">Ist „Stimmen per Vibration“ an, gibt das Handy beim Stimmen Impulse: einer heißt spannen, zwei lockern, ein langer gestimmt.</string>
+    <string name="settings_how_it_works_helpers">Alle Hilfen zum Stimmen ohne Hinsehen findest du hier in dieser Gruppe. Schalte jede ein oder aus, wie du magst.</string>
+    <string name="settings_how_it_works_website">Mehr auf der Twangle-Website</string>
 
     <string name="settings_a4_title">Kammerton (A4)</string>
     <string name="settings_a4_value">%1$d\u00A0Hz</string>
@@ -13,6 +19,8 @@
     <string name="settings_a4_raise">A4 um 1\u00A0Hz erhöhen</string>
     <string name="settings_a4_reset">Auf %1$d\u00A0Hz zurücksetzen</string>
 
+    <string name="settings_relaxed_title">Großzügiger stimmen</string>
+    <string name="settings_relaxed_summary">Gestimmt innerhalb von 5 statt 2 Cent</string>
     <string name="settings_notation_title">Notennamen</string>
     <string name="settings_notation_sharps">Mit Kreuz: C, C♯, D …</string>
     <string name="settings_notation_flats">Mit b: C, D♭, D …</string>
@@ -48,13 +56,25 @@
     <string name="settings_vibration_guide_title">Stimmen per Vibration</string>
     <string name="settings_vibration_guide_summary">Impulse beim Stimmen: einer = spannen, zwei = lockern, lang = gestimmt</string>
     <string name="settings_sound_guide_title">Stimmen per Klang</string>
-    <string name="settings_sound_guide_summary">Kurze Töne beim Stimmen: steigend = zu hoch, fallend = zu tief, Glöckchen = gestimmt</string>
-    <string name="settings_in_tune_sound_title">Glöckchen, wenn gestimmt</string>
+    <string name="settings_sound_guide_summary">Sanfte Töne beim Stimmen: tief = zu tief, hoch = zu hoch, langsamer, je näher du kommst, Akkord = gestimmt</string>
+    <string name="settings_sound_guide_talkback">TalkBack sagt dann nur, welche Saite du spielen sollst und wann sie gestimmt ist</string>
+    <string name="settings_in_tune_sound_title">Akkord, wenn gestimmt</string>
     <string name="settings_in_tune_sound_short">Kurz</string>
     <string name="settings_in_tune_sound_one_second">1 Sekunde</string>
     <string name="settings_in_tune_sound_two_seconds">2 Sekunden</string>
     <string name="settings_string_tick_off_title">Gestimmte Saiten abhaken</string>
-    <string name="settings_string_tick_off_summary">Ein Haken an jeder Saite, sobald sie gestimmt ist, und „Gestimmt. Spiel los.“, wenn alle stimmen</string>
+    <string name="settings_string_tick_off_summary">Ein Haken an jeder Saite, sobald sie gestimmt ist, und „Alle Saiten gestimmt. Spiel los.“, wenn alle stimmen</string>
+    <string name="settings_string_tick_off_summary_spoken">Sagt „4 von 6 gestimmt“, sobald eine Saite gestimmt ist, und „Alle Saiten gestimmt. Spiel los.“, wenn alle stimmen</string>
+    <string name="settings_string_by_string_title">Saite für Saite</string>
+    <string name="settings_string_by_string_summary">Hört auf eine Saite, die tiefste zuerst, und geht zur nächsten weiter, sobald sie gestimmt ist</string>
+    <string name="settings_repeat_tone_title">Saitenton wiederholen</string>
+    <string name="settings_repeat_tone_summary">Halte eine Saite gedrückt, und ihr Ton erklingt alle paar Sekunden neu, bis du tippst</string>
+    <string name="settings_spoken_guide_title">Stimmen per Ansage</string>
+    <string name="settings_spoken_guide_summary">Sagt beim Stimmen an, in welche Richtung, wie weit noch und wann es gestimmt ist</string>
+    <string name="settings_spoken_guide_no_engine">Braucht die Text-in-Sprache-Ausgabe, die dieses Handy nicht hat</string>
+
+    <string name="settings_on_with_talkback">An, solange TalkBack an ist</string>
+    <string name="settings_spoken_guide_talkback">TalkBack sagt das schon an, deshalb bleibt diese Hilfe still</string>
 
     <string name="settings_language_title">Sprache</string>
     <string name="settings_language_phone">Sprache des Handys</string>

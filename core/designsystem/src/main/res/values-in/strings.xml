@@ -4,4 +4,12 @@
     <string name="spoken_flat">%1$s mol</string>
 
     <string name="instrument_button_action">Ganti instrumen atau stem</string>
+    <string name="spoken_string_ordinal_1">pertama</string>
+    <string name="spoken_string_ordinal_2">kedua</string>
+    <string name="spoken_string_ordinal_3">ketiga</string>
+    <string name="spoken_string_ordinal_4">keempat</string>
+    <string name="spoken_string_ordinal_5">kelima</string>
+    <string name="spoken_string_ordinal_6">keenam</string>
+    <string name="spoken_string_ordinal_7">ketujuh</string>
+    <string name="spoken_string_ordinal_8">kedelapan</string>
 </resources>

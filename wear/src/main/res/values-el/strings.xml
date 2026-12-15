@@ -20,6 +20,7 @@
     <string name="wear_word_loosen">Χαλαρώστε</string>
     <string name="wear_spoken_sharp">%1$s δίεση</string>
     <string name="wear_vibration_guide">Οδηγός δόνησης</string>
+    <string name="wear_vibration_guide_line">Ένα χτύπημα: σφίξτε. Δύο: χαλαρώστε. Μακρύ: κουρδισμένη</string>
     <string name="wear_settings_header">Ρυθμίσεις</string>
     <string name="wear_a4_title">Τόνος αναφοράς</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -72,6 +73,10 @@
         <item quantity="one">%1$d χτύπος ανά λεπτό</item>
         <item quantity="other">%1$d χτύποι ανά λεπτό</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Τέμπο</string>
+    <string name="wear_page_metronome">Μετρονόμος</string>
+    <string name="wear_page_go_metronome">Μετάβαση στον μετρονόμο</string>
+    <string name="wear_page_go_tuner">Μετάβαση στο κουρδιστήρι</string>
     <string name="wear_metronome_start">Έναρξη</string>
     <string name="wear_metronome_stop">Διακοπή</string>
     <string name="wear_metronome_click">Ήχος κλικ</string>

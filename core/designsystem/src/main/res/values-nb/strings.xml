@@ -3,4 +3,13 @@
     <string name="spoken_flat">%1$s b</string>
 
     <string name="instrument_button_action">Bytt instrument eller stemming</string>
+
+    <string name="spoken_string_ordinal_1">første</string>
+    <string name="spoken_string_ordinal_2">andre</string>
+    <string name="spoken_string_ordinal_3">tredje</string>
+    <string name="spoken_string_ordinal_4">fjerde</string>
+    <string name="spoken_string_ordinal_5">femte</string>
+    <string name="spoken_string_ordinal_6">sjette</string>
+    <string name="spoken_string_ordinal_7">sjuende</string>
+    <string name="spoken_string_ordinal_8">åttende</string>
 </resources>

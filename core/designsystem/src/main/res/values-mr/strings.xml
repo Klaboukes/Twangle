@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s फ्लॅट</string>
 
     <string name="instrument_button_action">वाद्य किंवा ट्यूनिंग बदला</string>
+    <string name="spoken_string_ordinal_1">पहिली</string>
+    <string name="spoken_string_ordinal_2">दुसरी</string>
+    <string name="spoken_string_ordinal_3">तिसरी</string>
+    <string name="spoken_string_ordinal_4">चौथी</string>
+    <string name="spoken_string_ordinal_5">पाचवी</string>
+    <string name="spoken_string_ordinal_6">सहावी</string>
+    <string name="spoken_string_ordinal_7">सातवी</string>
+    <string name="spoken_string_ordinal_8">आठवी</string>
 </resources>

@@ -27,6 +27,7 @@
     <string name="wear_word_loosen">Povol</string>
     <string name="wear_spoken_sharp">%1$s s křížkem</string>
     <string name="wear_vibration_guide">Vibrační navádění</string>
+    <string name="wear_vibration_guide_line">Jedno ťuknutí: přitáhni. Dvě: povol. Dlouhé: naladěno</string>
     <string name="wear_settings_header">Nastavení</string>
     <string name="wear_a4_title">Ladicí tón</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -81,6 +82,10 @@
         <item quantity="many">%1$d úderu za minutu</item>
         <item quantity="other">%1$d úderů za minutu</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronom</string>
+    <string name="wear_page_go_metronome">Přejít na metronom</string>
+    <string name="wear_page_go_tuner">Přejít na ladičku</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stop</string>
     <string name="wear_metronome_click">Cvakání</string>

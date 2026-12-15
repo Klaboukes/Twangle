@@ -76,8 +76,13 @@
     <string name="tuner_hint_play_string">ఒక తీగను మీటండి</string>
     <string name="tuner_hint_play_note">ఒక నోట్ వాయించండి</string>
     <string name="tuner_hint_play_locked_string">%1$s తీగను మీటండి</string>
+    <string name="tuner_hint_next_string">తర్వాత: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s తీగను మీటండి, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">తర్వాత: %1$s తీగ, %2$s</string>
+    <string name="tuner_how_it_works_taps">ట్యూన్ చేస్తున్నప్పుడు ఫోన్ ట్యాప్ చేస్తుంది: బిగించడానికి ఒక ట్యాప్, సడలించడానికి రెండు, శ్రుతి సరైతే పొడవైన వైబ్రేషన్. దీన్ని మార్చడానికి సెట్టింగ్‌లలో “చూడకుండా” గ్రూప్‌కు వెళ్లండి. %1$s</string>
+    <string name="tuner_how_it_works_switches">చూడకుండా ట్యూన్ చేయడానికి తోడ్పడేవి సెట్టింగ్‌లలో “చూడకుండా” గ్రూప్‌లో ఉన్నాయి. %1$s</string>
     <string name="tuner_hint_playing">%1$s వినిపిస్తోంది</string>
-    <string name="tuner_hint_all_in_tune">శ్రుతి సరి. వాయించండి.</string>
+    <string name="tuner_hint_all_in_tune">అన్ని తీగలు శ్రుతిలో ఉన్నాయి. వాయించండి.</string>
     <string name="tuner_string_lock">ఈ తీగకు లాక్ చేయడం</string>
     <string name="tuner_string_unlock">తీగలను ఆటోమేటిక్‌గా ఎంచుకోవడం</string>
     <string name="tuner_string_locked">లాక్ అయింది</string>
@@ -104,6 +109,18 @@
         <item quantity="one">%1$d సెంట్</item>
         <item quantity="other">%1$d సెంట్లు</item>
     </plurals>
+    <string name="tuner_half_step_flat">సుమారు ఒక సెమీటోన్ తక్కువ</string>
+    <string name="tuner_half_step_sharp">సుమారు ఒక సెమీటోన్ ఎక్కువ</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">సుమారు %1$d సెమీటోన్ తక్కువ</item>
+        <item quantity="other">సుమారు %1$d సెమీటోన్‌లు తక్కువ</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">సుమారు %1$d సెమీటోన్ ఎక్కువ</item>
+        <item quantity="other">సుమారు %1$d సెమీటోన్‌లు ఎక్కువ</item>
+    </plurals>
+    <string name="tuner_octave_flat">సుమారు ఒక ఆక్టేవ్ తక్కువ</string>
+    <string name="tuner_octave_sharp">సుమారు ఒక ఆక్టేవ్ ఎక్కువ</string>
     <string name="tuner_tip_too_soft">కొంచెం గట్టిగా వాయించండి</string>
     <string name="tuner_tip_too_noisy">చాలా శబ్దం, ఫోన్‌ను దగ్గరగా ఉంచండి</string>
     <string name="tuner_tip_too_loud">చాలా గట్టిగా ఉంది, ఫోన్‌ను దూరంగా ఉంచండి</string>
@@ -114,6 +131,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, ఆక్టేవ్ తీగతో</string>
+    <string name="tuner_spoken_numbered_string">%1$s తీగ, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s తీగ</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -166,8 +185,10 @@
     <string name="tuner_intonation_choose_string">ఒక తీగను ఎంచుకోండి</string>
     <string name="tuner_intonation_choose_detail">ముందు ట్యూన్ చేసి, తర్వాత చెక్ చేయండి</string>
     <string name="tuner_intonation_play_open">ఓపెన్ %1$s తీగను మీటండి</string>
+    <string name="tuner_intonation_spoken_play_open">ఓపెన్ %1$s తీగను మీటండి, %2$s</string>
     <string name="tuner_intonation_let_ring">మోగనివ్వండి</string>
     <string name="tuner_intonation_tune_first">ముందు %1$s తీగను ట్యూన్ చేయండి</string>
+    <string name="tuner_intonation_spoken_tune_first">ముందు %1$s తీగను ట్యూన్ చేయండి, %2$s</string>
     <string name="tuner_intonation_press_fret">ఇప్పుడు దాన్ని 12వ ఫ్రెట్‌పై నొక్కండి</string>
     <string name="tuner_intonation_press_detail">పూర్తిగా నొక్కండి, తేలికగా తాకవద్దు</string>
     <string name="tuner_intonation_not_octave">అది ఆక్టేవ్ కాదు</string>
@@ -200,6 +221,9 @@
     <string name="tuner_trail_bending_up">పైకి జారుతోంది</string>
     <string name="tuner_trail_bending_down">కిందికి జారుతోంది</string>
     <string name="tuner_spoken_wavering">ఊగుతోంది</string>
+    <string name="tuner_spoken_strings_tuned">ట్యూన్ అయినవి: %2$dలో %1$d</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">స్క్రీన్ త్వరలో ఆఫ్ అవుతుంది</string>
     <string name="tuner_screen_off_keep_on">ఆన్‌లో ఉంచడానికి ట్యాప్ చేయండి</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">ఆన్‌లో ఉంచడానికి ఒక తీగను మీటండి లేదా రెండుసార్లు ట్యాప్ చేయండి</string>
 </resources>

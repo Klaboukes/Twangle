@@ -5,6 +5,10 @@
         <item quantity="one">প্রতি মিনিটে %1$d বিট, %2$s</item>
         <item quantity="other">প্রতি মিনিটে %1$d বিট, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">প্রতি মিনিটে %1$d বিট</item>
+        <item quantity="other">প্রতি মিনিটে %1$d বিট</item>
+    </plurals>
     <string name="metronome_tempo_line">প্রতি মিনিটে বিট · %1$s</string>
     <string name="metronome_slower">আরও ধীরে</string>
     <string name="metronome_faster">আরও দ্রুত</string>
@@ -63,6 +67,10 @@
     <string name="metronome_listening">শুনছে…</string>
     <string name="metronome_listening_bpm">শুনছে… %1$s %2$s</string>
     <string name="metronome_heard">শোনা গেছে</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">শোনা গেছে: প্রতি মিনিটে %1$d বিট</item>
+        <item quantity="other">শোনা গেছে: প্রতি মিনিটে %1$d বিট</item>
+    </plurals>
     <string name="metronome_use">ব্যবহার করুন</string>
     <string name="metronome_not_now">এখন না</string>
     <string name="metronome_listen_speed">গতি</string>

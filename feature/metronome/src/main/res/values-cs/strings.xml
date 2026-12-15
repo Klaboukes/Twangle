@@ -9,6 +9,12 @@
         <item quantity="many">%1$d úderu za minutu, %2$s</item>
         <item quantity="other">%1$d úderů za minutu, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d úder za minutu</item>
+        <item quantity="few">%1$d údery za minutu</item>
+        <item quantity="many">%1$d úderu za minutu</item>
+        <item quantity="other">%1$d úderů za minutu</item>
+    </plurals>
     <string name="metronome_tempo_line">úderů za minutu · %1$s</string>
     <string name="metronome_slower">Pomaleji</string>
     <string name="metronome_faster">Rychleji</string>
@@ -76,6 +82,12 @@
     <string name="metronome_listening">Poslouchám…</string>
     <string name="metronome_listening_bpm">Poslouchám… %1$s %2$s</string>
     <string name="metronome_heard">Slyšeno</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Slyšeno: %1$d úder za minutu</item>
+        <item quantity="few">Slyšeno: %1$d údery za minutu</item>
+        <item quantity="many">Slyšeno: %1$d úderu za minutu</item>
+        <item quantity="other">Slyšeno: %1$d úderů za minutu</item>
+    </plurals>
     <string name="metronome_use">Použít</string>
     <string name="metronome_not_now">Teď ne</string>
     <string name="metronome_listen_speed">Rychlost</string>

@@ -7,6 +7,12 @@
         <item quantity="many">%1$d ударів за хвилину, %2$s</item>
         <item quantity="other">%1$d удару за хвилину, %2$s</item>
     </plurals>
+    <plurals name="metronome_tempo_said">
+        <item quantity="one">%1$d удар за хвилину</item>
+        <item quantity="few">%1$d удари за хвилину</item>
+        <item quantity="many">%1$d ударів за хвилину</item>
+        <item quantity="other">%1$d удару за хвилину</item>
+    </plurals>
     <string name="metronome_tempo_line">ударів за хвилину · %1$s</string>
     <string name="metronome_slower">Повільніше</string>
     <string name="metronome_faster">Швидше</string>
@@ -71,6 +77,12 @@
     <string name="metronome_listening">Слухаю…</string>
     <string name="metronome_listening_bpm">Слухаю… %1$s %2$s</string>
     <string name="metronome_heard">Почуто</string>
+    <plurals name="metronome_heard_spoken">
+        <item quantity="one">Почуто: %1$d удар за хвилину</item>
+        <item quantity="few">Почуто: %1$d удари за хвилину</item>
+        <item quantity="many">Почуто: %1$d ударів за хвилину</item>
+        <item quantity="other">Почуто: %1$d удару за хвилину</item>
+    </plurals>
     <string name="metronome_use">Застосувати</string>
     <string name="metronome_not_now">Не зараз</string>
     <string name="metronome_listen_speed">Швидкість</string>

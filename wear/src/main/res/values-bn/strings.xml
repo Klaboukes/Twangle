@@ -20,6 +20,7 @@
     <string name="wear_word_loosen">ঢিলা করুন</string>
     <string name="wear_spoken_sharp">%1$s শার্প</string>
     <string name="wear_vibration_guide">ভাইব্রেশন গাইড</string>
+    <string name="wear_vibration_guide_line">একটি ট্যাপ: টাইট করুন। দুটি: ঢিলা করুন। লম্বা: সুরে আছে</string>
     <string name="wear_settings_header">সেটিংস</string>
     <string name="wear_a4_title">রেফারেন্স পিচ</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0হার্জ</string>
@@ -72,6 +73,10 @@
         <item quantity="one">প্রতি মিনিটে %1$d বিট</item>
         <item quantity="other">প্রতি মিনিটে %1$d বিট</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">টেম্পো</string>
+    <string name="wear_page_metronome">মেট্রোনোম</string>
+    <string name="wear_page_go_metronome">মেট্রোনোমে যান</string>
+    <string name="wear_page_go_tuner">টিউনারে যান</string>
     <string name="wear_metronome_start">শুরু করুন</string>
     <string name="wear_metronome_stop">থামান</string>
     <string name="wear_metronome_click">ক্লিক সাউন্ড</string>

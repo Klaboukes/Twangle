@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">कोई तार बजाएँ</string>
     <string name="tuner_hint_play_note">कोई नोट बजाएँ</string>
     <string name="tuner_hint_play_locked_string">%1$s तार बजाएँ</string>
+    <string name="tuner_hint_next_string">अगला: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">%1$s तार बजाएँ, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">अगला: %1$s तार, %2$s</string>
+    <string name="tuner_how_it_works_taps">ट्यून करते समय फ़ोन टैप करता है: एक टैप यानी कसें, दो यानी ढीला करें, लंबा वाइब्रेशन यानी सुर में। इसे बदलने के लिए सेटिंग्स के “बिना देखे” समूह में जाएँ। %1$s</string>
+    <string name="tuner_how_it_works_switches">बिना देखे ट्यून करने की मदद सेटिंग्स के “बिना देखे” समूह में है। %1$s</string>
     <string name="tuner_hint_playing">%1$s बज रहा है</string>
-    <string name="tuner_hint_all_in_tune">सुर में। अब बजाएँ।</string>
+    <string name="tuner_hint_all_in_tune">सभी तार सुर में। अब बजाएँ।</string>
     <string name="tuner_string_lock">इसी तार पर लॉक करें</string>
     <string name="tuner_string_unlock">तार अपने-आप चुनें</string>
     <string name="tuner_string_locked">लॉक है</string>
@@ -103,6 +108,18 @@
         <item quantity="one">%1$d सेंट</item>
         <item quantity="other">%1$d सेंट</item>
     </plurals>
+    <string name="tuner_half_step_flat">करीब एक सेमीटोन नीचे</string>
+    <string name="tuner_half_step_sharp">करीब एक सेमीटोन ऊपर</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="one">करीब %1$d सेमीटोन नीचे</item>
+        <item quantity="other">करीब %1$d सेमीटोन नीचे</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="one">करीब %1$d सेमीटोन ऊपर</item>
+        <item quantity="other">करीब %1$d सेमीटोन ऊपर</item>
+    </plurals>
+    <string name="tuner_octave_flat">करीब एक ऑक्टेव नीचे</string>
+    <string name="tuner_octave_sharp">करीब एक ऑक्टेव ऊपर</string>
     <string name="tuner_tip_too_soft">थोड़ा ज़ोर से बजाएँ</string>
     <string name="tuner_tip_too_noisy">बहुत शोर है, फ़ोन को पास रखें</string>
     <string name="tuner_tip_too_loud">बहुत तेज़ है, फ़ोन को दूर रखें</string>
@@ -113,6 +130,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, ऑक्टेव तार के साथ</string>
+    <string name="tuner_spoken_numbered_string">%1$s तार, %2$s</string>
+    <string name="tuner_spoken_string_number">%1$s तार</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -165,8 +184,10 @@
     <string name="tuner_intonation_choose_string">कोई तार चुनें</string>
     <string name="tuner_intonation_choose_detail">पहले ट्यून करें, फिर जाँचें</string>
     <string name="tuner_intonation_play_open">खुला %1$s तार बजाएँ</string>
+    <string name="tuner_intonation_spoken_play_open">खुला %1$s तार बजाएँ, %2$s</string>
     <string name="tuner_intonation_let_ring">उसे बजने दें</string>
     <string name="tuner_intonation_tune_first">पहले %1$s तार ट्यून करें</string>
+    <string name="tuner_intonation_spoken_tune_first">पहले %1$s तार ट्यून करें, %2$s</string>
     <string name="tuner_intonation_press_fret">अब इसे 12वें फ़्रेट पर दबाएँ</string>
     <string name="tuner_intonation_press_detail">हल्के से छूएँ नहीं, दबाएँ</string>
     <string name="tuner_intonation_not_octave">यह ऑक्टेव नहीं था</string>
@@ -199,6 +220,9 @@
     <string name="tuner_trail_bending_up">ऊपर खिंच रहा</string>
     <string name="tuner_trail_bending_down">नीचे जा रहा</string>
     <string name="tuner_spoken_wavering">डगमगाता हुआ</string>
+    <string name="tuner_spoken_strings_tuned">%2$d में से %1$d ट्यून</string>
+    <string name="tuner_spoken_then">%1$s। %2$s</string>
     <string name="tuner_screen_off_soon">स्क्रीन जल्द ही बंद हो जाएगी</string>
     <string name="tuner_screen_off_keep_on">चालू रखने के लिए टैप करें</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">चालू रखने के लिए कोई तार बजाएँ या दो बार टैप करें</string>
 </resources>

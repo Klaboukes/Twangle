@@ -3,4 +3,12 @@
     <string name="spoken_flat">%1$s bemol</string>
 
     <string name="instrument_button_action">Enstrümanı veya akordu değiştir</string>
+    <string name="spoken_string_ordinal_1">birinci</string>
+    <string name="spoken_string_ordinal_2">ikinci</string>
+    <string name="spoken_string_ordinal_3">üçüncü</string>
+    <string name="spoken_string_ordinal_4">dördüncü</string>
+    <string name="spoken_string_ordinal_5">beşinci</string>
+    <string name="spoken_string_ordinal_6">altıncı</string>
+    <string name="spoken_string_ordinal_7">yedinci</string>
+    <string name="spoken_string_ordinal_8">sekizinci</string>
 </resources>

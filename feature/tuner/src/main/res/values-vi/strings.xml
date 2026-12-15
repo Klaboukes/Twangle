@@ -75,8 +75,13 @@
     <string name="tuner_hint_play_string">Gảy một dây</string>
     <string name="tuner_hint_play_note">Đàn một nốt</string>
     <string name="tuner_hint_play_locked_string">Gảy dây %1$s</string>
+    <string name="tuner_hint_next_string">Tiếp theo: %1$s</string>
+    <string name="tuner_spoken_hint_play_locked_string">Gảy dây %1$s, %2$s</string>
+    <string name="tuner_spoken_hint_next_string">Tiếp theo: dây %1$s, %2$s</string>
+    <string name="tuner_how_it_works_taps">Khi bạn lên dây, điện thoại sẽ rung: một lần là căng lên, hai lần là chùng xuống, rung dài là đã chuẩn. Để thay đổi, vào Cài đặt, Không cần nhìn. %1$s</string>
+    <string name="tuner_how_it_works_switches">Các trợ giúp để lên dây mà không cần nhìn nằm trong Cài đặt, Không cần nhìn. %1$s</string>
     <string name="tuner_hint_playing">Đang phát %1$s</string>
-    <string name="tuner_hint_all_in_tune">Đã chuẩn. Đàn thôi.</string>
+    <string name="tuner_hint_all_in_tune">Mọi dây đã chuẩn. Đàn thôi.</string>
     <string name="tuner_string_lock">Khóa vào dây này</string>
     <string name="tuner_string_unlock">Tự động nhận dây</string>
     <string name="tuner_string_locked">Đã khóa</string>
@@ -100,6 +105,16 @@
     <plurals name="tuner_cents_off">
         <item quantity="other">%1$d cent</item>
     </plurals>
+    <string name="tuner_half_step_flat">thấp khoảng nửa cung</string>
+    <string name="tuner_half_step_sharp">cao khoảng nửa cung</string>
+    <plurals name="tuner_half_steps_flat">
+        <item quantity="other">thấp khoảng %1$d nửa cung</item>
+    </plurals>
+    <plurals name="tuner_half_steps_sharp">
+        <item quantity="other">cao khoảng %1$d nửa cung</item>
+    </plurals>
+    <string name="tuner_octave_flat">thấp khoảng một quãng tám</string>
+    <string name="tuner_octave_sharp">cao khoảng một quãng tám</string>
     <string name="tuner_tip_too_soft">Gảy to hơn một chút</string>
     <string name="tuner_tip_too_noisy">Ồn quá, để điện thoại gần lại</string>
     <string name="tuner_tip_too_loud">To quá, để điện thoại xa ra</string>
@@ -110,6 +125,8 @@
     <string name="tuner_spoken_separator">", "</string>
     <string name="tuner_spoken_string">%1$s %2$d</string>
     <string name="tuner_spoken_octave_course">%1$s, có dây quãng tám</string>
+    <string name="tuner_spoken_numbered_string">dây %1$s, %2$s</string>
+    <string name="tuner_spoken_string_number">dây %1$s</string>
     <string name="tuner_spoken_tuning">%1$s, %2$s</string>
     <string name="tuner_spoken_picker">%1$s, %2$s</string>
     <string name="tuner_tuning_name">%1$s · %2$s</string>
@@ -161,8 +178,10 @@
     <string name="tuner_intonation_choose_string">Chọn một dây</string>
     <string name="tuner_intonation_choose_detail">Lên dây trước, rồi kiểm tra</string>
     <string name="tuner_intonation_play_open">Gảy dây buông %1$s</string>
+    <string name="tuner_intonation_spoken_play_open">Gảy dây buông %1$s, %2$s</string>
     <string name="tuner_intonation_let_ring">Để dây ngân</string>
     <string name="tuner_intonation_tune_first">Lên dây %1$s trước đã</string>
+    <string name="tuner_intonation_spoken_tune_first">Lên dây %1$s trước đã, %2$s</string>
     <string name="tuner_intonation_press_fret">Giờ bấm dây ở phím 12</string>
     <string name="tuner_intonation_press_detail">Bấm hẳn xuống, không chạm nhẹ</string>
     <string name="tuner_intonation_not_octave">Đó không phải quãng tám</string>
@@ -194,6 +213,9 @@
     <string name="tuner_trail_bending_up">đang lên cao dần</string>
     <string name="tuner_trail_bending_down">đang xuống thấp dần</string>
     <string name="tuner_spoken_wavering">đang dao động</string>
+    <string name="tuner_spoken_strings_tuned">%1$d trên %2$d dây đã chuẩn</string>
+    <string name="tuner_spoken_then">%1$s. %2$s</string>
     <string name="tuner_screen_off_soon">Màn hình sắp tắt</string>
     <string name="tuner_screen_off_keep_on">Chạm để giữ màn hình bật</string>
+    <string name="tuner_screen_off_keep_on_screen_reader">Gảy một dây hoặc nhấn đúp để giữ màn hình bật</string>
 </resources>

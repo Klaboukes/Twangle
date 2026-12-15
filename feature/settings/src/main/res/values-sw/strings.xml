@@ -4,6 +4,12 @@
 
     <string name="settings_group_tuning">Tuning</string>
     <string name="settings_group_while_tuning">Unaporekebisha</string>
+    <string name="settings_group_without_looking">Bila kutazama</string>
+    <string name="settings_how_it_works_title">Jinsi inavyofanya kazi</string>
+    <string name="settings_how_it_works_summary">Maana ya mitetemo, na visaidizi vilivyo hapa</string>
+    <string name="settings_how_it_works_taps">Mwongozo wa mtetemo ukiwa umewashwa, simu hutetema unaporekebisha: mtetemo mmoja ni kaza, miwili ni legeza, mrefu ni sauti sawa.</string>
+    <string name="settings_how_it_works_helpers">Visaidizi vyote vya kurekebisha bila kutazama viko hapa, katika kikundi hiki. Washa au uzime kila kimoja upendavyo.</string>
+    <string name="settings_how_it_works_website">Zaidi kwenye tovuti ya Twangle</string>
     <string name="settings_group_look">Mwonekano</string>
 
     <string name="settings_a4_title">Sauti ya marejeleo (A4)</string>
@@ -12,6 +18,9 @@
     <string name="settings_a4_lower">Shusha A4 kwa 1 Hz</string>
     <string name="settings_a4_raise">Pandisha A4 kwa 1 Hz</string>
     <string name="settings_a4_reset">Rudisha hadi %1$d Hz</string>
+
+    <string name="settings_relaxed_title">Urekebishaji rahisi</string>
+    <string name="settings_relaxed_summary">Sauti sawa ndani ya senti 5 badala ya 2</string>
 
     <string name="settings_notation_title">Majina ya noti</string>
     <string name="settings_notation_sharps">Shapu: C, C♯, D …</string>
@@ -48,13 +57,25 @@
     <string name="settings_vibration_guide_title">Mwongozo wa mtetemo</string>
     <string name="settings_vibration_guide_summary">Mitetemo unaporekebisha: mmoja ni kaza, miwili ni legeza, mrefu ni sauti sawa</string>
     <string name="settings_sound_guide_title">Mwongozo wa sauti</string>
-    <string name="settings_sound_guide_summary">Sauti fupi unaporekebisha: zinapanda ikiwa juu mno, zinashuka ikiwa chini mno, kengele ikiwa sauti sawa</string>
-    <string name="settings_in_tune_sound_title">Kengele ya sauti sawa</string>
+    <string name="settings_sound_guide_summary">Midundo laini unaporekebisha: ya chini ikiwa chini mno, ya juu ikiwa juu mno, polepole zaidi ukikaribia, kodi ikiwa sauti sawa</string>
+    <string name="settings_sound_guide_talkback">Hapo TalkBack husema tu uzi wa kupiga na wakati uko sawa</string>
+    <string name="settings_in_tune_sound_title">Kodi ya sauti sawa</string>
     <string name="settings_in_tune_sound_short">Fupi</string>
     <string name="settings_in_tune_sound_one_second">Sekunde 1</string>
     <string name="settings_in_tune_sound_two_seconds">Sekunde 2</string>
     <string name="settings_string_tick_off_title">Weka alama kwa nyuzi zilizo sawa</string>
-    <string name="settings_string_tick_off_summary">Alama kwenye kila uzi ukishakuwa sawa, na “Sauti sawa. Anza kupiga.” zote zikiwa sawa</string>
+    <string name="settings_string_tick_off_summary">Alama kwenye kila uzi ukishakuwa sawa, na “Nyuzi zote ziko sawa. Anza kupiga.” zote zikiwa sawa</string>
+    <string name="settings_string_tick_off_summary_spoken">Husema “Zilizo sawa: 4 kati ya 6” kila uzi unapokuwa sawa, na “Nyuzi zote ziko sawa. Anza kupiga.” zote zikiwa sawa</string>
+    <string name="settings_string_by_string_title">Uzi mmoja kwa wakati</string>
+    <string name="settings_string_by_string_summary">Husikiliza uzi mmoja, wa chini zaidi kwanza; ukiwa sawa, huenda kwa unaofuata</string>
+    <string name="settings_repeat_tone_title">Rudia noti ya uzi</string>
+    <string name="settings_repeat_tone_summary">Noti ya uzi ulioshikiliwa hulia tena kila baada ya sekunde chache, hadi uguse</string>
+    <string name="settings_spoken_guide_title">Mwongozo unaozungumza</string>
+    <string name="settings_spoken_guide_summary">Husoma matokeo kwa sauti unaporekebisha: upande gani, kiasi gani, na wakati uzi uko sawa</string>
+    <string name="settings_spoken_guide_no_engine">Inahitaji kipengele cha kusoma maandishi kwa sauti, ambacho simu hii haina</string>
+
+    <string name="settings_on_with_talkback">Imewashwa wakati TalkBack imewashwa</string>
+    <string name="settings_spoken_guide_talkback">TalkBack tayari husoma matokeo, kwa hivyo mwongozo huu hubaki kimya</string>
 
     <string name="settings_language_title">Lugha</string>
     <string name="settings_language_phone">Lugha ya simu</string>

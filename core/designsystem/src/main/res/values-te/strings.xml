@@ -2,4 +2,12 @@
     <string name="spoken_sharp">%1$s షార్ప్</string>
     <string name="spoken_flat">%1$s ఫ్లాట్</string>
     <string name="instrument_button_action">వాయిద్యం లేదా ట్యూనింగ్ మార్చడం</string>
+    <string name="spoken_string_ordinal_1">మొదటి</string>
+    <string name="spoken_string_ordinal_2">రెండో</string>
+    <string name="spoken_string_ordinal_3">మూడో</string>
+    <string name="spoken_string_ordinal_4">నాలుగో</string>
+    <string name="spoken_string_ordinal_5">ఐదో</string>
+    <string name="spoken_string_ordinal_6">ఆరో</string>
+    <string name="spoken_string_ordinal_7">ఏడో</string>
+    <string name="spoken_string_ordinal_8">ఎనిమిదో</string>
 </resources>

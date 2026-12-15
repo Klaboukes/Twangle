@@ -21,6 +21,7 @@
     <string name="wear_word_loosen">Lockern</string>
     <string name="wear_spoken_sharp">%1$s erhöht</string>
     <string name="wear_vibration_guide">Stimmen per Vibration</string>
+    <string name="wear_vibration_guide_line">Ein Impuls: spannen. Zwei: lockern. Lang: gestimmt</string>
     <string name="wear_settings_header">Einstellungen</string>
     <string name="wear_a4_title">Kammerton</string>
     <string name="wear_a4_value">%1$s = %2$d\u00A0Hz</string>
@@ -73,6 +74,10 @@
         <item quantity="one">%1$d Schlag pro Minute</item>
         <item quantity="other">%1$d Schläge pro Minute</item>
     </plurals>
+    <string name="wear_metronome_tempo_name">Tempo</string>
+    <string name="wear_page_metronome">Metronom</string>
+    <string name="wear_page_go_metronome">Zum Metronom</string>
+    <string name="wear_page_go_tuner">Zum Stimmgerät</string>
     <string name="wear_metronome_start">Start</string>
     <string name="wear_metronome_stop">Stopp</string>
     <string name="wear_metronome_click">Klickton</string>

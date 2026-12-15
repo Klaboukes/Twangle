@@ -6,8 +6,10 @@
     <string name="ear_exercise_chord_type">Jenis akor</string>
     <string name="ear_exercise_spoken">Latihan: %1$s</string>
     <string name="ear_replay">Dengarkan lagi</string>
+    <string name="ear_next">Soal berikutnya</string>
     <string name="ear_play_prompt">Mainkan di instrumen Anda</string>
     <string name="ear_spoken_heard">Terdengar: %1$s</string>
+    <string name="ear_spoken_two">%1$s. %2$s</string>
     <string name="ear_tally">%1$d dari %2$d</string>
     <plurals name="ear_tally_spoken">
         <item quantity="other">%1$d benar dari %2$d</item>
