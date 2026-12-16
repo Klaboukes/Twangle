@@ -58,11 +58,11 @@ internal class SkippedInputs {
  * An input that heard the room before in the app's life is opened once more first ([SkippedInputs.worthAnotherTry]):
  * it works on this phone, so the microphone was muted for a moment.
  *
- * The silent input goes into [skipped] only once the next one hears the room ([SkippedInputs.gaveWay]). If that one is silent
- * from its first sample too, the microphone itself is muted (the privacy switch, another app) and
- * the session ends with [AudioRecorderException.MicrophoneBusy] as before; nothing is remembered,
- * so the next session tries the first input again. An input that heard the room and then fell
- * silent, or that Android silenced for another app, is busy at once, as before.
+ * The silent input goes into [skipped] only once the next one hears the room ([SkippedInputs.gaveWay]). If that
+ * one is silent from its first sample too, the microphone itself is muted (the privacy switch, another app) and
+ * the session ends with [AudioRecorderException.MicrophoneBusy] as before; nothing is remembered, so the next
+ * session tries the first input again. An input that heard the room and then fell silent, or that Android
+ * silenced for another app, is busy at once, as before.
  *
  * [open] opens and starts an input at this session's rate (null when it won't open there; it may
  * also throw); [release] stops and lets go of one. The rate stays, so the chunk size does too.
