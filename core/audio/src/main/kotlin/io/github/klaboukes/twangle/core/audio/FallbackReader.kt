@@ -4,11 +4,21 @@ package io.github.klaboukes.twangle.core.audio
  * The inputs that recorded nothing at all on this phone while the next one heard the room. Every
  * recorder skips them for the rest of the app's life (one shared [AndroidAudioRecorder.skippedInputs]);
  * nothing is saved, so a new start of the app tries them again.
+ *
+ * An input that has heard the room since the app started ([hears]) isn't the kind that records nothing, so silent
+ * from its first sample once, it was the microphone that was muted a moment: it is skipped only when it stays silent
+ * in two sessions running ([gaveWay]). Skipped after one, a short silence as the player came back to the tuner left it
+ * on `VOICE_RECOGNITION` until the app was closed, and TalkBack says nothing while an app records with that (a blind
+ * player's report, 2026-12-16).
  */
 internal class SkippedInputs {
 
     @Volatile
     private var skipped: Set<AudioInput> = emptySet()
+
+    // The inputs that heard the room, and of those the ones silent in the last session they were tried in.
+    private var working: Set<AudioInput> = emptySet()
+    private var silentLast: Set<AudioInput> = emptySet()
 
     /** [inputs] in their order, without the skipped ones (never none: then all of them). */
     fun usable(inputs: List<AudioInput>): List<AudioInput> = inputs.filterNot { it in skipped }.ifEmpty { inputs }
@@ -19,6 +29,23 @@ internal class SkippedInputs {
     fun skip(input: AudioInput) {
         skipped = skipped + input
     }
+
+    /** [input] heard the room. */
+    @Synchronized
+    fun hears(input: AudioInput) {
+        working = working + input
+        silentLast = silentLast - input
+    }
+
+    /** Whether [input], silent from its first sample now, is worth opening once more before the next one. */
+    @Synchronized
+    fun worthAnotherTry(input: AudioInput): Boolean = input in working && input !in silentLast
+
+    /** [input] recorded nothing for a whole session, while the next one heard the room. */
+    @Synchronized
+    fun gaveWay(input: AudioInput) {
+        if (worthAnotherTry(input)) silentLast = silentLast + input else skip(input)
+    }
 }
 
 /**
@@ -28,7 +55,10 @@ internal class SkippedInputs {
  * session. Some phones say they support `UNPROCESSED` but record only zeros on it, while
  * `VOICE_RECOGNITION` hears fine; without this the tuner said "Microphone is busy" there forever.
  *
- * The silent input goes into [skipped] only once the next one hears the room. If that one is silent
+ * An input that heard the room before in the app's life is opened once more first ([SkippedInputs.worthAnotherTry]):
+ * it works on this phone, so the microphone was muted for a moment.
+ *
+ * The silent input goes into [skipped] only once the next one hears the room ([SkippedInputs.gaveWay]). If that one is silent
  * from its first sample too, the microphone itself is muted (the privacy switch, another app) and
  * the session ends with [AudioRecorderException.MicrophoneBusy] as before; nothing is remembered,
  * so the next session tries the first input again. An input that heard the room and then fell
@@ -55,6 +85,12 @@ internal class FallbackReader<M : MicInput>(
     // Inputs silent from their first sample this session, remembered once a later one hears.
     private val silentInputs = ArrayList<AudioInput>(inputs.size)
 
+    // Whether an input was opened once more this session: at most one is, so a muted microphone is soon called busy.
+    private var triedAgain = false
+
+    // Whether the input recording now is known to [skipped] as hearing the room.
+    private var noted = false
+
     private var mic: M? = first
     private var reader = ChunkReader(first, sampleRate, pause)
 
@@ -71,8 +107,10 @@ internal class FallbackReader<M : MicInput>(
                 if (!reader.silentFromStart || !giveWay()) throw e
                 continue
             }
-            if (silentInputs.isNotEmpty() && reader.heardRoom) {
-                for (silent in silentInputs) skipped.skip(silent)
+            if (!noted && reader.heardRoom) {
+                noted = true
+                skipped.hears(input)
+                for (silent in silentInputs) skipped.gaveWay(silent)
                 silentInputs.clear()
             }
             return
@@ -85,18 +123,30 @@ internal class FallbackReader<M : MicInput>(
         mic = null
     }
 
-    /** Closes the silent input and opens the next one that opens; false when none does. */
+    /**
+     * Closes the silent input and opens it once more when it worked before, else the next one that opens; false when
+     * none does.
+     */
     private fun giveWay(): Boolean {
-        silentInputs += input
         close()
+        if (!triedAgain && nextLater < later.size && skipped.worthAnotherTry(input)) {
+            triedAgain = true
+            if (opens(input)) return true
+        }
+        silentInputs += input
         while (nextLater < later.size) {
-            val candidate = later[nextLater++]
-            val opened = open(candidate) ?: continue
-            mic = opened
-            input = candidate
-            reader = ChunkReader(opened, sampleRate, pause)
-            return true
+            if (opens(later[nextLater++])) return true
         }
         return false
+    }
+
+    /** Opens [candidate] and reads from it; false when it won't open. */
+    private fun opens(candidate: AudioInput): Boolean {
+        val opened = open(candidate) ?: return false
+        mic = opened
+        input = candidate
+        noted = false
+        reader = ChunkReader(opened, sampleRate, pause)
+        return true
     }
 }
