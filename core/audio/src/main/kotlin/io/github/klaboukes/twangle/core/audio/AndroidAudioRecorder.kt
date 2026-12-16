@@ -25,7 +25,8 @@ import kotlinx.coroutines.flow.flowOn
  * first, voice recognition as the fallback). If no input opens at that rate, the next rate the
  * device accepts is tried ([openFirst]) and [config] changes to it, for this and later sessions.
  * An input that records only exact zeros from its first sample gives way to the next one within
- * the session ([FallbackReader]), and is skipped for the app's life once that one hears the room.
+ * the session ([FallbackReader]), and is skipped for the app's life once that one hears the room;
+ * one that worked before is opened once more first, and skipped only after two such sessions running.
  * While a Bluetooth headset is connected it asks for the built-in mic ([InputDeviceSelector]).
  * Speech effects a maker attached to the recording (automatic gain, noise suppression, echo
  * cancelling) are switched off while it records ([SpeechEffectsOff]); the log says once per input

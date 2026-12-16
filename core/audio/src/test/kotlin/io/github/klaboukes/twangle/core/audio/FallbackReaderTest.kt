@@ -178,6 +178,67 @@ class FallbackReaderTest {
         assertFalse(AudioInput.UNPROCESSED in skipped)
     }
 
+    /** A session whose unprocessed input hears the room: it works on this phone. */
+    private fun unprocessedWorked() {
+        val reader = session(FakePhone(mapOf(AudioInput.UNPROCESSED to ROOM, AudioInput.VOICE_RECOGNITION to ROOM)))
+        reader.fill(chunk)
+        reader.close()
+    }
+
+    @Test
+    fun `an input that worked before and starts silent once is opened again, and stays`() {
+        unprocessedWorked()
+
+        // Back in the app: the first opening records only zeros, the second hears the room.
+        val opened = mutableListOf<FakeInput>()
+        fun open(input: AudioInput) = FakeInput(input, if (opened.isEmpty()) ZEROS else ROOM).also { opened += it }
+        val reader = FallbackReader(
+            open(AudioInput.UNPROCESSED), AudioInput.UNPROCESSED, both, RATE, skipped, ::open, { it.released = true }, pause = {},
+        )
+        repeat(chunksIn2s + 3) { reader.fill(chunk) }
+
+        assertEquals(listOf(AudioInput.UNPROCESSED, AudioInput.UNPROCESSED), opened.map { it.input })
+        assertEquals(AudioInput.UNPROCESSED, reader.input)
+        assertTrue("the silent recording is let go", opened.first().released)
+        assertFalse(AudioInput.UNPROCESSED in skipped)
+    }
+
+    @Test
+    fun `an input that worked before and is silent for one session is tried first again in the next`() {
+        unprocessedWorked()
+        val silent = FakePhone(mapOf(AudioInput.UNPROCESSED to ZEROS, AudioInput.VOICE_RECOGNITION to ROOM))
+        val reader = session(silent)
+        repeat(2 * chunksIn2s + 1) { reader.fill(chunk) }
+
+        // Opened twice, then the speech input, so the tuner still works.
+        assertEquals(
+            listOf(AudioInput.UNPROCESSED, AudioInput.UNPROCESSED, AudioInput.VOICE_RECOGNITION),
+            silent.opened.map { it.input },
+        )
+        assertFalse(AudioInput.UNPROCESSED in skipped)
+
+        // It hears again: the silence is forgotten, and one more silent session doesn't skip it either.
+        unprocessedWorked()
+        val again = session(FakePhone(mapOf(AudioInput.UNPROCESSED to ZEROS, AudioInput.VOICE_RECOGNITION to ROOM)))
+        repeat(2 * chunksIn2s + 1) { again.fill(chunk) }
+        assertFalse(AudioInput.UNPROCESSED in skipped)
+    }
+
+    @Test
+    fun `an input that worked before and is silent two sessions running is skipped`() {
+        unprocessedWorked()
+        val silent = mapOf(AudioInput.UNPROCESSED to ZEROS, AudioInput.VOICE_RECOGNITION to ROOM)
+        val first = session(FakePhone(silent))
+        repeat(2 * chunksIn2s + 1) { first.fill(chunk) }
+
+        // The second time it isn't opened twice: two seconds, then the speech input.
+        val phone = FakePhone(silent)
+        val second = session(phone)
+        repeat(chunksIn2s + 1) { second.fill(chunk) }
+        assertEquals(listOf(AudioInput.UNPROCESSED, AudioInput.VOICE_RECOGNITION), phone.opened.map { it.input })
+        assertTrue(AudioInput.UNPROCESSED in skipped)
+    }
+
     @Test
     fun `close lets go of the input recording now`() {
         val phone = FakePhone(mapOf(AudioInput.UNPROCESSED to ZEROS, AudioInput.VOICE_RECOGNITION to ROOM))
