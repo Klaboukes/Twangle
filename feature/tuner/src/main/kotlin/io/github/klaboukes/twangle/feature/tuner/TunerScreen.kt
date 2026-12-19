@@ -180,7 +180,7 @@ fun TunerScreen(
     ReportShown(viewModel::setShown, viewModel::setInFront)
     val granted = mic.status == MicPermissionStatus.GRANTED
     LaunchedEffect(granted) { viewModel.onPermissionChanged(granted) }
-    // First start (Phase 97): behind Android's microphone question stands the tuner at rest, not the explanation,
+    // First start (Phase 100): behind Android's microphone question stands the tuner at rest, not the explanation,
     // whose button nobody can reach there (MicPermissionRules.tunerBehindQuestion). It hears nothing and says
     // nothing: the microphone, Keep screen on and the rest below still wait for the permission.
     val panelTuning by viewModel.panelTuning.collectAsStateWithLifecycle()

@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The quieter finish (Phase 97; docs/architecture/ui-meter-and-styles.md, *Visual styles*): the controls' soft
+ * The quieter finish (Phase 100; docs/architecture/ui-meter-and-styles.md, *Visual styles*): the controls' soft
  * faces ([softFill], [softEdge]) and the stage's depth ([stageCentre], [stageEdge]), light and dark, and the
  * high-contrast look, which keeps its plain faces, strong edges and flat stage.
  */

@@ -57,7 +57,7 @@ object MicPermissionRules {
     }
 
     /**
-     * Whether the screen shows the resting tuner rather than the explanation (Phase 97): only behind Android's
+     * Whether the screen shows the resting tuner rather than the explanation (Phase 100): only behind Android's
      * dialog when the screen asks by itself, the first time it is shown, of a player who never refused. The
      * dialog dims and half covers whatever is behind it, and the explanation with a button nobody can reach
      * read as a broken screen there; the tuner at rest shows what the answer is for. [askedByItself]: the screen

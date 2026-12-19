@@ -45,7 +45,7 @@ fun PickerChip(label: String, spoken: String, onClick: () -> Unit, modifier: Mod
             .heightIn(min = CHIP_HEIGHT)
             .pressSink(press)
             .clip(CircleShape)
-            // A soft face, as the buttons beside it (Phase 97).
+            // A soft face, as the buttons beside it (Phase 100).
             .background(softFill(scheme), CircleShape)
             .border(softEdge(scheme, MaterialTheme.styleTokens.lineScale), CircleShape)
             .clickable(interactionSource = press, indication = PressIndication(CircleShape), onClickLabel = action, role = Role.Button) {

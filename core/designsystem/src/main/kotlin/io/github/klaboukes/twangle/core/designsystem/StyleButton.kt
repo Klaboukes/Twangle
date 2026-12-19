@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.isSpecified
 
 /*
  * Twangle's one button for an icon (Phase 63, docs/architecture/ui.md *Shared controls*): a round soft
- * face on the background (Phase 97, SoftFace.kt: an opaque fill with a soft edge; until then the surface at
+ * face on the background (Phase 100, SoftFace.kt: an opaque fill with a soft edge; until then the surface at
  * 45 % behind a thin outline in the muted colour, [controlOutline]), picked ones in the container colour with a
  * 2 dp accent outline, a screen's main action filled in the accent. Every one shows Twangle's press
  * effect ([pressFeedback]). It began as the metronome's buttons (docs/design/1.x/metronome-nav-preview.html);
@@ -51,10 +51,10 @@ class ButtonLook(val shape: Shape, private val scheme: ColorScheme, private val 
     /** A button's face ([StyleButton]): a circle (1.1's Contemporary; 2.0 has one look). */
     val buttonShape: Shape = CircleShape
 
-    /** A button's fill: the soft face's ([softFill], opaque since Phase 97); [picked] ones in the container colour. */
+    /** A button's fill: the soft face's ([softFill], opaque since Phase 100); [picked] ones in the container colour. */
     fun fill(picked: Boolean = false): Color = if (picked) scheme.primaryContainer else softFill(scheme)
 
-    /** A button's edge: the soft face's ([softEdge]; Phase 65's muted outline until Phase 97), [picked] ones 2 dp in the accent. */
+    /** A button's edge: the soft face's ([softEdge]; Phase 65's muted outline until Phase 100), [picked] ones 2 dp in the accent. */
     fun outline(picked: Boolean = false): BorderStroke =
         if (picked) BorderStroke(2.dp * lines, scheme.primary) else softEdge(scheme, lines)
 
@@ -217,7 +217,7 @@ private const val DISABLED_ALPHA = 0.38f
  * The resting outline of a see-through control in [scheme] (Phase 65): the muted colour, strong enough
  * to stand 3:1 against the background, light and dark (WCAG's rule for a control's edge, checked in
  * StylePaletteTest). A light ground needs more of it than a dark one: 80 % in light (Ink's light muted
- * at 1.1's 75 % gave 2.97:1), 60 % in dark. The buttons and the string buttons drew it until Phase 97 gave them
+ * at 1.1's 75 % gave 2.97:1), 60 % in dark. The buttons and the string buttons drew it until Phase 100 gave them
  * a soft edge ([softEdge]); a line that must still be seen on the stage uses it (the drone button's divider, the
  * 12th-fret check's pegs). In the high-contrast look ([isHighContrast], Phase 86) it is the ink in full.
  */

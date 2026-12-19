@@ -175,7 +175,7 @@ fun AppNavigationBar(
     destinations: List<Destination> = Destination.entries,
     onReselect: (Destination) -> Unit = {},
 ) {
-    // The stage's colour at its far edge, where the bar is (Phase 97): the plain background would show as a lighter band.
+    // The stage's colour at its far edge, where the bar is (Phase 100): the plain background would show as a lighter band.
     val background = stageEdge(MaterialTheme.colorScheme)
     val tint = LocalScreenTint.current
     Row(

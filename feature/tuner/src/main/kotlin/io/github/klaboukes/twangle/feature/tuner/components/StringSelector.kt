@@ -454,7 +454,7 @@ private fun StringChip(
             )
             .padding(ringGap)
             .background(stringChipFill(colors), shape)
-            // A soft edge, as the round buttons' (Phase 97; Phase 65's 3:1 outline until then, which the
+            // A soft edge, as the round buttons' (Phase 100; Phase 65's 3:1 outline until then, which the
             // high-contrast look keeps in the ink); the heard ring lies over it.
             .border(if (highContrast) BorderStroke(HIGH_CONTRAST_EDGE, controlOutline(colors)) else softEdge(colors), shape)
             .indication(press, PressIndication(shape))

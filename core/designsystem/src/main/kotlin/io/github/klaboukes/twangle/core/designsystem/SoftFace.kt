@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /*
- * Soft faces (Phase 97, the owner's pick of 2026-12-04 from docs/design/quieter-finish-preview.html): a control that
+ * Soft faces (Phase 100, the owner's pick of 2026-12-04 from docs/design/quieter-finish-preview.html): a control that
  * lies on the stage (the round buttons, the picker chip, the string buttons, the Practice cards, the segmented
  * switch) is a filled shape with a soft edge, where it was a see-through one inside a hairline outline in the muted
  * colour. The fill is opaque, so the tuner's amber and green never show through it: the controls stay the same

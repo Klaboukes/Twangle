@@ -17,7 +17,7 @@ val StringChipShape: Shape = CircleShape
 val StringChipSize: DpSize = DpSize(40.dp, 40.dp)
 
 /**
- * A string button's fill when it isn't picked: the soft face's ([softFill], Phase 97; the high surface container
+ * A string button's fill when it isn't picked: the soft face's ([softFill], Phase 100; the high surface container
  * at 85 % on the background until then), as the round buttons above it. Its name is in the ink on it (Phase 65: it
  * was in the muted colour) and its edge the soft face's ([softEdge]); StylePaletteTest checks the name, light and
  * dark. In the high-contrast look ([isHighContrast], Phase 86) the background itself, the edge in the ink, as the

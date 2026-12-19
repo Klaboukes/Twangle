@@ -178,7 +178,7 @@ private fun TitleRow(title: String, settingsButton: (@Composable () -> Unit)?) {
 
 /**
  * One tool's row: its [picture]-sized picture at the start, its name and what it does beside it, on a soft face
- * (Phase 97; the surface with a thin line round it until then), closer together where [short].
+ * (Phase 100; the surface with a thin line round it until then), closer together where [short].
  */
 @Composable
 private fun ToolRow(tool: PracticeTool, picture: Dp, short: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {

@@ -57,7 +57,7 @@ class StylePaletteTest {
     fun `the muted outline stands out from the background and the string buttons' names are in full ink`() = forEach { name, p, dark ->
         val scheme = p.toColorScheme(dark)
         // The lines that still use it (the drone button's divider, the 12th-fret check's pegs); the buttons'
-        // own edges are soft since Phase 97 (SoftFaceTest).
+        // own edges are soft since Phase 100 (SoftFaceTest).
         assertContrast("$name control outline", controlOutline(scheme), p.background, AA_MARKS)
         assertContrast("$name string button name", scheme.onSurface, stringChipFill(scheme), AA_TEXT)
     }

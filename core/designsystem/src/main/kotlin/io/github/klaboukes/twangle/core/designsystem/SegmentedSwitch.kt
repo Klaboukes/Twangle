@@ -78,7 +78,7 @@ fun <T> SegmentedSwitch(
     // The press effect in place of Material's ripple, the light over the segment's own fill; the
     // touch area set round the light, as the Twangle buttons do (OwnTouchArea).
     OwnTouchArea { touch ->
-        // One soft track under all the segments (Phase 97, SoftFace.kt), the picked one a pill in it; the
+        // One soft track under all the segments (Phase 100, SoftFace.kt), the picked one a pill in it; the
         // high-contrast look keeps Material's joined segments, each with its outline.
         val track = if (soft) Modifier.background(softFill(scheme), base).border(softEdge(scheme), base) else Modifier
         SingleChoiceSegmentedButtonRow(modifier = modifier.then(track)) {
@@ -96,7 +96,7 @@ fun <T> SegmentedSwitch(
                     interactionSource = press,
                     // The selected segment takes the accent (Material's default is the secondary
                     // colour). The unselected ones show the track under them (a backing with an outline
-                    // each until Phase 97; still so in the high-contrast look, [segmentEdge]).
+                    // each until Phase 100; still so in the high-contrast look, [segmentEdge]).
                     colors = SegmentedButtonDefaults.colors(
                         activeContainerColor = selectedFill,
                         activeContentColor = selectedContent,
@@ -194,7 +194,7 @@ internal fun selectedSegmentColors(scheme: ColorScheme): Pair<Color, Color> =
     if (scheme.isHighContrast) scheme.primary to scheme.onPrimary else scheme.primaryContainer to scheme.onPrimaryContainer
 
 /**
- * The line round each segment: none in Ink since Phase 97, where the segments lie on one soft track with its own
+ * The line round each segment: none in Ink since Phase 100, where the segments lie on one soft track with its own
  * soft edge and the picked one's fill tells it; the outline colour in the high-contrast look, which keeps every edge.
  */
 internal fun segmentEdge(scheme: ColorScheme): Color = if (scheme.isHighContrast) scheme.outline else Color.Transparent

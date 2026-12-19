@@ -36,7 +36,7 @@ import kotlin.random.Random
  * brightness as the rest of the colours do ([COLOR_FADE_MS]). 1.1's six styles each had a picture here (stone
  * layers, velvet, a supergraphic, silk lines, a grid, halftone dots); 2.0 had none (Phase 67), a flat colour.
  *
- * Since Phase 97 (docs/design/quieter-finish-preview.html) the stage has depth: a soft light a third of the way
+ * Since Phase 100 (docs/design/quieter-finish-preview.html) the stage has depth: a soft light a third of the way
  * down, where the note and the meter are, and the colour falling off toward the far edges ([stageCentre],
  * [stageEdge]), under a fine grain that takes the flatness (and the bands a dark gradient shows on a phone's
  * screen) away. Nothing of it moves. The high-contrast look (Phase 86) keeps its flat black or white.

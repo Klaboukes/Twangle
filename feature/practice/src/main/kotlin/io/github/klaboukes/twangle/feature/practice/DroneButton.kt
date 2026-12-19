@@ -110,7 +110,7 @@ internal fun droneRootHz(root: PitchClass, a4Hz: Float): Float = NoteMapper(a4Hz
  * segmented switch is (Phase 75, the one look; until then two rounded boxes side by side), ▶ on its start half while
  * the drone is still, ■ on the accent while it sounds ([playing]; the app's one ▶ and ■, `ic_play` and `ic_stop`, since
  * Phase 77), a tap calling [onPlayStop]; then [sound]'s icon with
- * ⌄, a tap calling [onOpenPanel]. The buttons' soft edge round the whole pill ([softEdge], Phase 97) and a line where
+ * ⌄, a tap calling [onOpenPanel]. The buttons' soft edge round the whole pill ([softEdge], Phase 100) and a line where
  * the halves meet in the muted outline colour ([controlOutline]); each half lights on its own when pressed. Both halves keep their
  * size whatever plays. TalkBack hears "Play the drone" or "Stop the drone", and "Drone sound: Tanpura" as a drop-down
  * list.
