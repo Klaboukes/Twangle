@@ -130,51 +130,17 @@ goes into [IDEAS.md](../../IDEAS.md).
   still keeps TalkBack quiet; the guides work there.
   **The directory entry** (the owner's own, "Published 17 November 2026") still says 2.2.0 and gives the reading as
   "E 2, 12 cents flat, tighten" with a 0.4 s wait: update it with the release.
-- **Tell them** (Phase 94; rewritten 2026-12-20, with 2.5.0 on Play and the website published): a note to the
-  reviewer, where the site lets you answer a review (a comment under it), else through its contact
-  page, and to the editors, to bring the directory entry up to date (it names 2.2.0). It says what their
-  review changed and asks three things; their answers go to Claude. Plain text, links at the end.
-  **Say it your way:**
-  > Hello, and thank you for your review of Twangle and for coming back to it. Much of version 2.5.0,
-  > on Google Play now, comes from what you wrote.
-  >
-  > First, TalkBack staying silent while you tuned. Phones that give Twangle Android's voice
-  > recognition microphone keep TalkBack quiet while the app listens. I found this on a Galaxy with
-  > Android 17, and I think it is what you had on your Pixel. Twangle now asks for another microphone
-  > input when a screen reader is on, so the reading should be spoken by itself. It is also shorter
-  > when you pluck the same string again: "Tighten, 6 cents", then "In tune".
-  >
-  > Second, the sounds you asked for: Settings, Without looking, Sound guide (off until you turn it
-  > on). You hear a soft low beat while the string is too low and a high one while it is too high. The
-  > beats slow down as you get close and come to rest in a soft chord when the string is in tune. You
-  > can set how long the chord sounds. With the sound guide on, TalkBack leaves the direction to the
-  > sounds and says only which string to play and when it is in tune.
-  >
-  > Third, the vibration taps no longer depend on the phone's touch feedback setting, which could
-  > weaken or silence them. With earbuds or headphones, the tuner keeps listening while TalkBack talks.
-  >
-  > Fourth, with TalkBack on, the tuner now takes you through the strings one at a time and says how
-  > many are done. And the "Unlabeled" stop before the Settings button is gone.
-  >
-  > I also tried an electric guitar on a cable, through a USB audio interface. It tuned well with loud
-  > music in the room, and TalkBack and the tones came out of the interface's headphone socket. I
-  > haven't tried a plain jack to USB-C cable yet.
-  >
-  > I'm sighted, so I'd really like to know three things:
-  > 1. Does TalkBack now say the reading by itself on your phone?
-  > 2. Do the beats work for you, or would you rather have one of the other sounds on the page below?
-  > 3. "In tune" now means within 2 cents. Can you get a string there by the taps, sounds and words
-  > alone? Or would you rather have 5 cents count as in tune by itself while TalkBack is on? You can
-  > try that now with Settings, Relaxed tuning.
-  >
-  > In case it is useful: Twangle is also on Wear OS watches, where it tunes without the phone, speaks
-  > with TalkBack and taps on your wrist.
-  >
-  > The sounds to choose from: https://klaboukes.github.io/sound-guide.html
-  > Everything for TalkBack and low vision: https://klaboukes.github.io/accessibility.html
-- **For the editors, with it:** the entry names 2.2.0 and gives the reading as "E 2, 12 cents flat, tighten" with a
-  0.4 second wait. In 2.5.0 TalkBack says what to do first, "Tighten, E 2, 12 cents flat", once the note has settled,
-  about a second after the pluck.
+- **Told them** (Phase 94; 2026-12-20, 2.5.0 on Play and the website published), by the owner:
+  - **The reviewer:** a comment under the entry, since a rating's note can't be answered there. It wasn't public yet
+    that day, so it probably waits for the site's approval. The draft named what their words changed (TalkBack
+    speaking by itself, the sound guide's beats, the taps without touch feedback, one string at a time, no more
+    "Unlabeled" stop) and asked three things: does TalkBack now say the reading by itself on their phone; do the
+    beats work or would another sound on https://klaboukes.github.io/sound-guide.html be better; can they get a
+    string in tune within 2 cents by sound, taps and speech alone, or does *Relaxed tuning* feel better.
+  - **The editors:** through *Contact Us* (https://accessibleandroid.com/contact-us/; the site also lists
+    info@accessibleandroid.com), a short new accessibility text for the entry, and "Twangle 2.5.0, Xiaomi 12X
+    (Android 13)" as the tested version.
+  - Their answers go to Claude.
 
 ## Blind Android Users: week 4
 - **What it is:** a long-running podcast for blind and low-vision Android users, with a mailing list
