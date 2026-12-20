@@ -129,6 +129,8 @@ of 2.2.0 shows **0 trackers** and 4 permissions, none of them internet:
 - `CHECK_LICENSE`, not in Twangle's manifest: Google Play adds it to the app it delivers, for its own
   check that the app came from Play.
 
+2.5.0 shows the same: 0 trackers and these four permissions (2026-12-20).
+
 The README links to the latest report
 (`https://reports.exodus-privacy.eu.org/en/reports/io.github.klaboukes.twangle/latest/`). Exodus
 doesn't analyse each new version by itself, so `scripts/release.sh exodus <version>` asks for one
