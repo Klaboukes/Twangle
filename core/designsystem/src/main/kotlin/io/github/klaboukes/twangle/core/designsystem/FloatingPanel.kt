@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -227,24 +228,27 @@ private fun PanelSurface(
     val scheme = MaterialTheme.colorScheme
     val shadow = Color.Black.copy(alpha = if (MaterialTheme.styleTokens.dark) DARK_SHADOW else LIGHT_SHADOW)
     val shape = MaterialTheme.shapes.large
-    Column(
-        Modifier
-            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
-            .semantics {
-                isTraversalGroup = true
-                if (title != null) contentDescription = title
-                dismiss {
-                    onDismiss()
-                    true
+    // The buttons inside stand on the panel, not on the stage: their soft faces lift off its colour (Phase 100).
+    CompositionLocalProvider(LocalFaceGround provides scheme.surfaceContainerHigh) {
+        Column(
+            Modifier
+                .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+                .semantics {
+                    isTraversalGroup = true
+                    if (title != null) contentDescription = title
+                    dismiss {
+                        onDismiss()
+                        true
+                    }
                 }
-            }
-            .screenReaderFocus(focus)
-            .shadow(PANEL_LIFT, shape, ambientColor = shadow, spotColor = shadow)
-            .background(scheme.surfaceContainerHigh, shape)
-            .verticalScroll(rememberScrollState())
-            .padding(FLOATING_PANEL_PADDING),
-        content = content,
-    )
+                .screenReaderFocus(focus)
+                .shadow(PANEL_LIFT, shape, ambientColor = shadow, spotColor = shadow)
+                .background(scheme.surfaceContainerHigh, shape)
+                .verticalScroll(rememberScrollState())
+                .padding(FLOATING_PANEL_PADDING),
+            content = content,
+        )
+    }
 }
 
 /** A panel's width unless asked otherwise: the metronome's, as its mock-up (280 dp). */

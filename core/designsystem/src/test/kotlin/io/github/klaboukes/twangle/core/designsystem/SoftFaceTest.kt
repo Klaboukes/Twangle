@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.core.designsystem
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -29,13 +30,33 @@ class SoftFaceTest {
     fun `text reads on a soft face`() {
         for ((name, scheme) in ink) {
             val fill = softFill(scheme)
-            // The ink and the muted text at the 7:1 the owner reads at low brightness (a card's description is muted).
+            // The ink and the muted text at the 7:1 the owner reads at low brightness (a card's description is
+            // muted): dark Ink's own muted comes to 6.5:1 on the fill, so a soft face takes it toward the ink.
             assertContrast("$name ink on a soft face", scheme.onSurface, fill, LOW_BRIGHTNESS_TEXT)
-            if (!scheme.isLightGround) assertContrast("$name muted on a soft face", scheme.onSurfaceVariant, fill, AA_TEXT)
-            else assertContrast("$name muted on a soft face", scheme.onSurfaceVariant, fill, LOW_BRIGHTNESS_TEXT)
+            assertContrast("$name muted on a soft face", softFaceMuted(scheme), fill, LOW_BRIGHTNESS_TEXT)
             // The accent and the green (a chord's root, a tick) as text.
             assertContrast("$name accent on a soft face", scheme.primary, fill, AA_TEXT)
         }
+    }
+
+    @Test
+    fun `the muted text on a soft face is the muted colour where that reads, and still below the ink where it does not`() {
+        val (light, dark) = ink.map { it.second }
+        assertEquals("light", light.onSurfaceVariant, softFaceMuted(light))
+        assertTrue("dark: lighter than the muted colour", softFaceMuted(dark).luminance() > dark.onSurfaceVariant.luminance())
+        // Still a step under the ink, so a card's name stands over its description.
+        assertTrue("dark: under the ink", contrast(dark.onSurface, softFaceMuted(dark)) >= 1.5f)
+        for ((name, scheme) in highContrast) assertEquals(name, scheme.onSurface, softFaceMuted(scheme))
+    }
+
+    @Test
+    fun `a line between the rows on a soft face shows on it, and is the ink in the high-contrast look`() {
+        for ((name, scheme) in ink) {
+            val fill = softFill(scheme)
+            val line = softFaceLine(scheme).compositeOver(fill)
+            assertTrue("$name: ${contrast(line, fill)} to 1", contrast(line, fill) >= 1.2f)
+        }
+        for ((name, scheme) in highContrast) assertEquals(name, scheme.onSurface, softFaceLine(scheme))
     }
 
     @Test
@@ -46,6 +67,20 @@ class SoftFaceTest {
                 assertTrue("$name: a soft face is lighter than $where", fill > stage.luminance())
             }
         }
+    }
+
+    @Test
+    fun `a soft face lifts off a floating panel as it does off the stage, and the ink still reads on it`() {
+        for ((name, scheme) in ink) {
+            val panel = scheme.surfaceContainerHigh
+            val fill = softFill(scheme, ground = panel)
+            assertEquals(name, 1f, fill.alpha, 0f)
+            // Over the background alone a dark face was as dark as the panel (1.06:1, a little under it).
+            assertTrue("$name: a face on a panel is lighter than the panel", fill.luminance() > panel.luminance())
+            assertTrue("$name: ${contrast(fill, panel)} to 1 off the panel", contrast(fill, panel) >= contrast(softFill(scheme), scheme.background) - 0.1f)
+            assertContrast("$name ink on a face on a panel", scheme.onSurface, fill, LOW_BRIGHTNESS_TEXT)
+        }
+        for ((name, scheme) in highContrast) assertEquals(name, scheme.background, softFill(scheme, ground = scheme.surfaceContainerHigh))
     }
 
     @Test

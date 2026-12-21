@@ -91,6 +91,10 @@ import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
 import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
+import io.github.klaboukes.twangle.core.designsystem.softEdge
+import io.github.klaboukes.twangle.core.designsystem.softFaceLine
+import io.github.klaboukes.twangle.core.designsystem.softFaceMuted
+import io.github.klaboukes.twangle.core.designsystem.softFill
 import io.github.klaboukes.twangle.core.dsp.capo.Capo
 import io.github.klaboukes.twangle.core.dsp.capo.CapoPlan
 import io.github.klaboukes.twangle.core.dsp.capo.SongKey
@@ -581,8 +585,10 @@ private fun StepButton(higher: Boolean, enabled: Boolean, onClick: () -> Unit) {
 /**
  * The table: "Shape · Sounds" over one row per chord of the shapes' key ([capoChordsOf]), the shape
  * in the muted colour, an arrow, then the chord it sounds in the ink colour, a thin line between two rows,
- * all on one card as the Practice cards' (Phase 75, the one look: the surface colour, a thin outline, the large
- * corners; until then a borderless card with every other row on a faint band). A row is one button that opens
+ * all on one soft face as the Practice cards' (Phase 100: [softFill] and [softEdge], the muted colour and the
+ * lines as a soft face takes them, [softFaceMuted] and [softFaceLine]; from Phase 75 the surface colour inside a
+ * thin outline, which the cards left with Phase 100 and the table only on 2026-12-21; the large corners; before
+ * Phase 75 a borderless card with every other row on a faint band). A row is one button that opens
  * its shape in Chords ([onOpenChord]). Not [shown], it only takes its room: unseen, unheard and not tapped (under
  * the banjo's line).
  */
@@ -594,15 +600,15 @@ private fun CapoTableView(plan: CapoPlan, notation: Notation, speech: NoteNameSp
             .widthIn(max = TABLE_MAX_WIDTH)
             .fillMaxWidth()
             .then(if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {})
-            // On a card as the Practice cards are, so the background's tint stays behind the rows.
-            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+            // On a soft face as the Practice cards are, so the stage's grain and tint stay behind the rows.
+            .background(softFill(MaterialTheme.colorScheme), MaterialTheme.shapes.large)
+            .border(softEdge(MaterialTheme.colorScheme), MaterialTheme.shapes.large)
             .clip(MaterialTheme.shapes.large)
             .padding(vertical = TABLE_PADDING),
     ) {
         if (header) Row(Modifier.fillMaxWidth().padding(horizontal = ROW_PADDING).semantics(mergeDescendants = true) { heading() }) {
             val style = MaterialTheme.typography.labelMedium
-            val color = MaterialTheme.colorScheme.onSurfaceVariant
+            val color = softFaceMuted(MaterialTheme.colorScheme)
             // One line each, set smaller where a long word would not fit (Italian "Diteggiatura" at 2× text);
             // below MIN_LABEL_SIZE only where it would otherwise be cut off (Russian "Аппликатура" in Classic
             // at 2× text on a 320 dp phone). Never wrapped, so the auto-size sees a word too wide (Ear training's
@@ -613,7 +619,8 @@ private fun CapoTableView(plan: CapoPlan, notation: Notation, speech: NoteNameSp
             Text(stringResource(R.string.practice_capo_sounds_column), style = style, color = color, textAlign = TextAlign.End, maxLines = 1, softWrap = false, autoSize = autoSize, modifier = Modifier.weight(1f))
         }
         if (header) Spacer(Modifier.height(4.dp))
-        val line = MaterialTheme.colorScheme.outlineVariant
+        val line = softFaceLine(MaterialTheme.colorScheme)
+        val muted = softFaceMuted(MaterialTheme.colorScheme)
         // A long name at 2× text on a narrow phone ("Sol♯m") is set smaller rather than cut off, and never wrapped (as
         // the header's).
         val rowAutoSize = TextAutoSize.StepBased(minFontSize = MIN_LABEL_SIZE, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, stepSize = 0.5.sp)
@@ -659,7 +666,7 @@ private fun CapoTableView(plan: CapoPlan, notation: Notation, speech: NoteNameSp
                 Text(
                     musicText(plan.shapeSymbolOf(chord, notation)),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = muted,
                     maxLines = 1,
                     softWrap = false,
                     autoSize = rowAutoSize,
@@ -668,7 +675,7 @@ private fun CapoTableView(plan: CapoPlan, notation: Notation, speech: NoteNameSp
                 Icon(
                     painterResource(R.drawable.ic_arrow_forward),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = muted,
                     modifier = Modifier.size(18.dp),
                 )
                 Text(

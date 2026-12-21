@@ -58,6 +58,7 @@ import io.github.klaboukes.twangle.core.designsystem.koreanWordsKeptWhole
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.softEdge
+import io.github.klaboukes.twangle.core.designsystem.softFaceMuted
 import io.github.klaboukes.twangle.core.designsystem.softFill
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.rememberFocusOnShow
@@ -221,7 +222,8 @@ private fun ToolRowWords(tool: PracticeTool) {
         Text(
             wholeWords(stringResource(tool.cardLine)),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = LINE_SIZE, lineHeight = LINE_HEIGHT),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // On the soft face the muted colour goes a little toward the ink, to keep its 7:1 (softFaceMuted).
+            color = softFaceMuted(MaterialTheme.colorScheme),
             autoSize = remember { WholeWordsAutoSize(LINE_SIZE, LINE_MIN_SIZE) },
             modifier = Modifier.padding(top = 2.dp),
         )

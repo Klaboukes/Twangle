@@ -45,14 +45,20 @@ import androidx.compose.ui.unit.isSpecified
 
 /**
  * How the buttons look, [shape] the theme's `shapes.small`, in the colours of [scheme]; in the [highContrast] look
- * (Phase 86) their outlines are [HIGH_CONTRAST_LINES] times as thick.
+ * (Phase 86) their outlines are [HIGH_CONTRAST_LINES] times as thick. [ground] is what they stand on where that is
+ * not the stage ([LocalFaceGround]: a floating panel).
  */
-class ButtonLook(val shape: Shape, private val scheme: ColorScheme, private val highContrast: Boolean = false) {
+class ButtonLook(
+    val shape: Shape,
+    private val scheme: ColorScheme,
+    private val highContrast: Boolean = false,
+    private val ground: Color = Color.Unspecified,
+) {
     /** A button's face ([StyleButton]): a circle (1.1's Contemporary; 2.0 has one look). */
     val buttonShape: Shape = CircleShape
 
     /** A button's fill: the soft face's ([softFill], opaque since Phase 100); [picked] ones in the container colour. */
-    fun fill(picked: Boolean = false): Color = if (picked) scheme.primaryContainer else softFill(scheme)
+    fun fill(picked: Boolean = false): Color = if (picked) scheme.primaryContainer else softFill(scheme, ground)
 
     /** A button's edge: the soft face's ([softEdge]; Phase 65's muted outline until Phase 100), [picked] ones 2 dp in the accent. */
     fun outline(picked: Boolean = false): BorderStroke =
@@ -70,7 +76,8 @@ class ButtonLook(val shape: Shape, private val scheme: ColorScheme, private val 
 
 /** The theme's [ButtonLook]. */
 @Composable
-fun buttonLook(): ButtonLook = ButtonLook(MaterialTheme.shapes.small, MaterialTheme.colorScheme, MaterialTheme.styleTokens.highContrast)
+fun buttonLook(): ButtonLook =
+    ButtonLook(MaterialTheme.shapes.small, MaterialTheme.colorScheme, MaterialTheme.styleTokens.highContrast, LocalFaceGround.current)
 
 /** The button face shape ([ButtonLook.buttonShape]), for a button of the same kind drawn by hand. */
 @Composable

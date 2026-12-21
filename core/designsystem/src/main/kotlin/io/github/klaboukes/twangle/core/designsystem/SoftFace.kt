@@ -2,9 +2,11 @@ package io.github.klaboukes.twangle.core.designsystem
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
@@ -23,13 +25,23 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A soft face's fill in [scheme], opaque: on a dark stage the ink at [SOFT_FILL_INK] over the background, on a light
- * one the surface (white in Ink); in the high-contrast look the background itself, the edge telling it.
+ * one the surface (white in Ink); in the high-contrast look the background itself, the edge telling it. [ground]
+ * is what the face stands on where that is not the stage ([LocalFaceGround]: a floating panel's raised surface): a
+ * dark face takes the ink over that instead, so it lifts off the panel as it lifts off the stage. (Over the
+ * background alone it came out as dark as the panel itself, 1.06:1, and the buttons in the metronome's options
+ * showed by their icons only; seen on the Xiaomi, 2026-12-21.)
  */
-fun softFill(scheme: ColorScheme): Color = when {
+fun softFill(scheme: ColorScheme, ground: Color = Color.Unspecified): Color = when {
     scheme.isHighContrast -> scheme.background
     scheme.isLightGround -> scheme.surface
-    else -> scheme.onSurface.copy(alpha = SOFT_FILL_INK).compositeOver(scheme.background)
+    else -> scheme.onSurface.copy(alpha = SOFT_FILL_INK).compositeOver(if (ground.isSpecified) ground else scheme.background)
 }
+
+/**
+ * What the soft faces inside stand on, where that is not the stage: [FloatingPanel] provides its raised surface, and
+ * the buttons in it take their fill over it ([softFill], [buttonLook]). Unspecified: the stage.
+ */
+val LocalFaceGround = staticCompositionLocalOf { Color.Unspecified }
 
 /**
  * A soft face's edge in [scheme], one line wide: on a dark stage a faint light from above (the ink, fading from the
@@ -45,6 +57,24 @@ fun softEdge(scheme: ColorScheme, lineScale: Float = 1f): BorderStroke = when {
     )
 }
 
+/**
+ * The muted text's colour on a soft face in [scheme] (a Practice card's description, the Capo table's shapes): the
+ * muted colour taken toward the ink just far enough to read at [MUTED_TEXT] on [softFill], the owner's floor for
+ * small grey text on a dimmed screen ([readableMuted], as a wallpaper's muted is on its own grounds). Dark Ink's
+ * fill is lighter than the surface its muted was chosen on (6.5:1 there, against 7.9:1 on 2.5's cards), so it
+ * goes 15 % of the way to the ink (7.2:1); on light Ink's white face and in the high-contrast look it is the muted
+ * colour itself.
+ */
+fun softFaceMuted(scheme: ColorScheme): Color = readableMuted(scheme.onSurfaceVariant, scheme.onSurface, softFill(scheme))
+
+/**
+ * A line between the rows on a soft face in [scheme] (the Capo table's): the ink at [SOFT_LINE_INK], since the
+ * track colour, the line on the old surface, is as dark as a dark soft face and would not show; in the
+ * high-contrast look the ink in full.
+ */
+fun softFaceLine(scheme: ColorScheme): Color =
+    if (scheme.isHighContrast) scheme.onSurface else scheme.onSurface.copy(alpha = SOFT_LINE_INK)
+
 /** Whether [ColorScheme.background] is a light one (relative luminance of [LIGHT_GROUND] or more). */
 internal val ColorScheme.isLightGround: Boolean
     get() = background.luminance() >= LIGHT_GROUND
@@ -54,5 +84,6 @@ private const val LIGHT_GROUND = 0.2f
 
 /** How much of the ink a dark soft face's fill is: Ink's #0E1116 becomes about #282C32. */
 internal const val SOFT_FILL_INK = 0.115f
+private const val SOFT_LINE_INK = 0.1f
 private const val SOFT_EDGE_TOP = 0.13f
 private const val SOFT_EDGE_BOTTOM = 0.02f
