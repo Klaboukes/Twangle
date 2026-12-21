@@ -119,6 +119,13 @@ class SoftFaceTest {
             assertTrue("$ratio to 1", ratio >= 1.3f)
         }
         assertEquals(light.outlineVariant, fineMark(light))
+        // Where lines cross (the strum check's scales, 1.12 to 1 on the stage's light, 2026-12-22): as clear, and opaque.
+        for (stage in listOf(stageCentre(dark), dark.background, stageEdge(dark))) {
+            assertTrue("${contrast(crossingMark(dark), stage)} to 1", contrast(crossingMark(dark), stage) >= 1.3f)
+        }
+        assertEquals(1f, crossingMark(dark).alpha, 0f)
+        assertEquals(light.outlineVariant, crossingMark(light))
+        for ((name, scheme) in highContrast) assertEquals(name, scheme.onSurface, crossingMark(scheme))
         for ((name, scheme) in highContrast) assertEquals(name, scheme.onSurface, fineMark(scheme))
     }
 

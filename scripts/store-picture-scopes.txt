@@ -79,3 +79,4 @@
 #162 none   the sound guide's sounds and its two texts in Settings, which no store picture shows; nothing drawn changes
 #184 none   Greek letters in Twangle's own font: only Greek writes them, and el-GR's pictures, phone and tablet, are made again right after it; the backdrop's and the name's new options are off in the app
 #187 2,5,7   the tempo ruler's fine marks (2), no darker patch behind the chord chart (5) and the strum check's panel (7); the pictures are in dark Ink with Classic, so the Light arc, wallpaper colours and TalkBack's first start show in none
+#189 7   the strum check's scales a little lighter in dark mode; the 12th-fret check shows in no picture

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
+import io.github.klaboukes.twangle.core.designsystem.crossingMark
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.strum.StrumVerdict
@@ -82,7 +83,7 @@ fun StrumPanel(state: TunerUiState.StrumCheck, modifier: Modifier = Modifier, on
     val colours = PanelColours(
         ink = ink,
         muted = scheme.onSurfaceVariant,
-        track = scheme.outlineVariant,
+        track = crossingMark(scheme),
         offTune = offTune,
         inTune = tokens.inTune,
         background = background,
