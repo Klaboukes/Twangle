@@ -100,13 +100,22 @@ fun colorSchemeFor(context: Context, dark: Boolean, dynamicColor: Boolean, highC
  * just far enough to read at [MUTED_TEXT] on its background and surface, as Ink's own muted does. Already there, it is left alone.
  */
 internal fun ColorScheme.withReadableMuted(): ColorScheme {
-    var share = 0f
-    var muted = onSurfaceVariant
-    while (share < 1f && minOf(contrast(muted, background), contrast(muted, surface)) < MUTED_TEXT) {
-        share = (share + MUTED_STEP).coerceAtMost(1f)
-        muted = lerp(onSurfaceVariant, onSurface, share)
-    }
+    val muted = readableMuted(onSurfaceVariant, onSurface, background, surface)
     return if (muted == onSurfaceVariant) this else copy(onSurfaceVariant = muted)
+}
+
+/**
+ * [muted] taken toward [ink], [MUTED_STEP] of the way at a time, just far enough to read at [MUTED_TEXT] on
+ * [ground] and on [other]; already there, it is [muted] itself.
+ */
+internal fun readableMuted(muted: Color, ink: Color, ground: Color, other: Color = ground): Color {
+    var share = 0f
+    var colour = muted
+    while (share < 1f && minOf(contrast(colour, ground), contrast(colour, other)) < MUTED_TEXT) {
+        share = (share + MUTED_STEP).coerceAtMost(1f)
+        colour = lerp(muted, ink, share)
+    }
+    return colour
 }
 
 private const val MUTED_STEP = 0.05f

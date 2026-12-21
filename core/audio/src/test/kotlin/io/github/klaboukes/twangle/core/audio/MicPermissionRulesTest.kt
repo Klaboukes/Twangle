@@ -92,6 +92,43 @@ class MicPermissionRulesTest {
         assertEquals(DENIED, MicPermissionRules.onResume(GRANTED, granted = false, shouldShowRationale = true))
     }
 
+    @Test
+    fun `the tuner rests behind the first question the screen asks by itself`() {
+        // The first frame, before the request is sent, and while its dialog is up.
+        assertTrue(behindQuestion(askedByItself = false, answerPending = false))
+        assertTrue(behindQuestion(askedByItself = true, answerPending = true))
+    }
+
+    @Test
+    fun `an unanswered question brings the explanation, whose button asks again`() {
+        // Dismissed without an answer: still not requested, the dialog gone.
+        assertFalse(behindQuestion(askedByItself = true, answerPending = false))
+    }
+
+    @Test
+    fun `a player who refused before sees the explanation at once`() {
+        assertFalse(behindQuestion(askedByItself = false, answerPending = false, refusedBefore = true))
+        assertFalse(behindQuestion(askedByItself = true, answerPending = true, refusedBefore = true))
+    }
+
+    @Test
+    fun `any answer ends the tuner at rest`() {
+        for (status in listOf(DENIED, PERMANENTLY_DENIED, GRANTED)) {
+            for (asked in listOf(false, true)) {
+                for (pending in listOf(false, true)) {
+                    assertFalse("$status $asked $pending", behindQuestion(status, askedByItself = asked, answerPending = pending))
+                }
+            }
+        }
+    }
+
+    private fun behindQuestion(
+        status: MicPermissionStatus = NOT_REQUESTED,
+        askedByItself: Boolean,
+        answerPending: Boolean,
+        refusedBefore: Boolean = false,
+    ) = MicPermissionRules.tunerBehindQuestion(status, askedByItself, answerPending, refusedBefore)
+
     private fun after(
         granted: Boolean = false,
         rationaleBefore: Boolean = false,

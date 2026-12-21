@@ -1,6 +1,7 @@
 package io.github.klaboukes.twangle.feature.settings.components
 
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,12 +41,16 @@ import io.github.klaboukes.twangle.core.designsystem.PressIndication
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.pressSink
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
+import io.github.klaboukes.twangle.core.designsystem.softEdge
+import io.github.klaboukes.twangle.core.designsystem.softFaceMuted
+import io.github.klaboukes.twangle.core.designsystem.softFill
 import kotlin.math.roundToInt
 
 /**
  * A titled grid of look cards, three to a row (two from 1.3× system font on a small window,
  * [lookCardsPerRow]), which 1.1's style, wave look and meter look pickers shared and the lens's Meter cards use
- * since Phase 72 ([MeterPicker]). Each card shows [preview] above its [label], on the plain background colour (no art); with [edgeToEdge] the
+ * since Phase 72 ([MeterPicker]). Each card shows [preview] above its [label], on a soft face (no art; the plain
+ * background colour inside a hairline until Phase 100); with [edgeToEdge] the
  * preview runs across the card's whole width (the meter and wave looks, Phase 65: their pictures are drawn on the
  * card's own ground and are small enough as it is), else 6 dp in from its sides (the style cards' framed pictures). The [selected] card has a ring; tapping a card calls [onSelect]. A name too long for its card gets
  * smaller rather than breaking in the middle of a word. The cards form one selectable group for
@@ -147,14 +152,10 @@ private fun LookCard(
             .heightIn(min = 48.dp)
             .pressSink(press)
             .clip(shape)
-            // Solid, so the style's background art (Futuristic's horizon, Space Age's dots) stays behind the
-            // card and doesn't run through its picture and name (Phase 65).
-            .background(colors.background)
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = if (selected) colors.primary else colors.outlineVariant,
-                shape = shape,
-            )
+            // A soft face as the Practice cards' (Phase 100; the flat background inside a hairline until then):
+            // opaque, and about as light as the middle of the stage the tuner draws its meter on.
+            .background(softFill(colors))
+            .border(if (selected) BorderStroke(2.dp, colors.primary) else softEdge(colors), shape)
             .selectable(selected = selected, interactionSource = press, indication = PressIndication(shape, above = true), role = Role.RadioButton) {
                 press.pressFlash()
                 onClick()
@@ -172,7 +173,7 @@ private fun LookCard(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+            color = if (selected) colors.onSurface else softFaceMuted(colors),
             // One line, shrinking to fit: a long name never breaks in the middle of a word. Never wrapped, so the
             // auto-size sees a name too wide (Ear training's AnswerButton in IntervalsPart.kt says why).
             maxLines = 1,
