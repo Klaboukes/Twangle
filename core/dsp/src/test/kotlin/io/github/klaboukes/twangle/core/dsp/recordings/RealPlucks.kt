@@ -173,6 +173,16 @@ internal class RealPluck(
         return RealPluck(retunedName, string, touch, take, WavFile(sampleRate, out, wav.comment), (onsetSample / step).roundToInt())
     }
 
+    /**
+     * This take [db] louder, the room with it: what a more sensitive microphone would have heard, and
+     * the same to the tuner as a [SignalGate] that opens and closes [db] lower, since nothing else in
+     * the chain looks at the level itself. Not clipped at full scale.
+     */
+    fun louder(db: Float): RealPluck {
+        val gain = 10.0.pow(db / 20.0).toFloat()
+        return RealPluck("$name+${db.roundToInt()}dB", string, touch, take, WavFile(sampleRate, FloatArray(samples.size) { samples[it] * gain }, wav.comment), if (hasPluck) onsetSample else null)
+    }
+
     override fun toString(): String = name
 
     companion object {

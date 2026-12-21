@@ -1,7 +1,9 @@
 package io.github.klaboukes.twangle.core.dsp.recordings
 
 import io.github.klaboukes.twangle.core.dsp.music.NoteMapper
+import io.github.klaboukes.twangle.core.dsp.music.centsBetween
 import io.github.klaboukes.twangle.core.dsp.music.nearestNote
+import io.github.klaboukes.twangle.core.dsp.pitch.SignalGate
 import io.github.klaboukes.twangle.core.dsp.pitch.TunerChain
 import org.junit.Test
 import kotlin.math.abs
@@ -205,6 +207,97 @@ internal class RecordingSetsReport {
         }
     }
 
+    /**
+     * What the signal gate keeps from the tuner, and what a lower one would let in. A take played
+     * louder ([RealPluck.louder], the room with it) is that take through a gate as much lower, since
+     * the rest of the chain compares levels with each other only. First every take of the quietest set and the
+     * low E's of the others: how much louder it must be before anything shows, and what the tuner would
+     * then show with no gate at all, against the simulated strobe at each moment. Then per session what
+     * a gate 4, 8 and 12 dB lower adds: how much longer the string shows, how far those readings are
+     * from the strobe, and the frames that show another note or something before the pluck.
+     */
+    @Test
+    fun underTheGate() {
+        val sessions = listOf(RecordingSet("the first session", "guitar", RealPlucks.all)) + RecordingSets.all
+        println("=== What the gate (opens at ${SignalGate.DEFAULT_THRESHOLD_DBFS} dBFS, closes ${SignalGate.DEFAULT_HYSTERESIS_DB} dB under that) keeps out. loudest: the loudest 85 ms frame after the pluck,")
+        println("    and named: the loudest frame the detector finds the string in, dBFS. short: how many dB louder the take must be")
+        println("    before a reading shows. Then with no gate ($NO_GATE_DB dB louder): shown, the part of the frames after the pluck, and")
+        println("    until when; led by the fundamental; and for 0.5-1 and 1-2 s after the pluck the median of the reading minus the")
+        println("    strobe's figure over the 0.3 s before it / of the reading from the note, cents (- under 3 readings).")
+        println("%-42s %8s %7s %6s %7s %7s %6s %15s %15s".format("take", "loudest", "named", "short", "shown", "until", "led", "0.5-1", "1-2"))
+        for (session in sessions) {
+            for (pluck in session.quietRoom.filter { it.hasPluck && (session.name == QUIETEST || noteOf(it) == "E2") }) {
+                val open = pluck.louder(NO_GATE_DB).frames().filter { pluck.secondsOf(it) >= 0f }
+                val shown = open.filter { it.isShown }
+                val named = open.filter { it.detectedHz > 0f && mapper.nearestNote(it.detectedHz) == pluck.string }
+                val short = (0..NO_GATE_DB.toInt()).firstOrNull { db -> pluck.firstShown(pluck.louder(db.toFloat()).frames()) != null }
+                val nominal = RealPlucks.nominalHz(pluck.string)
+                fun medians(from: Float, to: Float): String {
+                    val part = shown.filter { pluck.secondsOf(it) >= from && pluck.secondsOf(it) < to }
+                    if (part.size < 3) return "-"
+                    return "%+.1f / %+.1f".format(StrobeYardstick.median(part.map { fromStrobe(pluck, it) }), StrobeYardstick.median(part.map { NoteMapper.centsBetween(it.shownHz, nominal) }))
+                }
+                println(
+                    "%-42s %8.1f %7s %6s %7s %7s %6s %15s %15s".format(
+                        pluck.name, open.maxOf { it.levelDbfs } - NO_GATE_DB, number(named.maxOfOrNull { it.levelDbfs - NO_GATE_DB }, 1), short ?: "-",
+                        percent(shown.size / open.size.toFloat()), number(shown.lastOrNull()?.let { pluck.secondsOf(it) }, 2), percent(shown.count { it.led } / shown.size.toFloat()),
+                        medians(0.5f, 1f), medians(1f, 2f),
+                    ),
+                )
+            }
+        }
+        println()
+        println("=== A lower gate, per session (every take, the noisy room's too): the part of the frames after the pluck that show, then")
+        println("    for the frames it adds from 0.5 s on: how many, how far from the strobe on average and how many over $GOAL_CENTS cents; frames")
+        println("    shown before the pluck, and frames showing another note (in how many takes, and which).")
+        println("%-28s %6s %7s %7s %8s %7s %7s  %s".format("session", "lower", "shown", "added", "off", "over $GOAL_CENTS", "before", "another note"))
+        for (session in sessions) {
+            val takes = session.plucks.filter { it.hasPluck }
+            val asIs = takes.associateWith { it.frames() }
+            for (lower in listOf(0f, 4f, 8f, 12f)) {
+                var after = 0
+                var shown = 0
+                var before = 0
+                val wrong = mutableListOf<Int>()
+                val names = sortedSetOf<String>()
+                val off = mutableListOf<Float>()
+                for (pluck in takes) {
+                    val frames = if (lower == 0f) asIs.getValue(pluck) else pluck.louder(lower).frames()
+                    var others = 0
+                    for ((index, frame) in frames.withIndex()) {
+                        val t = pluck.secondsOf(frame)
+                        if (t >= 0f) after++
+                        if (!frame.isShown) continue
+                        if (t < 0f) {
+                            before++
+                            continue
+                        }
+                        shown++
+                        if (mapper.nearestNote(frame.shownHz) != pluck.string) {
+                            others++
+                            names += "${mapper.nearestNote(frame.shownHz)} for ${pluck.string}"
+                        } else if (t >= StrobeYardstick.FROM_SECONDS && (lower == 0f || !asIs.getValue(pluck)[index].isShown)) {
+                            off += abs(fromStrobe(pluck, frame))
+                        }
+                    }
+                    wrong += others
+                }
+                println(
+                    "%-28s %6.0f %7s %7d %8s %7s %7d  %s".format(
+                        session.name, lower, percent(shown / after.toFloat()), off.size, number(off.average().toFloat(), 2), percent(off.count { it > GOAL_CENTS } / off.size.toFloat()),
+                        before, "${wrong.sum()} (${wrong.count { it > 0 }}) ${names.joinToString()}",
+                    ),
+                )
+            }
+        }
+    }
+
+    // The reading shown minus the strobe's figure over the moment before it, cents.
+    private fun fromStrobe(pluck: RealPluck, frame: TunerChain.Frame): Float {
+        val t = pluck.secondsOf(frame)
+        return NoteMapper.centsBetween(frame.shownHz, RealPlucks.nominalHz(pluck.string)) - pluck.strobe.cents(t - StrobeYardstick.STROBE_MOMENT_SECONDS, t)
+    }
+
     private class Paired(val kind: String, val note: String, val touch: Touch, val stretch: Int, val now: Float, val before: Float)
 
     private fun pairedLine(label: String, rows: List<Paired>) {
@@ -295,6 +388,12 @@ internal class RecordingSetsReport {
         const val GOAL_CENTS = 2f
 
         const val SETTLE_WITHIN_CENTS = 2f
+
+        /** The set recorded quietest: the electric played unplugged. */
+        const val QUIETEST = "electric-xiaomi"
+
+        /** So much louder, every frame of every take opens the gate: the quietest room is about 20 dB under it. */
+        const val NO_GATE_DB = 40f
 
         /** A take counts as read nearer the clip only by more than this, cents. */
         const val NEARER_CENTS = 0.25f
