@@ -10,10 +10,10 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -29,6 +29,8 @@ import io.github.klaboukes.twangle.app.TwangleApplication
 import io.github.klaboukes.twangle.app.navigation.Destination
 import io.github.klaboukes.twangle.app.navigation.NavigationTestTags
 import io.github.klaboukes.twangle.core.audio.FakeMetronomePlayer
+import io.github.klaboukes.twangle.core.designsystem.colorSchemeFor
+import io.github.klaboukes.twangle.core.designsystem.tokensFor
 import io.github.klaboukes.twangle.core.dsp.chord.ChordQuality
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
@@ -282,7 +284,7 @@ class StoreScreenshots(private val locale: String, private val shot: Shot) {
     /**
      * Opens the app, runs [steps] in it, takes the screen and saves it on the canvas cut to [Shot.parts]: their bounds
      * together, measured on the screen as it stands, the full width and up to a margin above and below ([settled]), on
-     * the screen's own background ([edgeColour]). [after] runs with the app still open; [bubble] gives TalkBack's words,
+     * the screen's own stage ([stage]). [after] runs with the app still open; [bubble] gives TalkBack's words,
      * read in [steps].
      */
     private fun cut(after: () -> Unit = {}, bubble: (() -> SpeechBubble)? = null, steps: () -> Unit) {
@@ -293,12 +295,24 @@ class StoreScreenshots(private val locale: String, private val shot: Shot) {
             bounds = areaOf(parts)
         }
         val margin = (CUT_MARGIN_DP * app.resources.displayMetrics.density).toInt()
-        val background = edgeColour(
-            screen,
-            bounds.copy(top = (bounds.top - margin).coerceAtLeast(0), bottom = (bounds.bottom + margin).coerceAtMost(screen.height)),
+        val stage = stage()
+        val behind = stage.behind(IntRect(0, 0, screen.width, screen.height))
+        val area = settled(screen, bounds, behind, margin)
+        checkStage(screen, area, behind)
+        compose(Moment.Cut(screen.asImageBitmap(), area, stage, shot.fade), bubble = bubble?.invoke())
+    }
+
+    /** The stage behind the saved screen: Ink dark, tinted all the way to green while the string is held in tune. */
+    private fun stage(): StoreStage {
+        val (top, left, _) = crop ?: error("the screen wasn't measured")
+        val full = instrumentation.uiAutomation.takeScreenshot() ?: error("no screenshot")
+        return StoreStage(
+            window = IntSize(full.width, full.height),
+            origin = IntOffset(left, top),
+            scheme = colorSchemeFor(app, dark = true, dynamicColor = false, highContrast = shot.highContrast),
+            density = app.resources.displayMetrics.density,
+            tone = if (shot == Shot.LINE) tokensFor(dark = true).inTune else null,
         )
-        val area = settled(screen, bounds, background, margin)
-        compose(Moment.Cut(screen.asImageBitmap(), area, background, shot.fade), bubble = bubble?.invoke())
     }
 
     /**
@@ -327,17 +341,18 @@ class StoreScreenshots(private val locale: String, private val shot: Shot) {
     }
 
     /**
-     * [bounds] grown up and down to rows of plain [background]: first past anything drawn across an edge (the
+     * [bounds] grown up and down to rows where only the stage [behind] shows: first past anything drawn across an edge (the
      * metronome's tempo, whose digits reach above their box), then through at most [margin] more plain rows, stopping
      * short of the next thing on the screen (on the tablet, the Chords pager's buttons under the chart), so a cut
      * neither clips its parts nor shows a sliver of a neighbour.
      */
-    private fun settled(screen: Bitmap, bounds: IntRect, background: Color, margin: Int): IntRect {
+    private fun settled(screen: Bitmap, bounds: IntRect, behind: Bitmap, margin: Int): IntRect {
         val row = IntArray(screen.width)
-        val plainColour = background.toArgb()
+        val plainRow = IntArray(screen.width)
         fun plain(y: Int): Boolean {
             screen.getPixels(row, 0, screen.width, 0, y, screen.width, 1)
-            return row.all { near(it, plainColour) }
+            behind.getPixels(plainRow, 0, screen.width, 0, y, screen.width, 1)
+            return row.indices.all { near(row[it], plainRow[it]) }
         }
         fun edge(from: Int, step: Int): Int {
             val rows = 0 until screen.height
@@ -352,23 +367,26 @@ class StoreScreenshots(private val locale: String, private val shot: Shot) {
     }
 
     /** Whether [pixel] is [plain] to the eye: every channel within [PLAIN_STEP]. */
-    private fun near(pixel: Int, plain: Int): Boolean =
-        abs(android.graphics.Color.red(pixel) - android.graphics.Color.red(plain)) <= PLAIN_STEP &&
-            abs(android.graphics.Color.green(pixel) - android.graphics.Color.green(plain)) <= PLAIN_STEP &&
-            abs(android.graphics.Color.blue(pixel) - android.graphics.Color.blue(plain)) <= PLAIN_STEP
+    private fun near(pixel: Int, plain: Int): Boolean = distance(pixel, plain) <= PLAIN_STEP
+
+    /** The furthest apart any channel of the two colours is, 0 to 255. */
+    private fun distance(one: Int, other: Int): Int = maxOf(
+        abs(android.graphics.Color.red(one) - android.graphics.Color.red(other)),
+        abs(android.graphics.Color.green(one) - android.graphics.Color.green(other)),
+        abs(android.graphics.Color.blue(one) - android.graphics.Color.blue(other)),
+    )
 
     /**
-     * The screen's background around [area]: the middle colour (by brightness) of pixels along its edges, which lie on
-     * the backdrop (flat, or tinted while the tuner hears a note), so the canvas around the cut is the same colour.
+     * Fails when the stage drawn round the cut ([behind]) isn't the one on the [screen]: along [area]'s edges, most of
+     * which lie on the bare stage, half the pixels must match it within [STAGE_STEP] a channel. So a change to the app's
+     * backdrop that [StoreStage] doesn't have stops the pictures instead of showing every cut as a box.
      */
-    private fun edgeColour(screen: Bitmap, area: IntRect): Color {
-        val right = minOf(area.right, screen.width) - 1
-        val bottom = minOf(area.bottom, screen.height) - 1
-        val xs = area.left..right step EDGE_STEP
-        val ys = area.top..bottom step EDGE_STEP
-        val pixels = xs.flatMap { listOf(screen.getPixel(it, area.top), screen.getPixel(it, bottom)) } +
-            ys.flatMap { listOf(screen.getPixel(area.left, it), screen.getPixel(right, it)) }
-        return Color(pixels.sortedBy { android.graphics.Color.luminance(it) }[pixels.size / 2])
+    private fun checkStage(screen: Bitmap, area: IntRect, behind: Bitmap) {
+        val xs = area.left until area.right step EDGE_STEP
+        val ys = area.top until area.bottom step EDGE_STEP
+        val edge = xs.flatMap { listOf(it to area.top, it to area.bottom - 1) } + ys.flatMap { listOf(area.left to it, area.right - 1 to it) }
+        val off = edge.map { (x, y) -> distance(screen.getPixel(x, y), behind.getPixel(x, y)) }.sorted()[edge.size / 2]
+        check(off <= STAGE_STEP) { "$shot: the stage round the cut is $off a channel off the screen's (StoreStage, StyleBackdrop)" }
     }
 
     /** The navigation bar: every picture opens upright (focus mode turns it only after the app is open). */
@@ -640,7 +658,7 @@ class StoreScreenshots(private val locale: String, private val shot: Shot) {
         /** The bass's low E (E1), the whole app's note. */
         private const val BASS_LOW_E = 28
 
-        /** The cut reaches up to this far above and below its parts; the edges' colour is read every [EDGE_STEP] pixels. */
+        /** The cut reaches up to this far above and below its parts; its edges are compared with the stage every [EDGE_STEP] pixels. */
         private const val CUT_MARGIN_DP = 8
         private const val EDGE_STEP = 8
 
@@ -649,6 +667,9 @@ class StoreScreenshots(private val locale: String, private val shot: Shot) {
 
         /** How far a channel (0..255) may stray from the background and still count as plain. */
         private const val PLAIN_STEP = 24
+
+        /** How far a channel of the stage round the cut may be off the screen's own on half of the cut's edge (rounding, dithering). */
+        private const val STAGE_STEP = 3
 
         /** The website's metronome picture: its tempo, and how long after the first beat it is taken, still lit. */
         private const val METRONOME_BPM = 120

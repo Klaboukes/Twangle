@@ -1,7 +1,7 @@
 package io.github.klaboukes.twangle.app.store
 
 import android.graphics.Bitmap
-import android.graphics.Rect
+import android.graphics.Rect as PixelRect
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
@@ -32,25 +32,34 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -66,6 +75,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.zIndex
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -76,6 +87,8 @@ import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
 import kotlinx.coroutines.launch
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.drawBehind
@@ -134,11 +147,11 @@ private fun Accent.colour(): Color = when (this) {
 /** What a picture shows under its words: one moment, drawn large (the from-scratch set, owner 2026-11-09). */
 sealed interface Moment {
     /**
-     * The part of [screen] that sells it, [area] in its pixels, drawn without a frame on [background] (the screen's own,
-     * so the cut doesn't show) as large as fits and never larger than its pixels. [fade] softens its sides, where the
-     * tuner's ruler runs on to the screen's edges.
+     * The part of [screen] that sells it, [area] in its pixels, drawn without a frame as large as fits and never larger
+     * than its pixels, on the screen's own [stage], which runs on under the whole picture so the cut doesn't show.
+     * [fade] softens its sides, where the tuner's ruler runs on to the screen's edges.
      */
-    class Cut(val screen: ImageBitmap, val area: IntRect, val background: Color, val fade: Boolean = false) : Moment
+    class Cut(val screen: ImageBitmap, val area: IntRect, val stage: StoreStage, val fade: Boolean = false) : Moment
 
     /** The whole [screen] in a phone's frame on a glow of the picture's colour: the one picture of the whole app. */
     class Phone(val screen: ImageBitmap) : Moment
@@ -175,14 +188,15 @@ fun StoreCanvas(
     CompositionLocalProvider(LocalDensity provides Density(spec.density, fontScale = 1f)) {
         TwangleTheme(darkTheme = true, highContrast = highContrast, animate = false) {
             val colour = accent.colour()
-            val background = (moment as? Moment.Cut)?.background ?: MaterialTheme.colorScheme.background
+            var canvas by remember { mutableStateOf<LayoutCoordinates?>(null) }
             Box(
                 Modifier
                     .layout { measurable, _ ->
                         val placeable = measurable.measure(Constraints.fixed(spec.width, spec.height))
                         layout(spec.width, spec.height) { placeable.place(0, 0) }
                     }
-                    .background(background),
+                    .onPlaced { canvas = it }
+                    .background(MaterialTheme.colorScheme.background),
             ) {
                 if (moment is Moment.Phone) Glow(colour, Modifier.fillMaxSize())
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -197,13 +211,15 @@ fun StoreCanvas(
                     }
                     BoxWithConstraints(
                         Modifier
+                            // Drawn first: a cut's stage reaches under the words too.
+                            .zIndex(-1f)
                             .weight(1f)
                             .fillMaxWidth()
                             .padding(top = if (bubble == null) CONTENT_GAP else 0.dp, bottom = BOTTOM_MARGIN),
                         contentAlignment = Alignment.Center,
                     ) {
                         when (moment) {
-                            is Moment.Cut -> Cut(moment, maxWidth, maxHeight)
+                            is Moment.Cut -> Cut(moment, maxWidth, maxHeight) { canvas }
                             is Moment.Phone -> Device(Window(moment.screen), maxWidth, maxHeight, PHONE_FRAME, PHONE_CORNER)
                             is Moment.Facts -> Facts(moment.facts, colour, maxHeight)
                         }
@@ -322,9 +338,12 @@ private fun TextStyle.sublineStyle(size: Float) = copy(
     lineBreak = LineBreak.Heading,
 )
 
-/** [cut]'s area of its screen, as large as fits in [maxWidth] × [maxHeight] and never larger than its pixels, unframed. */
+/**
+ * [cut]'s area of its screen, as large as fits in [maxWidth] × [maxHeight] and never larger than its pixels, unframed,
+ * and its stage behind it at the same scale over the whole [canvas].
+ */
 @Composable
-private fun Cut(cut: Moment.Cut, maxWidth: Dp, maxHeight: Dp) {
+private fun Cut(cut: Moment.Cut, maxWidth: Dp, maxHeight: Dp, canvas: () -> LayoutCoordinates?) {
     val density = LocalDensity.current
     val area = cut.area
     val scale = with(density) { minOf(maxWidth.toPx() / area.width, maxHeight.toPx() / area.height, 1f) }
@@ -343,14 +362,41 @@ private fun Cut(cut: Moment.Cut, maxWidth: Dp, maxHeight: Dp) {
                 )
             }
     }
-    Canvas(Modifier.size(width, height).then(faded)) {
-        drawImage(
-            image = cut.screen,
-            srcOffset = IntOffset(area.left, area.top),
-            srcSize = IntSize(area.width, area.height),
-            dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
-            filterQuality = FilterQuality.High,
-        )
+    // The whole canvas as the cut sees it: in its own pixels, the cut's top left corner at 0, 0.
+    var around by remember { mutableStateOf<Rect?>(null) }
+    Box(
+        Modifier
+            .size(width, height)
+            .onPlaced { placed -> around = canvas()?.let { Rect(placed.localPositionOf(it, Offset.Zero), it.size.toSize()) } }
+            .drawWithCache {
+                val stage = around?.let {
+                    IntRect(
+                        left = area.left + floor(it.left / scale).toInt(),
+                        top = area.top + floor(it.top / scale).toInt(),
+                        right = area.left + ceil(it.right / scale).toInt(),
+                        bottom = area.top + ceil(it.bottom / scale).toInt(),
+                    )
+                }
+                val behind = stage?.let { cut.stage.behind(it).asImageBitmap() }
+                onDrawBehind {
+                    if (stage != null && behind != null) {
+                        withTransform({
+                            scale(scale, scale, pivot = Offset.Zero)
+                            translate((stage.left - area.left).toFloat(), (stage.top - area.top).toFloat())
+                        }) { drawImage(behind, filterQuality = FilterQuality.High) }
+                    }
+                }
+            },
+    ) {
+        Canvas(Modifier.fillMaxSize().then(faded)) {
+            drawImage(
+                image = cut.screen,
+                srcOffset = IntOffset(area.left, area.top),
+                srcSize = IntSize(area.width, area.height),
+                dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                filterQuality = FilterQuality.High,
+            )
+        }
     }
 }
 
@@ -569,7 +615,7 @@ fun renderCanvas(width: Int = CanvasSpec.PORTRAIT.width, height: Int = CanvasSpe
         if (fits) {
             val target = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             scenario.onActivity { activity ->
-                PixelCopy.request(activity.window, Rect(x, y, x + width, y + height), target, { result = it; copied.countDown() }, Handler(Looper.getMainLooper()))
+                PixelCopy.request(activity.window, PixelRect(x, y, x + width, y + height), target, { result = it; copied.countDown() }, Handler(Looper.getMainLooper()))
             }
             check(copied.await(WAIT_SECONDS, TimeUnit.SECONDS) && result == PixelCopy.SUCCESS) { "could not read the store canvas back ($result)" }
             bitmap = target
