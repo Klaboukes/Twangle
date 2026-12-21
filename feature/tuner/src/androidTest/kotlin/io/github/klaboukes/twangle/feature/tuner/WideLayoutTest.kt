@@ -46,6 +46,7 @@ import org.junit.runner.RunWith
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The wide layout (2.0, Phase 73; v2-plan.md, *The lens*, Size wide), any window wider than tall, in Ink: the lens wide
@@ -351,12 +352,15 @@ class WideLayoutTest {
                             val p = pixels[x, y]
                             if (max(abs(p.red - face.red), max(abs(p.green - face.green), abs(p.blue - face.blue))) > 0.12f) {
                                 drawn++
+                            }
+                            // A lit light has a colour; the unlit ones and the centre ray are greys.
+                            if (max(p.red, max(p.green, p.blue)) - min(p.red, min(p.green, p.blue)) > 0.2f) {
                                 if (x < pixels.width / 2) left++ else right++
                             }
                         }
                     }
                     assertTrue("$case draws ${drawn * 100 / all} % of its box", drawn > all / 100)
-                    if (look == LensLook.LIGHT_ARC) assertTrue("$case flat lights the left: $left left, $right right", left > right)
+                    if (look == LensLook.LIGHT_ARC) assertTrue("$case flat lights the left alone: $left left, $right right", left > all / 200 && right < left / 10)
                 }
             }
         }

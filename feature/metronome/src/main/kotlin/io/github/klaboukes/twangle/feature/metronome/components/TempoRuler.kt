@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.designsystem.LINING_FIGURES
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
 import io.github.klaboukes.twangle.core.designsystem.appLocale
+import io.github.klaboukes.twangle.core.designsystem.fineMark
 import io.github.klaboukes.twangle.core.designsystem.localDigits
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.metronome.ClickTrack
@@ -116,7 +117,7 @@ internal fun TempoRuler(
     val spoken = pluralStringResource(R.plurals.metronome_tempo_value, bpm, bpm, marking)
 
     val scheme = MaterialTheme.colorScheme
-    val minor = scheme.outlineVariant
+    val minor = fineMark(scheme)
     val major = scheme.onSurfaceVariant
     val accent = scheme.primary
     val highContrast = MaterialTheme.styleTokens.highContrast

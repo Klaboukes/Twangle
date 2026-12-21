@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.core.designsystem
 
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
@@ -83,6 +84,44 @@ class SoftFaceTest {
         for ((name, scheme) in highContrast) assertEquals(name, scheme.background, softFill(scheme, ground = scheme.surfaceContainerHigh))
     }
 
+    /** Material You's light scheme gives the background and the surface one colour (2026-12-21: buttons were outlines only). */
+    @Test
+    fun `with wallpaper colours in light a face lifts off the stage as Ink's does, its edge as soft`() {
+        val ink = ink.first().second
+        for ((name, wallpaper) in wallpapers) {
+            assertEquals("$name: one colour as Android gives it", wallpaper.background, wallpaper.surface)
+            val scheme = wallpaper.withWhiteFaces().keepingInTuneApart(dark = false).withReadableMuted()
+            val fill = softFill(scheme)
+            for ((where, stage, inkStage) in listOf(
+                Triple("the light", stageCentre(scheme), stageCentre(ink)),
+                Triple("the background", scheme.background, ink.background),
+                Triple("the far edge", stageEdge(scheme), stageEdge(ink)),
+            )) {
+                val lift = contrast(fill, stage)
+                assertTrue("$name: $lift to 1 off $where", fill.luminance() > stage.luminance() && lift >= contrast(softFill(ink), inkStage) - 0.01f)
+                assertContrast("$name ink on $where", scheme.onSurface, stage, LOW_BRIGHTNESS_TEXT)
+                assertContrast("$name accent on $where", scheme.primary, stage, AA_TEXT)
+                assertContrast("$name green on $where", paletteFor(dark = false).inTune, stage, AA_TEXT)
+            }
+            assertContrast("$name muted on a face", softFaceMuted(scheme), fill, LOW_BRIGHTNESS_TEXT)
+            val edge = (softEdge(scheme).brush as SolidColor).value
+            assertTrue("$name: edge ${contrast(edge, fill)} to 1", contrast(edge, fill) in 1.1f..1.3f)
+        }
+        // Ink's own edge is the track colour, as it was.
+        assertEquals(SolidColor(ink.outlineVariant), softEdge(ink).brush)
+    }
+
+    @Test
+    fun `a fine mark shows on the dark stage wherever it stands, and is the track colour elsewhere`() {
+        val (light, dark) = ink.map { it.second }
+        for (stage in listOf(stageCentre(dark), dark.background, stageEdge(dark))) {
+            val ratio = contrast(fineMark(dark).compositeOver(stage), stage)
+            assertTrue("$ratio to 1", ratio >= 1.3f)
+        }
+        assertEquals(light.outlineVariant, fineMark(light))
+        for ((name, scheme) in highContrast) assertEquals(name, scheme.onSurface, fineMark(scheme))
+    }
+
     @Test
     fun `the high-contrast look keeps its plain face and its edge in the ink, thicker`() {
         for ((name, scheme) in highContrast) {
@@ -148,6 +187,18 @@ class SoftFaceTest {
         val ratio = contrast(fg, bg)
         assertTrue("$what: $ratio to 1, needs $minimum", ratio >= minimum)
     }
+
+    /** Light schemes as Android 14 makes them from a blue, a violet and a green wallpaper: neutrals of tone 98, 94 and 100. */
+    private val wallpapers = listOf(
+        "blue" to wallpaper(primary = 0xFF415F91, ground = 0xFFF9F9FF, container = 0xFFEDEDF4, line = 0xFFC4C6D0, muted = 0xFF44474E),
+        "violet" to wallpaper(primary = 0xFF65558F, ground = 0xFFFDF7FF, container = 0xFFF2ECF4, line = 0xFFCAC4CF, muted = 0xFF49454E),
+        "green" to wallpaper(primary = 0xFF4C662B, ground = 0xFFF9FAEF, container = 0xFFEEEFE3, line = 0xFFC5C8BA, muted = 0xFF44483D),
+    )
+
+    private fun wallpaper(primary: Long, ground: Long, container: Long, line: Long, muted: Long) = lightColorScheme(
+        primary = Color(primary), background = Color(ground), surface = Color(ground), surfaceContainer = Color(container),
+        surfaceContainerLowest = Color.White, outlineVariant = Color(line), onSurfaceVariant = Color(muted), onSurface = Color(0xFF1A1B20),
+    )
 
     private companion object {
         const val AA_TEXT = 4.5f

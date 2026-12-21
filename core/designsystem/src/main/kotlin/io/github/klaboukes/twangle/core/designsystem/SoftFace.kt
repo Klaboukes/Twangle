@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
@@ -45,16 +46,28 @@ val LocalFaceGround = staticCompositionLocalOf { Color.Unspecified }
 
 /**
  * A soft face's edge in [scheme], one line wide: on a dark stage a faint light from above (the ink, fading from the
- * top of the face to its bottom), on a light one the track colour; in the high-contrast look the ink in full,
+ * top of the face to its bottom), on a light one the track colour (a wallpaper's is far darker than Ink's, so it is
+ * taken toward the face until it is as soft, [quietEdge]); in the high-contrast look the ink in full,
  * [lineScale] lines wide ([StyleTokens.lineScale]).
  */
 fun softEdge(scheme: ColorScheme, lineScale: Float = 1f): BorderStroke = when {
     scheme.isHighContrast -> BorderStroke(1.dp * lineScale, scheme.onSurface)
-    scheme.isLightGround -> BorderStroke(1.dp, scheme.outlineVariant)
+    scheme.isLightGround -> BorderStroke(1.dp, quietEdge(scheme.outlineVariant, softFill(scheme)))
     else -> BorderStroke(
         1.dp,
         Brush.verticalGradient(listOf(scheme.onSurface.copy(alpha = SOFT_EDGE_TOP), scheme.onSurface.copy(alpha = SOFT_EDGE_BOTTOM))),
     )
+}
+
+/** [line] taken toward [face] just far enough to stand no more than [SOFT_EDGE_ON_LIGHT] to 1 on it; there already, [line] itself. */
+private fun quietEdge(line: Color, face: Color): Color {
+    var share = 0f
+    var colour = line
+    while (share < 1f && contrast(colour, face) > SOFT_EDGE_ON_LIGHT) {
+        share = (share + SOFT_EDGE_STEP).coerceAtMost(1f)
+        colour = lerp(line, face, share)
+    }
+    return colour
 }
 
 /**
@@ -75,6 +88,14 @@ fun softFaceMuted(scheme: ColorScheme): Color = readableMuted(scheme.onSurfaceVa
 fun softFaceLine(scheme: ColorScheme): Color =
     if (scheme.isHighContrast) scheme.onSurface else scheme.onSurface.copy(alpha = SOFT_LINE_INK)
 
+/**
+ * A fine mark on the stage in [scheme] that only sets the scale (the tempo ruler's single beats): on a dark stage the
+ * ink at [FINE_MARK_INK], since the track colour nearly sinks into the stage's light; on a light one, and in the
+ * high-contrast look, the track colour itself.
+ */
+fun fineMark(scheme: ColorScheme): Color =
+    if (scheme.isHighContrast || scheme.isLightGround) scheme.outlineVariant else scheme.onSurface.copy(alpha = FINE_MARK_INK)
+
 /** Whether [ColorScheme.background] is a light one (relative luminance of [LIGHT_GROUND] or more). */
 internal val ColorScheme.isLightGround: Boolean
     get() = background.luminance() >= LIGHT_GROUND
@@ -85,5 +106,10 @@ private const val LIGHT_GROUND = 0.2f
 /** How much of the ink a dark soft face's fill is: Ink's #0E1116 becomes about #282C32. */
 internal const val SOFT_FILL_INK = 0.115f
 private const val SOFT_LINE_INK = 0.1f
+private const val FINE_MARK_INK = 0.13f
+
+/** The most a light face's edge stands out from it: Ink's own is 1.27 to 1. */
+private const val SOFT_EDGE_ON_LIGHT = 1.3f
+private const val SOFT_EDGE_STEP = 0.05f
 private const val SOFT_EDGE_TOP = 0.13f
 private const val SOFT_EDGE_BOTTOM = 0.02f

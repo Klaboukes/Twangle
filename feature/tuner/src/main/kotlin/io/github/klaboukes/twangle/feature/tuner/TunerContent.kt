@@ -95,7 +95,8 @@ import kotlinx.coroutines.delay
  * word names the string the lock went on to while nothing is heard: "Next: A2". [voice], the spoken guide (Phase 98), gets
  * what the word's live region announces, as TalkBack would hear it. [howItWorks] (Phase 99) is what the word says about
  * the helpers before its first hint, the first time the tuner opens with a screen reader on, and [onHowItWorksSaid] is
- * called once it starts ([TunerWord]). Where [tunerTools] holds the strum check and
+ * called once it starts ([TunerWord]). [question] is where Android's microphone question stands, for when TalkBack's
+ * focus comes to the word ([rememberOpeningFocus]). Where [tunerTools] holds the strum check and
  * [onStrumCheckChange] is given, its button stands above the pegs at their end ([StrumCheckButton], [strumCheck]
  * whether it is on; until its strum the word says "Strum all the open strings"). What the tuner [heard] besides one
  * string ([TunerViewModel.heardStrum]), a strum of the open strings, shows in the strum check's panel in the lens's
@@ -179,6 +180,7 @@ fun TunerContent(
     howItWorks: HowItWorks = HowItWorks.NONE,
     soundGuide: Boolean = false,
     onHowItWorksSaid: () -> Unit = {},
+    question: MicQuestion = MicQuestion.NONE,
 ) {
     // The little state of its own: focus mode's controls, the ruler's last note, TalkBack's pacing of the word.
     val contentState = rememberTunerContentState()
@@ -276,7 +278,7 @@ fun TunerContent(
         TunerWord(
             state, mode, look, ticks, stringTickOff, soundingString, strumShown, strumCheck, contentState,
             compact = compact, start = start, stringByString = stringByString, voice = voice, soundGuide = soundGuide,
-            howItWorks = howItWorks, onHowItWorksSaid = onHowItWorksSaid,
+            howItWorks = howItWorks, onHowItWorksSaid = onHowItWorksSaid, question = question,
         )
     }
     // Under the lens the word; under a tool's panel the tool's own lines.

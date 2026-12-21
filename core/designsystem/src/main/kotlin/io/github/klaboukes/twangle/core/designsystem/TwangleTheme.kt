@@ -90,10 +90,32 @@ fun usesWallpaperColors(dynamicColor: Boolean): Boolean =
 fun colorSchemeFor(context: Context, dark: Boolean, dynamicColor: Boolean, highContrast: Boolean = false): ColorScheme =
     if (!highContrast && usesWallpaperColors(dynamicColor)) {
         val wallpaper = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        wallpaper.keepingInTuneApart(dark).withReadableMuted()
+        val grounds = if (dark) wallpaper else wallpaper.withWhiteFaces()
+        grounds.keepingInTuneApart(dark).withReadableMuted()
     } else {
         tokensFor(dark, highContrast).scheme
     }
+
+/**
+ * This light wallpaper scheme with Ink's order of grounds: white faces on a stage a little darker. Material You gives
+ * the background and the surface one colour, so the soft faces ([softFill]) showed by their edge only. The surface
+ * becomes the scheme's lightest container (white) and the background goes toward its surface container, in the
+ * wallpaper's own hue, until a face stands off it as Ink's does.
+ */
+internal fun ColorScheme.withWhiteFaces(): ColorScheme {
+    val own = paletteFor(dark = false)
+    val wanted = contrast(own.surface, own.background)
+    val face = surfaceContainerLowest
+    var share = 0f
+    var ground = background
+    while (share < 1f && contrast(face, ground) < wanted) {
+        share = (share + GROUND_STEP).coerceAtMost(1f)
+        ground = lerp(background, surfaceContainer, share)
+    }
+    return copy(background = ground, surface = face)
+}
+
+private const val GROUND_STEP = 0.05f
 
 /**
  * This wallpaper scheme with its muted text ([ColorScheme.onSurfaceVariant]) taken toward its ink ([ColorScheme.onSurface])

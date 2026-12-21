@@ -12,12 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +53,7 @@ internal enum class NeckLie {
  * ([Scale.nameOf]); the root's dots filled in the accent, the colour note's ([Scale.colourNote],
  * the owner's pick F of Phase 47) ringed in the accent with its name in it, the others outlined; the open strings' notes
  * before the nut, the fret numbers 3 5 7 9 12 beside the thickest string. In the style's own colours
- * and lettering, on a soft field of its background so the style's pattern never runs through it.
+ * and lettering, straight on the stage, as the chord chart ([ChordChart]).
  *
  * It lies sideways as in the mock-up, unless lying upright in the room it is given makes it clearly
  * bigger ([NeckGeometry.lieFor], a tall room such as a tablet held upright); either way as large as
@@ -302,20 +300,11 @@ private fun Modifier.neckDrawing(paint: NeckPaint, g: NeckGeometry, lie: NeckLie
                 measurer.fitted(AnnotatedString(text), style(NeckGeometry.FRET_NUMBER_SIZE, muted), acrossRoom, alongRoom)
             }
         }
-        val field = Brush.radialGradient(
-            0f to background.copy(alpha = FIELD_ALPHA),
-            0.7f to background.copy(alpha = FIELD_ALPHA * 0.8f),
-            1f to background.copy(alpha = 0f),
-            center = Offset(size.width / 2f, size.height / 2f),
-            radius = size.width * 0.62f,
-        )
         val thinnest = g.stringLine(g.strings - 1)
         val thickest = g.stringLine(0)
         val line = LINE_WIDTH * paint.lines * u
         val dashes = PathEffect.dashPathEffect(floatArrayOf(DASH * u, DASH * u))
         onDrawBehind {
-            val centre = Offset(size.width / 2f, size.height / 2f)
-            scale(1f, size.height / size.width, centre) { drawCircle(field, size.width * 0.62f, centre) }
             // The frets, the nut thick in the ink colour.
             for (fret in 1..g.frets) {
                 drawLine(muted.copy(alpha = paint.fretAlpha), at(g.fretLine(fret), thickest), at(g.fretLine(fret), thinnest), line)
@@ -370,4 +359,3 @@ private const val FADED_ALPHA = 0.45f
 /** The breathing ring round a root while the drone sounds: this far out from the dot, this wide, in units (clear of the next fret's dot). */
 internal const val HALO_GAP = 2.4f
 internal const val HALO_STROKE = 1.8f
-private const val FIELD_ALPHA = 0.72f
