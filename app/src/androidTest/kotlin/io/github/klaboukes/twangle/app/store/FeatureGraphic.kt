@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import io.github.klaboukes.twangle.app.R
 import io.github.klaboukes.twangle.core.designsystem.StyleBackdrop
 import io.github.klaboukes.twangle.core.designsystem.TwangleName
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
@@ -53,6 +55,8 @@ import java.util.Locale
  * the line is the one text to translate. Everything important keeps clear of the edges, which Play may crop.
  * Since 2026-11-16 (the owner: too much empty black) the name, the line and the meter fill most of the height: the
  * line is too wide for its room at that size, so a long sentence breaks into two balanced lines of its own.
+ * Since 2026-12-21 the background is the app's lit stage (Phase 100), without its grain, and the icon's mark stands
+ * on it without its dark tile, which showed there as a box.
  */
 @Composable
 fun FeatureGraphic(line: String, locale: Locale) {
@@ -72,7 +76,7 @@ fun FeatureGraphic(line: String, locale: Locale) {
                     layout(FEATURE_WIDTH, FEATURE_HEIGHT) { placeable.place(0, 0) }
                 },
             ) {
-                StyleBackdrop(Modifier.fillMaxSize())
+                StyleBackdrop(Modifier.fillMaxSize(), grain = false)
                 // The icon and the line start at TEXT_EDGE.
                 Box(Modifier.align(Alignment.CenterStart).padding(start = TEXT_EDGE)) { NameAndLine(line, locale) }
                 Box(Modifier.align(Alignment.CenterEnd).padding(end = METER_EDGE)) { Meter() }
@@ -85,7 +89,7 @@ fun FeatureGraphic(line: String, locale: Locale) {
 @Composable
 private fun NameAndLine(line: String, locale: Locale) {
     Column {
-        TwangleName(NAME_CAP_HEIGHT)
+        TwangleName(NAME_CAP_HEIGHT, mark = painterResource(R.drawable.ic_launcher_foreground))
         Spacer(Modifier.height(LINE_GAP))
         Text(
             remember(line) { sentencesOnTheirOwnLines(line) ?: line },

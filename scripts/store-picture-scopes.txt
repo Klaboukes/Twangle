@@ -77,3 +77,4 @@
 #160 none   How this works opens a short panel in Settings (no store picture shows Settings); the screens in the store pictures are unchanged
 #161 none   TalkBack's words, pacing and focus, the microphone's filter and when a string counts as tuned; the one drawn text that changes (All strings in tune. Play.) shows only with the tick-off on, which no store picture has
 #162 none   the sound guide's sounds and its two texts in Settings, which no store picture shows; nothing drawn changes
+#184 none   Greek letters in Twangle's own font: only Greek writes them, and el-GR's pictures, phone and tablet, are made again right after it; the backdrop's and the name's new options are off in the app

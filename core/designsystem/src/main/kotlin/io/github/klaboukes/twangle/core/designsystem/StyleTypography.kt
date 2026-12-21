@@ -13,10 +13,11 @@ import androidx.compose.ui.text.font.FontWeight
  * the name's Comfortaa and the icon's harmonics, but sturdy and open at small sizes, so the app looks the same on
  * every brand of phone (until then it took the phone's own font: MiSans on a Xiaomi, One UI Sans on a Galaxy).
  * Bundled whole ([R.font.nunito], one variable file, SIL OFL 1.1, credited on the About page), with one change:
- * its character map leaves out the five Greek letters it drew as maths signs (Δ Σ Ω μ π), so a Greek word is all
- * in the phone's font rather than a lighter letter here and there (Phase 87, `TwangleFontCoverageTest`). One
- * [Font] for each weight the app asks for. It covers the Latin, Cyrillic and Vietnamese letters; the letters it
- * lacks (Chinese, Japanese, Korean, Arabic, Greek, the Indian scripts, Thai, Amharic) come from the phone's own
+ * its Greek letters are Roboto Flex's, fitted to its strokes and heights (`scripts/greek-letters.py`), since Nunito
+ * draws only five of them, as maths signs, and so do some makers' own fonts, which put a thin letter here and there
+ * in a Greek word (`TwangleFontCoverageTest`). One
+ * [Font] for each weight the app asks for. It covers the Latin, Cyrillic, Greek and Vietnamese letters; the letters it
+ * lacks (Chinese, Japanese, Korean, Arabic, the Indian scripts, Thai, Amharic) come from the phone's own
  * font, glyph by glyph, as Android does for any face. Its figures are lining and all one width, so a
  * changing number never shifts.
  */

@@ -46,9 +46,12 @@ import kotlin.random.Random
  * fields. The tint is read while drawing, so a reading redraws the stage without recomposing anything, and the
  * light, the fall-off and the grain are made once per size and colours ([drawWithCache]): a redraw allocates
  * nothing.
+ *
+ * [grain] false leaves the grain out: the store's feature graphic, which Play shows too small for it to be seen and
+ * whose file it made ten times as large.
  */
 @Composable
-fun StyleBackdrop(modifier: Modifier = Modifier, tint: ScreenTint? = LocalScreenTint.current) {
+fun StyleBackdrop(modifier: Modifier = Modifier, tint: ScreenTint? = LocalScreenTint.current, grain: Boolean = true) {
     val scheme = MaterialTheme.colorScheme
     val flat = scheme.isHighContrast
     val centre = stageCentre(scheme)
@@ -56,24 +59,26 @@ fun StyleBackdrop(modifier: Modifier = Modifier, tint: ScreenTint? = LocalScreen
     val edge = stageEdge(scheme)
     val grainInk = scheme.onSurface
     val grainAlpha = if (scheme.isLightGround) GRAIN_ON_LIGHT else GRAIN_ON_DARK
-    val grain = remember(flat) { if (flat) null else grainTile() }
+    val tile = remember(flat, grain) { if (flat || !grain) null else grainTile() }
     Spacer(
         modifier.drawWithCache {
             val depth = if (flat) null else depthPaint(size.width, size.height, centre, middle, edge)
-            val specks = grain?.let { grainPaint(it, grainInk, grainAlpha) }
+            val specks = tile?.let { grainPaint(it, grainInk, grainAlpha) }
             // Whole pixels per speck, so the grain stays crisp.
             val speck = (density * GRAIN_SPECK_DP).roundToInt().coerceAtLeast(1).toFloat()
             onDrawBehind {
-                if (depth == null || specks == null) {
+                if (depth == null) {
                     drawRect(tint.over(middle))
                     return@onDrawBehind
                 }
                 drawIntoCanvas { canvas ->
                     canvas.drawRect(0f, 0f, size.width, size.height, depth)
-                    canvas.save()
-                    canvas.scale(speck, speck)
-                    canvas.drawRect(0f, 0f, size.width / speck, size.height / speck, specks)
-                    canvas.restore()
+                    if (specks != null) {
+                        canvas.save()
+                        canvas.scale(speck, speck)
+                        canvas.drawRect(0f, 0f, size.width / speck, size.height / speck, specks)
+                        canvas.restore()
+                    }
                 }
                 // The reading's tone over all of it: the same share of the way as tintedBackground goes.
                 val tone = tint?.tone

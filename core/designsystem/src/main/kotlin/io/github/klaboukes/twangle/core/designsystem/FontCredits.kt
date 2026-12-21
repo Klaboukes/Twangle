@@ -15,5 +15,7 @@ data class FontCredit(
 /** Every typeface the app bundles, all under the SIL Open Font License 1.1 ([TwangleFont] for the text, [MusicSignsFont]). */
 val bundledFontCredits: List<FontCredit> = listOf(
     FontCredit("Nunito", "The Nunito Project Authors", "nunito.ttf", "licenses/OFL-nunito.txt"),
+    // Nunito's Greek letters (scripts/greek-letters.py), in the same file.
+    FontCredit("Roboto Flex", "The Roboto Flex Project Authors", "nunito.ttf", "licenses/OFL-robotoflex.txt"),
     FontCredit("Noto Sans Symbols", "Google", "music_signs.ttf", "licenses/OFL-notosanssymbols.txt"),
 )

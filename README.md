@@ -138,4 +138,4 @@ The name "Twangle" and its logo (the app icon) are not covered by the licence. A
 
 ## Fonts
 
-Text is set in Nunito (The Nunito Project Authors), bundled under the [SIL Open Font License 1.1](core/designsystem/src/main/assets/licenses). The ♯ and ♭ signs come from a small cut of Noto Sans Symbols (Google), bundled under the [SIL Open Font License 1.1](core/designsystem/src/main/assets/licenses) and renamed Twangle Music Signs as the licence asks of a changed font. The app icons are Google's Material Symbols (Apache License 2.0).
+Text is set in Nunito (The Nunito Project Authors), its Greek letters added from Roboto Flex (The Roboto Flex Project Authors), both bundled under the [SIL Open Font License 1.1](core/designsystem/src/main/assets/licenses). The ♯ and ♭ signs come from a small cut of Noto Sans Symbols (Google), bundled under the [SIL Open Font License 1.1](core/designsystem/src/main/assets/licenses) and renamed Twangle Music Signs as the licence asks of a changed font. The app icons are Google's Material Symbols (Apache License 2.0).
