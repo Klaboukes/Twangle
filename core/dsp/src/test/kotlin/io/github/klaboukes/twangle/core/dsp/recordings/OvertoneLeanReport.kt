@@ -22,7 +22,8 @@ import kotlin.math.sin
  * An experiment, not the tuner (Phase 97, 2026-12-21): a reading that moves from the fundamental
  * toward the low overtones (partials 2 to 4) as the fundamental fades, against the Peterson clip-on's
  * zero. Prints only; `./gradlew :core:dsp:benchmark --tests '*OvertoneLeanReport*'`. What it found:
- * docs/architecture/signal-pipeline.md, *Against a Peterson clip-on*, **Toward the overtones**.
+ * docs/architecture/signal-pipeline.md, *Against a Peterson clip-on*, **Toward the overtones as the
+ * fundamental fades** (the tuner was left as it is; the first form is kept for longer takes).
  *
  * **Written down before any score was looked at:**
  * - *The rule.* Two whole chains hear the take, one led by the fundamental (the tuner), one by
@@ -211,7 +212,8 @@ internal class OvertoneLeanReport {
         val fit = takes(FIT)
         for (rule in listOf(PICKED, SECOND, THIRD)) {
             println()
-            println("=== $rule, against the clip's zero (cents). nearer: takes the rule reads nearer / further by more than 0.25")
+            println("=== $rule, against the clip's zero (cents). nearer: takes the rule reads nearer / further by more than 0.25;")
+            println("    a string at a time: each string's mean distance, so its signed column repeats it")
             println("%-26s %-6s %3s %6s %6s %7s %9s %6s %14s".format("", "s", "n", "tuner", "rule", "diff", "nearer", "p", "signed"))
             val by = (held + apart + fit).associateWith { it.by(rule) }
             fun line(label: String, i: Int, pairs: List<Pair<Float, Float>>) {
@@ -233,23 +235,56 @@ internal class OvertoneLeanReport {
         }
     }
 
+    /**
+     * What `StrobeYardstickTest` holds on the first session, by each form: a take's wobble over the
+     * same take's without the lead (0.06 at most) and by itself (0.25), and how far a stretch reads
+     * from the simulated strobe (2 cents; the strobe sits on the fundamental, so a reading that
+     * leaves it on purpose fails this one by design). And how much of the move is made by 3 s.
+     */
+    @Test
+    fun onTheTunersOwnLimits() {
+        val takes = RealPlucks.quietRoom.map { Take("first", it) }
+        val without = takes.map { StrobeYardstick(it.pluck, it.pluck.frames(leadWithFundamental = false, calmStart = false)).wobble }
+        val all = takes + takes(FIT + HELD_OUT)
+        for (rule in listOf(null, PICKED, SECOND, THIRD)) {
+            val y = takes.map { StrobeYardstick(it.pluck, it.heard.frames(rule)) }
+            val over = y.indices.map { y[it].wobble - without[it] }
+            println("%-45s wobble over the take's without the lead: %.2f at most, over 0.06 on %d; the liveliest %.2f; furthest from the simulated strobe %.2f".format(rule ?: "the tuner", over.max(), over.count { it > 0.06f }, y.maxOf { it.wobble }, y.maxOf { abs(it.furthest.sharp) }))
+            if (rule == null) continue
+            val at3 = all.mapNotNull { t -> t.heard.weights(rule).zip(t.heard.frames(null)).lastOrNull { it.second.isShown && t.pluck.secondsOf(it.second) in 2.5f..3f }?.first }
+            println("%-45s its weight at the last reading from 2.5 to 3 s, ${at3.size} takes: %.2f on average, none yet on %d, whole on %d".format("", at3.average(), at3.count { it == 0.0 }, at3.count { it == 1.0 }))
+        }
+    }
+
     private fun calm(rule: Rule, takes: List<Take>, label: String) {
         val by = takes.map { it.by(rule) }
+        val nowFrames = takes.map { it.heard.frames(null) }
+        val byFrames = takes.map { it.heard.frames(rule) }
         val grows = takes.indices.map { by[it].wobble - takes[it].now.wobble }.filter { !it.isNaN() }
         val moves = takes.map { t -> t.heard.frames(rule).zip(t.heard.frames(null)).filter { it.first.isShown && it.second.isShown && t.pluck.secondsOf(it.first) in 0.5f..3f }.maxOfOrNull { abs(NoteMapper.centsBetween(it.first.shownHz, it.second.shownHz)) } ?: 0f }
         val still = takes.indices.filter { !takes[it].now.shown[1].isNaN() && !takes[it].now.shown[2].isNaN() }
         fun fall(of: (Int) -> Figures) = still.map { abs(of(it).shown[2] - of(it).shown[1]) }
         println("drift, $label: from 1-2 to 2-3 s the reading moves %.2f cents by the tuner (over 2 on %d of %d), %.2f by the rule (over 2 on %d)".format(fall { takes[it].now }.average(), fall { takes[it].now }.count { it > 2f }, still.size, fall { by[it] }.average(), fall { by[it] }.count { it > 2f }))
+        // A string in tune by the reading at 1 to 2 s, left alone: whether the needle then goes past 4 cents, where *in tune* goes out.
+        fun leaves(of: (Int) -> List<TunerChain.Frame>) = still.count { i ->
+            val t = takes[i]
+            val inTune = (if (of(i) === nowFrames[i]) t.now else by[i]).shown[1]
+            of(i).any { it.isShown && t.pluck.secondsOf(it) in 2f..3f && abs(NoteMapper.centsBetween(it.shownHz, RealPlucks.nominalHz(t.pluck.string)) - inTune) > 4f }
+        }
+        println("in tune, $label: a string in tune at 1-2 s would go out of it by 3 s on %d of %d takes by the tuner, on %d by the rule".format(leaves { nowFrames[it] }, still.size, leaves { byFrames[it] }))
         println("calm, $label (${takes.size} takes): wobble %.3f -> %.3f, grows by %.2f at most, over 0.06 on %d; the sweep %+.2f at most; the rule moves the needle %.2f cents at most by 3 s, over 1 on %d takes, over 2 on %d".format(mean(takes.map { it.now.wobble }), mean(by.map { it.wobble }), grows.max(), grows.count { it > 0.06f }, takes.indices.map { by[it].sweep - takes[it].now.sweep }.filter { !it.isNaN() }.max(), moves.max(), moves.count { it > 1f }, moves.count { it > 2f }))
     }
 
-    /** Synthetic strings whose fundamental is known, ringing 4 s: the furthest each reading is from it from half a second on (the tests allow a cent). */
+    /** Synthetic strings whose fundamental is known, ringing 4 s: the furthest each reading is from it from half a second on, up to 3 s / to the end (the tests allow a cent, up to 3 s). */
     @Test
     fun onSyntheticStrings() {
-        println("=== Synthetic: the furthest from the fundamental from 0.5 s, cents: the tuner, $PICKED, $SECOND, $THIRD")
+        println("=== Synthetic: the furthest from the fundamental from 0.5 s, cents, up to 3 s / to the end: the tuner, $PICKED, $SECOND, $THIRD")
         fun line(label: String, signal: FloatArray, rate: Int, hz: Double, range: PitchRange = PitchRange.STANDARD, from: Float = 0.5f) {
             val heard = Heard(signal, AnalysisSettings.forSampleRate(rate, range))
-            println("%-46s".format(label) + listOf(null, PICKED, SECOND, THIRD).joinToString("") { rule -> " %6.2f".format(heard.frames(rule).filter { it.isShown && it.endSample >= from * rate }.maxOf { abs(NoteMapper.centsBetween(it.shownHz, hz.toFloat())) }) })
+            println("%-46s".format(label) + listOf(null, PICKED, SECOND, THIRD).joinToString("") { rule -> 
+                val off = heard.frames(rule).filter { it.isShown && it.endSample >= from * rate }.map { it.endSample to abs(NoteMapper.centsBetween(it.shownHz, hz.toFloat())) }
+                " %5.2f /%5.2f".format(off.filter { it.first <= 3 * rate }.maxOf { it.second }, off.maxOf { it.second })
+            })
         }
         for (rate in listOf(48_000, 16_000)) for (hz in listOf(82.41, 110.0, 146.83, 196.0)) line("partials 6 cents sharp, $hz Hz at $rate", flatFundamentalString(hz, 6.0, 4f, rate), rate, hz)
         for (hz in listOf(30.87, 41.2, 55.0, 65.41)) line("partials 6 cents sharp, $hz Hz, low range", flatFundamentalString(hz, 6.0, 4f), 48_000, hz, PitchRange.LOW, 1.1f)
