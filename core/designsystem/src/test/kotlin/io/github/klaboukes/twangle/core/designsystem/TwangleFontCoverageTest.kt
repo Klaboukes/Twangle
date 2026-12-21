@@ -7,9 +7,10 @@ import java.io.File
 import java.nio.ByteBuffer
 
 /**
- * Nunito's character map leaves out every Greek letter. The face drew only Δ Σ Ω μ π (as maths signs),
- * so in a Greek word those few came from Nunito and the rest from the phone's font, a lighter letter in
- * the middle of a word (Phase 87). Without them the phone's font draws whole Greek words.
+ * Twangle's font has every Greek letter itself, or none of a word is safe: Nunito draws only Δ Σ Ω μ π (as maths
+ * signs), and so do some makers' own fonts (Rookery, on Motorola's and Lenovo's), so those few came from one font and
+ * the rest from another, a thin letter in the middle of a word (Phase 87, and 2026-12-21 on the Lenovo tablet).
+ * `scripts/greek-letters.py` puts them in, after a newer Nunito too.
  */
 class TwangleFontCoverageTest {
 
@@ -17,9 +18,11 @@ class TwangleFontCoverageTest {
     private val font = File("src/main/res/font/nunito.ttf")
 
     @Test
-    fun nunitoMapsNoGreekLetter() {
-        val greek = mappedCodePoints().filter { it in 0x370..0x3FF }
-        assertEquals("Greek code points mapped: ${greek.map { "U+%04X".format(it) }}", emptyList<Int>(), greek)
+    fun everyGreekLetterIsInTheFont() {
+        // The modern alphabet with its accents (U+03A2 is no letter), the lone accents, and Greek's ; and ·.
+        val letters = listOf(0x37E, 0x384, 0x385, 0x386, 0x387) + (0x388..0x38A) + 0x38C + (0x38E..0x3A1) + (0x3A3..0x3CE)
+        val missing = letters - mappedCodePoints()
+        assertEquals("Greek code points not in the font: ${missing.map { "U+%04X".format(it) }}", emptyList<Int>(), missing)
     }
 
     @Test

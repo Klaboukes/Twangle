@@ -70,6 +70,7 @@ scripts/strum-check.sh [bass]           # plays synthetic strums from the PC's s
 scripts/record-plucks.sh                # records plucked strings on the phone into core/dsp's test fixtures, the phone guiding the player (~15 min; --set <name>: another guitar or phone, a set of its own, kept on the PC in the main folder's git-ignored recordings/ and read by the reports only; --test: one 2 s check, no playing; testing.md, *Real recordings*)
 python -I scripts/launcher-icon.py      # draws the launcher icon, themed icon and watch mark (phone and watch) from the harmonics; edit it, not the drawables (ARCHITECTURE.md, *Name, app ID and icon*)
 python -I scripts/wordmark.py           # traces the name "Twangle" (Comfortaa Bold, spaced) into the vector beside the icon and the website's top-bar SVG; needs fontTools (python -I -m pip install fonttools)
+python -I scripts/greek-letters.py <RobotoFlex-Regular.ttf> <nunito.ttf> <out.ttf>  # puts Roboto Flex's Greek letters into Twangle's font, after a newer Nunito (ui-meter-and-styles.md, *Lettering*; copy the result to :wear too); needs fontTools
 ```
 `scripts/repo-move.sh` (once in a clone made before the 2026-11-12 move, *Git & GitHub*), `scripts/ui-test-scope.py`, `scripts/devices.sh`, `scripts/main-export.sh`, `scripts/share-store-screenshots.sh`, `scripts/strum-wav.py`, `scripts/subset-font.py` and `scripts/PlayReports.java` are helpers of the scripts above and of the docs that name them.
 ### Dev machine environment (Windows)
