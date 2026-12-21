@@ -2,11 +2,18 @@ package io.github.klaboukes.twangle.feature.tuner
 
 import android.Manifest
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +25,8 @@ import androidx.test.rule.GrantPermissionRule
 import io.github.klaboukes.twangle.core.audio.AudioConfig
 import io.github.klaboukes.twangle.core.audio.FakeAudioRecorder
 import io.github.klaboukes.twangle.core.audio.FakeTonePlayer
+import io.github.klaboukes.twangle.core.audio.MicPermissionStatus
+import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.core.settings.FakeSettingsRepository
 import io.github.klaboukes.twangle.core.settings.ToolSwitches
@@ -26,6 +35,7 @@ import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.SystemBars
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -78,6 +88,83 @@ class TunerScreenTest {
                 }
             }
         }
+    }
+
+    /** The app's window as the tests want it: in front, or behind Android's microphone question. */
+    private class TestWindow : WindowInfo {
+        override var isWindowFocused by mutableStateOf(true)
+    }
+
+    private fun mic(status: MicPermissionStatus, behindQuestion: Boolean = false) =
+        MicPermissionState(status, behindQuestion, onRequest = {}, onOpenSettings = {}, onRecheck = {})
+
+    /** The tuner with a screen reader on, the microphone's permission and the window the test's own. */
+    private fun showAskingForTheMicrophone(permission: () -> MicPermissionState, window: WindowInfo) {
+        val settings = FakeSettingsRepository()
+        compose.setContent {
+            PhoneScreen(PHONE_LANDSCAPE, SystemBars.tab(onItsSide = true, Navigation.BUTTONS)) {
+                MaterialTheme {
+                    CompositionLocalProvider(LocalWindowInfo provides window, LocalTouchExplorationOverride provides true) {
+                        TunerScreen(
+                            audioRecorder = silence,
+                            settingsRepository = settings,
+                            tonePlayer = FakeTonePlayer(),
+                            tools = ToolSwitches.ALL_ON,
+                            saved = settings.current,
+                            micPermission = { _, _ -> permission() },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private val word = hasTestTag(TunerTestTags.WORD)
+    private fun wordFocused() = compose.onAllNodes(word and isFocused()).fetchSemanticsNodes().isNotEmpty()
+
+    /**
+     * The very first start (Phase 100): the tuner at rest stands behind Android's microphone question, with nothing for
+     * TalkBack to land on and no explanation. Once allowed, TalkBack's focus comes to what to play, after its own has gone
+     * to the first stop, Settings (2026-12-21: it was given behind the question, where it is lost, and stayed there).
+     */
+    @Test
+    fun atTheFirstStartTalkBackComesToWhatToPlayOnceTheMicrophoneIsAllowed() {
+        val window = TestWindow()
+        val permission = mutableStateOf(mic(MicPermissionStatus.NOT_REQUESTED, behindQuestion = true))
+        compose.mainClock.autoAdvance = false
+        showAskingForTheMicrophone({ permission.value }, window)
+        // The app's window is in front for a moment before the question comes.
+        compose.mainClock.advanceTimeBy(100)
+        window.isWindowFocused = false
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.onAllNodes(word).assertCountEquals(0)
+        pickerChip.assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.mic_permission_allow)).assertDoesNotExist()
+
+        permission.value = mic(MicPermissionStatus.GRANTED)
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNode(word).assertExists()
+        assertFalse("still behind the question", wordFocused())
+        window.isWindowFocused = true
+        compose.mainClock.advanceTimeBy(1_000)
+        assertFalse("not before TalkBack's own", wordFocused())
+        compose.mainClock.advanceTimeBy(1_500)
+        assertTrue("the focus on what to play", wordFocused())
+    }
+
+    /** Refused first and allowed from the explanation: the tuner is new there, with its window in front already. */
+    @Test
+    fun allowedFromTheExplanationTalkBackComesToWhatToPlayAfterItsOwnFirstStop() {
+        val permission = mutableStateOf(mic(MicPermissionStatus.DENIED))
+        compose.mainClock.autoAdvance = false
+        showAskingForTheMicrophone({ permission.value }, TestWindow())
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onAllNodes(word).assertCountEquals(0)
+        permission.value = mic(MicPermissionStatus.GRANTED)
+        compose.mainClock.advanceTimeBy(1_000)
+        assertFalse("not before TalkBack's own", wordFocused())
+        compose.mainClock.advanceTimeBy(1_500)
+        assertTrue("the focus on what to play", wordFocused())
     }
 
     private val pickerChip get() = compose.onNodeWithTag(TunerTestTags.PICKER_CHIP)

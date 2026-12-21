@@ -14,12 +14,10 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -50,8 +48,8 @@ import io.github.klaboukes.twangle.core.dsp.music.Tuning
  * fret rows; the nut drawn thick at the top, or "5fr" beside the first row higher up the neck; o over
  * a string played open, × over one not played; a filled dot per pressed string with its finger
  * inside; a barre as one rounded bar with its finger; the notes under the strings in the player's
- * [notation], the root in the accent. In the style's own colours and lettering, on a soft field of
- * its background so the style's pattern never runs through the chart.
+ * [notation], the root in the accent. In the style's own colours and lettering, straight on the stage (a soft field of
+ * the background lay under it until 2026-12-21, for 1.1's patterns; on the stage's light it was a darker patch).
  *
  * It takes the largest size that fits the room it is given, up to [MAX_UNIT] dp a unit, and keeps
  * its lettering in proportion to it (not to the font setting: the chart grows instead). Drawn with the
@@ -301,16 +299,7 @@ private fun Modifier.chartDrawing(paint: ChartPaint, g: ChartGeometry): Modifier
             }
         }
         val fretLayout = fretLabel?.let { measurer.fitted(AnnotatedString(it), style(ChartGeometry.FRET_SIZE, muted), (ChartGeometry.SIDE - ChartGeometry.DOT_RADIUS - 4f) * u) }
-        val field = Brush.radialGradient(
-            0f to background.copy(alpha = FIELD_ALPHA),
-            0.7f to background.copy(alpha = FIELD_ALPHA * 0.8f),
-            1f to background.copy(alpha = 0f),
-            center = Offset(size.width / 2f, size.height / 2f),
-            radius = size.width * 0.62f,
-        )
         onDrawBehind {
-            val centre = Offset(size.width / 2f, size.height / 2f)
-            scale(1f, size.height / size.width, centre) { drawCircle(field, size.width * 0.62f, centre) }
             val bottom = g.gridBottom * u
             val line = LINE_WIDTH * paint.lines * u
             // Fret lines, the top one as the nut when the chart starts at the first fret; each only as wide as the strings
@@ -394,4 +383,3 @@ private const val LINE_WIDTH = 1.2f
 private const val NUT_WIDTH = 4.5f
 private const val MARK_STROKE = 1.5f
 private const val FRET_ALPHA = 0.6f
-private const val FIELD_ALPHA = 0.72f

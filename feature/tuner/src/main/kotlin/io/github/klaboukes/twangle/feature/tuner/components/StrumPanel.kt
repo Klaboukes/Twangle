@@ -20,12 +20,10 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -68,7 +66,7 @@ import kotlin.math.roundToInt
  * way), or "–" for a string that wasn't heard. A less sure string (read from peaks merged with another string's, [StrumString.sure]) gets a hollow marker
  * and paler figures. While a new strum is heard, the strum before stays faded; before any strum ([state]'s strings
  * empty) the columns wait, empty. After the strum each string played on its own moves its own marker (`HeardShown`).
- * Drawn in the look's colours on a calm field like the 12th-fret check's, sized by its width (not the font size);
+ * Drawn in the look's colours straight on the stage, as the 12th-fret check's, sized by its width (not the font size);
  * TalkBack hears each string as one item ("A 2, 12 cents flat, Tighten"). With [onClose], a small × in its top end
  * corner closes it, as on the 12th-fret check's panel.
  */
@@ -102,19 +100,10 @@ fun StrumPanel(state: TunerUiState.StrumCheck, modifier: Modifier = Modifier, on
             .semantics { testTag = TunerTestTags.STRUM_PANEL }
             .drawWithCache {
                 val u = size.width / UNITS_WIDE
-                val field = Brush.radialGradient(
-                    0f to colours.background.copy(alpha = FIELD_ALPHA),
-                    0.62f to colours.background.copy(alpha = FIELD_ALPHA * 0.75f),
-                    1f to colours.background.copy(alpha = 0f),
-                    center = Offset(size.width / 2f, size.height / 2f),
-                    radius = FIELD_RX * u,
-                )
                 val signStyle = TextStyle(color = colours.muted, fontSize = (SIGN_UNITS * u).toSpNoScale(this))
                 val sharp = measurer.measure(sharpSign, signStyle)
                 val flat = measurer.measure(flatSign, signStyle)
                 onDrawBehind {
-                    val centre = Offset(size.width / 2f, size.height / 2f)
-                    scale(1f, FIELD_RY / FIELD_RX, centre) { drawCircle(field, FIELD_RX * u, centre) }
                     // Which way is which, once, at the panel's start: sharp up, flat down.
                     drawText(sharp, topLeft = Offset(SIGN_X * u, TRACK_TOP * u - sharp.size.height / 2f))
                     drawText(flat, topLeft = Offset(SIGN_X * u, TRACK_BOTTOM * u - flat.size.height / 2f))
@@ -340,8 +329,3 @@ private const val NOT_HEARD_TRACK_ALPHA = 0.45f
 private const val UNSURE_ALPHA = 0.7f
 private const val FADED_ALPHA = 0.35f
 private const val MARKER_MILLIS = 250
-
-/** The calm field under the panel, as under the 12th-fret check's: a soft oval wash of the background. */
-private const val FIELD_ALPHA = 0.75f
-private const val FIELD_RX = 200f
-private const val FIELD_RY = 120f

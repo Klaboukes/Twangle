@@ -133,6 +133,17 @@ internal class FanGeometry(size: Size, wide: Boolean, dp: Float) {
 }
 
 /**
+ * An unlit light's colour: on a dark ground a little of the ink, so it shows on the stage's light and on a Meter card
+ * alike (the track colour, until 2026-12-21, was as dark as the card since Phase 100: the arc was gone there); on a
+ * light one the track colour. The high-contrast look draws rings instead.
+ */
+internal fun unlitLight(roles: MeterRoles): Color =
+    if (roles.dark) roles.ink.copy(alpha = UNLIT_INK) else roles.track.copy(alpha = UNLIT_TRACK)
+
+private const val UNLIT_INK = 0.1f
+private const val UNLIT_TRACK = 0.7f
+
+/**
  * The Light arc in the lens (Phase 72, docs/architecture/v2-plan.md, *The lens*), from one [reading]: the fan's
  * lights unlit (in the line colour, like dark LEDs; static); the in-tune glow; the middle ray (the centre mark:
  * two dim lights in the muted colour off the note, all five green as it is reached, and its neighbours half
@@ -151,7 +162,7 @@ internal fun BoxScope.LightArcLook(reading: LensReading, wide: Boolean) {
     LaunchedEffect(heat) { runLightArc(heat, reading, frames) }
     StaticArt {
         val lights = FanGeometry(size, wide, density).lights
-        val unlit = roles.track.copy(alpha = if (roles.dark) 0.75f else 0.7f)
+        val unlit = unlitLight(roles)
         // In high contrast (Phase 86) the track is the ink, so an unlit light is an empty ring in it and a lit one a
         // full disc: unlit and lit stay apart without a grey.
         val ring = if (roles.highContrast) Stroke(lights[2] * UNLIT_RING_SHARE) else null

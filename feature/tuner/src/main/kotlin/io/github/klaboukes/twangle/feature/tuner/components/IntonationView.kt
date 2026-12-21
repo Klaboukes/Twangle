@@ -34,7 +34,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -117,7 +116,7 @@ fun spokenMark(mark: StringMark): String = stringResource(
 
 /**
  * The 12th-fret check's readout, in the meter's place and at its 2:1 shape (like the strum check's
- * panel), drawn in the style's colours and faces on a calm field and sized by its width, not the font
+ * panel), drawn in the style's colours and faces straight on the stage and sized by its width, not the font
  * size. Its top says where the check is (Open · 12th fret). Then, by [TunerUiState.IntonationCheck.step]:
  * - choosing: the two steps and an empty ring (the line under it asks for a string), or once a string has a result, every
  *   string as a small peg in the pegs' order (2.0, Phase 71): its name in a round face ringed in its result's colour,
@@ -153,21 +152,7 @@ fun IntonationPanel(
     )
     val summary = state.step == IntonationStep.CHOOSE && state.results.any { it != null }
     Box(
-        modifier
-            .aspectRatio(PANEL_ASPECT_RATIO)
-            // The field's brush is made once per size and colour, not on every frame drawn.
-            .drawWithCache {
-                val u = size.width / UNITS_WIDE
-                val centre = Offset(size.width / 2f, size.height / 2f)
-                val field = Brush.radialGradient(
-                    0f to colours.background.copy(alpha = FIELD_ALPHA),
-                    0.62f to colours.background.copy(alpha = FIELD_ALPHA * 0.75f),
-                    1f to colours.background.copy(alpha = 0f),
-                    center = centre,
-                    radius = FIELD_RX * u,
-                )
-                onDrawBehind { scale(1f, FIELD_RY / FIELD_RX, centre) { drawCircle(field, FIELD_RX * u, centre) } }
-            },
+        modifier.aspectRatio(PANEL_ASPECT_RATIO),
     ) {
         if (summary) {
             IntonationSummary(state, colours)
@@ -732,9 +717,6 @@ private class IntonationColours(
 private const val PANEL_ASPECT_RATIO = 2f
 private const val UNITS_WIDE = 340f
 private const val UNITS_HIGH = 170f
-private const val FIELD_ALPHA = 0.75f
-private const val FIELD_RX = 200f
-private const val FIELD_RY = 120f
 private const val OCTAVE_SIZE = 0.6f
 private const val OCTAVE_DROP = -0.25f
 private const val PROGRESS_MILLIS = 150

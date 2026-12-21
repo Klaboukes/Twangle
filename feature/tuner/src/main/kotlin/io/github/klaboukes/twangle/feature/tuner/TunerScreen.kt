@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,7 +90,8 @@ import io.github.klaboukes.twangle.feature.tuner.components.rulerPosition
  * mode's button, and in the same top start corner over the permission prompt.
  * [screenReaderSpeech] says when TalkBack's voice plays, whose speech the tuner then sets aside (Phase 81).
  * [spokenGuide] is Twangle's own voice (Phase 98, Settings' *Spoken guide*): with the switch on and no screen reader, it
- * says what TalkBack would, in the app's language, and its speech is set aside as TalkBack's is.
+ * says what TalkBack would, in the app's language, and its speech is set aside as TalkBack's is. [micPermission] is the
+ * microphone permission's handle, given only by tests (Android's own question can't be asked twice in one).
  */
 @Composable
 fun TunerScreen(
@@ -111,6 +113,8 @@ fun TunerScreen(
     title: String? = null,
     screenReaderSpeech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
     spokenGuide: SpokenGuide = SpokenGuide.NONE,
+    micPermission: @Composable (refusedBefore: Boolean, onRefused: () -> Unit) -> MicPermissionState =
+        { refusedBefore, onRefused -> rememberMicPermissionState(refusedBefore, onRefused) },
 ) {
     val language = appLanguage()
     val appContext = LocalContext.current.applicationContext
@@ -131,7 +135,7 @@ fun TunerScreen(
     }
     LaunchedEffect(closeToolsRequest) { viewModel.closeToolsOnRequest(closeToolsRequest) }
     val micRefused by viewModel.micRefused.collectAsStateWithLifecycle()
-    val mic = rememberMicPermissionState(refusedBefore = micRefused, onRefused = viewModel::onMicRefused)
+    val mic = micPermission(micRefused, viewModel::onMicRefused)
     LaunchedEffect(language) { viewModel.setLanguage(language) }
     // The spoken guide speaks the app's language, its region too (Brazilian Portuguese, traditional Chinese).
     val locale = LocalConfiguration.current.locales[0]
@@ -185,6 +189,11 @@ fun TunerScreen(
     // nothing: the microphone, Keep screen on and the rest below still wait for the permission.
     val panelTuning by viewModel.panelTuning.collectAsStateWithLifecycle()
     val resting = if (!granted && mic.tunerBehindQuestion) panelTuning else null
+    // Whether the microphone was asked for since the screen showed: the answer brings the tuner, and TalkBack's focus
+    // to its word, a moment after the question has gone (rememberOpeningFocus).
+    var askedHere by remember { mutableStateOf(false) }
+    if (!granted) SideEffect { askedHere = true }
+    val question = if (resting != null) MicQuestion.ASKED else if (askedHere) MicQuestion.ANSWERED else MicQuestion.NONE
     // Keep screen on lets go after a quiet spell, with a warning first (ScreenAwakeRule).
     val touchExploration = rememberTouchExploration()
     val awake = rememberScreenAwake(readings, enabled = granted && keepScreenOn, screenReader = touchExploration)
@@ -285,6 +294,7 @@ fun TunerScreen(
                     voice = viewModel::say,
                     howItWorks = howItWorks,
                     onHowItWorksSaid = viewModel::onHowItWorksSaid,
+                    question = question,
                 )
                 val fade = if (animationsOff) 0 else WARNING_FADE_MILLIS
                 AnimatedVisibility(

@@ -62,7 +62,8 @@ internal fun TunerStatus(
  * the phone taps: … Play the E 2 string". They come once the waiting hint has settled with the window in front, as a
  * change TalkBack announces, and go with that hint only ([HowItWorksLatch]); [onHowItWorksSaid] remembers them as said
  * once TalkBack has had them for [HowItWorksLatch.HEARD_MILLIS]. The words count as having said the hint too, so the
- * hint after the first pluck dies away is not announced, as ever.
+ * hint after the first pluck dies away is not announced, as ever. [question]: where Android's microphone question stands
+ * ([rememberOpeningFocus]).
  */
 @Composable
 internal fun TunerWord(
@@ -82,8 +83,9 @@ internal fun TunerWord(
     soundGuide: Boolean = false,
     howItWorks: HowItWorks = HowItWorks.NONE,
     onHowItWorksSaid: () -> Unit = {},
+    question: MicQuestion = MicQuestion.NONE,
 ) {
-    val openingFocus = rememberOpeningFocus(contentState)
+    val openingFocus = rememberOpeningFocus(contentState, question)
     val detected = state as? TunerUiState.Detected
     val readout = detected?.let { NoteReadout(it.noteName, it.octave, it.cents, it.inTune, it.hint, it.stayedInTune) }
     val listening = state as? TunerUiState.Listening

@@ -42,15 +42,20 @@ class ScreenReaderFocus internal constructor(private val screenReader: State<Boo
      * before, at most every 100 ms), so a fresh screen or panel waits [SCREEN_READER_FOCUS_DELAY_MILLIS]. While a
      * window is in front of the app's (the tuning sheet, closing as the tuning editor opens), TalkBack ignores the app's
      * focus, and once that window has gone puts its own on the first thing in the app's, a moment later: then the wait
-     * is [AFTER_WINDOW_DELAY_MILLIS] from when the app's window is in front again, so the app's comes after TalkBack's.
+     * is [SCREEN_READER_AFTER_WINDOW_MILLIS] from when the app's window is in front again, so the app's comes after
+     * TalkBack's. A window that comes in front during the wait (Android's microphone question, a moment after the first
+     * start) starts it again: a focus given behind it is lost.
      */
     suspend fun bring(waitMillis: Long = SCREEN_READER_FOCUS_DELAY_MILLIS) {
-        if (!on) return
-        val behindWindow = !window.isWindowFocused
-        if (behindWindow) {
-            snapshotFlow { window.isWindowFocused }.first { it }
-        }
-        delay(if (behindWindow) AFTER_WINDOW_DELAY_MILLIS else waitMillis)
+        var wait = waitMillis
+        do {
+            if (!on) return
+            if (!window.isWindowFocused) {
+                snapshotFlow { window.isWindowFocused }.first { it }
+                wait = maxOf(waitMillis, SCREEN_READER_AFTER_WINDOW_MILLIS)
+            }
+            delay(wait)
+        } while (!window.isWindowFocused)
         if (!on) return
         // Not yet placed (a panel that closed meanwhile), or nothing to focus: nothing happens.
         runCatching { requester.requestFocus() }
@@ -95,4 +100,4 @@ const val SCREEN_READER_FOCUS_DELAY_MILLIS = 300L
  * How long after another window (a sheet, a dialog) has left the app's in front TalkBack takes to put its own focus on
  * the app's first stop (about 1.2 s on the Xiaomi with TalkBack 17, 2026-12-13), and a little more.
  */
-private const val AFTER_WINDOW_DELAY_MILLIS = 1_600L
+const val SCREEN_READER_AFTER_WINDOW_MILLIS = 1_600L
