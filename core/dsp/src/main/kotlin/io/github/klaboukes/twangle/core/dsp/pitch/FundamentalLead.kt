@@ -88,7 +88,8 @@ import kotlin.math.sqrt
  *   anywhere (the low E's swing 20 to 30 cents about every fifth frame for a quarter second, its
  *   body's air resonance beating with the string), but their mean is within 4 cents of where the
  *   string is at half a second. It stays the reading, growing by each pair, until the look proper
- *   leads, the usual offset comes in, or [OPEN_MAX_PAIRS]; each of those changes fades.
+ *   leads, the usual offset comes in, or [OPEN_MAX_PAIRS]; each of those changes fades. Pairs older
+ *   than the newest [OPEN_FULL_PAIRS] fade out of it: the attack's are the loudest and the sharpest.
  * - Where the fundamental is most of the sound (a share of [OPEN_OWN_SHARE_DB] or more: the A, G
  *   and B plucked with a finger) the detector reads it already, and its reading without one
  *   frame's slip (the median of [RECENT_FRAMES]) is the first reading: there the fundamental
@@ -409,7 +410,7 @@ class FundamentalLead(
             // settled frame unless the fundamental is most of the sound, and ends where the offset comes in.
             val opens = openLed || (firstSettled && shareDb < OPEN_OWN_SHARE_DB && shareDb + levelDbfs >= roomDbfs + OPEN_OVER_ROOM_DB)
             if (opens && run in OPEN_MIN_PAIRS..OPEN_MAX_PAIRS && !(offsetKnown && !corrects)) {
-                look(run)
+                openingLook()
                 if (shareDb >= OPEN_SHARE_FLOOR_DB && abs(mean - now) <= MAX_OFFSET_CENTS) {
                     if (!openLed) fade = 0.0
                     openLed = true
@@ -569,6 +570,20 @@ class FundamentalLead(
         scatter = sqrt(squares / sumPower)
     }
 
+    // The opening look's mean: every pair since the attack by its power, those older than the newest
+    // OPEN_FULL_PAIRS fading out, so the attack's loud, sharp ones let go before the look ends.
+    private fun openingLook() {
+        var sumWeight = 0.0
+        var sum = 0.0
+        for (k in 1..run) {
+            val i = (next - k + MEMORY_FRAMES) % MEMORY_FRAMES
+            val weight = powers[i] * minOf(1.0, (OPEN_MAX_PAIRS + 1.0 - k) / (OPEN_MAX_PAIRS - OPEN_FULL_PAIRS))
+            sumWeight += weight
+            sum += weight * pairs[i]
+        }
+        mean = sum / sumWeight
+    }
+
     // Whether the fundamental is louder than it was within the last RISE_FRAMES pairs: a plucked string's only fades, so it is coming out of a beat's dip.
     private fun rises(): Boolean {
         val newest = (next - 1 + MEMORY_FRAMES) % MEMORY_FRAMES
@@ -722,6 +737,18 @@ class FundamentalLead(
 
         /** The opening look ends with this many pairs (half a second) at the latest; the look proper or the offset mostly ends it within a quarter second. */
         const val OPEN_MAX_PAIRS = 24
+
+        /**
+         * The opening look's newest pairs that count in full, a quarter of a second; older ones fade
+         * out evenly, to nothing at [OPEN_MAX_PAIRS]. Its pairs are weighed by power, and a string is
+         * loudest and sharpest just after its attack: with every pair counted in full until the look
+         * ended (until 2026-12-21), the first three or four held it 3 to 6 cents sharp for 0.7 s on
+         * soft plucks whose look proper couldn't lead (a fundamental that fades faster than its
+         * partials, or swings). Set on the nylon-string's recordings alone and checked on the other
+         * sets (signal-pipeline.md, *Soft plucks in their first second*); forgetting sooner, or all at
+         * once, swung the needle as the loud pairs left.
+         */
+        const val OPEN_FULL_PAIRS = 12
 
         /**
          * A fundamental with this share of the frame's power or more is what the detector reads: no

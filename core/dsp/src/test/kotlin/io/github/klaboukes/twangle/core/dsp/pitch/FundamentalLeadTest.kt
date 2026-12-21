@@ -356,6 +356,35 @@ internal class FundamentalLeadTest {
     }
 
     @Test
+    fun `a pluck's loud sharp start lets go of the first reading`() {
+        // A soft pluck as the nylon G and a steel high E gave it (2026-12-10): the fundamental starts 20
+        // cents sharp and falls within a few tenths of a second, and its level falls with it, under
+        // partials 2 and 3, so its share sinks and the look proper never leads. The first reading is
+        // then the opening look for half a second. With every pair since the attack counted in full by
+        // its power (until 2026-12-21) the first, loudest pairs held it: 2.6 cents sharp at 0.8 s at
+        // 48 kHz and 4.7 at 0.7 s; with the older ones fading out 1.6 and 3.1.
+        for (rate in listOf(48_000, 16_000)) for (note in listOf(82.41, 196.0, 329.63)) {
+            fun sharp(t: Double) = 20.0 * exp(-t / 0.15)
+            var phase = 0.0
+            val string = FloatArray(2 * rate) { n ->
+                val t = n.toDouble() / rate
+                phase += 2 * PI * note * 2.0.pow(sharp(t) / 1200) / rate
+                (0.1 * exp(-t / 2) * ((0.3 + 0.7 * exp(-t / 0.15)) * sin(phase) + 0.8 * sin(2 * phase) + 0.5 * sin(3 * phase))).toFloat()
+            }
+            val settings = AnalysisSettings.forSampleRate(rate)
+            val frames = TunerChain(settings).run(plucked(string, rate = rate)).filter { it.isShown }
+            fun TunerChain.Frame.afterPluck() = (endSample - rate / 2) / rate.toDouble()
+            assertTrue("$note Hz at $rate Hz: the opening look is the first reading", frames.first().led)
+            for (frame in frames.filter { it.afterPluck() >= 0.7 }) {
+                // The fundamental at the window's middle.
+                val fundamental = note * 2.0.pow(sharp(frame.afterPluck() - settings.windowSize / 2.0 / rate) / 1200)
+                val limit = if (frame.afterPluck() < 0.8) 3.6 else 2.0
+                assertTrue("$note Hz at $rate Hz, ${frame.afterPluck()} s: ${cents(frame.shownHz, fundamental)} cents from the fundamental", abs(cents(frame.shownHz, fundamental)) <= limit)
+            }
+        }
+    }
+
+    @Test
     fun `a note that comes without an attack is read as before`() {
         // The microphone opens on a string already ringing: no attack is heard, nothing settles, and
         // every frame reads as it does without the calm start.
