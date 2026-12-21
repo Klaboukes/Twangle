@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.tuner.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.designsystem.SheetUnderNavigationBar
 import io.github.klaboukes.twangle.core.designsystem.CHOICE_ROW_GAP
 import io.github.klaboukes.twangle.core.designsystem.ChoiceRow
+import io.github.klaboukes.twangle.core.designsystem.LocalFaceGround
 import io.github.klaboukes.twangle.core.designsystem.PressIndication
 import io.github.klaboukes.twangle.core.designsystem.StepperButton
 import io.github.klaboukes.twangle.core.designsystem.R as DesignR
@@ -87,6 +88,8 @@ import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.pressSink
 import io.github.klaboukes.twangle.core.designsystem.rememberNoteNameSpeech
 import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
+import io.github.klaboukes.twangle.core.designsystem.softEdge
+import io.github.klaboukes.twangle.core.designsystem.softFill
 import io.github.klaboukes.twangle.core.dsp.music.Instrument
 import io.github.klaboukes.twangle.core.dsp.music.Instruments
 import io.github.klaboukes.twangle.core.dsp.music.Notation
@@ -587,15 +590,16 @@ private fun InstrumentRow(selected: Instrument, onSelect: (Instrument) -> Unit) 
 }
 
 /**
- * An instrument in the sheet's row, a pill (Ink's, docs/design/v2-one-look-preview.html): its name in
- * a thin outline; the [selected] one filled in the text colour, its name in the sheet's.
+ * An instrument in the sheet's row, a pill (Ink's, docs/design/v2-one-look-preview.html): its name on a
+ * soft face as the sheet's − and + (Phase 100: [softFill] and [softEdge]; a see-through pill in a thin
+ * outline until then); the [selected] one filled in the text colour, its name in the sheet's.
  */
 @Composable
 private fun InstrumentChip(name: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val shape: Shape = CircleShape
-    val fill = if (selected) scheme.onSurface else Color.Transparent
-    val outline = if (selected) scheme.onSurface else scheme.onSurfaceVariant.copy(alpha = OUTLINE_ALPHA)
+    val fill = if (selected) scheme.onSurface else softFill(scheme, LocalFaceGround.current)
+    val edge = if (selected) BorderStroke(BORDER, scheme.onSurface) else softEdge(scheme)
     // The press effect: the chip sinks, and the light lies over its fill, under its name.
     val press = remember { MutableInteractionSource() }
     Box(
@@ -605,7 +609,7 @@ private fun InstrumentChip(name: String, selected: Boolean, onClick: () -> Unit,
             .pressSink(press)
             .clip(shape)
             .background(fill, shape)
-            .border(BORDER, outline, shape)
+            .border(edge, shape)
             .selectable(selected = selected, interactionSource = press, indication = PressIndication(shape), role = Role.RadioButton) {
                 press.pressFlash()
                 onClick()
@@ -672,9 +676,6 @@ internal fun TuningRow(
 private val PANEL_SHAPE: Shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 
 private val BORDER = 1.dp
-
-/** The thin outline: the muted text colour at 60 %. */
-private const val OUTLINE_ALPHA = 0.6f
 
 /** The panel is at most this share of the window's height, so the tuner shows above it. */
 private const val PANEL_MAX_HEIGHT = 0.74f
