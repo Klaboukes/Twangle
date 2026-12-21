@@ -6,7 +6,9 @@ import io.github.klaboukes.twangle.core.dsp.music.centsBetween
 import io.github.klaboukes.twangle.core.dsp.pitch.AnalysisSettings
 import io.github.klaboukes.twangle.core.dsp.pitch.Clarity
 import io.github.klaboukes.twangle.core.dsp.pitch.PitchChain
+import io.github.klaboukes.twangle.core.dsp.pitch.PitchRange
 import io.github.klaboukes.twangle.core.dsp.pitch.TunerChain
+import io.github.klaboukes.twangle.core.dsp.pitch.flatFundamentalString
 import io.github.klaboukes.twangle.core.dsp.smoothing.PitchSmoother
 import org.junit.Test
 import kotlin.math.PI
@@ -42,19 +44,27 @@ import kotlin.math.sin
  * - *Kept only if,* on the instruments held out: nearer from 2 to 3 s by a sign test (p under 0.05),
  *   no set further by more than 0.1 cents in any stretch, the needle as calm, and the synthetic tests'
  *   limits met.
+ *
+ * **A third form, added after those two were scored** and written down before it was: the picked
+ * figures as they are, nothing set anew, but the reading follows the overtones' *movement* and keeps
+ * the fundamental as its aim ([Rule.keepsGap]): it moves to the overtones plus the distance the
+ * fundamental had from them while it was strong (the mean from half a second after the pluck until the
+ * fade begins). A body's pull and a string's stiffness are the same however loud the string is, so
+ * that distance should hold; what a dying fundamental does beyond it would be the dying. Three forms
+ * on the same takes: it has to pass at a third of the p, 0.017.
  */
 internal class OvertoneLeanReport {
 
     enum class Form { SHARE, LEVEL }
 
-    class Rule(val form: Form, val startDb: Double, val spanDb: Double) {
+    class Rule(val form: Form, val startDb: Double, val spanDb: Double, val keepsGap: Boolean = false) {
         fun weight(fadeDb: Double): Double = ((fadeDb - startDb) / spanDb).coerceIn(0.0, 1.0)
-        override fun toString() = "$form from $startDb over $spanDb dB"
+        override fun toString() = "$form from $startDb over $spanDb dB" + if (keepsGap) ", the gap kept" else ""
     }
 
     /** One take or signal heard by both chains, frame by frame; [frames] then reads it by a rule. */
     class Heard(samples: FloatArray, private val settings: AnalysisSettings) {
-        private class Step(val end: Int, val gateOpen: Boolean, val aboveThreshold: Boolean, val sustained: Boolean, val levelDbfs: Float, val confidence: Float, val fundamentalHz: Float, val overtonesHz: Float, val detectedHz: Float, val led: Boolean, val settling: Boolean, val fadeDb: DoubleArray)
+        private class Step(val end: Int, val gateOpen: Boolean, val aboveThreshold: Boolean, val sustained: Boolean, val levelDbfs: Float, val confidence: Float, val fundamentalHz: Float, val overtonesHz: Float, val detectedHz: Float, val led: Boolean, val settling: Boolean, val fadeDb: DoubleArray, val sincePluck: Int)
 
         private val hann = DoubleArray(settings.windowSize) { 0.5 - 0.5 * cos(2 * PI * it / (settings.windowSize - 1)) }
         private val steps = ArrayList<Step>()
@@ -91,7 +101,7 @@ internal class OvertoneLeanReport {
                 }
                 steps += Step(
                     position, a.gateOpen, a.isAboveThreshold, a.sustained, a.levelDbfs, a.pitch.confidence, a.pitch.frequencyHz, b.pitch.frequencyHz,
-                    a.detected.frequencyHz, a.isLed, a.isSettling, DoubleArray(strengths.size) { fade(strengths[it]) },
+                    a.detected.frequencyHz, a.isLed, a.isSettling, DoubleArray(strengths.size) { fade(strengths[it]) }, strengths[0].size,
                 )
             }
         }
@@ -121,9 +131,19 @@ internal class OvertoneLeanReport {
         fun frames(rule: Rule?): List<TunerChain.Frame> {
             val mapper = NoteMapper()
             val smoother = PitchSmoother().apply { strings = Tunings.STANDARD }
+            var gapSum = 0.0
+            var gapCount = 0
             return steps.map { s ->
                 val w = rule?.weight(s.fadeDb[rule.form.ordinal]) ?: 0.0
-                val hz = if (s.fundamentalHz <= 0f || w == 0.0) s.fundamentalHz else (s.fundamentalHz * (s.overtonesHz.toDouble() / s.fundamentalHz).pow(w)).toFloat()
+                if (s.sincePluck == 0) {
+                    gapSum = 0.0
+                    gapCount = 0
+                } else if (rule?.keepsGap == true && s.fundamentalHz > 0f && s.sincePluck >= MEAN_FRAMES && s.fadeDb[rule.form.ordinal] <= 0.0) {
+                    gapSum += NoteMapper.centsBetween(s.fundamentalHz, s.overtonesHz)
+                    gapCount++
+                }
+                val gap = if (gapCount == 0) 0.0 else gapSum / gapCount
+                val hz = if (s.fundamentalHz <= 0f || w == 0.0) s.fundamentalHz else (s.fundamentalHz * (s.overtonesHz * 2.0.pow(gap / 1200) / s.fundamentalHz).pow(w)).toFloat()
                 if (hz > 0f) smoother.update(mapper.midiOf(hz), s.confidence, s.aboveThreshold, s.levelDbfs, s.settling) else smoother.noReading(s.sustained, s.levelDbfs)
                 TunerChain.Frame(
                     s.end, s.gateOpen, s.levelDbfs, hz, s.confidence, if (smoother.hasReading) mapper.frequencyOf(smoother.midi) else 0f,
@@ -179,7 +199,103 @@ internal class OvertoneLeanReport {
         }
     }
 
+    /**
+     * The rule picked on the steel-string ([PICKED]) on the instruments it was not set on, then the
+     * other form's best ([SECOND]), a second look. Beside each, every reading moved by one and the
+     * same amount, the rule's mean move: what being a little sharper late in the note does by itself.
+     */
+    @Test
+    fun scoredOnTheOthers() {
+        val held = takes(HELD_OUT)
+        val apart = takes(APART)
+        val fit = takes(FIT)
+        for (rule in listOf(PICKED, SECOND, THIRD)) {
+            println()
+            println("=== $rule, against the clip's zero (cents). nearer: takes the rule reads nearer / further by more than 0.25")
+            println("%-26s %-6s %3s %6s %6s %7s %9s %6s %14s".format("", "s", "n", "tuner", "rule", "diff", "nearer", "p", "signed"))
+            val by = (held + apart + fit).associateWith { it.by(rule) }
+            fun line(label: String, i: Int, pairs: List<Pair<Float, Float>>) {
+                val p = pairs.filter { !it.first.isNaN() && !it.second.isNaN() }
+                if (p.isEmpty()) return
+                val nearer = p.count { abs(it.second) < abs(it.first) - 0.25f }
+                val further = p.count { abs(it.second) > abs(it.first) + 0.25f }
+                println("%-26s %-6s %3d %6.2f %6.2f %+7.2f %4d / %-3d %6.3f %+6.2f/%+.2f".format(label, STRETCH[i], p.size, p.map { abs(it.first) }.average(), p.map { abs(it.second) }.average(), p.map { abs(it.second) - abs(it.first) }.average(), nearer, further, signTest(nearer, further), p.map { it.first }.average(), p.map { it.second }.average()))
+            }
+            for (i in 0..2) line("all held out", i, held.map { it.now.shown[i] to by.getValue(it).shown[i] })
+            val move = mean(held.map { by.getValue(it).shown[2] - it.now.shown[2] }).toFloat()
+            line("  all moved by %+.2f".format(move), 2, held.map { it.now.shown[2] to it.now.shown[2] + move })
+            val strings = held.groupBy { it.set to it.note }.values.map { g -> mean(g.map { abs(it.now.shown[2]) }).toFloat() to mean(g.map { abs(by.getValue(it).shown[2]) }).toFloat() }
+            line("  a string at a time", 2, strings)
+            for (set in HELD_OUT + APART + FIT) for (i in 0..2) line(set + if (set in FIT) " (set on)" else if (set in APART) " (apart)" else "", i, by.keys.filter { it.set == set }.map { it.now.shown[i] to by.getValue(it).shown[i] })
+            for (g in held.groupBy { it.set.substringBefore('-') + " " + it.note }) line("  " + g.key, 2, g.value.map { it.now.shown[2] to by.getValue(it).shown[2] })
+            calm(rule, held, "held out")
+            calm(rule, OTHERS.flatMap { name -> RecordingSets.all.first { it.name == name }.quietRoom }.plus(RealPlucks.quietRoom).filter { it.hasPluck }.map { Take("other", it) }, "the first session, ${OTHERS.joinToString()}")
+        }
+    }
+
+    private fun calm(rule: Rule, takes: List<Take>, label: String) {
+        val by = takes.map { it.by(rule) }
+        val grows = takes.indices.map { by[it].wobble - takes[it].now.wobble }.filter { !it.isNaN() }
+        val moves = takes.map { t -> t.heard.frames(rule).zip(t.heard.frames(null)).filter { it.first.isShown && it.second.isShown && t.pluck.secondsOf(it.first) in 0.5f..3f }.maxOfOrNull { abs(NoteMapper.centsBetween(it.first.shownHz, it.second.shownHz)) } ?: 0f }
+        val still = takes.indices.filter { !takes[it].now.shown[1].isNaN() && !takes[it].now.shown[2].isNaN() }
+        fun fall(of: (Int) -> Figures) = still.map { abs(of(it).shown[2] - of(it).shown[1]) }
+        println("drift, $label: from 1-2 to 2-3 s the reading moves %.2f cents by the tuner (over 2 on %d of %d), %.2f by the rule (over 2 on %d)".format(fall { takes[it].now }.average(), fall { takes[it].now }.count { it > 2f }, still.size, fall { by[it] }.average(), fall { by[it] }.count { it > 2f }))
+        println("calm, $label (${takes.size} takes): wobble %.3f -> %.3f, grows by %.2f at most, over 0.06 on %d; the sweep %+.2f at most; the rule moves the needle %.2f cents at most by 3 s, over 1 on %d takes, over 2 on %d".format(mean(takes.map { it.now.wobble }), mean(by.map { it.wobble }), grows.max(), grows.count { it > 0.06f }, takes.indices.map { by[it].sweep - takes[it].now.sweep }.filter { !it.isNaN() }.max(), moves.max(), moves.count { it > 1f }, moves.count { it > 2f }))
+    }
+
+    /** Synthetic strings whose fundamental is known, ringing 4 s: the furthest each reading is from it from half a second on (the tests allow a cent). */
+    @Test
+    fun onSyntheticStrings() {
+        println("=== Synthetic: the furthest from the fundamental from 0.5 s, cents: the tuner, $PICKED, $SECOND, $THIRD")
+        fun line(label: String, signal: FloatArray, rate: Int, hz: Double, range: PitchRange = PitchRange.STANDARD, from: Float = 0.5f) {
+            val heard = Heard(signal, AnalysisSettings.forSampleRate(rate, range))
+            println("%-46s".format(label) + listOf(null, PICKED, SECOND, THIRD).joinToString("") { rule -> " %6.2f".format(heard.frames(rule).filter { it.isShown && it.endSample >= from * rate }.maxOf { abs(NoteMapper.centsBetween(it.shownHz, hz.toFloat())) }) })
+        }
+        for (rate in listOf(48_000, 16_000)) for (hz in listOf(82.41, 110.0, 146.83, 196.0)) line("partials 6 cents sharp, $hz Hz at $rate", flatFundamentalString(hz, 6.0, 4f, rate), rate, hz)
+        for (hz in listOf(30.87, 41.2, 55.0, 65.41)) line("partials 6 cents sharp, $hz Hz, low range", flatFundamentalString(hz, 6.0, 4f), 48_000, hz, PitchRange.LOW, 1.1f)
+        for ((i, hz) in listOf(82.41, 110.0, 146.83, 196.0, 246.94, 329.63).withIndex()) for (times in listOf(1, 3)) {
+            val b = Partials.MODEL_B[i] * times
+            val signal = FloatArray(4 * 48_000) { n ->
+                val t = n / 48_000.0
+                (0.1 * (1..12).sumOf { k -> kotlin.math.exp(-t * (1 + (k - 1) / 2.0) / 1.5) / k * sin(2 * PI * k * hz * kotlin.math.sqrt(1 + b * k * k) * t) }).toFloat()
+            }
+            line("stiff $times x, $hz Hz", signal, 48_000, hz * kotlin.math.sqrt(1 + b))
+        }
+        // A fundamental beating 1 to 2.2 Hz under steady partials (FundamentalLeadTest): from the lines' power-weighted mean.
+        for (apart in listOf(0.5, 1.0, 1.6, 2.2)) {
+            val mean = (196.0 + 0.25 * (196.0 + apart)) / 1.25
+            val signal = FloatArray(5 * 48_000) { n ->
+                val t = n / 48_000.0
+                (0.1 * sin(2 * PI * 196.0 * t) + 0.05 * sin(2 * PI * (196.0 + apart) * t + 0.7) + 0.2 * sin(4 * PI * mean * t) + 0.14 * sin(6 * PI * mean * t)).toFloat()
+            }
+            line("beating $apart Hz", signal, 48_000, mean)
+        }
+    }
+
+    // A two-sided sign test: the chance of a split at least this uneven if either were as likely.
+    private fun signTest(a: Int, b: Int): Double {
+        var tail = 0.0
+        var term = 0.5.pow(a + b)
+        for (i in 0..minOf(a, b)) {
+            tail += term
+            term = term * (a + b - i) / (i + 1)
+        }
+        return minOf(1.0, 2 * tail)
+    }
+
     private companion object {
+        /** The pick by the rule above ([setOnOneGuitar], 2026-12-21): -0.23 cents from 2 to 3 s; the same over 3 dB came nearer (-0.38) but wobbled 0.022 more. */
+        val PICKED = Rule(Form.LEVEL, 6.0, 6.0)
+
+        /** The other form's best there, -0.10 cents. */
+        val SECOND = Rule(Form.SHARE, 2.0, 6.0)
+
+        /** The third form: the picked figures, the gap kept. */
+        val THIRD = Rule(Form.LEVEL, 6.0, 6.0, keepsGap = true)
+
+        val STRETCH = listOf("0.5-1", "1-2", "2-3")
+        val APART = listOf("electric-xiaomi")
+        val OTHERS = listOf("steel-s26", "steel-s26-peterson")
         val FIT = listOf("steel-s26-peterson2", "steel-pickup-xiaomi")
         val HELD_OUT = listOf("nylon-xiaomi", "electric-cable-xiaomi", "ukulele-xiaomi")
         val STARTS = mapOf(Form.SHARE to listOf(2.0, 4.0, 6.0, 8.0), Form.LEVEL to listOf(6.0, 9.0, 12.0, 15.0))
