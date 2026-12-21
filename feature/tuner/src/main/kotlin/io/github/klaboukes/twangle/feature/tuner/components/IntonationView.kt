@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.em
 import io.github.klaboukes.twangle.core.designsystem.TwangleButton
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
+import io.github.klaboukes.twangle.core.designsystem.crossingMark
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.intonation.IntonationResult
 import io.github.klaboukes.twangle.core.dsp.intonation.IntonationVerdict
@@ -141,7 +142,7 @@ fun IntonationPanel(
     val colours = IntonationColours(
         ink = scheme.onSurface,
         muted = scheme.onSurfaceVariant,
-        track = scheme.outlineVariant,
+        track = crossingMark(scheme),
         accent = scheme.primary,
         inTune = tokens.inTune,
         background = scheme.background,

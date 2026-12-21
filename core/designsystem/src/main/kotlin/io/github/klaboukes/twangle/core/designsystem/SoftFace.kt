@@ -96,6 +96,12 @@ fun softFaceLine(scheme: ColorScheme): Color =
 fun fineMark(scheme: ColorScheme): Color =
     if (scheme.isHighContrast || scheme.isLightGround) scheme.outlineVariant else scheme.onSurface.copy(alpha = FINE_MARK_INK)
 
+/**
+ * [fineMark] as it shows on the stage's light, opaque: for lines that cross (a scale and its ticks), where a see-through
+ * one would show a brighter spot at each crossing. The strum check's scales and the 12th-fret check's ring and neck.
+ */
+fun crossingMark(scheme: ColorScheme): Color = fineMark(scheme).compositeOver(stageCentre(scheme))
+
 /** Whether [ColorScheme.background] is a light one (relative luminance of [LIGHT_GROUND] or more). */
 internal val ColorScheme.isLightGround: Boolean
     get() = background.luminance() >= LIGHT_GROUND
