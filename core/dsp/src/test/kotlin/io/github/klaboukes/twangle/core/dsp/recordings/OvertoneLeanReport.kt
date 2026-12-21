@@ -56,6 +56,7 @@ internal class OvertoneLeanReport {
     class Heard(samples: FloatArray, private val settings: AnalysisSettings) {
         private class Step(val end: Int, val gateOpen: Boolean, val aboveThreshold: Boolean, val sustained: Boolean, val levelDbfs: Float, val confidence: Float, val fundamentalHz: Float, val overtonesHz: Float, val detectedHz: Float, val led: Boolean, val settling: Boolean, val fadeDb: DoubleArray)
 
+        private val hann = DoubleArray(settings.windowSize) { 0.5 - 0.5 * cos(2 * PI * it / (settings.windowSize - 1)) }
         private val steps = ArrayList<Step>()
 
         init {
@@ -103,8 +104,6 @@ internal class OvertoneLeanReport {
             val means = strength.windowed(MEAN_FRAMES).map { it.average() }
             return means.max() - means.takeLast(SECOND_FRAMES).max()
         }
-
-        private val hann = DoubleArray(settings.windowSize) { 0.5 - 0.5 * cos(2 * PI * it / (settings.windowSize - 1)) }
 
         private fun power(samples: FloatArray, end: Int, hz: Double): Double {
             var re = 0.0
