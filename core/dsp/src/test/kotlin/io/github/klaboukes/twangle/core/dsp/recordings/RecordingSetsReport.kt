@@ -73,6 +73,42 @@ internal class RecordingSetsReport {
     }
 
     /**
+     * Which part of Phase 97's reading does what in a pluck's first second (0.5 to 1 s): every
+     * quiet-room take as the tuner has it, without the calm start (the lead alone), and without either.
+     * A take is printed where the reading is over the goal or further from the strobe than without
+     * either part by more than half a cent, then a line per session over all its takes. The strobe is
+     * the simulated one, which sits on the fundamental as the lead does, so *shown*, cents from the
+     * note, stands beside it: on a clip-tuned set that is the distance from the clip's zero.
+     */
+    @Test
+    fun partsSwitchedOff() {
+        println("=== 0.5-1 s after the pluck, the parts of the reading switched off in turn. sharp: the reading minus the")
+        println("    simulated strobe's figure; shown: cents from the note (on a clip-tuned set, marked *, from the clip's zero).")
+        println("%-44s %16s %16s %16s".format("take (sharp / shown)", "now", "no calm start", "no lead either"))
+        val lines = mutableListOf<String>()
+        for (session in listOf(RecordingSet("the first session", "guitar", RealPlucks.all)) + RecordingSets.all) {
+            val rows = session.quietRoom.filter { it.hasPluck }.mapNotNull { pluck ->
+                val parts = listOf(pluck.frames(), pluck.frames(calmStart = false), pluck.frames(leadWithFundamental = false, calmStart = false))
+                    .map { StrobeYardstick(pluck, it) }
+                val stretches = parts.map { part -> part.stretches.firstOrNull { it.from == StrobeYardstick.STRETCHES.first().start } }
+                if (stretches.any { it == null }) null else Triple(pluck, stretches.filterNotNull(), parts.map { it.sweep })
+            }
+            val clip = if (session.name in CLIP_TUNED) "*" else ""
+            for ((pluck, parts) in rows) {
+                val now = abs(parts[0].sharp)
+                if (now <= GOAL_CENTS && now <= abs(parts[2].sharp) + 0.5f) continue
+                println("%-44s".format(pluck.name + clip) + parts.joinToString("") { " %+8.2f / %+5.2f".format(it.sharp, it.shown) })
+            }
+            lines += "%-28s %5d".format(session.name + clip, rows.size) + (0..2).joinToString("") { i ->
+                " %8.2f %5.2f %5.2f".format(rows.map { abs(it.second[i].sharp) }.average(), rows.map { abs(it.second[i].shown) }.average(), rows.map { it.third[i] }.filter { !it.isNaN() }.average())
+            }
+        }
+        println()
+        println("=== A line per session: mean |sharp|, mean |shown| and mean sweep up to 0.5 s; now, no calm start, no lead either")
+        lines.forEach { println(it) }
+    }
+
+    /**
      * Every take tuned by the Peterson clip-on just before it was played, against the clip's zero
      * (the note at 440 Hz): the reading as the tuner has it (the fundamental leads), led by other
      * partials instead (the lead's `partials`), and without the lead and calm start, per stretch. The
