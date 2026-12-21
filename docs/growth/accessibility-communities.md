@@ -16,8 +16,8 @@ Be honest that you are sighted and tested it with TalkBack yourself; that is why
 ## What to say about Twangle (pick from it)
 **TalkBack in the tuner**
 - The reading in words, what to do first: "Tighten, E 2, 12 cents flat", "In tune, F sharp 2", "Play a string".
-- It never floods you: a new note or "in tune" is said after 0.3 s (0.4 s on the watch), small
-  changes in cents aren't said at all, so TalkBack isn't talking over the string.
+- It never floods you: on the phone a reading is said once its note has settled, about a second after the
+  pluck, and the same string again is said shorter ("Tighten, 6 cents", "In tune").
 - TalkBack's own voice isn't taken for a note: the microphone ignores what the screen reader says
   (and 0.4 s after), so a spoken reading can't set off the next one.
 - The string buttons say "A 2", "selected" or "Locked"; hold one to hear its note ("Play A 2") and
@@ -45,7 +45,7 @@ taps. Explained on the website: https://klaboukes.github.io/help.html#without-lo
 **The sound guide** (2.3.0; Settings → *Without looking* → *Sound guide*, off until turned on; the
 phone only): a strobe you can hear: a soft low beat while the string is too low, a high one while it
 is too high, slower as it gets close, coming to rest in a soft chord when it is in tune; *In-tune
-chord* under the switch sets how long (short, 1 s, 2 s). (2.3.0 itself plays two notes stepping up or
+chord* under the switch sets how long (short, 1 s, 2 s). (2.3.0 had two notes stepping up or
 down and a bell.) While a beat sounds the tuner doesn't listen, and it filters the beats' notes out, so
 it never tunes to its own sounds. Through the speaker or earbuds,
 with the vibration guide or on its own. The sounds were picked for a blind guitarist's review and
@@ -130,49 +130,17 @@ goes into [IDEAS.md](../../IDEAS.md).
   still keeps TalkBack quiet; the guides work there.
   **The directory entry** (the owner's own, "Published 17 November 2026") still says 2.2.0 and gives the reading as
   "E 2, 12 cents flat, tighten" with a 0.4 s wait: update it with the release.
-- **Tell them** (Phase 94, drafted 2026-12-03, once 2.3.0 was on Play for everyone): a note to the
-  reviewer, where the site lets you answer a review (a comment under it), else through its contact
-  page, and to the editors if they'd update the directory entry (it names 2.2.0). It says what their
-  review changed and asks for their pick of sounds; their answer goes to Claude, who swaps the pair or
-  the bell if they pick others (one function each in `GuideSounds`). **Once the release with the beats is out (2026-12-15), say that instead of the two
-  notes and the bell:** soft beats, low for too low, high for too high, that slow down and come to rest in tune; the page
-  plays them first, and the question becomes whether they work for them. Plain text, links at the end.
-  **Say it your way:**
-  > Hello, and thank you for your review of Twangle. It shaped the next version: Twangle 2.3.0, on
-  > Google Play now, has three things you asked for.
-  >
-  > First, a sound guide: Settings, Without looking, Sound guide (off until you turn it on). While the
-  > tuner hears a string, two short notes step up while the string is too high and down while it is
-  > too low, quicker as it gets close, and a soft bell rings when it is in tune. Under the switch,
-  > In-tune bell sets how long the bell rings: short, 1 second or 2 seconds. While a sound plays the
-  > tuner doesn't listen, so it never tunes to its own sounds. It works through the phone's speaker
-  > and with earbuds, with the vibration guide or on its own.
-  >
-  > Second, TalkBack now says what to do first, and a little sooner: "Tighten, E 2, 12 cents flat",
-  > or "In tune, E 2".
-  >
-  > Third, the "Unlabeled" stop before the Settings button is gone, and so are three more like it
-  > that turned up while looking for it.
-  >
-  > The sounds are a first choice, and I'd like yours. The page below plays the other pairs and
-  > in-tune sounds I tried; a few words back are enough, for example "B and the bell, short".
-  >
-  > The guitar on a USB-C cable is on my list too, but I have no cable to test with yet, so that will
-  > take longer.
-  >
-  > In case it is useful: Twangle is also on Wear OS watches. The watch tunes on its own, without the
-  > phone, speaks with TalkBack and taps the vibration guide on your wrist.
-  >
-  > [Once the next release is out, add: TalkBack now says the reading by itself on phones like yours (it stayed
-  > quiet because Android's voice-recognition microphone, which your phone gave Twangle, silences TalkBack's
-  > announcements; found on a Galaxy with Android 17); the taps are now media vibrations, so they work with touch
-  > feedback off; with earbuds the tuner keeps listening while TalkBack talks; the same string again is said shorter.
-  > And ask whether it speaks by itself now. Then Phase 99's question for real players: in tune now means within 2
-  > cents; can you get a string there by the taps, sounds and words alone, or would you rather 5 cents counted as in
-  > tune by itself while TalkBack is on (Settings, Relaxed tuning)?]
-  >
-  > The sounds to choose from: https://klaboukes.github.io/sound-guide.html
-  > Tuning without looking, in the help: https://klaboukes.github.io/help.html#without-looking
+- **Told them** (Phase 94; 2026-12-20, 2.5.0 on Play and the website published), by the owner:
+  - **The reviewer:** a comment under the entry, since a rating's note can't be answered there. It wasn't public yet
+    that day, so it probably waits for the site's approval. The draft named what their words changed (TalkBack
+    speaking by itself, the sound guide's beats, the taps without touch feedback, one string at a time, no more
+    "Unlabeled" stop) and asked three things: does TalkBack now say the reading by itself on their phone; do the
+    beats work or would another sound on https://klaboukes.github.io/sound-guide.html be better; can they get a
+    string in tune within 2 cents by sound, taps and speech alone, or does *Relaxed tuning* feel better.
+  - **The editors:** through *Contact Us* (https://accessibleandroid.com/contact-us/; the site also lists
+    info@accessibleandroid.com), a short new accessibility text for the entry, and "Twangle 2.5.0, Xiaomi 12X
+    (Android 13)" as the tested version.
+  - Their answers go to Claude.
 
 ## Blind Android Users: week 4
 - **What it is:** a long-running podcast for blind and low-vision Android users, with a mailing list
@@ -195,9 +163,9 @@ goes into [IDEAS.md](../../IDEAS.md).
   moderators first with the message in *Asking the moderators first*; post only on a yes, with the
   two questions, as a question to the community rather than an announcement.
 
-## Bartiméus and Connect2Music (in Dutch): once the release with Phases 98 and 99 is live
-Looked up 2026-12-15. Wait for that release **and** for the website to be published after it: the draft
-links the Accessibility page, and 2.3.0 has no spoken guide and no one string at a time.
+## Bartiméus and Connect2Music (in Dutch): can go now
+Looked up 2026-12-15. It waited for 2.5.0 and for the website with the Accessibility page the draft links; both
+are live since 2026-12-20.
 
 - **What to ask for:** one small thing that is easy to forward: someone blind or low-vision who plays a
   string instrument and would try Twangle for half an hour. They can't be expected to share clients'
