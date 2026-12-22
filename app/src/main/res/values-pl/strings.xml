@@ -4,7 +4,7 @@
     <string name="nav_practice">Ćwiczenia</string>
     <string name="nav_settings">Ustawienia</string>
     <string name="widget_name">Stroik</string>
-    <string name="widget_description">Pokazuje instrument i strój. Jedno dotknięcie otwiera stroik.</string>
+    <string name="widget_description">Pokazuje instrument i strój. Jedno dotknięcie otwiera stroik lub metronom.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Otwórz stroik</string>
 </resources>

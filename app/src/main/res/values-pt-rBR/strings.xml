@@ -4,7 +4,7 @@
     <string name="nav_practice">Prática</string>
     <string name="nav_settings">Configurações</string>
     <string name="widget_name">Afinador</string>
-    <string name="widget_description">Mostra seu instrumento e sua afinação. Um toque abre o afinador.</string>
+    <string name="widget_description">Mostra seu instrumento e sua afinação. Um toque abre o afinador ou o metrônomo.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Abrir o afinador</string>
 </resources>

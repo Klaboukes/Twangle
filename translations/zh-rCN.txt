@@ -4,10 +4,9 @@ app nav_metronome 3634f122
 app nav_practice d3857b12
 app nav_settings 74a883a0
 app nav_tuner 22c58d84
-app widget_description 6ecc978c
+app widget_description f8e9906c
 app widget_name fc1d2038
 app widget_open_tuner 27616cdc
-app widget_preview_title d998eb86
 app widget_title fed2d9b8
 core/audio media_volume_off aa7d6ffc
 core/designsystem instrument_button_action f416e2a5

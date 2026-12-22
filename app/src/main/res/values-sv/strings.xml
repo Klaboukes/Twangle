@@ -4,7 +4,7 @@
     <string name="nav_practice">Öva</string>
     <string name="nav_settings">Inställningar</string>
     <string name="widget_name">Stämmare</string>
-    <string name="widget_description">Visar ditt instrument och din stämning. Ett tryck öppnar stämmaren.</string>
+    <string name="widget_description">Visar ditt instrument och din stämning. Ett tryck öppnar stämmaren eller metronomen.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Öppna stämmaren</string>
 </resources>

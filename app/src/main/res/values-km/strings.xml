@@ -5,7 +5,7 @@
     <string name="nav_practice">ហាត់\u200Bរៀន</string>
     <string name="nav_settings">ការ\u200Bកំណត់</string>
     <string name="widget_name">ឧបករណ៍\u200Bតម្រូវ\u200Bសំឡេង</string>
-    <string name="widget_description">បង្ហាញ\u200Bឧបករណ៍\u200Bភ្លេង និង\u200Bការ\u200Bតម្រូវ\u200Bខ្សែ\u200Bរបស់\u200Bអ្នក។ ចុច\u200Bម្ដង ដើម្បី\u200Bបើក\u200Bឧបករណ៍\u200Bតម្រូវ\u200Bសំឡេង។</string>
+    <string name="widget_description">បង្ហាញ\u200Bឧបករណ៍\u200Bភ្លេង និង\u200Bការ\u200Bតម្រូវ\u200Bខ្សែ\u200Bរបស់\u200Bអ្នក។ ចុច\u200Bម្ដង ដើម្បី\u200Bបើក\u200Bឧបករណ៍\u200Bតម្រូវ\u200Bសំឡេង\u200Bឬ\u200Bមេ\u2060ត្រូ\u2060ណូ\u2060ម។</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">បើក\u200Bឧបករណ៍\u200Bតម្រូវ\u200Bសំឡេង</string>
 </resources>
