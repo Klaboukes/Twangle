@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.feature.metronome.components
 
 import android.os.SystemClock
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,10 +29,19 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -156,7 +166,8 @@ internal fun BigButtons(
  * Tap the beat, a fingertip with two ripples and the words. A tap counts the moment the finger touches
  * (not when it lifts), so the tempo follows the player's taps as closely as it can; the same touch gives
  * the crisp flash (full for 70 ms, gone 110 ms after the touch, never smeared into the next tap).
- * TalkBack's double tap counts too.
+ * TalkBack's double tap counts too, and on a keyboard Space or Enter as the key goes down (2026-12-22; until then a
+ * keyboard couldn't reach it): a held key is one tap, and as any button it takes the focus from a keyboard, never from a touch.
  */
 @Composable
 private fun TapTheBeatButton(onTap: (atMillis: Long) -> Unit, modifier: Modifier = Modifier) {
@@ -164,6 +175,7 @@ private fun TapTheBeatButton(onTap: (atMillis: Long) -> Unit, modifier: Modifier
     val currentOnTap by rememberUpdatedState(onTap)
     val source = remember { MutableInteractionSource() }
     val label = stringResource(R.string.metronome_tap)
+    val inputMode = LocalInputModeManager.current
     BigFace(
         icon = R.drawable.ic_tap,
         words = label,
@@ -181,6 +193,16 @@ private fun TapTheBeatButton(onTap: (atMillis: Long) -> Unit, modifier: Modifier
                     true
                 }
             }
+            .focusProperties { canFocus = inputMode.inputMode != InputMode.Touch }
+            .onKeyEvent { event ->
+                if (!event.isPressKey) return@onKeyEvent false
+                if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+                    currentOnTap(event.nativeKeyEvent.eventTime)
+                    source.tryEmit(PressInteraction.Press(Offset.Zero))
+                }
+                true
+            }
+            .focusable(interactionSource = source)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -190,6 +212,10 @@ private fun TapTheBeatButton(onTap: (atMillis: Long) -> Unit, modifier: Modifier
             },
     )
 }
+
+/** The keys that press a button: Space, Enter (the number pad's too) and a remote's middle button. */
+private val KeyEvent.isPressKey: Boolean
+    get() = key == Key.Spacebar || key == Key.Enter || key == Key.NumPadEnter || key == Key.DirectionCenter
 
 /**
  * Start / Stop: a play or stop icon and its word in the accent. It keeps its size whatever it does;

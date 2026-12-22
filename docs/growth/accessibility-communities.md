@@ -32,7 +32,7 @@ Be honest that you are sighted and tested it with TalkBack yourself; that is why
 - Chords: the chart is read string by string, from the thickest: "A 2 string, fret 3, finger 3, C".
   Scales: the neck the same way, every note named.
 - Ear training: the answer buttons in words ("minor seventh", "5th").
-- The metronome and the Practice tools work without the microphone; the permission screen says so.
+- The metronome, chords, scales and capo work without the microphone; the permission screen says so.
 - On the watch: the dial in words, "Tighten, A 2, 12 cents flat".
 
 **The vibration guide** (Settings → *Without looking* → *Vibration guide*; on by itself while TalkBack is

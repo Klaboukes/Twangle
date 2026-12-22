@@ -74,7 +74,7 @@ internal fun MeterPicker(
         label = { stringResource(lensLookLabel(it)) },
         demo = demo,
         modifier = modifier,
-    ) { look, _ -> LensPicture(look, reading) }
+    ) { look -> LensPicture(look, reading) }
 }
 
 /** The test tag of [look]'s card in [MeterPicker]. */

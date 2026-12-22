@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,11 +31,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -97,7 +102,7 @@ import io.github.klaboukes.twangle.feature.tuner.components.tuningLabel
  * so turning the phone can't cut it off. A save the phone couldn't write (its storage full) keeps the
  * editor open with its edits and a line saying so; Save tries again. The close button, Back and each new [closeRequest] (a tap
  * on the home-screen widget) leave without saving, after asking "Discard changes?" when the draft has
- * edits. [settings] are the saved settings, followed live.
+ * edits; [onKeepEditing] is called when the player then stays. [settings] are the saved settings, followed live.
  */
 @Composable
 fun TuningEditorScreen(
@@ -108,6 +113,7 @@ fun TuningEditorScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     closeRequest: Int = 0,
+    onKeepEditing: () -> Unit = {},
 ) {
     // Found once: a tuning deleted meanwhile still saves nothing (saveDraft), but the screen stays as it was.
     val editing: CustomTuning? = remember { editingId?.let { id -> settings.customTunings.firstOrNull { it.id == id } } }
@@ -116,6 +122,8 @@ fun TuningEditorScreen(
     val opened = remember { editing?.let(TuningDraft::forEdit) ?: TuningDraft.forNew(forInstrument) }
     var draft by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf(opened) }
     var problem by rememberSaveable { mutableStateOf<NameProblem?>(null) }
+    // Counts the taps on Save, so a refused one shows and says its message again.
+    var saves by rememberSaveable { mutableIntStateOf(0) }
     var askingDiscard by rememberSaveable { mutableStateOf(false) }
     val saver: TuningEditorSaver = viewModel { TuningEditorSaver(settingsRepository) }
     // Once per opening, before the phase is first read: the saver outlives the editor, so an earlier
@@ -150,7 +158,10 @@ fun TuningEditorScreen(
                 askingDiscard = false
                 onClose()
             },
-            onKeepEditing = { askingDiscard = false },
+            onKeepEditing = {
+                askingDiscard = false
+                onKeepEditing()
+            },
         )
     }
     TuningEditor(
@@ -160,6 +171,7 @@ fun TuningEditorScreen(
         isNew = editing == null,
         problem = problem,
         notSaved = phase == SavePhase.FAILED,
+        saves = saves,
         onNameChange = {
             draft = draft.copy(name = CustomTuning.cutName(it))
             // A message goes as soon as the name changes and only comes back on the next Save.
@@ -169,6 +181,7 @@ fun TuningEditorScreen(
         onRaise = { draft = draft.raised(it) },
         onSave = {
             if (phase == SavePhase.IDLE || phase == SavePhase.FAILED) {
+                saves++
                 problem = draft.nameProblem(takenNames)
                 if (problem == null) saver.save(draft, forInstrument, editing?.id)
             }
@@ -181,7 +194,8 @@ fun TuningEditorScreen(
 /**
  * The editor's page, stateless: a close button and Save along the top, the title ("New tuning" when
  * [isNew], else "Edit tuning") and [instrument], the name field (with [problem]'s message under it,
- * or else a line when the last Save couldn't be written, [notSaved]), then a row per string: its note in the standard tuning, and its note in [draft] between − and +.
+ * or else a line when the last Save couldn't be written, [notSaved]; brought into view and said with each of the
+ * [saves] that fails), then a row per string: its note in the standard tuning, and its note in [draft] between − and +.
  * Notes are written in [notation]; a button at the end of [EDITOR_NOTE_RANGE] is turned off.
  */
 @Composable
@@ -192,6 +206,7 @@ internal fun TuningEditor(
     isNew: Boolean,
     problem: NameProblem?,
     notSaved: Boolean,
+    saves: Int,
     onNameChange: (String) -> Unit,
     onLower: (Int) -> Unit,
     onRaise: (Int) -> Unit,
@@ -265,7 +280,7 @@ internal fun TuningEditor(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
                 )
-                NameField(draft.name, problem, notSaved, onNameChange)
+                NameField(draft.name, problem, notSaved, saves, onNameChange)
                 Text(
                     stringResource(R.string.tuning_editor_strings),
                     style = MaterialTheme.typography.titleLarge,
@@ -324,15 +339,27 @@ private fun DiscardChangesDialog(onDiscard: () -> Unit, onKeepEditing: () -> Uni
  * The name, one line. [problem]'s message shows under it only once Save has found one, and goes as
  * soon as the name changes, so nothing flashes while typing; TalkBack reads it when it appears. Else,
  * when the phone couldn't write the last Save ([notSaved]), that line shows there until the next
- * Save: next to the field, so the keyboard can't hide it, without marking the name as wrong.
+ * Save: next to the field, so the keyboard can't hide it, without marking the name as wrong. Save stands in the top
+ * row, so it can be tapped with the field scrolled away: each of the [saves] that fails scrolls back to the field, and
+ * TalkBack says the message anew (a new line each time, as the same one unchanged is never said again).
  */
 @Composable
-private fun NameField(name: String, problem: NameProblem?, notSaved: Boolean, onNameChange: (String) -> Unit) {
+private fun NameField(name: String, problem: NameProblem?, notSaved: Boolean, saves: Int, onNameChange: (String) -> Unit) {
     val focusManager = LocalFocusManager.current
     val message = when (problem) {
         NameProblem.EMPTY -> stringResource(R.string.tuning_editor_name_empty)
         NameProblem.TAKEN -> stringResource(R.string.tuning_editor_name_taken)
         null -> if (notSaved) stringResource(R.string.tuning_editor_not_saved) else null
+    }
+    val inView = remember { BringIntoViewRequester() }
+    // Turning the phone composes this anew with an old message: only a later Save scrolls.
+    val savesSeen = rememberSaveable { mutableIntStateOf(saves) }
+    LaunchedEffect(saves, message) {
+        if (message == null || saves == savesSeen.intValue) return@LaunchedEffect
+        savesSeen.intValue = saves
+        // Once the message has its room under the field.
+        withFrameNanos {}
+        inView.bringIntoView()
     }
     OutlinedTextField(
         value = name,
@@ -342,19 +369,22 @@ private fun NameField(name: String, problem: NameProblem?, notSaved: Boolean, on
         isError = problem != null,
         supportingText = message?.let {
             {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .semantics { liveRegion = LiveRegionMode.Polite }
-                        .then(if (problem == null) Modifier.testTag(TuningEditorTestTags.NOT_SAVED) else Modifier),
-                )
+                key(saves) {
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier
+                            .semantics { liveRegion = LiveRegionMode.Polite }
+                            .then(if (problem == null) Modifier.testTag(TuningEditorTestTags.NOT_SAVED) else Modifier),
+                    )
+                }
             }
         },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
         modifier = Modifier
             .fillMaxWidth()
+            .bringIntoViewRequester(inView)
             .testTag(TuningEditorTestTags.NAME),
     )
 }
@@ -500,6 +530,7 @@ private fun TuningEditorPreview() {
             isNew = true,
             problem = null,
             notSaved = true,
+            saves = 1,
             onNameChange = {},
             onLower = {},
             onRaise = {},

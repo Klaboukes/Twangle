@@ -23,8 +23,9 @@ enum class StrumKind {
  * hears and, at each sudden sound ([StrumListener]'s strum), reads it as what the player said comes next: a strum
  * of the open strings, read like 1.1's strum check, or a fretted chord, named like 1.1's chord name, every 0.1 s
  * while it rings, from its first frame. Method, figures and limits in docs/architecture/strum-and-metronome.md,
- * *The strum check's button*. A rise before the strum's first frame (a slow strum, a quick arpeggio, a bass's
- * strings beating) counts with it.
+ * *The strum check's button*. A rise before the strum's first frame, while the strum still rings (a slow strum, a
+ * quick arpeggio, a bass's strings beating), counts with it; after a sound that stopped first (a knock, strings
+ * damped before the strum) it is a strum of its own, or the chord would be timed from the knock.
  *
  * Until the owner's review of 2026-11-03 it could also decide by itself whether a sound was one string, a strum or
  * a chord (docs/architecture/history.md, *Strum check and chord name*): that flickered on the owner's guitar, both
@@ -103,7 +104,7 @@ class StrumWatcher(val sampleRate: Int) {
     private var lastStrumCount = 0
     private var lastRinging = false
 
-    /** Strums (sudden sounds) noticed since [start]; a rise before the latest one's first frame counts with it. */
+    /** Strums (sudden sounds) noticed since [start]; a rise before the latest one's first frame, while it rings, counts with it. */
     var strumCount: Int = 0
         private set
 
@@ -154,9 +155,12 @@ class StrumWatcher(val sampleRate: Int) {
     fun next(): Event {
         if (listener.strumCount != lastStrumCount) {
             lastStrumCount = listener.strumCount
+            // Whether the sound before was still ringing as this one rose ([Event.QUIET] not yet reported).
+            val rangOn = lastRinging
             lastRinging = listener.isRinging
-            // A rise before the strum's first frame is part of it (a slow strum, a quick arpeggio, low strings beating).
-            if (strumCount > 0 && readingsSinceStrum == 0) return next()
+            // A rise before the strum's first frame is part of it (a slow strum, a quick arpeggio, low strings beating),
+            // unless that sound had stopped (a knock, strings damped): then this is a strum of its own.
+            if (strumCount > 0 && readingsSinceStrum == 0 && rangOn) return next()
             strumCount++
             readingsSinceStrum = 0
             kind = every

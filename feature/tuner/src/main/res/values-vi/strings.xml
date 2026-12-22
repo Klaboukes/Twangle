@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Dừng âm mẫu</string>
     <string name="tuner_string_tuned">Đã chuẩn</string>
     <string name="tuner_string_locked_tuned">Đã khóa, đã chuẩn</string>
-    <string name="tuner_string_locked_mark">Đã khóa, %1$s</string>
     <string name="tuner_cents_zero">0 cent</string>
     <plurals name="tuner_cents_flat">
         <item quantity="other">Thấp %1$d cent</item>
@@ -168,7 +167,6 @@
     <plurals name="tuner_strum_count">
         <item quantity="other">%1$d trên %2$d dây chuẩn</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Không nghe thấy</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Kiểm tra phím 12</string>
     <string name="tuner_intonation_check_summary">Ngựa đàn có đúng chỗ không?</string>

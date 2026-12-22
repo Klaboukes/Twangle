@@ -1,11 +1,7 @@
 package io.github.klaboukes.twangle.wear
 
-import android.content.Context
-import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,13 +80,6 @@ fun rememberWristTap(): () -> Unit {
         tap
     }
 }
-
-internal fun Context.vibrator(): Vibrator =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        getSystemService(VibratorManager::class.java).defaultVibrator
-    } else {
-        getSystemService(Vibrator::class.java)
-    }
 
 /**
  * How long the tap drives the motor. On the Galaxy Watch 5 (owner, 2026-10-31) 40 ms wasn't felt,

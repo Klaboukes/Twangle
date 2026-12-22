@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -76,6 +77,7 @@ import io.github.klaboukes.twangle.core.dsp.metronome.ClickTrack
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
 import io.github.klaboukes.twangle.core.dsp.metronome.TempoSlider
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * The metronome page (Phase 80), a swipe left from the tuner: [WatchMetronome] for [viewModel]'s state. The
@@ -182,6 +184,7 @@ fun WatchMetronome(
     val clickLabel = stringResource(R.string.wear_metronome_click)
     val meterName = stringResource(R.string.wear_metronome_beats_per_bar)
     val meterSpoken = stringResource(spokenMeter(state.meter))
+    val locale = LocalConfiguration.current.locales[0]
 
     BoxWithConstraints(
         Modifier
@@ -236,7 +239,7 @@ fun WatchMetronome(
         Box(
             Modifier
                 .absoluteOffset(y = dial * -WatchMetronomeDial.BUTTON_Y)
-                .size(dial * WatchMetronomeDial.SPEAKER_TOUCH)
+                .size(maxOf(dial * WatchMetronomeDial.SPEAKER_TOUCH, MIN_TOUCH))
                 .testTag(WatchMetronomeDial.SPEAKER_TAG)
                 .toggleable(value = state.click, role = Role.Switch, onValueChange = { onClick() })
                 .semantics { contentDescription = clickLabel },
@@ -244,7 +247,7 @@ fun WatchMetronome(
             Canvas(Modifier.fillMaxSize()) { drawSpeaker(state.click, dial.toPx()) }
         }
         BasicText(
-            text = state.bpm.toString(),
+            text = digits(state.bpm, locale),
             style = TextStyle(
                 color = WatchColors.ink,
                 fontFamily = WatchFont,
@@ -302,7 +305,7 @@ fun WatchMetronome(
             Spacer(Modifier.width(dial * WatchMetronomeDial.UNDER_TEMPO_GAP))
             Box(Modifier.width(dial * WatchMetronomeDial.UNDER_TEMPO_HALF), contentAlignment = Alignment.CenterStart) {
                 BasicText(
-                    text = WatchMetronomeDial.meterLabel(meter),
+                    text = WatchMetronomeDial.meterLabel(meter, locale),
                     style = TextStyle(
                         color = WatchColors.accent,
                         fontFamily = WatchFont,
@@ -319,7 +322,7 @@ fun WatchMetronome(
         Box(
             Modifier
                 .absoluteOffset(y = dial * WatchMetronomeDial.BUTTON_Y)
-                .size(dial * WatchMetronomeDial.PLAY_TOUCH)
+                .size(maxOf(dial * WatchMetronomeDial.PLAY_TOUCH, MIN_TOUCH))
                 .testTag(WatchMetronomeDial.PLAY_TAG)
                 .clickable(role = Role.Button, onClick = onPlay)
                 .semantics { contentDescription = playLabel },
@@ -537,6 +540,8 @@ object WatchMetronomeDial {
     const val PLAY_RADIUS = 0.085f
     const val PLAY_HALF = 0.034f
     const val STOP_HALF = 0.026f
+
+    /** The touch areas of ▶ / ■ and the speaker, never under [MIN_TOUCH]. */
     const val PLAY_TOUCH = 0.22f
 
     const val SPEAKER_RADIUS = 0.058f
@@ -549,8 +554,8 @@ object WatchMetronomeDial {
     /** Where beat [i] of [beats]'s light has its middle, in degrees clockwise from 3 o'clock (the first at 12 o'clock). */
     fun lightMiddle(i: Int, beats: Int): Float = -90f + 360f / beats * i
 
-    /** The meter as written, "3/4" or "6/8", in the digits the tempo uses (the same in every language, as on the phone's buttons). */
-    fun meterLabel(meter: Meter): String = meter.beatsPerBar.toString() + "/" + meter.noteValue.toString()
+    /** The meter as written, "3/4" or "6/8", in the digits of [locale], as the tempo and the phone's buttons. */
+    fun meterLabel(meter: Meter, locale: Locale): String = digits(meter.beatsPerBar, locale) + "/" + digits(meter.noteValue, locale)
 
     /** Half the arc of each of [beats] lights, in degrees: its share of the ring less [LIGHT_GAP_DEGREES]. */
     fun lightHalfDegrees(beats: Int): Float = (360f / beats - LIGHT_GAP_DEGREES) / 2f

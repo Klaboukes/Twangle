@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Hentikan nada</string>
     <string name="tuner_string_tuned">Sudah pas</string>
     <string name="tuner_string_locked_tuned">Terkunci, sudah pas</string>
-    <string name="tuner_string_locked_mark">Terkunci, %1$s</string>
     <string name="tuner_cents_zero">0 sen</string>
     <plurals name="tuner_cents_flat">
         <item quantity="other">%1$d sen terlalu rendah</item>
@@ -168,7 +167,6 @@
     <plurals name="tuner_strum_count">
         <item quantity="other">%1$d dari %2$d pas</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Tidak terdengar</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Cek fret ke-12</string>
     <string name="tuner_intonation_check_summary">Apakah posisi sadel sudah tepat?</string>

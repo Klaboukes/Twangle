@@ -97,6 +97,14 @@ class WatchShortcutsTest {
         assertNotNull(Regex("name=\"wear_tile_tempo\" translatable=\"false\"").find(File("src/main/res/values/strings.xml").readText()))
     }
 
+    /** The app may be open on the metronome: a launch that names no page would leave it there. */
+    @Test
+    fun theShortcutNamesTheTunersPage() {
+        val code = File(SOURCES, "WatchShortcut.kt").readText()
+        assertNotNull(Regex("WatchActivity\\.intentFor\\(context, WatchPage\\.TUNER\\)").find(code))
+        assertFalse(code.contains("WatchActivity::class"))
+    }
+
     @Test
     fun theTilesButtonsReachTheOpenAppInsteadOfStackingASecondOne() {
         // In the standard mode a tile launch after the launcher's put a second activity on top (2026-11-05).

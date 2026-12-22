@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Fermare il suono</string>
     <string name="tuner_string_tuned">Intonata</string>
     <string name="tuner_string_locked_tuned">Bloccata, intonata</string>
-    <string name="tuner_string_locked_mark">Bloccata, %1$s</string>
     <!-- "cent" è invariabile: "12 cent". -->
     <string name="tuner_cents_zero">0 cent</string>
     <plurals name="tuner_cents_flat">
@@ -181,7 +180,6 @@
         <item quantity="many">%1$d su %2$d intonate</item>
         <item quantity="other">%1$d su %2$d intonate</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Non sentita</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Controllo al 12° tasto</string>
     <string name="tuner_intonation_check_summary">La selletta è al posto giusto?</string>

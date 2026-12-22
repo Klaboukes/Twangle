@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -55,7 +56,7 @@ import kotlin.math.abs
 /**
  * The strum check (2.0, Phase 74, the owner's pick of 2026-11-03: 1.1's columns): its button above the pegs at their
  * end (beside them on its side), and from its tap the panel in the lens's place, one column per string in the pegs'
- * order, no ruler over it and no marks over the pegs; "Strum all the open strings" until the strum, then "3 of 6 in
+ * order, no ruler over it; "Strum all the open strings" until the strum, then "3 of 6 in
  * tune" in the word's place while no single string is heard. Its × and Back close it; without the button and a strum
  * the lens stays. TalkBack hears each column. At 2× text in Dutch the count and the panel are wholly shown. And the
  * real screen with a synthetic strum through a fake microphone.
@@ -127,7 +128,7 @@ class StrumCheckStylesTest {
     private fun strumButton() = compose.onNodeWithTag(TunerTestTags.STRUM_BUTTON, useUnmergedTree = true)
     private fun count(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size
 
-    /** Upright on a narrow phone and on the Xiaomi at 1.25×: the panel in the lens's place, no ruler, no marks over the pegs, each column over its peg's side, clear of the word. */
+    /** Upright on a narrow phone and on the Xiaomi at 1.25×: the panel in the lens's place, no ruler, each column over its peg's side, clear of the word. */
     @Test
     fun thePanelTakesTheLensPlaceItsColumnsOverThePegs() {
         show()
@@ -139,7 +140,6 @@ class StrumCheckStylesTest {
             panel.assertIsDisplayed()
             assertEquals("$case: the lens", 0, count(TunerTestTags.GAUGE))
             assertEquals("$case: the ruler", 0, count(TunerTestTags.RULER))
-            assertEquals("$case: a mark over a peg", 0, count(TunerTestTags.strumMark(0)))
             assertColumnsOverPegs(case)
             // The × above the panel, clear of every string's name, inside the window.
             val close = compose.onNodeWithTag(TunerTestTags.STRUM_CLOSE, useUnmergedTree = true).assertIsDisplayed().getBoundsInRoot()
@@ -234,7 +234,7 @@ class StrumCheckStylesTest {
         compose.onAllNodesWithTag(TunerTestTags.STRUM_BUTTON, useUnmergedTree = true).assertCountEquals(0)
     }
 
-    /** On its side the panel stands as the 12th-fret check's does (two panes), wholly shown; in focus mode too, with the count. */
+    /** On its side the panel stands as the 12th-fret check's does (two panes), wholly shown; in focus mode too, wide enough to press its columns, the word in its place whatever it says. */
     @Test
     fun onItsSideAndInFocusMode() {
         shownSize.value = PHONE_LANDSCAPE
@@ -244,8 +244,23 @@ class StrumCheckStylesTest {
         assertEquals(count(3, 6), wordText.text())
         shownFocus.value = true
         compose.waitForIdle()
-        panel.assertIsDisplayed()
+        assertWhollyShown(panel, "in focus mode: the panel")
         assertEquals(count(3, 6), wordText.text())
+        val panelRect = panel.getBoundsInRoot()
+        assertTrue("in focus mode: the panel $panelRect", panelRect.width >= 48.dp * strings.size)
+        for (index in strings.indices) {
+            val column = column(index).getBoundsInRoot()
+            assertTrue("in focus mode: column ${strings[index]} $column", column.width >= 48.dp - SLACK)
+        }
+        // TalkBack's focus stays on the word as it changes (#128), and the panel beside it doesn't move.
+        val word = compose.onNodeWithTag(TunerTestTags.WORD).getBoundsInRoot()
+        shownState.value = DETECTED_A2
+        compose.waitForIdle()
+        assertEquals(context.getString(R.string.tuner_word_tighten), wordText.text())
+        val wordNow = compose.onNodeWithTag(TunerTestTags.WORD).getBoundsInRoot()
+        assertEquals("the word's start", word.left.value, wordNow.left.value, SLACK.value)
+        assertEquals("the word's end", word.right.value, wordNow.right.value, SLACK.value)
+        assertEquals("the panel moved", panelRect, panel.getBoundsInRoot())
     }
 
     /** TalkBack hears each column: "fifth string, A 2, 12 cents flat, Tighten", "second string, B 3, not heard", …. */

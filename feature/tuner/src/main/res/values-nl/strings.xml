@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle heeft je microfoon nodig</string>
     <string name="mic_permission_intro">Om te stemmen luistert Twangle naar je instrument. Het geluid wordt op je apparaat geanalyseerd en nooit opgenomen of verstuurd.</string>
     <string name="mic_permission_rationale">Zonder microfoon kan Twangle je snaren niet horen en dus niet zeggen of ze goed gestemd zijn. Het geluid verlaat je apparaat nooit.</string>
+    <string name="mic_permission_trail_intro">Om je toonhoogte te tekenen luistert Twangle naar je stem of instrument. Het geluid wordt op je apparaat geanalyseerd en nooit opgenomen of verstuurd.</string>
+    <string name="mic_permission_trail_rationale">Zonder microfoon kan Twangle je niet horen en blijft de toonlijn leeg. Het geluid verlaat je apparaat nooit.</string>
     <string name="mic_permission_settings_hint">De microfoon staat uit voor Twangle. Open Instellingen, tik op Machtigingen en dan op Microfoon, en sta hem toe terwijl je de app gebruikt.</string>
     <string name="mic_permission_settings_hint_switch">De microfoon staat uit voor Twangle. Open Instellingen, tik op Machtigingen en zet Microfoon aan.</string>
-    <string name="mic_permission_without_mic">De metronoom en de tools onder Oefenen werken zonder microfoon.</string>
+    <string name="mic_permission_without_mic">De metronoom, akkoorden, toonladders en capo werken zonder microfoon.</string>
     <string name="mic_permission_without_mic_metronome">De metronoom werkt zonder microfoon.</string>
     <string name="mic_permission_allow">Microfoon toestaan</string>
     <string name="mic_permission_open_settings">Instellingen openen</string>
@@ -76,7 +78,7 @@
     <string name="instrument_cello">Cello</string>
     <string name="instrument_mandolin">Mandoline</string>
     <string name="instrument_banjo_5">5-snarige banjo</string>
-    <string name="instrument_note_guitar_12">Strumcheck en akkoordnaam staan uit voor de 12-snarige: de twaalf snaren klinken te dicht op elkaar om ze uit elkaar te houden.</string>
+    <string name="instrument_note_guitar_12">De strumcheck staat uit voor de 12-snarige: de twaalf snaren klinken te dicht op elkaar om ze uit elkaar te houden.</string>
     <string name="tuner_hint_play_string">Speel een snaar</string>
     <string name="tuner_hint_play_note">Speel een noot</string>
     <!-- %1$s is a string's note and octave, e.g. "A2". -->
@@ -95,7 +97,6 @@
     <string name="tuner_string_stop_tone">Toon stoppen</string>
     <string name="tuner_string_tuned">Gestemd</string>
     <string name="tuner_string_locked_tuned">Vastgezet, gestemd</string>
-    <string name="tuner_string_locked_mark">Vastgezet, %1$s</string>
     <!-- In Dutch the unit stays singular after a number: "12 cent". -->
     <string name="tuner_cents_zero">0 cent</string>
     <plurals name="tuner_cents_flat">
@@ -183,7 +184,6 @@
         <item quantity="one">%1$d van de %2$d zuiver</item>
         <item quantity="other">%1$d van de %2$d zuiver</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Niet gehoord</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">12e-fretcheck</string>
     <string name="tuner_intonation_check_summary">Staat het zadel op de goede plek?</string>

@@ -6,12 +6,16 @@
     <string name="mic_permission_intro">To tune, Twangle listens to your instrument. Sound is analysed on your device and never recorded or sent anywhere.</string>
     <!-- Microphone permission screen: the text after the player refused once, saying why the tuner needs it. -->
     <string name="mic_permission_rationale">Without the microphone Twangle can\'t hear your strings, so it can\'t tell whether they\'re in tune. Sound never leaves your device.</string>
+    <!-- The pitch trail's microphone permission screen (a Practice tool that draws the pitch of a held note as a line, for singers and players): the text under the title, before the player has been asked. -->
+    <string name="mic_permission_trail_intro">To draw your pitch, Twangle listens to your voice or instrument. Sound is analysed on your device and never recorded or sent anywhere.</string>
+    <!-- The pitch trail's microphone permission screen: the text after the player refused once, saying why the trail needs it. -->
+    <string name="mic_permission_trail_rationale">Without the microphone Twangle can\'t hear you, so the pitch trail stays empty. Sound never leaves your device.</string>
     <!-- Microphone permission screen after it was refused for good (Android 11 and later): how to allow it in the phone's settings. Use the words your language's Android shows for Permissions, Microphone and "Allow only while using the app". -->
     <string name="mic_permission_settings_hint">Microphone access is turned off for Twangle. Open Settings, tap Permissions, then Microphone, and choose to allow it while using the app.</string>
     <!-- The same for Android 8 to 10, where the microphone permission is a switch: how to turn it on in the phone's settings. Use your language's Android words. -->
     <string name="mic_permission_settings_hint_switch">Microphone access is turned off for Twangle. Open Settings, tap Permissions, and turn on Microphone.</string>
-    <!-- Microphone permission screen, under its button: what the player can use without the microphone. "Practice" is the name of the app's Practice tab (the metronome, chords, scales and more). -->
-    <string name="mic_permission_without_mic">The metronome and the Practice tools work without the microphone.</string>
+    <!-- Microphone permission screen, under its button: what the player can use without the microphone. The metronome tab, and the tools Chords, Scales and Capo in the Practice tab (its other tools do need it). -->
+    <string name="mic_permission_without_mic">The metronome, chords, scales and capo work without the microphone.</string>
     <!-- The same line in a version of the app without the Practice tab: only the metronome. -->
     <string name="mic_permission_without_mic_metronome">The metronome works without the microphone.</string>
     <!-- Microphone permission screen: the button that asks for the permission. Short. -->
@@ -145,7 +149,7 @@
     <!-- Instrument name in the panel's row of instruments: the 5-string banjo. -->
     <string name="instrument_banjo_5">5-string banjo</string>
     <!-- Under the 12-string's tunings in the instrument and tuning panel: what the tuner leaves out for it, and why. -->
-    <string name="instrument_note_guitar_12">The strum check and the chord name are off for the 12-string: its twelve strings ring too close together to tell apart.</string>
+    <string name="instrument_note_guitar_12">The strum check is off for the 12-string: its twelve strings ring too close together to tell apart.</string>
     <!-- Tuner, in the note's place while nothing is heard (Strings mode): asks the player to play a string. Short. -->
     <string name="tuner_hint_play_string">Play a string</string>
     <!-- Tuner, in the note's place while nothing is heard (Chromatic mode): asks the player to play any note. Short. -->
@@ -180,8 +184,6 @@
     <string name="tuner_string_tuned">Tuned</string>
     <!-- TalkBack: the state of the locked string button when that string has also been in tune since the tuner opened. -->
     <string name="tuner_string_locked_tuned">Locked, tuned</string>
-    <!-- TalkBack, the state of the string button the tuner is locked to, after a strum of all the open strings: %1$s is what the strum found for that string ("Tighten", "Loosen", "in tune", "Not heard"). -->
-    <string name="tuner_string_locked_mark">Locked, %1$s</string>
     <!-- Tuner: the cents, small under the word, when the note is exactly on pitch. -->
     <string name="tuner_cents_zero">0 cents</string>
     <!-- Tuner: the cents, small under the word (and TalkBack), when the note is low. %1$d is how many cents (hundredths of a semitone) too low. -->
@@ -331,8 +333,6 @@
         <item quantity="one">%1$d of %2$d in tune</item>
         <item quantity="other">%1$d of %2$d in tune</item>
     </plurals>
-    <!-- TalkBack, a string button's state after a strum of all the open strings in which this string wasn't heard (said after the string's name, as "Tighten" or "in tune" is). -->
-    <string name="tuner_strum_not_heard">Not heard</string>
     <!-- TalkBack, one string of the 12th-fret check's summary (once the strum check's). %1$s is the string as spoken ("A 2"), %2$s its result
          ("saddle back, 12 cents" or "fine"). -->
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>

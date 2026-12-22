@@ -6,8 +6,10 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Build
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +27,10 @@ import java.util.concurrent.TimeUnit
  * The engine is made on [open] and let go on [close], so it is held only while the tuner shows with the switch on.
  * Every call to it runs on one thread of this class's own (binding the engine and its calls are binder calls, never on
  * the main thread, hard rule 3); the engine's callbacks hand on to that thread too, so [SpokenQueue] needs no lock.
+ *
+ * An engine that dies while the guide is open (Android stopped it, an update, a crash) answers no call any more, so it
+ * is let go and a new one made at once, or, when that was tried less than [REMAKE_MILLIS] ago, with a next text after
+ * that ([keepEngine]); one that never got ready is made anew the same way.
  *
  * The voice plays as media (`USAGE_MEDIA`, `CONTENT_TYPE_SPEECH`), so the volume keys that set the reference tone's
  * loudness on the tuner set the voice's too, and a screen reader's own watch ([AndroidScreenReaderSpeech], which
@@ -56,7 +62,9 @@ class AndroidSpokenGuide(context: Context) : SpokenGuide {
     override val speaking: StateFlow<Boolean> = audible.asStateFlow()
 
     // Used only on [worker].
+    private var isOpen = false
     private var engine: TextToSpeech? = null
+    private var madeAtMillis = 0L
     private var locale: Locale = Locale.getDefault()
     private val queue = SpokenQueue()
     private var utterance = 0L
@@ -79,37 +87,57 @@ class AndroidSpokenGuide(context: Context) : SpokenGuide {
     override fun open(locale: Locale) {
         used = true
         worker.execute {
+            isOpen = true
             this.locale = locale
             val current = engine
-            if (current == null) {
-                var made: TextToSpeech? = null
-                // Its answer comes later, on a thread of the engine's; handed on to the worker, by when [made] is set.
-                made = TextToSpeech(appContext) { status -> worker.execute { initialised(made, status) } }
-                engine = made
-            } else if (queue.ready) {
-                speakIn(current, locale)
-            }
+            if (current == null) makeEngine() else if (queue.ready) speakIn(current, locale)
         }
+    }
+
+    private fun makeEngine() {
+        madeAtMillis = SystemClock.elapsedRealtime()
+        var made: TextToSpeech? = null
+        // Its answer comes later, on a thread of the engine's; handed on to the worker, by when [made] is set.
+        made = TextToSpeech(appContext) { status -> worker.execute { initialised(made, status) } }
+        engine = made
+    }
+
+    /** While open, makes a new engine for one that died or never got ready, at most once in [REMAKE_MILLIS]. */
+    private fun keepEngine() {
+        if (!isOpen || queue.ready || SystemClock.elapsedRealtime() - madeAtMillis < REMAKE_MILLIS) return
+        letGo()
+        makeEngine()
+    }
+
+    private fun letGo() {
+        val old = engine ?: return
+        engine = null
+        // A dead engine's connection may refuse even this.
+        runCatching {
+            old.stop()
+            old.shutdown()
+        }.onFailure { Log.w(TAG, "The speech engine did not shut down cleanly", it) }
     }
 
     override fun say(text: String) {
         if (!used) return
-        worker.execute { queue.offer(text)?.let(::speak) }
+        worker.execute {
+            if (!isOpen) return@execute
+            queue.offer(text)?.let(::speak)
+            keepEngine()
+        }
     }
 
     override fun close() {
         if (!used) return
         audible.value = false
         worker.execute {
+            isOpen = false
             watchdog?.cancel(false)
             watchdog = null
             queue.clear()
             saying = null
-            engine?.let {
-                it.stop()
-                it.shutdown()
-            }
-            engine = null
+            letGo()
             audible.value = false
         }
     }
@@ -118,7 +146,7 @@ class AndroidSpokenGuide(context: Context) : SpokenGuide {
     private fun initialised(tts: TextToSpeech?, status: Int) {
         if (tts == null || tts !== engine) return
         if (status != TextToSpeech.SUCCESS) {
-            // No engine after all (or it failed): quiet until the next open.
+            // No engine after all (or it failed): quiet until [keepEngine] tries again.
             tts.shutdown()
             engine = null
             return
@@ -141,9 +169,21 @@ class AndroidSpokenGuide(context: Context) : SpokenGuide {
         saying = id
         audible.value = audioManager.voiceIntoTheRoom(attributes)
         watchdog?.cancel(false)
-        // An engine that never says it ended (one that crashed) must not keep the tuner deaf.
-        watchdog = worker.schedule({ ended(id, now = true) }, WATCHDOG_SECONDS, TimeUnit.SECONDS)
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) ended(id, now = true)
+        // An engine that never says it ended (one that crashed) must not keep the tuner deaf. Its text is old by then.
+        watchdog = worker.schedule({ if (id == saying) engineLost(null) }, WATCHDOG_SECONDS, TimeUnit.SECONDS)
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) engineLost(text)
+    }
+
+    /** The engine is gone: the voice is quiet, and [unsaid] waits for the next one ([keepEngine]). */
+    private fun engineLost(unsaid: String?) {
+        Log.w(TAG, "The speech engine is gone")
+        saying = null
+        watchdog?.cancel(false)
+        watchdog = null
+        audible.value = false
+        queue.lost(unsaid)
+        letGo()
+        keepEngine()
     }
 
     /** Utterance [id] ended (said, stopped or failed): the text that waits is said next, or the voice is quiet. */
@@ -162,6 +202,10 @@ class AndroidSpokenGuide(context: Context) : SpokenGuide {
 
     companion object {
         private const val THREAD_NAME = "SpokenGuide"
+        private const val TAG = "SpokenGuide"
+
+        /** An engine is given this long to get ready, and one that keeps failing is made anew no more often. */
+        private const val REMAKE_MILLIS = 10_000L
 
         /** Far longer than any reading takes to say (about 2.5 s at most). */
         private const val WATCHDOG_SECONDS = 10L

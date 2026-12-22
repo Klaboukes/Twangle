@@ -129,14 +129,17 @@ object Instruments {
     /**
      * A 5-string banjo, re-entrant like the ukulele: the short fifth string, which starts at the
      * fifth fret and sounds high, comes first in instrument order ([Tuning.shortStrings]), so open G
-     * is g D G B D, written G4 D3 G3 B3 D4. Double C and double D are the two other common tunings.
+     * is g D G B D, written G4 D3 G3 B3 D4. Double C (g C G C D) and double D (a D A D E, double C with a capo
+     * at the 2nd fret) are the two other common tunings, and open D (f♯ D F♯ A D) strums a D chord open. Until 2.7.0
+     * "banjo_double_d" had open D's notes; its id stayed, so a player who saved it gets the real double D.
      */
     val BANJO_5 = Instrument(
         "banjo_5", 5,
         listOf(
             tuningOf("banjo_open_g", "G4 D3 G3 B3 D4", shortStrings = BANJO_SHORT_STRING),
             tuningOf("banjo_double_c", "G4 C3 G3 C4 D4", shortStrings = BANJO_SHORT_STRING),
-            tuningOf("banjo_double_d", "F#4 D3 F#3 A3 D4", shortStrings = BANJO_SHORT_STRING),
+            tuningOf("banjo_double_d", "A4 D3 A3 D4 E4", shortStrings = BANJO_SHORT_STRING),
+            tuningOf("banjo_open_d", "F#4 D3 F#3 A3 D4", shortStrings = BANJO_SHORT_STRING),
         ),
         StringVoices.BANJO,
     )

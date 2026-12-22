@@ -3,12 +3,16 @@ package io.github.klaboukes.twangle.core.designsystem
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -24,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
@@ -32,6 +37,7 @@ import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -42,7 +48,8 @@ import kotlin.math.exp
 /*
  * Twangle's press effect (Phase 27, docs/design/1.x/metronome-listen-preview.html, "Press" and "Tap
  * tempo's press"), one look for every button in place of Material's ripple: the button lights up on
- * touch-down, stays lit while held, sinks a little and fades after release.
+ * touch-down, stays lit while held, sinks a little and fades after release. The same modifiers draw the
+ * ring round the control a keyboard is on ([FOCUS_RING]), which Material's ripple would have shown.
  */
 
 /** What the pressed button's light is drawn on, which picks its colour. */
@@ -84,6 +91,11 @@ enum class PressTone {
  * - **[above]:** the light over the content instead of under it, for a Material button that draws its
  *   own filled face as content (Next, Allow microphone); the light's colour never hides its text.
  *
+ * - **Keyboard focus:** while the button has the focus and the player is using a keyboard (or a switch or D-pad), a
+ *   ring just inside [lightShape]: [FOCUS_RING] of the ink and, inside it, [FOCUS_RING_GAP] of the surface, so one of
+ *   the two stands out from any fill, the high-contrast look's black or white included. Never for a touch, nor for the
+ *   focus TalkBack is given ([Modifier.screenReaderFocus]), which goes to a place of its own.
+ *
  * TalkBack's double tap sends no touch: call [MutableInteractionSource.pressFlash] from the button's
  * click so it flashes too (a click that follows a touch is ignored, so a touch never flashes twice).
  */
@@ -107,6 +119,13 @@ fun Modifier.pressFeedback(
  */
 fun Modifier.pressSink(interactionSource: InteractionSource, sink: Float = Float.NaN): Modifier =
     this then PressFeedbackElement(interactionSource, RectangleShape, sink = sink, light = false)
+
+/**
+ * Only [pressFeedback]'s ring of keyboard focus, just inside [shape], for a control that shows its own presses and
+ * takes this [interactionSource] (Material's slider).
+ */
+fun Modifier.focusRing(interactionSource: InteractionSource, shape: Shape): Modifier =
+    this then PressFeedbackElement(interactionSource, shape, sink = 0f, presses = false)
 
 /**
  * [pressFeedback]'s light as an [androidx.compose.foundation.Indication], for a `clickable`,
@@ -143,6 +162,13 @@ fun MutableInteractionSource.pressFlash() {
 
 /** The [pressFlash] signal. */
 private object PressFlash : Interaction
+
+/** The keyboard focus ring's width in the ink, and the line of the surface's colour just inside it. */
+internal val FOCUS_RING = 3.dp
+internal val FOCUS_RING_GAP = 1.5.dp
+
+/** The focus ring's two colours, outer then inner: apart from each other in every scheme, so one shows on any fill. */
+internal fun focusRingColors(scheme: ColorScheme): Pair<Color, Color> = scheme.onSurface to scheme.surface
 
 /** How far a pressed button shrinks: 3 %. */
 internal const val PRESS_SINK = 0.03f
@@ -188,13 +214,15 @@ private data class PressFeedbackElement(
     val above: Boolean = false,
     /** False: only the sink ([pressSink]). */
     val light: Boolean = true,
+    /** False: only the ring of keyboard focus ([focusRing]). */
+    val presses: Boolean = true,
 ) : ModifierNodeElement<PressFeedbackNode>() {
     override fun create() = PressFeedbackNode(this)
 
     override fun update(node: PressFeedbackNode) = node.update(this)
 
     override fun InspectorInfo.inspectableProperties() {
-        name = if (light) "pressFeedback" else "pressSink"
+        name = if (!presses) "focusRing" else if (light) "pressFeedback" else "pressSink"
         properties["crisp"] = crisp
         properties["tone"] = tone
     }
@@ -210,6 +238,9 @@ private class PressFeedbackNode(private var spec: PressFeedbackElement) :
 
     private var collecting: Job? = null
     private var running: Job? = null
+
+    /** Whether the control has the input focus; the ring shows it only while a keyboard is in use. */
+    private var focused by mutableStateOf(false)
 
     /** Whether the finger is down (never for [PressFeedbackElement.crisp]). */
     private var held = false
@@ -231,6 +262,7 @@ private class PressFeedbackNode(private var spec: PressFeedbackElement) :
 
     override fun onDetach() {
         held = false
+        focused = false
         level.floatValue = 0f
         sunk.floatValue = 0f
     }
@@ -247,12 +279,15 @@ private class PressFeedbackNode(private var spec: PressFeedbackElement) :
 
     private fun collect() {
         collecting?.cancel()
+        focused = false
         collecting = coroutineScope.launch {
             spec.source.interactions.collect { interaction ->
                 when (interaction) {
-                    is PressInteraction.Press -> press()
+                    is FocusInteraction.Focus -> { focused = true }
+                    is FocusInteraction.Unfocus -> { focused = false }
+                    is PressInteraction.Press -> if (spec.presses) press()
                     is PressInteraction.Release, is PressInteraction.Cancel -> release()
-                    PressFlash -> if (!held && System.nanoTime() - lastPress > FLASH_AFTER_TOUCH_NANOS) {
+                    PressFlash -> if (spec.presses && !held && System.nanoTime() - lastPress > FLASH_AFTER_TOUCH_NANOS) {
                         press()
                         release()
                     }
@@ -326,6 +361,16 @@ private class PressFeedbackNode(private var spec: PressFeedbackElement) :
             if (spec.above) this@draw.drawContent()
             if (l > 0f) clipPath(lightPath) { drawLight(scheme, l) }
             if (!spec.above) this@draw.drawContent()
+            if (focused && currentValueOf(LocalInputModeManager).inputMode == InputMode.Keyboard) drawFocusRing(scheme)
+        }
+    }
+
+    /** The ring just inside the light's shape, over the content: strokes twice as wide, their outer half cut off. */
+    private fun DrawScope.drawFocusRing(scheme: ColorScheme) {
+        val (outer, inner) = focusRingColors(scheme)
+        clipPath(lightPath) {
+            drawPath(lightPath, inner, style = Stroke(2f * (FOCUS_RING + FOCUS_RING_GAP).toPx()))
+            drawPath(lightPath, outer, style = Stroke(2f * FOCUS_RING.toPx()))
         }
     }
 

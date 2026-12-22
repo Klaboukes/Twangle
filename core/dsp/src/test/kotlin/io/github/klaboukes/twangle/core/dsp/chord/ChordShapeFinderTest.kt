@@ -313,9 +313,10 @@ class ChordShapeFinderTest {
             Triple(B, DOMINANT_SEVENTH, "x1201"),
         )
         for ((root, quality, frets) in expected) assertEquals("$root $quality", frets, first(root, quality, openG).toString())
-        // Double C and double D strum their own chord open, or nearly.
+        // Double C, double D and open D strum their own chord open, or nearly.
         assertEquals("00002", first(C, MAJOR, Instruments.BANJO_5.tuningById("banjo_double_c")!!).toString())
-        assertEquals("00000", first(D, MAJOR, Instruments.BANJO_5.tuningById("banjo_double_d")!!).toString())
+        assertEquals("00002", first(D, MAJOR, Instruments.BANJO_5.tuningById("banjo_double_d")!!).toString())
+        assertEquals("00000", first(D, MAJOR, Instruments.BANJO_5.tuningById("banjo_open_d")!!).toString())
     }
 
     @Test

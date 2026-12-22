@@ -90,7 +90,6 @@
     <string name="tuner_string_stop_tone">Arrêter le son</string>
     <string name="tuner_string_tuned">Accordée</string>
     <string name="tuner_string_locked_tuned">Verrouillée, accordée</string>
-    <string name="tuner_string_locked_mark">Verrouillée, %1$s</string>
     <string name="tuner_cents_zero">0 cent</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d cent trop bas</item>
@@ -181,7 +180,6 @@
         <item quantity="many">%1$d sur %2$d justes</item>
         <item quantity="other">%1$d sur %2$d justes</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Pas entendue</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Test de la 12e case</string>
     <string name="tuner_intonation_check_summary">Le pontet est-il bien placé ?</string>

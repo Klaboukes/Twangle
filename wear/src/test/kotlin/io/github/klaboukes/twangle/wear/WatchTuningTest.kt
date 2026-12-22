@@ -72,6 +72,34 @@ class WatchTuningTest {
         assertEquals("four sit together", WatchDial.PICKER_SLOT_MAX, WatchDial.pickerSlot(4), 0.0001f)
     }
 
+    /** A tuned string's tick stands clear under its letter, inside the bar. */
+    @Test
+    fun `the tick fits between the letter and the bar's edge`() {
+        val reach = (WatchDial.PICKER_TICK_HEIGHT + WatchDial.PICKER_TICK_LINE) / 2f
+        // Nunito's capitals end about a third of their size under the line's middle.
+        assertTrue(WatchDial.PICKER_TICK_Y - reach >= WatchDial.PICKER_TEXT * 0.33f)
+        assertTrue(WatchDial.PICKER_TICK_Y + reach <= WatchDial.PICKER_HEIGHT / 2f)
+        assertTrue(WatchDial.PICKER_TICK <= WatchDial.pickerSlot(8))
+    }
+
+    @Test
+    fun `letters that fit stand in even slots at full size`() {
+        val row = letterRow(floatArrayOf(8f, 9f, 9f, 9f, 8f, 8f), slot = 14f, room = 84f)
+        assertEquals(1f, row.scale)
+        assertTrue(row.slots.all { it == 14f })
+    }
+
+    /** Mi La Re Sol Si Mi: a slot as wide as each name asks sets them larger than even slots, in the same room. */
+    @Test
+    fun `Do Re Mi names share the room by their width and are set larger`() {
+        val widths = floatArrayOf(17f, 14f, 15f, 20f, 11f, 17f)
+        val room = 84f
+        val row = letterRow(widths, slot = room / 6f, room = room)
+        assertTrue("set at ${row.scale}", row.scale > room / 6f * WatchDial.PICKER_FILL / widths.max() * 1.15f)
+        assertEquals("fills the room, no more", room, row.slots.sum(), 0.01f)
+        for (i in widths.indices) assertTrue("name $i has room", row.slots[i] > widths[i] * row.scale)
+    }
+
     /** The watch's instrument and tuning names are the phone's own, in every language the watch has them in. */
     @Test
     fun `the watch's instrument and tuning names match the phone's`() {

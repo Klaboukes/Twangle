@@ -782,6 +782,5 @@ class FundamentalLead(
         private const val FADE_DONE_CENTS = 1e-3
         private const val CENTS_PER_OCTAVE = 1200.0
         private val LN_2 = ln(2.0)
-        private val SQRT_2 = sqrt(2.0)
     }
 }

@@ -33,8 +33,7 @@ enum class TunerLayout {
  * With a [toolPanel] (the 12th-fret check's panel in the lens's place) a window wider than tall keeps the layouts of
  * 1.1: in [focusMode] [TunerLayout.COMPACT], else two panes once the window is wide enough for two columns of
  * controls ([TWO_PANE_MIN_WIDTH_DP], the Material 3 "medium" width class) and the single column below that. The
- * strum check and the chord name have no panel since Phase 74: they show in the plain tuner's places, so the wide
- * layout and focus mode keep them.
+ * strum check's panel counts as one too, while it is open.
  */
 fun tunerLayoutFor(widthDp: Float, heightDp: Float, focusMode: Boolean, toolPanel: Boolean = false): TunerLayout = when {
     widthDp <= heightDp -> TunerLayout.SINGLE_COLUMN

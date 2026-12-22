@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.klaboukes.twangle.core.dsp.synth.StringMix
 import io.github.klaboukes.twangle.core.dsp.synth.StringSynth
 import io.github.klaboukes.twangle.core.dsp.synth.StringVoice
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -22,18 +23,25 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * Each session holds transient audio focus, so music from another app pauses while the tone sounds
  * and resumes after it; losing focus (a call, another app's sound that won't share) stops the tone,
- * and when focus is refused (during a call) nothing plays. With the media volume at 0 a session
+ * and when focus is refused (during a call) nothing plays; headphones coming unplugged stop it too, so it never carries
+ * on out of the speaker ([cutShort] tells all three). With the media volume at 0 a session
  * shows the phone's own volume panel, so a silent tone explains itself.
  */
 class AndroidTonePlayer(context: Context) : TonePlayer {
+
+    // Set and cleared under the sessions' lock or on the main thread, so a new tone never keeps the last one's.
+    @Volatile
+    override var cutShort: Boolean = false
+        private set
 
     private val sessions = PlayerSessions<Request>(
         context = context,
         name = WRITER_THREAD_NAME,
         bufferedChunks = BUFFERED_CHUNKS,
-        stopsWhenNoisy = false,
-        stop = ::stop,
+        stopsWhenNoisy = true,
+        stop = ::cutOff,
         startSession = { ToneSession() },
+        whenFailed = { cutShort = true },
     )
 
     /** Sample rate of the tone: the phone's native output rate, 48 kHz if it reports nothing usable. */
@@ -46,12 +54,13 @@ class AndroidTonePlayer(context: Context) : TonePlayer {
     private val mixes = HashMap<StringVoice, StringMix>()
 
     override val isPlaying: StateFlow<Boolean> = sessions.active
+    override val blockedByCall: Flow<Unit> = sessions.blockedByCall
 
     override fun play(frequencyHz: Float, voice: StringVoice, octavePair: Boolean) {
         require(frequencyHz > 0f && frequencyHz <= maxFrequencyHz) {
             "frequencyHz must be in (0, $maxFrequencyHz], was $frequencyHz"
         }
-        sessions.request(Request.Play(floatArrayOf(frequencyHz), voice, booleanArrayOf(octavePair), strumSeconds = 0f), startsSession = true)
+        sessions.request(Request.Play(floatArrayOf(frequencyHz), voice, booleanArrayOf(octavePair), strumSeconds = 0f), startsSession = true) { cutShort = false }
     }
 
     override fun playTogether(frequenciesHz: List<Float>, voice: StringVoice, strumSeconds: Float, octavePairs: List<Boolean>) {
@@ -60,12 +69,18 @@ class AndroidTonePlayer(context: Context) : TonePlayer {
         require(strumSeconds in 0f..StringMix.MAX_SPREAD_SECONDS) { "strumSeconds must be in 0..${StringMix.MAX_SPREAD_SECONDS}, was $strumSeconds" }
         // Copied here, on the caller's thread, so the writer thread allocates nothing for it.
         val pairs = BooleanArray(frequenciesHz.size) { octavePairs.getOrElse(it) { false } }
-        sessions.request(Request.Play(frequenciesHz.toFloatArray(), voice, pairs, strumSeconds), startsSession = true)
+        sessions.request(Request.Play(frequenciesHz.toFloatArray(), voice, pairs, strumSeconds), startsSession = true) { cutShort = false }
     }
 
     /** Releases the tone sounding; with none, does nothing. */
     override fun stop() {
         sessions.request(Request.Stop, startsSession = false)
+    }
+
+    /** The phone takes the sound away (another app, a call, headphones unplugged): the tone stops, and [cutShort] says so. */
+    private fun cutOff() {
+        cutShort = true
+        stop()
     }
 
     /** The mix for [voice], made on its first tone (on the writer thread). */

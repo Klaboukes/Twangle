@@ -46,7 +46,7 @@ data class TunerOptions(
      * has rung out (after the owner's guitar check, 2026-11-03: deciding by itself what each sound was flickered).
      */
     val strumCheck: Boolean = false,
-    /** Counted up each time the button is turned on, so the marks of the strum before go. */
+    /** Counted up each time the button is turned on, so the verdicts of the strum before go. */
     val strumAttempt: Int = 0,
 ) {
     /** The 12th-fret check runs: switched on, and in guitar mode. */

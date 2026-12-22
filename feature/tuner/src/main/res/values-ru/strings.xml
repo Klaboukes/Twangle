@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Остановить звук</string>
     <string name="tuner_string_tuned">Настроена</string>
     <string name="tuner_string_locked_tuned">Закреплена, настроена</string>
-    <string name="tuner_string_locked_mark">Закреплена, %1$s</string>
     <!-- 1, 21 … цент; 2–4, 22–24 … цента; 0, 5–20, 25 … центов. -->
     <string name="tuner_cents_zero">0 центов</string>
     <plurals name="tuner_cents_flat">
@@ -187,7 +186,6 @@
         <item quantity="many">%1$d из %2$d настроены</item>
         <item quantity="other">%1$d из %2$d настроены</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Не слышно</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Проверка на 12-м ладу</string>
     <string name="tuner_intonation_check_summary">Седло стоит правильно?</string>

@@ -83,6 +83,11 @@ class PitchTrailViewModel(
         .map { it.inTunePrecision }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.inTunePrecision)
 
+    /** Whether the screen stays on while the trail hears playing (a saved setting), as on the tuner. */
+    val keepScreenOn: StateFlow<Boolean> = settingsRepository.settings
+        .map { it.keepScreenOn }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), saved.keepScreenOn)
+
     /** Whether the player refused the microphone before (saved), so the prompt tells a dismissed dialog from a lost one. */
     val micRefused: StateFlow<Boolean> = settingsRepository.settings
         .map { it.micRefused }

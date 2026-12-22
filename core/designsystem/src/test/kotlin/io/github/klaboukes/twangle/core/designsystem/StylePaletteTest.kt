@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.core.designsystem
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,6 +25,43 @@ class StylePaletteTest {
         for ((what, under) in listOf("background" to p.background, "surface" to p.surface, "container" to p.surfaceContainer)) {
             for ((role, text) in listOf("ink" to p.ink, "muted" to p.muted, "accent" to p.accent, "inTune" to p.inTune)) {
                 assertContrast("$name $role on $what", text, under, AA_TEXT)
+            }
+        }
+    }
+
+    @Test
+    fun `text is readable on panels and dialogs, and on a picked row`() = forEach { name, p, dark ->
+        val scheme = p.toColorScheme(dark)
+        for ((role, text) in listOf("ink" to scheme.onSurface, "muted" to scheme.onSurfaceVariant, "accent" to scheme.primary)) {
+            assertContrast("$name $role on a panel", text, scheme.surfaceContainerHigh, AA_TEXT)
+        }
+        // On a picked row the names are in ink and the small lines in the muted colour taken toward it; the check is a mark.
+        val picked = scheme.primaryContainer
+        assertContrast("$name ink on a picked row", scheme.onPrimaryContainer, picked, AA_TEXT)
+        assertContrast("$name muted on a picked row", readableMuted(scheme.onSurfaceVariant, scheme.onSurface, picked), picked, AA_TEXT)
+        assertContrast("$name accent mark on a picked row", scheme.primary, picked, AA_MARKS)
+    }
+
+    @Test
+    fun `the reading's tones, amber to green, stand out from the stage they tint, and the accent reads on it`() = forEach { name, p, _ ->
+        for (step in 0..20) {
+            val tone = lerp(p.farOff, p.inTune, step / 20f)
+            val stage = tintedBackground(p.background, tone, 1f)
+            assertContrast("$name tone $step/20", tone, stage, AA_MARKS)
+            assertContrast("$name accent on the stage at $step/20", p.accent, stage, AA_TEXT)
+        }
+    }
+
+    @Test
+    fun `the keyboard's focus ring shows on every fill, light, dark and in high contrast`() {
+        for (dark in listOf(false, true)) for (highContrast in listOf(false, true)) {
+            val scheme = paletteFor(dark, highContrast).toColorScheme(dark)
+            val (outer, inner) = focusRingColors(scheme)
+            assertTrue("its two lines apart", contrast(outer, inner) >= AA_MARKS)
+            val fills = listOf(scheme.background, scheme.surface, scheme.surfaceContainerHigh, scheme.primary, scheme.primaryContainer, softFill(scheme))
+            for (fill in fills) {
+                val best = maxOf(contrast(outer, fill), contrast(inner, fill))
+                assertTrue("dark=$dark highContrast=$highContrast on $fill: $best", best >= AA_MARKS)
             }
         }
     }
@@ -81,8 +119,9 @@ class StylePaletteTest {
         assertEquals(Color(0xFF14181D), light.ink)
         assertEquals(Color(0xFF4D5560), light.muted)
         assertEquals(Color(0xFFE1E5EA), light.track)
-        assertEquals(Color(0xFF1A6FC4), light.accent)
-        assertEquals(Color(0xFFD98400), light.farOff)
+        // The review of 2026-12-22 took these two a shade further, for panels and the tuner's tinted stage.
+        assertEquals(Color(0xFF1766B5), light.accent)
+        assertEquals(Color(0xFFBC7200), light.farOff)
         assertEquals(Color(0xFF107E46), light.inTune)
     }
 

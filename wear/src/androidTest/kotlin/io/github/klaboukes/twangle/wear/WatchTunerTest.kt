@@ -79,6 +79,7 @@ class WatchTunerTest {
     private var retries = 0
     private var guideOn by mutableStateOf(false)
     private val guideFlips = mutableListOf<Boolean>()
+    private var guideOffered by mutableStateOf(true)
     private var tuning by mutableStateOf<Tuning?>(null)
     private var tuned by mutableStateOf(emptySet<Int>())
     private val picks = mutableListOf<Tuning?>()
@@ -109,6 +110,7 @@ class WatchTunerTest {
                                 a4Steps += steps
                                 a4 = watchA4(a4 + steps)
                             },
+                            guideOffered = guideOffered,
                         )
                     }
                 }
@@ -242,16 +244,32 @@ class WatchTunerTest {
         }
     }
 
-    /** "Play a note" is said at first, but not again after every note dies away: TalkBack reads it on touch. */
+    /**
+     * "Play a note" is said at first, but not again after every note dies away: TalkBack, its focus on this layer, says
+     * every change of it, announced or not, so the last reading stays. The same reading of the next pluck is said again.
+     */
     @Test
-    fun playANoteAfterANoteIsHeldForATouch() {
+    fun playANoteAfterANoteIsLeftOut() {
         show(WatchTunerState.Listening)
         assertSpoken("Play a note", announced = false)
         state = WatchTunerState.Detected(Note.of(PitchClass.G, 3), 0, inTune = true)
         assertSpoken("In tune, G 3")
         state = WatchTunerState.Listening
-        assertSpoken("Play a note", announced = false)
+        compose.mainClock.advanceTimeBy(SpokenReadingThrottle.DEFAULT_REPEAT_MILLIS + 1_000)
+        compose.waitForIdle()
+        word.assertTextEquals("Play a note")
+        assertEquals("In tune, G 3", spoken())
         word.assert(hiddenFromTalkBack)
+
+        state = WatchTunerState.Detected(Note.of(PitchClass.G, 3), 0, inTune = true)
+        assertSpoken("In tune, G 3 ")
+
+        // Off the screen the layer is given the waiting line, which TalkBack's focus finds on coming back.
+        state = WatchTunerState.Listening
+        compose.mainClock.advanceTimeBy(SpokenReadingThrottle.DEFAULT_REPEAT_MILLIS + 1_000)
+        compose.runOnUiThread { speech.restate("Play a note") }
+        compose.waitForIdle()
+        assertSpoken("Play a note", announced = false)
     }
 
     /**
@@ -408,6 +426,7 @@ class WatchTunerTest {
             assertTrue("at ${shown.dp()}: the bar $drawn runs into the word $wordBounds", drawn.top >= wordBounds.bottom - 0.5f)
             assertTrue("at ${shown.dp()}: the touch area $touch doesn't hold the bar $drawn", touch.top <= drawn.top + 1f && touch.bottom >= drawn.bottom - 1f)
             assertTrue("at ${shown.dp()}: the bar reaches below the screen", touch.bottom <= shown.bottom + 0.5f)
+            assertTrue("at ${shown.dp()}: a touch area $touch under 48 dp", with(compose.density) { touch.height.toDp() } >= 47.5.dp)
             val dotsTop = shown.center.y + px * (WatchPageDots.Y - WatchPageDots.RADIUS)
             assertTrue("at ${shown.dp()}: the bar runs into the page dots", drawn.bottom < dotsTop)
         }
@@ -508,6 +527,20 @@ class WatchTunerTest {
         row.assert(hasText("A = 442\u00A0Hz"))
     }
 
+    /** On a watch that can't vibrate the list has no guide, and ends whole with the pitch of A. */
+    @Test
+    fun withoutAMotorTheListEndsWithThePitchOfA() {
+        guideOffered = false
+        show(WatchTunerState.Listening)
+        val row = openListAt(WatchDial.A4_TAG)
+        val list = compose.onNodeWithTag(WatchDial.LIST_TAG)
+        list.performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        compose.onNodeWithTag(WatchDial.GUIDE_TAG).assertDoesNotExist()
+        val bounds = row.fetchSemanticsNode().boundsInRoot
+        assertOnRoundScreen(bounds, list.fetchSemanticsNode().boundsInRoot, corner(bounds), WatchDial.A4_TAG)
+    }
+
     /**
      * Scrolled to its end, the list's settings are whole on the round screen, and at its start the title: Google turned
      * the watch app of 2.4.0 away because the vibration guide's corners were cut off (its picture of it had no edge
@@ -564,7 +597,11 @@ class WatchTunerTest {
 
         compose.onNodeWithContentDescription("Raise by 1\u00A0Hz", useUnmergedTree = true).performClick()
         compose.waitForIdle()
-        value.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "A = 441\u00A0Hz"))
+        // Shown at once, said once the steps stop, as a polite live region.
+        value.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "A = 440\u00A0Hz"))
+        compose.mainClock.advanceTimeBy(WatchSaidTempo.QUIET_MILLIS + 100)
+        compose.waitForIdle()
+        value.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "A = 441\u00A0Hz")).assert(polite)
         compose.onNodeWithContentDescription("Lower by 1\u00A0Hz", useUnmergedTree = true).performClick()
         compose.waitForIdle()
         assertEquals(listOf(1, -1), a4Steps)
@@ -579,10 +616,15 @@ class WatchTunerTest {
         compose.waitForIdle()
         assertEquals(listOf(1, -1, 1, 1, -1), a4Steps)
         assertEquals(441f, a4)
+        compose.mainClock.advanceTimeBy(WatchSaidTempo.QUIET_MILLIS + 100)
+        compose.waitForIdle()
 
+        // A swipe on the value, which TalkBack says itself: stated, not announced.
         value.performSemanticsAction(SemanticsActions.SetProgress) { it(432f) }
         compose.waitForIdle()
         assertEquals(432f, a4)
+        value.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "A = 432\u00A0Hz"))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
         // Held in the phone's range.
         value.performSemanticsAction(SemanticsActions.SetProgress) { it(500f) }
         compose.waitForIdle()

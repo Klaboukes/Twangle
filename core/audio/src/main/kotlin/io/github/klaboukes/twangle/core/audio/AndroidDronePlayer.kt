@@ -5,6 +5,7 @@ import androidx.annotation.VisibleForTesting
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSound
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSynth
 import io.github.klaboukes.twangle.core.dsp.drone.DroneVoicing
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,6 +56,7 @@ class AndroidDronePlayer(context: Context) : DronePlayer {
     // Changed only together with a request, under the sessions' lock.
     private val playing = MutableStateFlow(false)
     override val isPlaying: StateFlow<Boolean> = playing.asStateFlow()
+    override val blockedByCall: Flow<Unit> = sessions.blockedByCall
 
     /** True while a session holds an audio track (from [play] until the fade after [stop] has been heard). */
     val holdsSpeaker: StateFlow<Boolean> = sessions.active

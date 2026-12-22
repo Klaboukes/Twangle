@@ -313,7 +313,7 @@ private fun NavItem(
 @Composable
 private fun NavEntry(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val color by animateColorAsState(if (selected) colors.primary else colors.outline, label = "navItem")
+    val color by animateColorAsState(if (selected) colors.primary else colors.onSurfaceVariant, label = "navItem")
     Column(
         modifier
             .heightIn(min = MIN_TOUCH)

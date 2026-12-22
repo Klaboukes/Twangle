@@ -188,7 +188,7 @@ class MetronomeListenTest {
             advanceTimeBy(1_000)
             assertEquals("$failure", ListenPhase.MIC_BUSY, vm.listen.value.phase)
             assertFalse(recorder.isRecording.value)
-            vm.tryAgain()
+            vm.listen()
             assertEquals(ListenPhase.LISTENING, vm.listen.value.phase)
             vm.stop()
         }

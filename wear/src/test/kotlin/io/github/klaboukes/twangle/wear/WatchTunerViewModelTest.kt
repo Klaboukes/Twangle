@@ -51,8 +51,8 @@ class WatchTunerViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    /** One second of E4 (329.63 Hz) on a loop, like a string that keeps ringing. */
-    private fun e4Recorder() = FakeAudioRecorder(TestSignals.sawtooth(329.63f, length = 48_000), loop = true)
+    /** E4 (329.63 Hz) on a loop, like a string that keeps ringing: 31 whole chunks, which are 218 whole waves, so the loop's ends meet without a click. */
+    private fun e4Recorder() = FakeAudioRecorder(TestSignals.sawtooth(329.63f, length = 31 * 1_024), loop = true)
 
     private fun TestScope.viewModel(recorder: FakeAudioRecorder) =
         WatchTunerViewModel(recorder, StandardTestDispatcher(testScheduler))
@@ -391,7 +391,7 @@ class WatchTunerViewModelTest {
 
         vm.pickTuning(Tunings.DROP_D)
         assertEquals("held at once, before any write", PickedTuning(Tunings.DROP_D), vm.pickedTuning.value)
-        advanceTimeBy(1_000)
+        advanceTimeBy(2_500)
         assertEquals("the failed write doesn't take it back", Tunings.DROP_D, vm.tuning)
         // The tuner tunes it: E4 is Drop D's high E string too.
         val reading = vm.state.value as WatchTunerState.Detected
@@ -443,17 +443,19 @@ class WatchTunerViewModelTest {
     fun `the high E string in tune turns its bead green, until another tuning or the next visit`() = runTest(dispatcher) {
         val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = WatchTunerStore.inMemory(tuningId = Tunings.STANDARD.id))
         backgroundScope.launch { vm.state.collect {} }
-        advanceTimeBy(1_000)
-
-        val reading = vm.state.value as WatchTunerState.Detected
-        assertEquals(5, reading.string)
-        assertTrue(reading.inTune)
+        advanceTimeBy(700)
+        val first = vm.state.value as WatchTunerState.Detected
+        assertEquals(5, first.string)
+        assertTrue("in tune", first.inTune)
+        assertEquals("but not for a second yet", emptySet<Int>(), vm.tunedStrings.value)
+        advanceTimeBy(1_800)
+        assertTrue((vm.state.value as WatchTunerState.Detected).stayedInTune)
         assertEquals(setOf(5), vm.tunedStrings.value)
 
         vm.pickTuning(Tunings.DROP_D)
         advanceTimeBy(30)
         assertEquals("another tuning starts afresh", emptySet<Int>(), vm.tunedStrings.value)
-        advanceTimeBy(1_000)
+        advanceTimeBy(2_500)
         assertEquals("its own high E string, in tune again", setOf(5), vm.tunedStrings.value)
 
         vm.shown()
@@ -461,13 +463,46 @@ class WatchTunerViewModelTest {
         assertEquals("a new visit starts afresh", emptySet<Int>(), vm.tunedStrings.value)
     }
 
+    /** 329.63 Hz is E4 at 440; at 415 the string is a semitone sharp, so its green would be wrong. */
+    @Test
+    fun `another pitch of A has every string wait again`() = runTest(dispatcher) {
+        val vm = WatchTunerViewModel(e4Recorder(), StandardTestDispatcher(testScheduler), store = WatchTunerStore.inMemory(tuningId = Tunings.STANDARD.id))
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(2_500)
+        assertEquals(setOf(5), vm.tunedStrings.value)
+
+        vm.stepA4(-25)
+        advanceTimeBy(2_500)
+        assertEquals(emptySet<Int>(), vm.tunedStrings.value)
+        vm.stepA4(25)
+        advanceTimeBy(2_500)
+        assertEquals("in tune again at 440", setOf(5), vm.tunedStrings.value)
+    }
+
+    @Test
+    fun `without a motor the guide is neither offered nor on`() = runTest(dispatcher) {
+        val still = object : WatchGuideVibrator by WatchGuideVibrator.NONE {
+            override val hasMotor = false
+        }
+        val vm = WatchTunerViewModel(
+            e4Recorder(),
+            StandardTestDispatcher(testScheduler),
+            FakeScreenReaderSpeech(on = true),
+            WatchTunerStore.inMemory(choice = true),
+            still,
+        )
+        advanceTimeBy(100)
+        assertFalse(vm.guideOffered)
+        assertFalse(vm.guideOn.value)
+    }
+
     @Test
     fun `a reading of another tuning's string never counts`() {
         val tuned = WatchTunedStrings(Tunings.STANDARD, setOf(0))
-        val inTuneOnFive = WatchTunerState.Detected(Note.of(PitchClass.E, 4), 0, inTune = true, string = 5)
+        val inTuneOnFive = WatchTunerState.Detected(Note.of(PitchClass.E, 4), 0, inTune = true, string = 5, stayedInTune = true)
 
         assertEquals(setOf(0, 5), tuned.after(inTuneOnFive, Tunings.STANDARD).strings)
-        assertEquals(setOf(0), tuned.after(inTuneOnFive.copy(inTune = false), Tunings.STANDARD).strings)
+        assertEquals(setOf(0), tuned.after(inTuneOnFive.copy(stayedInTune = false), Tunings.STANDARD).strings)
         // A ukulele has four strings: a stale string 5 is no bead of it.
         val ukulele = Instruments.UKULELE.defaultTuning
         assertEquals(emptySet<Int>(), tuned.after(inTuneOnFive, ukulele).strings)

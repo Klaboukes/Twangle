@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">टोन रोकें</string>
     <string name="tuner_string_tuned">ट्यून हो गया</string>
     <string name="tuner_string_locked_tuned">लॉक है, ट्यून हो गया</string>
-    <string name="tuner_string_locked_mark">लॉक है, %1$s</string>
     <string name="tuner_cents_zero">0 सेंट</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d सेंट नीचे</item>
@@ -174,7 +173,6 @@
         <item quantity="one">%2$d में से %1$d सुर में</item>
         <item quantity="other">%2$d में से %1$d सुर में</item>
     </plurals>
-    <string name="tuner_strum_not_heard">सुनाई नहीं दिया</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">12वें फ़्रेट की जाँच</string>
     <string name="tuner_intonation_check_summary">क्या सैडल सही जगह पर है?</string>

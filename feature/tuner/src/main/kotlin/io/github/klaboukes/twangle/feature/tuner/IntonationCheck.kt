@@ -27,7 +27,7 @@ enum class TunerTool {
     /** Phase 18: strum the open strings once and see which are off; since 2.0 a button above the pegs. */
     STRUM_CHECK,
 
-    // 1.1's other tools went in 2.0: the pitch trail is the lens's look (Phase 71); the chord name is Chords' Listen (Phase 74).
+    // 1.1's other tools went in 2.0: the pitch trail is a Practice tool (Phase 78); the chord name is Chords' Listen (Phase 74).
 }
 
 /**

@@ -5,6 +5,7 @@ import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -19,8 +20,10 @@ import io.github.klaboukes.twangle.core.audio.FakeMetronomePlayer
 import io.github.klaboukes.twangle.core.designsystem.LocalTouchExplorationOverride
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
+import io.github.klaboukes.twangle.core.dsp.metronome.SpeedTrainer
 import io.github.klaboukes.twangle.core.settings.FakeSettingsRepository
 import io.github.klaboukes.twangle.core.settings.ToolSwitches
+import io.github.klaboukes.twangle.core.testing.ByTouch
 import io.github.klaboukes.twangle.core.testing.Navigation
 import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.SystemBars
@@ -54,12 +57,15 @@ class MetronomeTalkBackFocusTest {
     private val screenReader = mutableStateOf(true)
     private var backDispatcher: OnBackPressedDispatcher? = null
 
-    private fun show() {
+    private fun show(trainer: SpeedTrainer? = null) {
         compose.setContent {
             PhoneScreen(PHONE, SystemBars.tab(onItsSide = false, Navigation.BUTTONS), 1f, "en") {
                 TwangleTheme(darkTheme = false, animate = false) {
                     backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-                    CompositionLocalProvider(LocalTouchExplorationOverride provides screenReader.value) {
+                    CompositionLocalProvider(
+                        LocalTouchExplorationOverride provides screenReader.value,
+                        LocalInputModeManager provides if (screenReader.value) LocalInputModeManager.current else ByTouch,
+                    ) {
                         MetronomeScreen(
                             FakeMetronomePlayer(),
                             FakeSettingsRepository(),
@@ -68,6 +74,8 @@ class MetronomeTalkBackFocusTest {
                             savedBpm = 96,
                             savedMeter = Meter.THREE_FOUR,
                             savedVibrate = false,
+                            savedTrainer = trainer,
+                            savedTrainerOn = trainer != null,
                         )
                     }
                 }
@@ -117,8 +125,23 @@ class MetronomeTalkBackFocusTest {
         awaitFocus(MetronomeTestTags.OPTIONS)
     }
 
+    /** Turned off in the settings its line opened, the trainer takes that line with it: the focus goes to the ⋯, not nowhere. */
+    @Test
+    fun theTrainerTurnedOffFromItsLineGivesTheFocusToTheOptionsButton() {
+        show(SpeedTrainer(80, 100, 5, 4))
+        compose.onNodeWithTag(MetronomeTestTags.TRAINER).performClick()
+        awaitFocus(MetronomeTestTags.TRAINER_PANEL)
+        compose.onNodeWithTag(MetronomeTestTags.TRAINER_SETTINGS_SWITCH).performClick()
+        compose.waitForIdle()
+        back()
+        compose.waitUntil(WAIT_MS) { !exists(MetronomeTestTags.TRAINER_PANEL) }
+        awaitFocus(MetronomeTestTags.OPTIONS)
+        assertFalse("its line is gone", exists(MetronomeTestTags.TRAINER))
+    }
+
     @Test
     fun withoutAScreenReaderTheFocusStaysAndTheScreenStays() {
+        // By touch ([show]): with a keyboard the panel takes the focus, and gives it back to its button.
         screenReader.value = false
         show()
         compose.onNodeWithTag(MetronomeTestTags.OPTIONS).performClick()

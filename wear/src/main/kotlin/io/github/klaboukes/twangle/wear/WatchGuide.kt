@@ -34,6 +34,9 @@ fun watchGuideCue(heard: Boolean, inTune: Boolean, cents: Int, edgeCents: Float 
  * couple of times a second.
  */
 interface WatchGuideVibrator {
+    /** Whether the watch can vibrate at all; without a motor the guide and its switch aren't offered. */
+    val hasMotor: Boolean get() = true
+
     /** Plays [pulse] now ([GuidePulse.NONE] plays nothing). A pulse still playing gives way to it. */
     fun play(pulse: GuidePulse)
 
@@ -61,6 +64,8 @@ class AndroidWatchGuideVibrator(context: Context) : WatchGuideVibrator {
     private val vibrator = MediaVibration.of(context)
     private val timing = GuideTiming.WATCH
 
+    override val hasMotor: Boolean = vibrator.hasVibrator
+
     private val tighten = VibrationEffect.createOneShot(millis(timing.tapSeconds), TAP_AMPLITUDE)
 
     // Off, on, off, on: the second tap starts pairSeconds after the first.
@@ -82,7 +87,7 @@ class AndroidWatchGuideVibrator(context: Context) : WatchGuideVibrator {
             GuidePulse.LOOSEN -> loosen
             GuidePulse.IN_TUNE -> inTune
         }
-        if (!vibrator.hasVibrator) return
+        if (!hasMotor) return
         played = true
         vibrator.vibrate(effect)
     }

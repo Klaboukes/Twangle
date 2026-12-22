@@ -11,6 +11,9 @@ import io.github.klaboukes.twangle.core.dsp.strum.StrumWatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlin.math.ceil
@@ -33,6 +36,11 @@ class ChordListener(
     private val dspDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val screenReaderSpeech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
 ) {
+    private val strummed = MutableStateFlow(0)
+
+    /** Counts the strums heard, a chord named or not, so the screen stays on while the player plays ([ChordsListenButton]). */
+    val strums: StateFlow<Int> = strummed.asStateFlow()
+
     /** The chords strummed, at concert pitch [a4Hz], heard in [range] (the low range for a bass). */
     fun chords(a4Hz: Float, range: PitchRange = PitchRange.STANDARD): Flow<Chord> = flow {
         // A screen reader's voice is watched for as long as this listens.
@@ -68,6 +76,7 @@ class ChordListener(
                     while (true) {
                         val event = watcher.next()
                         if (event == StrumWatcher.Event.NOTHING) break
+                        if (event == StrumWatcher.Event.STRUM) strummed.value++
                         val reading = event == StrumWatcher.Event.READING
                         settler.update(
                             seconds = if (reading) watcher.readingSeconds else watcher.seconds,

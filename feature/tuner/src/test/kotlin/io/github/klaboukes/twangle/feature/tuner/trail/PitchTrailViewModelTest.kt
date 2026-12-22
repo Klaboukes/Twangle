@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -103,6 +104,18 @@ class PitchTrailViewModelTest {
         assertTrue("a note: $shown", shown is TunerUiState.Detected)
         assertEquals(TunerMode.CHROMATIC, (shown as TunerUiState.Detected).mode)
         assertEquals("the tuner's saved mode is left as it was", TunerMode.AUTO, settings.current.mode)
+    }
+
+    @Test
+    fun `it keeps the screen on as the setting says`() = runTest(dispatcher) {
+        val settings = FakeSettingsRepository()
+        val vm = viewModel(note(), settings)
+        backgroundScope.launch { vm.keepScreenOn.collect {} }
+        advanceTimeBy(100)
+        assertTrue("on by default", vm.keepScreenOn.value)
+        settings.setKeepScreenOn(false)
+        advanceTimeBy(100)
+        assertFalse("switched off", vm.keepScreenOn.value)
     }
 
     @Test

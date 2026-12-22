@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Opriți sunetul</string>
     <string name="tuner_string_tuned">Acordată</string>
     <string name="tuner_string_locked_tuned">Fixată, acordată</string>
-    <string name="tuner_string_locked_mark">Fixată, %1$s</string>
     <string name="tuner_cents_zero">0 cenți</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d cent mai jos</item>
@@ -180,7 +179,6 @@
         <item quantity="few">%1$d din %2$d acordate</item>
         <item quantity="other">%1$d din %2$d acordate</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Nu s-a auzit</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Test la tasta 12</string>
     <string name="tuner_intonation_check_summary">Este călușul la locul potrivit?</string>

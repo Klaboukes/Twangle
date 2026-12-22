@@ -32,4 +32,11 @@ class WidgetRedrawsTest {
         assertFalse(redraws.needed(WidgetLook("en-GB", dark = false, fontScale = 2f)))
         assertTrue("back as before", redraws.needed(english))
     }
+
+    @Test
+    fun `a new wallpaper's colours redraw it, once`() {
+        assertTrue(redraws.needed(WidgetLook("en-GB", dark = false, wallpaper = listOf(1, 2, 3))))
+        assertFalse(redraws.needed(WidgetLook("en-GB", dark = false, wallpaper = listOf(1, 2, 3))))
+        assertTrue("another", redraws.needed(WidgetLook("en-GB", dark = false, wallpaper = listOf(1, 2, 4))))
+    }
 }

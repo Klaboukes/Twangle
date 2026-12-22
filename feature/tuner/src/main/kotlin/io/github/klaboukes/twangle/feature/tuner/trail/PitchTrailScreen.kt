@@ -20,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -32,15 +34,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.klaboukes.twangle.core.audio.AudioRecorder
 import io.github.klaboukes.twangle.core.audio.MicPermissionStatus
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
+import io.github.klaboukes.twangle.core.designsystem.KeepScreenOn
 import io.github.klaboukes.twangle.core.designsystem.LocalTopScale
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_MARGIN
 import io.github.klaboukes.twangle.core.designsystem.TOP_BAR_TOP
 import io.github.klaboukes.twangle.core.designsystem.appLanguage
-import io.github.klaboukes.twangle.core.designsystem.topScaleFor
 import io.github.klaboukes.twangle.core.designsystem.lens.LensReading
 import io.github.klaboukes.twangle.core.designsystem.lens.TrailLook
 import io.github.klaboukes.twangle.core.designsystem.lens.TrailReading
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
+import io.github.klaboukes.twangle.core.designsystem.rememberTouchExploration
+import io.github.klaboukes.twangle.core.designsystem.topScaleFor
+import io.github.klaboukes.twangle.core.dsp.awake.ScreenAwakePhase
 import io.github.klaboukes.twangle.core.dsp.trail.PitchHistory
 import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.core.settings.InTunePrecision
@@ -51,8 +56,8 @@ import io.github.klaboukes.twangle.feature.tuner.LastHeardNote
 import io.github.klaboukes.twangle.feature.tuner.ListenLog
 import io.github.klaboukes.twangle.feature.tuner.R
 import io.github.klaboukes.twangle.feature.tuner.ReportShown
+import io.github.klaboukes.twangle.feature.tuner.ScreenOffWarningOver
 import io.github.klaboukes.twangle.feature.tuner.TunerErrorMessage
-import io.github.klaboukes.twangle.feature.tuner.TunerTestTags
 import io.github.klaboukes.twangle.feature.tuner.TunerUiState
 import io.github.klaboukes.twangle.feature.tuner.WIDE_RULER_MAX
 import io.github.klaboukes.twangle.feature.tuner.asShown
@@ -68,7 +73,9 @@ import io.github.klaboukes.twangle.feature.tuner.components.rememberLiveTone
 import io.github.klaboukes.twangle.feature.tuner.components.rulerPosition
 import io.github.klaboukes.twangle.feature.tuner.components.trailMotionWords
 import io.github.klaboukes.twangle.feature.tuner.rememberMicPermissionState
+import io.github.klaboukes.twangle.feature.tuner.rememberScreenAwake
 import io.github.klaboukes.twangle.feature.tuner.rulerFor
+import io.github.klaboukes.twangle.feature.tuner.touchesKeepAwake
 
 /**
  * The pitch trail, a Practice tool (2.0, Phase 78; docs/architecture/ui-tuner.md, *The pitch trail*): sing or play a
@@ -79,7 +86,8 @@ import io.github.klaboukes.twangle.feature.tuner.rulerFor
  * Its [header] is the Practice tools' top row, which `:app` builds (the back arrow, "Pitch trail"; no instrument: it
  * listens for any note). Under it the tuner's ruler names the note, the trail fills the height left, and the word
  * under it says what to do (Too low · Too high · In tune), with the trail's motion after it for TalkBack ("wavering",
- * "bending up"). The microphone is asked for as on the tuner and open only while this is shown. While
+ * "bending up"). The microphone is asked for as on the tuner, in words of its own, and open only while this is shown;
+ * the screen stays on while it hears playing, as the tuner's does ([rememberScreenAwake], the same setting). While
  * [screenReaderSpeech] says TalkBack's voice plays, its speech is set aside as the tuner sets it aside (Phase 81).
  */
 @Composable
@@ -100,12 +108,20 @@ fun PitchTrailScreen(
     val mic = rememberMicPermissionState(refusedBefore = micRefused, onRefused = viewModel::onMicRefused)
     val granted = mic.status == MicPermissionStatus.GRANTED
     LaunchedEffect(granted) { viewModel.onPermissionChanged(granted) }
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val readings = viewModel.state.collectAsStateWithLifecycle()
+    // As on the tuner (TunerScreen): recomposed only when the text changes; the trail and the ruler follow the exact
+    // reading while drawing.
+    val state by remember(readings) { derivedStateOf(structuralEqualityPolicy()) { readings.value.asShown() } }
+    val cents = remember(readings) { LiveFloat { centsOf(readings.value) } }
+    val pitch = remember(readings) { LiveFloat { pitchOf(readings.value) } }
+    val keepScreenOn by viewModel.keepScreenOn.collectAsStateWithLifecycle()
+    val awake = rememberScreenAwake(readings, enabled = granted && keepScreenOn, screenReader = rememberTouchExploration())
+    if (granted && keepScreenOn && awake.phase != ScreenAwakePhase.OFF) KeepScreenOn()
     // Back in front after a microphone failure, the trail listens again by itself.
     ReportShown(setShown = {}, setInFront = viewModel::setInFront)
     val precision by viewModel.inTunePrecision.collectAsStateWithLifecycle()
     // Clear of the status bar and a cutout, as every Practice tool (the bar under it is the app's).
-    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).testTag(PitchTrailTestTags.SCREEN)) {
+    BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).touchesKeepAwake(awake).testTag(PitchTrailTestTags.SCREEN)) {
         // Upright on a tablet the top row is drawn as the tuner's, that much bigger (TabletTop).
         val topScale = topScaleFor(maxWidth.value, maxHeight.value)
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -114,11 +130,12 @@ fun PitchTrailScreen(
                 CompositionLocalProvider(LocalTopScale provides topScale) { header() }
             }
             if (!granted) {
-                PermissionPrompt(status = mic.status, onRequest = mic::request, onOpenSettings = mic::openSettings)
+                PermissionPrompt(status = mic.status, onRequest = mic::request, onOpenSettings = mic::openSettings, pitchTrail = true)
             } else {
-                PitchTrailContent(state, viewModel.history, precision, onRetry = viewModel::retry)
+                PitchTrailContent(state, viewModel.history, precision, onRetry = viewModel::retry, cents = cents, pitch = pitch)
             }
         }
+        ScreenOffWarningOver(awake, enabled = granted && keepScreenOn, animationsOff = rememberAnimationsOff())
     }
 }
 
@@ -127,7 +144,8 @@ fun PitchTrailScreen(
  * box made tall ([TRAIL_TALLEST], the height left), the word under it; on its side in a short window (a phone, under
  * [CHIP_LINE_MIN_HEIGHT]) the ruler over the trail and the word beside them, as the tuner there, while a tablet on its
  * side keeps the upright arrangement, at most [TRAIL_MAX_WIDTH] wide. A [TunerUiState.Error] shows the tuner's message
- * with Try again ([onRetry]).
+ * with Try again ([onRetry]). [cents] and [pitch] (the ruler's place) are the exact reading, read while drawing, so a
+ * [state] that only says the text needn't change with every reading.
  */
 @Composable
 fun PitchTrailContent(
@@ -135,6 +153,8 @@ fun PitchTrailContent(
     history: PitchHistory,
     precision: InTunePrecision = InTunePrecision.DEFAULT,
     onRetry: () -> Unit = {},
+    cents: LiveFloat = LiveFloat { centsOf(state) },
+    pitch: LiveFloat = LiveFloat { pitchOf(state) },
 ) {
     val animationsOff = rememberAnimationsOff()
     if (state is TunerUiState.Error) {
@@ -147,8 +167,6 @@ fun PitchTrailContent(
     }
     val detected = state as? TunerUiState.Detected
     val inTune = detected?.inTune == true
-    val cents = LiveFloat { if (state is TunerUiState.Detected) state.cents else Float.NaN }
-    val pitch = LiveFloat { if (state is TunerUiState.Detected) rulerPosition(state.targetMidi, state.cents) else Float.NaN }
     val tone = rememberLiveTone(cents, inTune, precision, animationsOff)
     ScreenTintFrom(tone)
     val glow = rememberInTuneGlow(inTune, target = detected?.targetMidi)
@@ -227,6 +245,13 @@ fun PitchTrailContent(
         }
     }
 }
+
+/** The cents of [state]'s note, NaN without one. */
+private fun centsOf(state: TunerUiState): Float = if (state is TunerUiState.Detected) state.cents else Float.NaN
+
+/** Where [state]'s note sits on the ruler's scale, NaN without one. */
+private fun pitchOf(state: TunerUiState): Float =
+    if (state is TunerUiState.Detected) rulerPosition(state.targetMidi, state.cents) else Float.NaN
 
 /** The meter's live reading with the trail's [history] beside it, for the trail's look. */
 @Stable

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
@@ -26,6 +27,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -39,6 +42,7 @@ import io.github.klaboukes.twangle.core.dsp.music.Note
 import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.core.settings.CustomTuning
 import io.github.klaboukes.twangle.core.settings.FakeSettingsRepository
+import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.assertWhollyShown
 import io.github.klaboukes.twangle.core.testing.createSharedActivityComposeRule
 import io.github.klaboukes.twangle.feature.tuner.R
@@ -232,6 +236,35 @@ class TuningEditorTest {
         // It goes as soon as the name changes.
         name.performTextReplacement("Low")
         compose.onNodeWithText(empty).assertDoesNotExist()
+    }
+
+    /**
+     * Save stands in the top row, so it is tapped with the name field scrolled away too: each refused Save brings the
+     * message into view, and makes it a new line, which TalkBack says again (the same line unchanged is never said twice).
+     */
+    @Test
+    fun everyRefusedSaveShowsAndSaysItsMessage() {
+        // A phone's window, on the tablet too, so the strings scroll the name away.
+        repository = FakeSettingsRepository(AppSettings())
+        compose.setContent {
+            PhoneScreen(DpSize(360.dp, 640.dp), fontScale = 2f) {
+                TwangleTheme(darkTheme = false, animate = false) {
+                    val current by repository.settings.collectAsStateWithLifecycle()
+                    TuningEditorScreen(repository, current, Instruments.GUITAR_8, null, onClose = { closed++ })
+                }
+            }
+        }
+        val message = compose.onNodeWithText(string(R.string.tuning_editor_name_empty), useUnmergedTree = true)
+        name.performTextReplacement("  ")
+        val said = List(2) {
+            raise(spokenString(1)).performScrollTo()
+            name.assertIsNotDisplayed()
+            save.performClick()
+            compose.waitForIdle()
+            message.assertIsDisplayed().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+            message.fetchSemanticsNode().id
+        }
+        assertTrue("a new line each time, not $said", said[0] != said[1])
     }
 
     @Test

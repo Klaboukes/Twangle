@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.InfiniteAnimationPolicy
+import io.github.klaboukes.twangle.core.designsystem.StyleTokens
 import io.github.klaboukes.twangle.core.designsystem.meter.METER_RANGE_CENTS
 import io.github.klaboukes.twangle.core.designsystem.meter.meterCents
 import io.github.klaboukes.twangle.core.designsystem.meter.meterStretch
@@ -58,6 +59,10 @@ interface TrailReading : LensReading {
  * The line and the dot take the reading's tone ([LensReading.tone]); the parts that were in tune stay green.
  * A gap (no note) and a change of note break the line.
  *
+ * In high contrast ([StyleTokens.highContrast]) the lines are twice as thick, nothing fades (the ticks, the hairline,
+ * the line on its way down), and the band gets an ink line just outside each edge, since its tint alone stays under
+ * 1.3:1 against the background.
+ *
  * As 1.1's trail: a frame loop runs only while some note is in view ([runTrail]) and bumps a counter the
  * drawing reads, so a reading recomposes nothing; the drawing allocates nothing (its paths, brushes and strokes
  * are made once per size and colours). Once the string dies the line falls out of the box and the loop rests.
@@ -65,8 +70,9 @@ interface TrailReading : LensReading {
 @Composable
 fun BoxScope.TrailLook(reading: TrailReading) {
     val history = reading.history
-    val green = MaterialTheme.styleTokens.inTune
+    val tokens = MaterialTheme.styleTokens
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val ink = MaterialTheme.colorScheme.onSurface
     val clock = remember(history) { TrailClock() }
     val frames = remember(history) { mutableIntStateOf(0) }
     LaunchedEffect(clock) { runTrail(history, clock, frames) }
@@ -74,7 +80,7 @@ fun BoxScope.TrailLook(reading: TrailReading) {
         Modifier
             .matchParentSize()
             .drawWithCache {
-                val art = TrailArt(TrailGeometry(size.width, size.height, density), green, muted)
+                val art = TrailArt(TrailGeometry(size.width, size.height, density), tokens, muted, ink)
                 // Read by the frame loop: how many seconds of readings the box shows.
                 clock.spanSeconds = art.geometry.spanSeconds
                 onDrawBehind {
@@ -242,17 +248,22 @@ private fun PitchHistory.hasNoteWithin(seconds: Float): Boolean {
 /**
  * The trail's pieces, made once per size and colours: the ticks' places, the band's and the hairline's, the two
  * paths (in tune and not) that are refilled each frame, the line's stroke, the fade drawn over it, and the layer
- * the fade is drawn into.
+ * the fade is drawn into. In high contrast no fade, and [ink] lines beside the band ([TrailLook]).
  */
-private class TrailArt(val geometry: TrailGeometry, private val green: Color, private val muted: Color) {
+private class TrailArt(val geometry: TrailGeometry, tokens: StyleTokens, private val muted: Color, private val ink: Color) {
+    private val green = tokens.inTune
+    private val highContrast = tokens.highContrast
     private val dp = geometry.pxPerSecond / TrailGeometry.FALL_PER_SECOND
-    private val tickColour = muted.copy(alpha = TICK_ALPHA)
-    private val hairlineColour = muted.copy(alpha = HAIRLINE_ALPHA)
+    private val tickColour = muted.copy(alpha = tokens.fade(TICK_ALPHA))
+    private val hairlineColour = muted.copy(alpha = tokens.fade(HAIRLINE_ALPHA))
+    private val hairlineWidth = HAIRLINE_WIDTH * tokens.lineScale * dp
+    private val tickWidth = TICK_WIDTH * tokens.lineScale * dp
+    private val edgeWidth = BAND_EDGE_WIDTH * dp
     private val tickX = FloatArray(2 * (METER_RANGE_CENTS.toInt() / TrailGeometry.TICK_STEP_CENTS) + 1) { i ->
         geometry.xOf((i * TrailGeometry.TICK_STEP_CENTS - METER_RANGE_CENTS.toInt()).toFloat())
     }
     private val tickLength = FloatArray(tickX.size) { i -> geometry.tickLength(i * TrailGeometry.TICK_STEP_CENTS - METER_RANGE_CENTS.toInt()) }
-    private val stroke = Stroke(width = LINE_WIDTH * dp, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    private val stroke = Stroke(width = LINE_WIDTH * tokens.lineScale * dp, cap = StrokeCap.Round, join = StrokeJoin.Round)
     private val tonePath = Path()
     private val greenPath = Path()
     private val layerBounds = Rect(0f, 0f, geometry.width, geometry.height)
@@ -275,8 +286,14 @@ private class TrailArt(val geometry: TrailGeometry, private val green: Color, pr
             topLeft = Offset(geometry.centreX - zone, 0f),
             size = Size(2f * zone, geometry.height),
         )
-        drawLine(hairlineColour, Offset(geometry.centreX, 0f), Offset(geometry.centreX, geometry.height), strokeWidth = HAIRLINE_WIDTH * dp)
-        for (i in tickX.indices) drawLine(tickColour, Offset(tickX[i], 0f), Offset(tickX[i], tickLength[i]), strokeWidth = TICK_WIDTH * dp)
+        if (highContrast) {
+            // Outside the band, so the line in tune never lies on them.
+            val out = zone + edgeWidth / 2f
+            drawLine(ink, Offset(geometry.centreX - out, 0f), Offset(geometry.centreX - out, geometry.height), strokeWidth = edgeWidth)
+            drawLine(ink, Offset(geometry.centreX + out, 0f), Offset(geometry.centreX + out, geometry.height), strokeWidth = edgeWidth)
+        }
+        drawLine(hairlineColour, Offset(geometry.centreX, 0f), Offset(geometry.centreX, geometry.height), strokeWidth = hairlineWidth)
+        for (i in tickX.indices) drawLine(tickColour, Offset(tickX[i], 0f), Offset(tickX[i], tickLength[i]), strokeWidth = tickWidth)
 
         val history = reading.history
         val end = history.end
@@ -321,11 +338,15 @@ private class TrailArt(val geometry: TrailGeometry, private val green: Color, pr
         // A reader that stalled long enough for the writer to lap it skips the line this frame.
         if (history.overwritten(first)) return@with
         val tone = reading.tone
-        if (segments > 0) {
+        val inTuneColour = mix(muted, green, presence)
+        if (segments > 0 && highContrast) {
+            drawPath(tonePath, tone, style = stroke)
+            drawPath(greenPath, inTuneColour, style = stroke)
+        } else if (segments > 0) {
             // The line fades toward the bottom: drawn in a layer of its own, then faded there by the fade's alpha.
             drawIntoCanvas { it.saveLayer(layerBounds, layerPaint) }
             drawPath(tonePath, tone, style = stroke)
-            drawPath(greenPath, mix(muted, green, presence), style = stroke)
+            drawPath(greenPath, inTuneColour, style = stroke)
             drawRect(fade, blendMode = BlendMode.DstIn)
             drawIntoCanvas { it.restore() }
         }
@@ -365,6 +386,9 @@ private const val MAX_STEP_SECONDS = 0.1f
 /** The mock-up's look, in dp and alphas. */
 private const val BAND_ALPHA = 0.12f
 private const val BAND_GLOW_ALPHA = 0.08f
+
+/** High contrast's lines beside the band. */
+private const val BAND_EDGE_WIDTH = 2f
 private const val HAIRLINE_ALPHA = 0.45f
 private const val HAIRLINE_WIDTH = 1f
 private const val TICK_ALPHA = 0.7f

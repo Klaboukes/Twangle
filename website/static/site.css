@@ -8,8 +8,8 @@
 /* Ink light and dark. The three harmonics of the logo are Ink's own colours: the whole string amber (far off), the
    halves blue (the accent), the thirds green (in tune). The site gives one to each group of tools. */
 :root {
-  --page: #F6F7F9; --surface: #FFFFFF; --ink: #14181D; --muted: #4D5560; --track: #E1E5EA; --accent: #1A6FC4;
-  --amber: #A86400; --blue: #1A6FC4; --green: #107E46; /* the amber a shade deeper than the app's, for white on it */
+  --page: #F6F7F9; --surface: #FFFFFF; --ink: #14181D; --muted: #4D5560; --track: #E1E5EA; --accent: #1766B5;
+  --amber: #A86400; --blue: #1766B5; --green: #107E46; /* the amber a shade deeper than the app's, for white on it */
   --soft: 0 1px 2px rgba(20, 24, 29, .05), 0 6px 24px rgba(20, 24, 29, .06);
   --lift: 0 2px 4px rgba(20, 24, 29, .06), 0 14px 36px rgba(20, 24, 29, .10);
   --ui: Nunito, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;

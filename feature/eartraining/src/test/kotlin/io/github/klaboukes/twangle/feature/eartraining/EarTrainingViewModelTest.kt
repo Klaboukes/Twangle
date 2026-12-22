@@ -1445,6 +1445,92 @@ class EarTrainingViewModelTest {
     }
 
     @Test
+    fun `an instrument picked in another exercise gives Chord type a new question, not a shape for the old strings`() = runTest(dispatcher) {
+        // The review of 2026-12-22: the guitar's shape strummed on the ukulele's four strings closed the app.
+        val repository = FakeSettingsRepository(AppSettings(earExercise = Exercise.CHORD_TYPE))
+        val vm = chordType(repository.settings.value, repository)
+        vm.pickExercise(Exercise.INTERVALS)
+        runCurrent()
+        repository.setInstrument(Instruments.UKULELE)
+        runCurrent()
+        val ukulele = Instruments.UKULELE.defaultTuning
+
+        vm.pickExercise(Exercise.CHORD_TYPE)
+        runCurrent()
+        val question = vm.state.value.chord!!
+        assertEquals("a shape for the ukulele", ChordShapeFinder.shapesOf(question.chord, ukulele).first(), question.shape)
+        assertEquals("strummed as it is picked", strumOf(question, ukulele), tone.together.last())
+        vm.replay()
+        runCurrent()
+        assertEquals(strumOf(question, ukulele), tone.together.last())
+    }
+
+    @Test
+    fun `a tuning picked in another exercise never strums the old shape on it`() = runTest(dispatcher) {
+        val repository = FakeSettingsRepository(AppSettings(earExercise = Exercise.CHORD_TYPE))
+        val vm = chordType(repository.settings.value, repository)
+        // A question whose shape Drop D changes: the old one there would sound another chord.
+        fun kept(question: ChordTypeQuestion) = ChordShapeFinder.shapesOf(question.chord, Tunings.DROP_D).firstOrNull() == question.shape
+        var tries = 0
+        while (kept(vm.state.value.chord!!)) {
+            vm.pickChordType(vm.state.value.chord!!.quality)
+            advanceTimeBy(EarTrainingViewModel.NEXT_DELAY_MILLIS)
+            runCurrent()
+            check(++tries < 50) { "Every shape the same in Drop D" }
+        }
+        val old = vm.state.value.chord!!
+        vm.pickExercise(Exercise.PLAY_IT_BACK)
+        runCurrent()
+        repository.setTuning(Tunings.DROP_D)
+        runCurrent()
+
+        vm.pickExercise(Exercise.CHORD_TYPE)
+        runCurrent()
+        val question = vm.state.value.chord!!
+        assertNotEquals(old, question)
+        assertEquals(ChordShapeFinder.shapesOf(question.chord, Tunings.DROP_D).first(), question.shape)
+        assertEquals(strumOf(question, Tunings.DROP_D), tone.together.last())
+    }
+
+    @Test
+    fun `Play it back and Intervals never keep a question the instrument picked meanwhile can't play`() = runTest(dispatcher) {
+        for (exercise in listOf(Exercise.PLAY_IT_BACK, Exercise.INTERVALS)) {
+            // A bass and a ukulele share no note, so no question of the one is ever one of the other.
+            val bass = Instruments.BASS_4
+            val repository = FakeSettingsRepository(AppSettings(earExercise = exercise, instrument = bass, tuning = bass.defaultTuning))
+            val vm = viewModel(repository.settings.value, repository)
+            vm.show()
+            runCurrent()
+            vm.pickExercise(Exercise.CHORD_TYPE)
+            runCurrent()
+            repository.setInstrument(Instruments.UKULELE)
+            runCurrent()
+
+            vm.pickExercise(exercise)
+            runCurrent()
+            val asked = vm.state.value.notes?.notes ?: vm.state.value.interval!!.notes
+            val playable = NoteChoice.ALL_TO_12TH.notesOn(Instruments.UKULELE.defaultTuning)
+            assertTrue("$exercise asks the ukulele's notes: $asked", asked.all { it in playable })
+            vm.endVisit()
+        }
+    }
+
+    @Test
+    fun `an exercise come back to keeps a question the tuning still offers`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.show()
+        runCurrent()
+        val question = vm.state.value.notes
+        vm.pickExercise(Exercise.INTERVALS)
+        runCurrent()
+        val played = tone.played.size
+        vm.pickExercise(Exercise.PLAY_IT_BACK)
+        runCurrent()
+        assertEquals(question, vm.state.value.notes)
+        assertEquals("nor does it sound again by itself", played, tone.played.size)
+    }
+
+    @Test
     fun `leaving the tool drops Chord type's visit too`() = runTest(dispatcher) {
         val vm = chordType()
         vm.pickChordType(vm.state.value.chord!!.quality)
@@ -1518,6 +1604,40 @@ class EarTrainingViewModelTest {
             tone.finish()
             vm.endVisit()
         }
+    }
+
+    @Test
+    fun `a call that keeps the question from sounding is said for a while, and only during a visit`() = runTest(dispatcher) {
+        val vm = viewModel(AppSettings(earExercise = Exercise.INTERVALS))
+        runCurrent()
+        tone.blockByCall()
+        runCurrent()
+        assertFalse("the tuner's own tone, no visit", vm.state.value.inCall)
+
+        vm.show()
+        runCurrent()
+        tone.blockByCall()
+        runCurrent()
+        assertTrue(vm.state.value.inCall)
+        advanceTimeBy(EarTrainingViewModel.IN_CALL_MILLIS + 1)
+        runCurrent()
+        assertFalse("gone by itself", vm.state.value.inCall)
+
+        // Said again while the call goes on; the ▶ tapped after it sounds the question.
+        vm.replay()
+        runCurrent()
+        tone.blockByCall()
+        runCurrent()
+        assertTrue(vm.state.value.inCall)
+        vm.replay()
+        runCurrent()
+        assertFalse(vm.state.value.inCall)
+        assertTrue(tone.isPlaying.value)
+
+        tone.blockByCall()
+        runCurrent()
+        vm.endVisit()
+        assertFalse("not in the next visit", vm.state.value.inCall)
     }
 
     /** The microphone for the tests: a frame per chunk of [recorder] (open only while collected), hearing the speaker's tone while it sounds. */

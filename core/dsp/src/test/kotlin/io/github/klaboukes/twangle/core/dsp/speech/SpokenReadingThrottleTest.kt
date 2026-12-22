@@ -150,6 +150,21 @@ class SpokenReadingThrottleTest {
         assertEquals("Tighten, E 2, 12 cents flat", throttle.published)
     }
 
+    // Until 2026-12-22 the second blip counted as having lasted since the first, and was said at once.
+    @Test
+    fun `a second blip within the same text is held as long as the first`() {
+        publishAt("Tighten, E 2, 12 cents flat", eFlat, 0)
+        assertEquals(400L, throttle.delayFor("Loosen, E 2, 1 cent sharp", eSharp, 3_000))
+        assertNull("back before it had lasted", throttle.delayFor("Tighten, E 2, 12 cents flat", eFlat, 3_100))
+        assertEquals(400L, throttle.delayFor("Loosen, E 2, 1 cent sharp", eSharp, 5_000))
+        assertEquals("only once it lasts", 100L, throttle.delayFor("Loosen, E 2, 2 cents sharp", eSharp, 5_300))
+        // A drop-out too: the string heard again in between starts its wait over.
+        throttle.publish("Tighten, E 2, 12 cents flat", eFlat, 6_000)
+        assertEquals(1_500L, throttle.delayFor("Play a string", null, 7_000))
+        assertNull(throttle.delayFor("Tighten, E 2, 12 cents flat", eFlat, 7_200))
+        assertEquals(1_500L, throttle.delayFor("Play a string", null, 9_000))
+    }
+
     @Test
     fun `a tip or the trail's motion coming is a new situation, its cents moving are not`() {
         publishAt("Tighten, E 2, 12 cents flat", eFlat, 0)

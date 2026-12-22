@@ -263,7 +263,7 @@ class EarTrainingTest {
         val asked = (1..400).map { visit.next().chord }.toSet()
         assertTrue("never $out: $asked", asked.none { it in out })
         assertEquals("every other root of both", 2 * PitchClass.entries.size - out.size, asked.size)
-        // Double C and double D: each type alone still asks, and only chords with a shape.
+        // Double C, double D and open D: each type alone still asks, and only chords with a shape.
         for (tuning in Instruments.BANJO_5.tunings - openG) for (quality in ninths) {
             val source = ChordTypeQuestions(tuning, setOf(quality))
             var previous: ChordTypeQuestion? = null

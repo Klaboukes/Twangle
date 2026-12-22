@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.os.StrictMode
 import android.util.Log
 import io.github.klaboukes.twangle.app.widget.TuningWidget
+import io.github.klaboukes.twangle.app.widget.WidgetLanguage
 import io.github.klaboukes.twangle.app.widget.WidgetLook
 import io.github.klaboukes.twangle.app.widget.WidgetRedraws
 import io.github.klaboukes.twangle.app.widget.WidgetState
@@ -31,7 +32,7 @@ class TwangleApplication : Application() {
         super.onCreate()
         if (BuildConfig.DEBUG) logStrictModeViolations()
         container = AppContainer(this)
-        widgetRedraws = WidgetRedraws(WidgetLook.of(resources.configuration))
+        widgetRedraws = WidgetRedraws(WidgetLook.of(this))
         // The home-screen widget shows the tuning picked in the app, so it follows the settings, and the phone's contrast
         // (Phase 91), which the high-contrast look follows while the player hasn't set its switch.
         TuningWidget.follow(this, container.settingsRepository.settings, phoneHighContrastFlow(this), appScope)
@@ -41,21 +42,35 @@ class TwangleApplication : Application() {
     private lateinit var widgetRedraws: WidgetRedraws
 
     /**
-     * A new language, or dark mode (the widget's own colours on phones before Android 12, or with the app's theme set):
-     * the widget's names and colours follow; a new text size (whether "Open the tuner" fits under the chip). Nothing
+     * A new language, dark mode (the widget's own colours on phones before Android 12, or with the app's theme set) or
+     * wallpaper: the widget's names and colours follow; a new text size (whether both lines and the mark fit). Nothing
      * else redraws it: not a turn of the phone.
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (widgetRedraws.needed(WidgetLook.of(newConfig))) redrawWidgets()
+        redrawWidgetsInNewLook()
     }
 
-    /** Redraws the home-screen widgets with the current settings, e.g. in a language just picked in Settings. */
-    fun redrawWidgets() {
-        appScope.launch {
-            val state = WidgetState.from(container.settingsRepository.settings.first(), phoneWantsHighContrast(this@TwangleApplication))
-            TuningWidget.update(this@TwangleApplication, state)
-        }
+    /** Redraws the home-screen widgets if what they are drawn from has changed ([WidgetLook]). Main thread only. */
+    fun redrawWidgetsInNewLook() {
+        if (widgetRedraws.needed(WidgetLook.of(this))) appScope.launch { redrawWidgets() }
+    }
+
+    /**
+     * Called while an activity of the app runs, as it starts and on a pick in Settings: before Android 13 the app's own
+     * language is known only then, so it is noted for the widget ([WidgetLanguage]), which is redrawn when it is a new
+     * one. Android 13+ redraws it by itself, on the new configuration.
+     */
+    fun appLanguageKnown() {
+        if (WidgetLanguage.givenByAndroid) return
+        val picked = WidgetLanguage.picked()
+        appScope.launch { if (WidgetLanguage.note(this@TwangleApplication, picked)) redrawWidgets() }
+    }
+
+    /** Redraws the home-screen widgets with the current settings. */
+    private suspend fun redrawWidgets() {
+        val state = WidgetState.from(container.settingsRepository.settings.first(), phoneWantsHighContrast(this))
+        TuningWidget.update(this, state)
     }
 
     /**

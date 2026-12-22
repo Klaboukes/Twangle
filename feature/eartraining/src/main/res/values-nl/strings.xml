@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">Losse snaren</string>
     <string name="ear_notes_naturals">Stamtonen tot de 5e fret</string>
     <string name="ear_notes_all">Alle tonen tot de 12e fret</string>
+    <string name="ear_in_call">Kan niet tijdens een gesprek</string>
     <string name="ear_mic_off">Microfoon staat uit</string>
     <string name="ear_mic_allow">Microfoon toestaan</string>
     <string name="ear_open_settings">Instellingen openen</string>

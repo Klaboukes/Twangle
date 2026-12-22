@@ -200,12 +200,14 @@
     <string name="practice_chords_listening">Listening</string>
     <!-- Chords: a short balloon by the Listen button (and its TalkBack state) when the microphone can't be used, for a call or another app; Listen has turned itself off. -->
     <string name="practice_chords_mic_busy">Microphone is busy</string>
-    <!-- Chords: a short balloon by the Listen button (and its TalkBack state) when the app is no longer allowed to use the microphone (taken back in the phone's settings); Listen has turned itself off, and a tap on it asks for the microphone again. -->
+    <!-- Chords: a short balloon by the Listen button (and its TalkBack state) when the app is no longer allowed to use the microphone (taken back in the phone's settings); Listen has turned itself off, and a tap on it asks for the microphone again. Also right after the player refused the microphone. -->
     <string name="practice_chords_mic_off">Microphone is off</string>
     <!-- TalkBack, the ▶ / ■ half of the drone button. -->
     <string name="practice_drone_play">Play the drone</string>
     <!-- TalkBack, the ■ half of the drone button while the drone plays: stops it. -->
     <string name="practice_drone_stop">Stop the drone</string>
+    <!-- Scales: a short balloon by the drone button (and the state TalkBack says of its play half) when the drone can't start because the phone rings or a call is going on. -->
+    <string name="practice_drone_in_call">Can\'t play during a call</string>
     <!-- TalkBack, the drone button's other half, which opens the drone panel: %1$s the sound picked ("Drone sound: Tanpura"). -->
     <string name="practice_drone_sound_spoken">Drone sound: %1$s</string>
     <!-- The drone panel: the sound's section, then its four sounds in this order (the instruments' common names). -->

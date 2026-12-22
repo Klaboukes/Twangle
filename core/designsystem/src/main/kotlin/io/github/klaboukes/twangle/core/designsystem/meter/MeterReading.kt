@@ -24,12 +24,6 @@ interface MeterReading {
     val cents: Float
 
     /**
-     * How fast the marker moves, in cents per second (0 when it is still, and in readings that don't
-     * follow a spring).
-     */
-    val velocity: Float get() = 0f
-
-    /**
      * The in-tune window: how close to the note, in cents each way, counts as in tune, as the
      * tuner decides it ([meterInTuneWindow]: [IN_TUNE_WINDOW_CENTS], or 5 with *Relaxed
      * tuning* on). A look that shows the window (Pointers' tall tick at its edge) reads it here, in

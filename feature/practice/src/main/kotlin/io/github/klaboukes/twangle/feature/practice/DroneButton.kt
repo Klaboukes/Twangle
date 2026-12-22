@@ -41,16 +41,18 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,7 +114,8 @@ internal fun droneRootHz(root: PitchClass, a4Hz: Float): Float = NoteMapper(a4Hz
  * Phase 77), a tap calling [onPlayStop]; then [sound]'s icon with
  * ⌄, a tap calling [onOpenPanel]. The buttons' soft edge round the whole pill ([softEdge], Phase 100) and a line where
  * the halves meet in the muted outline colour ([controlOutline]); each half lights on its own when pressed. Both halves keep their
- * size whatever plays. TalkBack hears "Play the drone" or "Stop the drone", and "Drone sound: Tanpura" as a drop-down
+ * size whatever plays. TalkBack hears "Play the drone" or "Stop the drone" (with [notice], why it can't play, as its
+ * state, said as it comes), and "Drone sound: Tanpura" as a drop-down
  * list.
  */
 @Composable
@@ -124,6 +127,7 @@ internal fun DroneButton(
     onOpenPanel: () -> Unit,
     modifier: Modifier = Modifier,
     soundFocus: ScreenReaderFocus? = null,
+    notice: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val line = controlOutline(scheme)
@@ -146,7 +150,13 @@ internal fun DroneButton(
                     play.pressFlash()
                     onPlayStop()
                 }
-                .semantics { contentDescription = playSpoken },
+                .semantics {
+                    contentDescription = playSpoken
+                    if (notice != null) {
+                        stateDescription = notice
+                        liveRegion = LiveRegionMode.Polite
+                    }
+                },
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -337,16 +347,6 @@ internal fun StopDroneWhenHidden(player: DronePlayer) {
             lifecycle.removeObserver(observer)
             stopUnlessRecreated()
         }
-    }
-}
-
-/** Keeps the screen from dimming and locking while this is in the composition (while the drone sounds), as the metronome does. */
-@Composable
-internal fun KeepScreenOnWhileDroning() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
     }
 }
 

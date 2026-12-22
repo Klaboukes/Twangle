@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.klaboukes.twangle.core.audio.DronePlayer
+import io.github.klaboukes.twangle.core.designsystem.KeepScreenOn
 import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
 import io.github.klaboukes.twangle.core.designsystem.NAME_PICKER_HEIGHT
 import io.github.klaboukes.twangle.core.designsystem.StyleButton
@@ -141,12 +142,13 @@ import kotlinx.coroutines.withContext
  * On Chords with a [chordListener] (2.0, Phase 74: the chord name, moved here from the tuner) the name shares its row
  * with Listen ([ChordsListenButton]): a tap listens through the microphone (asked for as the metronome's Listen asks,
  * [micRefused] and [onMicRefused] as the tuner's), each chord strummed becomes the chord picked, named and charted (and
- * saved as a pick is), heard in [listenRange] at [a4Hz]; a tap again stops it, and so does leaving Chords.
+ * saved as a pick is), heard in [listenRange] at [a4Hz]; a tap again stops it, and so does leaving Chords. The screen
+ * stays on meanwhile as [keepScreenOn] (the setting) says.
  *
  * On Scales with a [drone] player (Phase 48) the name shares its row with the drone button ([DroneButton]): play
  * sounds the scale's root ([droneRootHz], following [a4Hz]) as [savedDrone] says, stop stops it; the drone follows a
  * new root at once (a crossfade) and stops when Scales goes (another tool, another tab, the app or the screen off),
- * starting again only on a tap. While it sounds the roots on the neck breathe softly and the screen stays on. Its
+ * starting again only on a tap. During a call it can't sound, and a balloon under the button says so. While it sounds the roots on the neck breathe softly and the screen stays on. Its
  * panel's picks are passed to [onDroneChange] to be saved; upright the panel drops under the button, on its side it
  * opens over the start half, as the name's.
  */
@@ -175,6 +177,7 @@ fun ChordsScreen(
     listenRange: PitchRange = PitchRange.STANDARD,
     micRefused: Boolean = false,
     onMicRefused: () -> Unit = {},
+    keepScreenOn: Boolean = true,
 ) {
     var root by rememberSaveable { mutableStateOf(savedRoot) }
     var quality by rememberSaveable { mutableStateOf(savedQuality) }
@@ -202,11 +205,14 @@ fun ChordsScreen(
     // Listen: only on Chords, where the build and the instrument have the chord name.
     val listens = !scales && chordListener != null
     var droneChoice by rememberSaveable(stateSaver = DroneChoice.Saver) { mutableStateOf(savedDrone) }
-    var dronePanelOpen by remember { mutableStateOf(false) }
+    // The panels are kept when the phone turns: each opens again in its place for the new layout, as the metronome's.
+    var dronePanelOpen by rememberSaveable { mutableStateOf(false) }
     // TalkBack (Phase 99): an open panel hides the screen behind it, and its button takes the focus back as it closes.
     val cover = rememberPanelCover()
     val nameFocus = rememberScreenReaderFocus()
     val droneFocus = rememberScreenReaderFocus()
+    // A call keeps the drone from sounding: ▶ says so instead of seeming to do nothing.
+    val droneNotice = rememberNotice()
     val dronePlaying = if (drone != null) drone.isPlaying.collectAsStateWithLifecycle().value else false
     if (droning && drone != null) {
         StopDroneWhenHidden(drone)
@@ -214,7 +220,8 @@ fun ChordsScreen(
         LaunchedEffect(drone, root, droneChoice, a4Hz) {
             if (drone.isPlaying.value) drone.play(droneRootHz(root, a4Hz), droneChoice.sound, droneChoice.voicing, droneChoice.lower)
         }
-        if (dronePlaying) KeepScreenOnWhileDroning()
+        if (dronePlaying) KeepScreenOn()
+        LaunchedEffect(drone) { drone.blockedByCall.collect { droneNotice.show() } }
     }
     val dronePanel = @Composable { anchor: Rect?, wide: Boolean, width: Dp ->
         DronePanel(
@@ -235,7 +242,7 @@ fun ChordsScreen(
     }
 
     val topRow = @Composable { BackAndTuningRow(if (scales) PracticeTool.SCALES else PracticeTool.CHORDS, onBack, tuningName, spokenTuningName, onPickInstrument) }
-    var panelOpen by remember { mutableStateOf(false) }
+    var panelOpen by rememberSaveable { mutableStateOf(false) }
     // Where the panels open from: the name's row (upright, and on a tablet on its side) or the top of the start half
     // (a phone on its side), in the root's coordinates.
     var nameRow by remember { mutableStateOf<Rect?>(null) }
@@ -313,24 +320,30 @@ fun ChordsScreen(
                             }
                         },
                         height = height,
+                        keepScreenOn = keepScreenOn,
                     )
                 }
             } else if (droning && drone != null) {
                 { height, _ ->
-                    DroneButton(
-                        playing = dronePlaying,
-                        sound = droneChoice.sound,
-                        height = height,
-                        onPlayStop = {
-                            if (dronePlaying) {
-                                drone.stop()
-                            } else {
-                                drone.play(droneRootHz(root, a4Hz), droneChoice.sound, droneChoice.voicing, droneChoice.lower)
-                            }
-                        },
-                        onOpenPanel = { dronePanelOpen = true },
-                        soundFocus = droneFocus,
-                    )
+                    val inCall = stringResource(R.string.practice_drone_in_call)
+                    NoticeBalloon(droneNotice, inCall) {
+                        DroneButton(
+                            playing = dronePlaying,
+                            sound = droneChoice.sound,
+                            height = height,
+                            onPlayStop = {
+                                if (dronePlaying) {
+                                    drone.stop()
+                                } else {
+                                    if (droneNotice.showing) droneNotice.dismiss()
+                                    drone.play(droneRootHz(root, a4Hz), droneChoice.sound, droneChoice.voicing, droneChoice.lower)
+                                }
+                            },
+                            onOpenPanel = { dronePanelOpen = true },
+                            soundFocus = droneFocus,
+                            notice = if (droneNotice.showing) inCall else null,
+                        )
+                    }
                 }
             } else {
                 null

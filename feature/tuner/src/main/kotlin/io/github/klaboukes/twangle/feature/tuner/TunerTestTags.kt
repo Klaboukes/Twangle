@@ -94,9 +94,6 @@ object TunerTestTags {
     /** In its place among focus mode's controls a tap brings up: back to the full-screen tuner. */
     const val HIDE_CONTROLS = "tuner_hide_controls"
 
-    /** After a strum of the open strings (2.0, Phase 74): string [index]'s mark above its peg (↑, ↓, ✓ or –). */
-    fun strumMark(index: Int): String = "tuner_strum_mark_$index"
-
     /** The strum check's button above the pegs, at their end (2.0, Phase 74, after the owner's guitar check). */
     const val STRUM_BUTTON = "tuner_strum_button"
 

@@ -63,10 +63,13 @@ import kotlin.math.ceil
  * climbs ([MetronomePlayer.setTrainer]): each step lands on its bar's downbeat to the sample, decided on
  * the audio thread, not here, so a busy main thread can't move it. The ViewModel only follows: each beat
  * tells its tempo and the trainer's bar, and [bpm] takes it as the beat is heard, so the tempo shown moves
- * with the downbeat; [trainerBar] says which bar it is in. Stopped, the screen shows the start tempo
- * again (Stop and Start begin again from it). A tempo set by hand ([setBpm], [stepBpm]), Tap tempo
+ * with the downbeat; [trainerBar] says which bar it is in. Stopped, by the player or by itself (a call,
+ * headphones unplugged), the screen shows the start tempo again (Stop and Start begin again from it). A tempo set by hand ([setBpm], [stepBpm]), Tap tempo
  * ([tap]) or Listen ([listen]) ends it: the switch goes off and the tempo stays where it was. The
  * climbing tempos aren't saved as the metronome's tempo; the one it is left at when it ends is.
+ *
+ * **A call** keeps the clicks from starting and stops them ([MetronomePlayer.blockedByCall]): the line under the bars
+ * says so for a while ([ListenPhase.IN_CALL]), so Start never seems to do nothing.
  *
  * **Listen** (Phase 27, docs/design/1.x/metronome-listen-preview.html): [listen] opens [recorder] (the
  * microphone; the screen has asked for the permission first) and feeds a [TempoDetector] on
@@ -202,9 +205,25 @@ class MetronomeViewModel(
 
     init {
         viewModelScope.launch { player.beats.collect(::follow) }
+        viewModelScope.launch {
+            // Stopped by itself too (a call, headphones unplugged): the trainer's start tempo again, as Stop leaves it.
+            player.isPlaying.collect { playing -> if (!playing) endClimb() }
+        }
+        viewModelScope.launch {
+            player.blockedByCall.collect {
+                val phase = _listen.value.phase
+                if (phase != ListenPhase.LISTENING && phase != ListenPhase.FOUND) showLine(ListenPhase.IN_CALL)
+            }
+        }
     }
 
     private fun plan(): SpeedTrainer = savedPlan.value ?: SpeedTrainer.startingAt(_bpm.value)
+
+    /** The clicks stopped: while the trainer is on the screen shows its start tempo, where the next Start begins. */
+    private fun endClimb() {
+        if (_trainerOn.value) _bpm.value = _trainer.value.startBpm
+        _trainerBar.value = -1L
+    }
 
     /** A beat heard while the trainer is on: the tempo shown and the bar follow its climb. */
     private fun follow(beat: MetronomeBeat) {
@@ -299,14 +318,17 @@ class MetronomeViewModel(
             ListenPhase.LISTENING -> return
             // The balloon goes as Not now, but Start / Stop then does its own job from stopped.
             ListenPhase.FOUND -> closeOffer(resume = false)
+            // The call may be over: the line goes, and comes back if it isn't.
+            ListenPhase.IN_CALL -> {
+                lineJob?.cancel()
+                _listen.value = _listen.value.copy(phase = ListenPhase.IDLE)
+            }
             else -> Unit
         }
         resumeJob?.cancel()
         if (player.isPlaying.value) {
             player.stop()
-            // Stop and Start begin again from the start tempo.
-            if (_trainerOn.value) _bpm.value = _trainer.value.startBpm
-            _trainerBar.value = -1L
+            endClimb()
         } else if (_trainerOn.value) {
             val plan = _trainer.value
             _bpm.value = plan.startBpm
@@ -444,9 +466,6 @@ class MetronomeViewModel(
     /** Not now (or Back): the suggestion goes, nothing changes; the clicks come back if they were playing. */
     fun notNow() = closeOffer(resume = true)
 
-    /** Try again after "No steady beat heard" or "Microphone is busy": as Listen. */
-    fun tryAgain() = listen()
-
     /**
      * The microphone isn't allowed: the line says so for a while, with "Open settings" when only
      * Settings can allow it ([needsSettings]).
@@ -502,7 +521,7 @@ class MetronomeViewModel(
         }
     }
 
-    /** Shows [phase]'s line (no beat, microphone busy or off) for [LINE_MILLIS], then nothing. */
+    /** Shows [phase]'s line (no beat, microphone busy or off, a call) for [LINE_MILLIS], then nothing. */
     private fun showLine(phase: ListenPhase) {
         lineJob?.cancel()
         _listen.value = _listen.value.copy(phase = phase)
@@ -608,7 +627,7 @@ class MetronomeViewModel(
         /** Listening ends after this long without a steady tempo. */
         const val LISTEN_MILLIS = 15_000L
 
-        /** "No steady beat heard", "Microphone is busy" and "Microphone is off" stay this long. */
+        /** "No steady beat heard", "Microphone is busy", "Microphone is off" and "Can't play during a call" stay this long. */
         const val LINE_MILLIS = 8_000L
 
         /** The tempo glides to a used tempo over this long; the clicks come back after it. */
@@ -648,6 +667,9 @@ enum class ListenPhase {
 
     /** The microphone can only be allowed in Settings: "Microphone is off  Open settings", for a while. */
     MIC_OFF_SETTINGS,
+
+    /** Not Listen's: a call keeps the clicks from sounding (or stopped them): "Can't play during a call", for a while. */
+    IN_CALL,
 }
 
 /** The suggestion's ½× 1× 2× choice. */

@@ -865,6 +865,27 @@ class TunerViewModelTest {
     }
 
     @Test
+    fun `a repeating tone the phone cut short doesn't play again`() = runTest(dispatcher) {
+        settings.setRepeatTone(true)
+        val vm = viewModel(a2Recorder())
+        runCurrent()
+        vm.playString(1)
+        runCurrent()
+        tones.cutOff()
+        runCurrent()
+        assertNull("not the string sounding any more", vm.soundingString.value)
+        advanceTimeBy(TunerViewModel.TONE_REPEAT_GAP_MS * 3)
+        assertEquals("silent after a call or unplugged headphones", 1, tones.played.size)
+
+        // Held again, it repeats as before.
+        vm.playString(1)
+        runCurrent()
+        tones.finish()
+        advanceTimeBy(TunerViewModel.TONE_REPEAT_GAP_MS + 1)
+        assertEquals(3, tones.played.size)
+    }
+
+    @Test
     fun `without repeating a tone plays once, and another string's tone takes over a repeat`() = runTest(dispatcher) {
         val vm = viewModel(a2Recorder())
         runCurrent()

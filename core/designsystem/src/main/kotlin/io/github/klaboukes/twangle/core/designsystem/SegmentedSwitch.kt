@@ -5,9 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -18,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,8 +49,6 @@ import androidx.compose.ui.unit.sp
  * TalkBack hears the segments as radio buttons by their labels, the picked one selected, or by [spoken]
  * where a label is said otherwise than written (the metronome's meters: "Six-eight time" for "6/8"; Ear training's
  * exercises, "Play back" for "Play it back", until Phase 77 gave them a name pill).
- * With [icon] each segment shows its icon in place of the label (the metronome's click sounds, Phase 75),
- * [ICON_SIZE] across, and TalkBack hears the label as its name.
  */
 @Composable
 fun <T> SegmentedSwitch(
@@ -64,7 +59,6 @@ fun <T> SegmentedSwitch(
     tag: (T) -> String,
     modifier: Modifier = Modifier,
     spoken: (@Composable (T) -> String)? = null,
-    icon: (@Composable (T) -> Painter)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val (selectedFill, selectedContent) = selectedSegmentColors(scheme)
@@ -85,7 +79,7 @@ fun <T> SegmentedSwitch(
             options.forEachIndexed { index, option ->
                 val shape = if (soft) base else SegmentedButtonDefaults.itemShape(index, options.size, base)
                 val press = remember { MutableInteractionSource() }
-                val name = spoken?.invoke(option) ?: if (icon != null) label(option) else null
+                val name = spoken?.invoke(option)
                 SegmentedButton(
                     selected = option == selected,
                     onClick = {
@@ -118,10 +112,6 @@ fun <T> SegmentedSwitch(
                         .pressFeedback(press, shape, above = true)
                         .then(if (name != null) Modifier.semantics { contentDescription = name } else Modifier),
                 ) {
-                    if (icon != null) {
-                        Icon(icon(option), contentDescription = null, modifier = Modifier.size(ICON_SIZE))
-                        return@SegmentedButton
-                    }
                     // One line, its whole width counted as its minimum ([segmentLabel]): the row sizes every
                     // segment by the largest minimum width, and Chinese, Japanese and Korean text may break
                     // between any two characters, so otherwise "クロマチック" stood one character wide, three
@@ -255,9 +245,6 @@ private fun lastResortLabelSize(density: Density): TextUnit =
     with(density) { if (LAST_RESORT_LABEL_DP.toSp().value < LAST_RESORT_LABEL_SIZE.value) LAST_RESORT_LABEL_DP.toSp() else LAST_RESORT_LABEL_SIZE }
 
 private val LAST_RESORT_LABEL_DP = 5.dp
-
-/** A segment's icon ([SegmentedSwitch]'s `icon`), as the buttons' icons. */
-private val ICON_SIZE = 24.dp
 
 /** From this many segments, each keeps [CROWDED_PADDING] at its sides instead of Material's 12 dp. */
 private const val CROWDED_SEGMENTS = 3

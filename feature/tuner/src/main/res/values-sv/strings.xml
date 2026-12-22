@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Stoppa tonen</string>
     <string name="tuner_string_tuned">Stämd</string>
     <string name="tuner_string_locked_tuned">Låst, stämd</string>
-    <string name="tuner_string_locked_mark">Låst, %1$s</string>
     <string name="tuner_cents_zero">0 cent</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d cent för lågt</item>
@@ -174,7 +173,6 @@
         <item quantity="one">%1$d av %2$d stämd</item>
         <item quantity="other">%1$d av %2$d stämda</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Inte hörd</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Test vid 12:e bandet</string>
     <string name="tuner_intonation_check_summary">Sitter sadeln på rätt plats?</string>

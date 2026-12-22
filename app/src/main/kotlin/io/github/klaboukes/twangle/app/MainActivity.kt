@@ -111,6 +111,8 @@ class MainActivity : AppCompatActivity() {
         }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Before Android 13 the app's language is known only once its activity has started: the widget's names follow it.
+        (application as TwangleApplication).appLanguageKnown()
         val container = (application as TwangleApplication).container
         // The first use is noted once: Google's rating window never comes on the first day.
         container.save { noteFirstUseOnce(System.currentTimeMillis()) }
@@ -155,6 +157,12 @@ class MainActivity : AppCompatActivity() {
 
     /** The home-screen widget's [count]th tap since this activity was made, which asks for [screen]. */
     private data class WidgetTap(val count: Int, val screen: Screen)
+
+    /** A new wallpaper's colours may reach the app only as it comes back: the widget follows them then too. */
+    override fun onStart() {
+        super.onStart()
+        (application as TwangleApplication).redrawWidgetsInNewLook()
+    }
 
     /** A tap on the home-screen widget while Twangle was open: show the tuner, or the metronome after one on its button. */
     override fun onNewIntent(intent: Intent) {
@@ -262,6 +270,9 @@ class MainActivity : AppCompatActivity() {
                     var editorTuningId by rememberSaveable { mutableStateOf<String?>(null) }
                     // Where the tuning editor goes back to: the tuner, or Practice when its panel opened it.
                     var editorReturn by rememberSaveable { mutableStateOf(Screen.TUNER) }
+                    // The screen a widget tap asked for while the editor was open: it goes there instead if it closes on
+                    // that tap, and forgets it when the player keeps editing.
+                    var editorWidgetScreen by rememberSaveable { mutableStateOf<Screen?>(null) }
                     // The screen whose gear opened Settings, where Settings goes back to: a tab, or on its side a
                     // Practice tool (the rail's gear).
                     var settingsOpener by rememberSaveable { mutableStateOf(Screen.TUNER) }
@@ -311,19 +322,21 @@ class MainActivity : AppCompatActivity() {
                     val closeEditor = {
                         // Each opening starts afresh, not from the last draft.
                         saveableState.removeState(Screen.TUNING_EDITOR.name)
-                        picked = editorReturn
+                        picked = editorWidgetScreen ?: editorReturn
+                        editorWidgetScreen = null
                     }
                     val openTuningEditor: (Instrument, String?, Screen) -> Unit = { instrument, customTuningId, from ->
                         editorInstrumentId = instrument.id
                         editorTuningId = customTuningId
                         editorReturn = from
+                        editorWidgetScreen = null
                         picked = Screen.TUNING_EDITOR
                     }
                     // A tap on the home-screen widget: to its screen. The tuning editor handles it itself, as it does
                     // Back: it asks before dropping a draft with edits, and closed it leads to that screen too.
                     LaunchedEffect(widgetTap) {
                         if (widgetTap.count == 0) return@LaunchedEffect
-                        if (screen == Screen.TUNING_EDITOR) editorReturn = widgetTap.screen else picked = widgetTap.screen
+                        if (screen == Screen.TUNING_EDITOR) editorWidgetScreen = widgetTap.screen else picked = widgetTap.screen
                     }
                     // From the tuner, Back is Android's own: it leaves the app.
                     if (screen != Screen.TUNING_EDITOR) {
@@ -419,7 +432,7 @@ class MainActivity : AppCompatActivity() {
                                     onOpenAbout = { picked = Screen.ABOUT },
                                     languages = BuildConfig.LANGUAGES.split(","),
                                     // Android 13+ redraws the widget itself on the new configuration.
-                                    onLanguageChange = { (application as TwangleApplication).redrawWidgets() },
+                                    onLanguageChange = { (application as TwangleApplication).appLanguageKnown() },
                                     onBack = { picked = settingsOpener },
                                     screenReaderOn = container.screenReaderSpeech.screenReaderOn,
                                     phoneHighContrast = phoneHighContrast,
@@ -440,6 +453,7 @@ class MainActivity : AppCompatActivity() {
                                     editingId = editorTuningId,
                                     onClose = closeEditor,
                                     closeRequest = widgetTap.count,
+                                    onKeepEditing = { editorWidgetScreen = null },
                                 )
                             }
                         }
@@ -536,6 +550,7 @@ class MainActivity : AppCompatActivity() {
                     listenRange = PitchRange.forLowestNote(NoteMapper(settings.a4Hz).frequencyOf(settings.tuning.lowestNote)),
                     micRefused = settings.micRefused,
                     onMicRefused = { if (!settings.micRefused) container.save { setMicRefused(true) } },
+                    keepScreenOn = settings.keepScreenOn,
                 )
             }
             PracticeTool.CAPO -> CapoScreen(

@@ -17,11 +17,13 @@ data class SettledChord(val chord: Chord, val bass: PitchClass? = null) {
  * while a strum rings) is named on its own; here:
  * - a name shows once it wins [WINS] of the last [WINDOW] readings of the strum (about a second after
  *   it), and the bass joins it (a slash chord, "C/E") only when it agrees in [WINS] of them too;
- * - it stays at least [HOLD_SECONDS], and only another chord winning the same way replaces it;
+ * - within one strum it stays at least [HOLD_SECONDS], and only another chord winning the same way replaces it; the
+ *   chord of a new strum shows as soon as it wins (Listen waits for no older name: a chord played 0.8 s after the last
+ *   came late, or never when it was damped sooner);
  * - readings without a chord don't erase it: it [faded] as the strum dies away, and while a new strum
  *   hasn't named anything yet;
- * - a strum that names nothing for [UNCLEAR_SECONDS] shows "not a clear chord" ([unclear]), for at
- *   least [UNCLEAR_HOLD_SECONDS]. A strum too short to give a reading (a knock) changes nothing.
+ * - a strum that names nothing for [UNCLEAR_SECONDS] is "not a clear chord" ([unclear]) until a chord wins,
+ *   at once: nothing shows that message since Phase 74, so no chord waits for it. A strum too short to give a reading (a knock) changes nothing.
  * [recent] holds the last [RECENT] chords shown, the latest last.
  *
  * Fed by [update] with the strum's status and, for a reading, its chord; also between readings (every
@@ -114,7 +116,7 @@ class ChordSettler {
             if (count < WINDOW) count++
             strumReadings++
         }
-        val held = seconds - shownAt >= if (unclear) UNCLEAR_HOLD_SECONDS else HOLD_SECONDS
+        val held = seconds - shownAt >= HOLD_SECONDS
         val winner = winner()
         if (winner != NONE) {
             strumNamed = true
@@ -125,7 +127,7 @@ class ChordSettler {
                 // The same chord again: it brightens; a bass that is now sure (and another) joins it in time.
                 shownStrum = strum
                 if (agreed != null && agreed != current.bass && held) show(SettledChord(named, agreed), seconds)
-            } else if ((current == null && !unclear) || held) {
+            } else if (current == null || shownStrum != strum || held) {
                 show(SettledChord(named, agreed), seconds)
             }
         } else if (!strumNamed && strumReadings > 0 && seconds - strumAt >= UNCLEAR_SECONDS && !unclearFor(strum) && held) {
@@ -183,14 +185,11 @@ class ChordSettler {
         /** A chord shows once it is named in this many of them. */
         const val WINS = 4
 
-        /** A chord shown stays at least this long. */
+        /** A chord shown stays at least this long before another of the same strum replaces it. */
         const val HOLD_SECONDS = 1.5
 
-        /** A strum that names nothing this long after it is "not a clear chord"… */
+        /** A strum that names nothing this long after it is "not a clear chord". */
         const val UNCLEAR_SECONDS = 1.5
-
-        /** …which stays at least this long. */
-        const val UNCLEAR_HOLD_SECONDS = 2.0
 
         /** Chords kept in [recent]. */
         const val RECENT = 3

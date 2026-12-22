@@ -3,6 +3,7 @@ package io.github.klaboukes.twangle.wear
 import android.util.Log
 import io.github.klaboukes.twangle.core.audio.AudioRecorderException
 import io.github.klaboukes.twangle.core.dsp.music.Note
+import io.github.klaboukes.twangle.core.dsp.smoothing.StayInTune
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 
@@ -17,8 +18,16 @@ sealed interface WatchTunerState {
      * whether it has been [inTune] long enough to count (the phone's `InTuneDetector`). With a tuning picked (Phase 95)
      * [string] is the index of the string being played in it and [note] that string's: the cents then measure against
      * the string, unwrapped (a string tuned far off reads −300), as on the phone in guitar mode. Null for Any note.
+     * [stayedInTune]: in tune and *stayed* there, a second within the window ([StayInTune], the phone's rule): only then
+     * does the string count as tuned, never as the needle passes 0.
      */
-    data class Detected(val note: Note, val cents: Int, val inTune: Boolean = false, val string: Int? = null) : WatchTunerState
+    data class Detected(
+        val note: Note,
+        val cents: Int,
+        val inTune: Boolean = false,
+        val string: Int? = null,
+        val stayedInTune: Boolean = false,
+    ) : WatchTunerState
 
     /** The microphone could not be used. */
     data class Failed(val error: WatchTunerError) : WatchTunerState

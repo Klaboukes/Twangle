@@ -32,11 +32,17 @@ class PermissionPromptTest {
     /** The status shown; set it to change the prompt while it shows (a test may set its content only once). */
     private val shownStatus = mutableStateOf(MicPermissionStatus.NOT_REQUESTED)
 
-    private fun show(status: MicPermissionStatus, practiceTab: Boolean = true) {
+    private fun show(status: MicPermissionStatus, practiceTab: Boolean = true, pitchTrail: Boolean = false) {
         shownStatus.value = status
         compose.setContent {
             MaterialTheme {
-                PermissionPrompt(shownStatus.value, onRequest = { requests++ }, onOpenSettings = { settingsOpened++ }, practiceTab = practiceTab)
+                PermissionPrompt(
+                    shownStatus.value,
+                    onRequest = { requests++ },
+                    onOpenSettings = { settingsOpened++ },
+                    practiceTab = practiceTab,
+                    pitchTrail = pitchTrail,
+                )
             }
         }
     }
@@ -92,6 +98,23 @@ class PermissionPromptTest {
     @Test
     fun itSaysWhatWorksWithoutTheMicrophone() {
         forEveryStatus { compose.onNodeWithText(text(R.string.mic_permission_without_mic)).assertIsDisplayed() }
+    }
+
+    /** On the pitch trail it speaks of the trail, not of strings to tune, and doesn't say what works without the microphone. */
+    @Test
+    fun onThePitchTrailItSpeaksOfTheTrail() {
+        show(MicPermissionStatus.NOT_REQUESTED, pitchTrail = true)
+        compose.onNodeWithText(text(R.string.mic_permission_trail_intro)).assertIsDisplayed()
+        shownStatus.value = MicPermissionStatus.DENIED
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.mic_permission_trail_rationale)).assertIsDisplayed()
+        for (status in everyStatus) {
+            shownStatus.value = status
+            compose.waitForIdle()
+            compose.onNodeWithText(text(R.string.mic_permission_without_mic)).assertDoesNotExist()
+            compose.onNodeWithText(text(R.string.mic_permission_intro)).assertDoesNotExist()
+            compose.onNodeWithText(text(R.string.mic_permission_rationale)).assertDoesNotExist()
+        }
     }
 
     /** With the Practice tab's switch off, only the metronome is named: the tab leaves no trace. */

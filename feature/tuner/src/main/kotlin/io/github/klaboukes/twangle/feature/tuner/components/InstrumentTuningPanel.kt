@@ -665,7 +665,8 @@ internal fun TuningRow(
             Text(
                 openStrings(tuning, notation),
                 style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr),
-                color = scheme.onSurfaceVariant,
+                // On the picked row's fill the muted grey read at 4.2:1 in the dark.
+                color = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                 modifier = Modifier.shownNotSaid(),
             )
         }

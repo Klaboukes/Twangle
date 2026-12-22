@@ -163,6 +163,7 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
                 onPickTuning = viewModel::pickTuning,
                 a4Hz = a4Hz,
                 onStepA4 = viewModel::stepA4,
+                guideOffered = viewModel.guideOffered,
             )
         }
     } else {
@@ -197,12 +198,13 @@ fun WatchTunerPage(tuner: @Composable () -> WatchTunerViewModel) {
  *
  * What the watch tunes (Phase 95) is one bar under the word, in the scale's opening ([TuningBar], since 2026-12-02; a
  * small chip and a row of beads at the edge until then): with a [tuning] picked it holds the strings' letters, the one
- * being played lit and each of [tunedStrings] green, else "Any note"; a tap on it opens the list of the phone's
+ * being played lit and each of [tunedStrings] green with a small tick under it, else "Any note"; a tap on it opens the list of the phone's
  * instruments and tunings ([TuningList]), [onPickTuning] taking the pick. With a tuning the note and the word belong
  * to the string played, written in the tuning's spelling (E♭ in Half step down), and "Play a string" stands in for
  * "Play a note", as on the phone. TalkBack hears the bar as a button ("Guitar, Drop D") whose state is the strings in
  * one line, "Strings: E 2 tuned, A 2, …". The list ends with a small settings part: the pitch of A ([a4Hz], stepped
- * through [onStepA4]) and the vibration guide's switch (Phase 85, [guideOn], flipped through [onGuide]).
+ * through [onStepA4]) and the vibration guide's switch (Phase 85, [guideOn], flipped through [onGuide]; only while
+ * [guideOffered], on a watch that can vibrate).
  */
 @Composable
 fun WatchTuner(
@@ -216,7 +218,11 @@ fun WatchTuner(
     onPickTuning: (Tuning?) -> Unit = {},
     a4Hz: Float = NoteMapper.DEFAULT_A4_HZ,
     onStepA4: (Int) -> Unit = {},
+    guideOffered: Boolean = true,
 ) {
+    // With a tuning picked the reading is of a string, as on the phone: "Play a string" while none is heard.
+    val playNote = stringResource(if (tuning != null) R.string.wear_play_string else R.string.wear_play_note)
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { speech.restate(playNote) }
     if (state is WatchTunerState.Failed) {
         Message(
             text = stringResource(
@@ -236,8 +242,6 @@ fun WatchTuner(
     val held = remember { HeldWatchWord() }
     // Once per reading: the word near the note keeps the direction it had.
     val word = remember(detected) { held.next(detected) }
-    // With a tuning picked the reading is of a string, as on the phone: "Play a string" while none is heard.
-    val playNote = stringResource(if (tuning != null) R.string.wear_play_string else R.string.wear_play_note)
     // A string is written as its tuning writes it (E♭ in Half step down); any other note in sharps.
     val spelling = tuning.takeIf { detected?.string != null }
     val spoken = watchPacedSpeech(
@@ -280,8 +284,7 @@ fun WatchTuner(
                 .testTag(WatchDial.SPOKEN_TAG)
                 .semantics {
                     contentDescription = spoken
-                    // Not for the first text, which TalkBack's focus says as the page appears, nor for "Play a note"
-                    // said again after a pluck dies away (WatchPacedSpeech.announced).
+                    // Not for the first text, which TalkBack's focus says as the page appears (WatchPacedSpeech.announced).
                     if (speech.announced) liveRegion = LiveRegionMode.Polite
                 },
         )
@@ -360,6 +363,7 @@ fun WatchTuner(
             onClose = { listOpen = false },
             a4Hz = a4Hz,
             onStepA4 = onStepA4,
+            guideOffered = guideOffered,
         )
     }
 }
@@ -646,7 +650,8 @@ object WatchDial {
     /**
      * The bar drawn: its middle [PICKER_Y] below the screen's middle, [PICKER_WIDTH] wide and [PICKER_HEIGHT] tall with
      * round ends, under the word and clear of the page dots, the same whatever it holds. Its touch area is larger: its
-     * middle [PICKER_TOUCH_Y] down, from just above the bar nearly to the screen's edge.
+     * middle [PICKER_TOUCH_Y] down, from just above the bar nearly to the screen's edge, and never under [MIN_TOUCH]
+     * tall: on a small watch it reaches up behind the word instead.
      */
     const val PICKER_Y = 0.345f
     const val PICKER_WIDTH = 0.54f
@@ -660,8 +665,10 @@ object WatchDial {
      * middle [PICKER_ARROW_IN] from the right end, [PICKER_ARROW_GAP] clear of the letters. Each string has a slot of
      * [pickerSlot]; the letters are extra bold, [PICKER_TEXT] of the screen (about 13 dp on the Galaxy Watch 5, twice
      * the beads' letters), all set smaller together when the widest needs more than [PICKER_FILL] of its slot (the
-     * 8-string, Sol♯ in Do Re Mi). The string played stands on a lit patch [PICKER_LIT] of the bar's height, tinted
-     * green ([PICKER_LIT_GREEN]) once it has been in tune.
+     * 8-string, Do Re Mi), each slot then as wide as its own name asks and the names [PICKER_FILL_NAMES] of the room
+     * together, so "Sol" doesn't make "Si" small ([letterRow]). The string played stands on a lit patch [PICKER_LIT] of the bar's height, tinted
+     * green ([PICKER_LIT_GREEN]) once it is tuned. A tuned string also has a small tick under its letter, so it isn't told
+     * by green alone: [PICKER_TICK] wide, its middle [PICKER_TICK_Y] under the bar's.
      */
     const val PICKER_PADDING = 0.035f
     const val PICKER_ARROW = 0.032f
@@ -672,6 +679,11 @@ object WatchDial {
     const val PICKER_SLOT_MAX = 0.085f
     const val PICKER_LIT = 0.8f
     const val PICKER_LIT_GREEN = 0.22f
+    const val PICKER_FILL_NAMES = 0.86f
+    const val PICKER_TICK = 0.024f
+    const val PICKER_TICK_HEIGHT = 0.015f
+    const val PICKER_TICK_LINE = 0.0075f
+    const val PICKER_TICK_Y = 0.0335f
 
     /** The room the letters have between the bar's left padding and the ▾. */
     const val PICKER_LETTERS = PICKER_WIDTH - PICKER_PADDING - PICKER_ARROW_IN - PICKER_ARROW / 2f - PICKER_ARROW_GAP

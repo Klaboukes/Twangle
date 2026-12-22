@@ -78,6 +78,14 @@ object MicPermissionRules {
         status == MicPermissionStatus.DENIED || status == MicPermissionStatus.PERMANENTLY_DENIED
 
     /**
+     * Whether Android answered the request that came back with [status] by itself, showing no dialog: refused for good
+     * already before it ([rationaleBefore] false). Nothing showed then, so the tap that asked can go straight to
+     * Settings; after a dialog the player has just refused in, that would push.
+     */
+    fun answeredWithoutDialog(status: MicPermissionStatus, rationaleBefore: Boolean): Boolean =
+        status == MicPermissionStatus.PERMANENTLY_DENIED && !rationaleBefore
+
+    /**
      * Status after the app comes back to the foreground (e.g. from Settings), or when the microphone
      * turns out to be refused while the tuner runs. A grant wins. A permission lost while the app was
      * open (taken back in Settings, or a one-time grant that ran out) goes back to the prompt, as

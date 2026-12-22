@@ -85,7 +85,6 @@
     <string name="tuner_string_stop_tone">Зупинити звук</string>
     <string name="tuner_string_tuned">Налаштована</string>
     <string name="tuner_string_locked_tuned">Закріплена, налаштована</string>
-    <string name="tuner_string_locked_mark">Закріплена, %1$s</string>
     <string name="tuner_cents_zero">0 центів</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d цент нижче</item>
@@ -178,7 +177,6 @@
         <item quantity="many">%1$d з %2$d налаштовані</item>
         <item quantity="other">%1$d з %2$d налаштовані</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Не чути</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Перевірка на 12-му ладу</string>
     <string name="tuner_intonation_check_summary">Сідло стоїть правильно?</string>

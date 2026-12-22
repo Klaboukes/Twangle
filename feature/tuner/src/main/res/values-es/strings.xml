@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Detener el tono</string>
     <string name="tuner_string_tuned">Afinada</string>
     <string name="tuner_string_locked_tuned">Fijada, afinada</string>
-    <string name="tuner_string_locked_mark">Fijada, %1$s</string>
     <string name="tuner_cents_zero">0 cents</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d cent bajo</item>
@@ -180,7 +179,6 @@
         <item quantity="many">%1$d de %2$d afinadas</item>
         <item quantity="other">%1$d de %2$d afinadas</item>
     </plurals>
-    <string name="tuner_strum_not_heard">No se oyó</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Prueba del traste 12</string>
     <string name="tuner_intonation_check_summary">¿Está bien puesta la selleta?</string>

@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.wear
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -142,7 +143,11 @@ fun watchA4(hz: Float): Float =
     if (hz.isNaN()) NoteMapper.DEFAULT_A4_HZ else hz.coerceIn(NoteMapper.MIN_A4_HZ, NoteMapper.MAX_A4_HZ).roundToInt().toFloat()
 
 /** The one DataStore for the file in this process. */
-private val Context.watchTunerData: DataStore<Preferences> by preferencesDataStore(name = WATCH_TUNER_FILE)
+private val Context.watchTunerData: DataStore<Preferences> by preferencesDataStore(
+    name = WATCH_TUNER_FILE,
+    // A file that can't be read any more is replaced: the choices are back at their defaults, and new ones are kept again.
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /** The DataStore's name; on disk `files/datastore/watch_tuner.preferences_pb` (left out of backups). */
 internal const val WATCH_TUNER_FILE = "watch_tuner"

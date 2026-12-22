@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">أوقف النغمة</string>
     <string name="tuner_string_tuned">مضبوط</string>
     <string name="tuner_string_locked_tuned">مثبّت، مضبوط</string>
-    <string name="tuner_string_locked_mark">مثبّت، %1$s</string>
     <!-- 0, 100+: سنت; 1: بسنت واحد; 2: بسنتين; 3–10: سنتات; 11–99: سنتًا. -->
     <string name="tuner_cents_zero">٠ سنت</string>
     <plurals name="tuner_cents_flat">
@@ -199,7 +198,6 @@
         <item quantity="many">%1$d من %2$d مضبوطة</item>
         <item quantity="other">%1$d من %2$d مضبوطة</item>
     </plurals>
-    <string name="tuner_strum_not_heard">لم يُسمع</string>
     <string name="tuner_strum_spoken_string">%1$s، %2$s</string>
     <string name="tuner_intonation_check">فحص الدستان ١٢</string>
     <string name="tuner_intonation_check_summary">هل السرج في مكانه الصحيح؟</string>

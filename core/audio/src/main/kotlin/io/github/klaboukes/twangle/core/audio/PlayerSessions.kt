@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,7 +39,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * **Audio focus:** each session holds `AUDIOFOCUS_GAIN_TRANSIENT`, so another app's music pauses
  * while the sound plays and resumes after it; a loss (a call, another app's sound that won't share)
  * calls [stop], a loss that lets it duck (a notification) is left to the system, which lowers it by
- * itself, and refused focus (during a call) means no sound. With [stopsWhenNoisy], headphones coming
+ * itself, and refused focus (during a call) means no sound; when it is a call, [blockedByCall] tells. With [stopsWhenNoisy], headphones coming
  * unplugged (`ACTION_AUDIO_BECOMING_NOISY`, Bluetooth ones too) call [stop] as well, so it never
  * carries on out of the speaker. At media volume 0 a session shows the phone's own volume panel.
  *
@@ -85,6 +86,11 @@ internal class PlayerSessions<R : Any>(
     // a session is running.
     private var pending: R? = null
     private var running = false
+
+    private val callBlock = CallBlock()
+
+    /** Told each time a call kept a session from sounding. */
+    val blockedByCall: Flow<Unit> = callBlock.flow
 
     private val activeFlow = MutableStateFlow(false)
 
@@ -159,6 +165,7 @@ internal class PlayerSessions<R : Any>(
             if (holdsFocus) {
                 if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                     Log.i(name, "No audio focus (a call?): no sound")
+                    if (isCallMode(audioManager.mode)) callBlock.tell()
                     return
                 }
                 focused = true

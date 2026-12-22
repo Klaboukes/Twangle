@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.wear
 
+import android.content.Context
 import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
@@ -7,6 +8,8 @@ import android.os.PowerManager
 import android.os.Process
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -325,3 +328,11 @@ class WatchMetronomeTimingMeasurement {
         const val PROBE_NANOS = 250_000_000L
     }
 }
+
+/** The watch's motor itself, to time it with and without attributes. */
+private fun Context.vibrator(): Vibrator =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        getSystemService(VibratorManager::class.java).defaultVibrator
+    } else {
+        getSystemService(Vibrator::class.java)
+    }

@@ -7,10 +7,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +61,8 @@ import io.github.klaboukes.twangle.feature.metronome.R
  * back to it, [trainerFocus], as they close). They
  * crossfade as Listen's words do. The buttons' outlines line up with the top row's gear and ⋯ over them,
  * and the row is their 48 dp touch area tall at any font size, so nothing moves when the line changes.
- * [onListenPlaced] gives the Listen button's face, for the found tempo's balloon to point at.
+ * On a device that can't vibrate ([canVibrate] false) the Vibrate button is left out, its room kept, so the line stays in
+ * the middle. [onListenPlaced] gives the Listen button's face, for the found tempo's balloon to point at.
  */
 @Composable
 internal fun UnderBarsRow(
@@ -75,13 +78,18 @@ internal fun UnderBarsRow(
     onTrainerOpen: () -> Unit = {},
     onTrainerPlaced: (Rect) -> Unit = {},
     trainerFocus: ScreenReaderFocus? = null,
+    canVibrate: Boolean = true,
 ) {
     Row(
         modifier.fillMaxWidth().heightIn(min = ROW_HEIGHT),
         horizontalArrangement = Arrangement.spacedBy(WORDS_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        VibrateButton(vibrate, onVibrateChange, Modifier.offset(x = -TOP_BAR_OUTLINE_INSET))
+        if (canVibrate) {
+            VibrateButton(vibrate, onVibrateChange, Modifier.offset(x = -TOP_BAR_OUTLINE_INSET))
+        } else {
+            Spacer(Modifier.width(ROW_HEIGHT))
+        }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             ListenLine(listen, onTryAgain = onTryAgain, onOpenSettings = onOpenSettings)
             TrainerOnTheLine(trainer, shown = trainer != null && listen.phase == ListenPhase.IDLE, onTrainerOpen, onTrainerPlaced, trainerFocus)

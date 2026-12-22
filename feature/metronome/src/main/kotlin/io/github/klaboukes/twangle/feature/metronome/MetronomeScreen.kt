@@ -52,7 +52,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -72,6 +71,7 @@ import io.github.klaboukes.twangle.core.audio.MetronomePlayer
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
 import io.github.klaboukes.twangle.core.designsystem.FitColumn
 import io.github.klaboukes.twangle.core.designsystem.FloatingPanel
+import io.github.klaboukes.twangle.core.designsystem.KeepScreenOn
 import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
 import io.github.klaboukes.twangle.core.designsystem.hiddenUnderPanels
 import io.github.klaboukes.twangle.core.designsystem.rememberPanelCover
@@ -189,7 +189,9 @@ fun MetronomeScreen(
     if (playing || listen.listening) KeepScreenOn()
 
     val clock = remember { BeatClock() }
-    val buzz = rememberBeatBuzz()
+    val context = LocalContext.current
+    val vibration = remember(context) { MediaVibration.of(context) }
+    val buzz = rememberBeatBuzz(vibration)
     val currentVibrate by rememberUpdatedState(vibrate)
     LaunchedEffect(viewModel) {
         viewModel.beats.collect { beat ->
@@ -235,6 +237,7 @@ fun MetronomeScreen(
         onTrainerPlan = viewModel::setTrainer,
         header = header,
         title = title,
+        canVibrate = vibration.hasVibrator,
     )
 }
 
@@ -331,7 +334,7 @@ class BeatClock {
  * [title] in the middle and the options button, ⋯, at the end; the owner's review of 2026-11-03); the tempo big with − and + either side and "beats per minute · Andante" under it ([TempoHeading],
  * as large as the room the rest leave); the ruler that sets it by dragging ([TempoRuler]); the beat
  * lights, 1.1's upright bars (no numbers since 2026-11-04), and under them one row ([UnderBarsRow]):
- * Vibrate on the beat ([vibrate], [onVibrateChange]) at the start, Listen ([onListen]) at the end, and
+ * Vibrate on the beat ([vibrate], [onVibrateChange]; left out where the device can't, [canVibrate]) at the start, Listen ([onListen]) at the end, and
  * the line between them: Listen's words, or while the speed trainer is on and Listen has nothing to say
  * the trainer's; the meter as a segmented choice ([MeterChoice]); Tap the beat and Start side by side, the
  * same width ([BigButtons]). The gaps share the height that is left; with very large text the column
@@ -394,6 +397,7 @@ fun MetronomeContent(
     onTrainerPlan: (SpeedTrainer) -> Unit = {},
     header: (@Composable () -> Unit)? = null,
     title: String? = null,
+    canVibrate: Boolean = true,
 ) {
     val listening = listen.listening
     val currentHeard by rememberUpdatedState(heard)
@@ -423,8 +427,10 @@ fun MetronomeContent(
     }
     val animationsOff = rememberAnimationsOff()
     val use: (TempoPick) -> Unit = { pick ->
-        motion.glideNext = true
-        onUse(pick, if (animationsOff) 0L else MetronomeViewModel.USE_GLIDE_MILLIS)
+        // The tempo already shown is no change to glide to: left waiting, the glide would come with the next tempo picked by hand.
+        val glides = ClickTrack.clampBpm(listen.tempoFor(pick).takeIf { it > 0 } ?: listen.found) != bpm
+        motion.glideNext = glides
+        onUse(pick, if (animationsOff || !glides) 0L else MetronomeViewModel.USE_GLIDE_MILLIS)
     }
     BackHandler(enabled = listen.phase == ListenPhase.FOUND, onBack = onNotNow)
     var optionsBounds by remember { mutableStateOf<Rect?>(null) }
@@ -531,6 +537,7 @@ fun MetronomeContent(
                         onTrainerOpen = { openTrainer(false) },
                         onTrainerPlaced = { trainerBounds = it },
                         trainerFocus = trainerLineFocus,
+                        canVibrate = canVibrate,
                     )
                 }
                 // The room between the ruler and the meter: the beat bars and the row under them, the bars as tall as
@@ -663,7 +670,9 @@ fun MetronomeContent(
                                 onDismiss = { trainerOpen = false },
                                 title = stringResource(R.string.metronome_trainer),
                                 tag = MetronomeTestTags.TRAINER_PANEL,
-                                opener = if (trainerFromOptions) optionsFocus else trainerLineFocus,
+                                // Its line goes with the trainer: turned off in its settings, TalkBack's focus goes to the ⋯,
+                                // where the trainer is turned on again.
+                                opener = if (trainerFromOptions || !trainerOn) optionsFocus else trainerLineFocus,
                             ) {
                                 TrainerSettings(plan = trainer.plan, on = trainer.on, onOnChange = onTrainerOn, onPlan = onTrainerPlan)
                             }
@@ -910,26 +919,14 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-/** Keeps the screen from dimming and locking while this is in the composition (while it plays). */
-@Composable
-private fun KeepScreenOn() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
-    }
-}
-
 /**
  * One short buzz of the vibration motor for a beat: a stronger one on the downbeat. Played as a media vibration
  * ([MediaVibration], 2026-12-12), like the tuner's in-tune tick: touch feedback follows a phone-wide setting many
  * people switch off, and Android 13 files a vibration without attributes under it; the metronome has its own switch.
  */
 @Composable
-private fun rememberBeatBuzz(): (BeatAccent) -> Unit {
-    val context = LocalContext.current
-    return remember(context) {
-        val vibrator = MediaVibration.of(context)
+private fun rememberBeatBuzz(vibrator: MediaVibration): (BeatAccent) -> Unit =
+    remember(vibrator) {
         val strong: VibrationEffect
         val light: VibrationEffect
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -941,7 +938,6 @@ private fun rememberBeatBuzz(): (BeatAccent) -> Unit {
         }
         { accent -> if (vibrator.hasVibrator) vibrator.vibrate(if (accent == BeatAccent.DOWNBEAT) strong else light) }
     }
-}
 
 /** The buzz before Android 10, which has no predefined clicks: as the mock-up, 35 ms on the downbeat, 18 ms otherwise. */
 private const val DOWNBEAT_BUZZ_MILLIS = 35L

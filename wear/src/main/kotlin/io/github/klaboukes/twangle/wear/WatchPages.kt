@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.min
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerState
@@ -107,10 +108,10 @@ private fun PageDots(pager: PagerState) {
         val at = pager.currentPage + pager.currentPageOffsetFraction
         val d = size.minDimension
         val y = center.y + d * WatchPageDots.Y
-        val gap = d * WatchPageDots.GAP
+        val rtl = layoutDirection == LayoutDirection.Rtl
         for (i in WatchPage.entries.indices) {
             val on = (1f - abs(at - i)).coerceIn(0f, 1f)
-            drawCircle(lerp(WatchColors.dotOff, WatchColors.ink, on), d * WatchPageDots.RADIUS, Offset(center.x + (i - 0.5f) * 2 * gap, y))
+            drawCircle(lerp(WatchColors.dotOff, WatchColors.ink, on), d * WatchPageDots.RADIUS, Offset(center.x + d * WatchPageDots.offset(i, rtl), y))
         }
     }
 }
@@ -123,6 +124,9 @@ object WatchPageDots {
     const val Y = 0.462f
     const val GAP = 0.022f
     const val RADIUS = 0.011f
+
+    /** Where [page]'s dot is, from the middle to the right: the pages' order, from the right in a right-to-left language, as the pager swipes. */
+    fun offset(page: Int, rtl: Boolean): Float = (page - 0.5f) * 2f * GAP * if (rtl) -1f else 1f
 
     /** TalkBack's button round the dots (its outline when focused): a little wider and taller than the two. */
     const val BUTTON_WIDTH = 0.16f

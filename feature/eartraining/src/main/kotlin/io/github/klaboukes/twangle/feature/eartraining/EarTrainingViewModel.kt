@@ -105,6 +105,8 @@ data class EarTrainingState(
      * question last sounded. With a screen reader on, TalkBack hears the note only from this, never during a hold.
      */
     val holdEnd: HoldEnd? = null,
+    /** A call kept the question from sounding, or stopped it: said at the ▶ for [EarTrainingViewModel.IN_CALL_MILLIS]. */
+    val inCall: Boolean = false,
 ) {
     /** Play it back's question was found, every note of it: "Right", glowing softly. */
     val allFound: Boolean get() = notes != null && found == notes.notes.size
@@ -161,7 +163,8 @@ enum class ChordsUnavailable {
  * **The sound.** A question sounds in the voice of the instrument picked ([AppSettings.instrument],
  * at its A4) through [tonePlayer], note after note ([NOTE_SPACING_MILLIS] apart), or an interval's
  * two notes at once ([IntervalDirection.TOGETHER], [TonePlayer.playTogether]); [replay] sounds it
- * again.
+ * again. During a call nothing can sound ([TonePlayer.blockedByCall]): the ▶ says so for a while
+ * ([EarTrainingState.inCall]), and sounds the question once the call is over.
  *
  * **Intervals** needs no microphone: the player names the interval with a button ([pickInterval]);
  * its choices are which intervals ([toggleInterval]) and up, down or together ([toggleDirection]).
@@ -238,6 +241,11 @@ class EarTrainingViewModel(
         .map { it.micRefused }
         .stateIn(viewModelScope, SharingStarted.Eagerly, savedSettings.micRefused)
 
+    /** The Keep screen on setting: Play it back is answered with both hands on the instrument. */
+    val keepScreenOn: StateFlow<Boolean> = settingsRepository.settings
+        .map { it.keepScreenOn }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, savedSettings.keepScreenOn)
+
     // Play it back's questions this visit, null until it starts and after the visit ends; the answer to its current one.
     private var playBack: EarTrainingVisit<NoteQuestion>? = null
     private var playAnswer: PlayBackAnswer? = null
@@ -253,6 +261,7 @@ class EarTrainingViewModel(
 
     private var soundJob: Job? = null
     private var nextJob: Job? = null
+    private var inCallJob: Job? = null
 
     // Play it back: how the last hold ended (said once it is over), and the hold going on now (main thread only): its
     // note ([HeldNote.NO_NOTE] for none), whether it reached the in-tune hold, and whether it was judged.
@@ -305,6 +314,8 @@ class EarTrainingViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
+        // The other screens' tones (the tuner's reference) tell too: only a visit's are the question's.
+        viewModelScope.launch { tonePlayer.blockedByCall.collect { if (visiting) sayInCall() } }
         // Another tuning (or instrument) asks its own notes; a question the new one can't ask gives way to a new one.
         // Only during a visit: after it, the next visit starts afresh on the tuning picked by then.
         viewModelScope.launch {
@@ -323,6 +334,22 @@ class EarTrainingViewModel(
                 shown.value = shown.value.copy(screenReaderOn = on, waitingForNext = shown.value.waitingForNext || stopped)
             }
         }
+    }
+
+    /** Says for [IN_CALL_MILLIS] that a call keeps the question from sounding ([EarTrainingState.inCall]). */
+    private fun sayInCall() {
+        inCallJob?.cancel()
+        shown.value = shown.value.copy(inCall = true)
+        inCallJob = viewModelScope.launch {
+            delay(IN_CALL_MILLIS)
+            shown.value = shown.value.copy(inCall = false)
+        }
+    }
+
+    /** The call may be over: what was said of it goes, and comes back if it isn't. */
+    private fun forgetCall() {
+        inCallJob?.cancel()
+        if (shown.value.inCall) shown.value = shown.value.copy(inCall = false)
     }
 
     /** The tool is shown: the exercise picked starts asking at once, unless its visit is already going (a turned phone). */
@@ -369,7 +396,11 @@ class EarTrainingViewModel(
         }
     }
 
-    /** Picks [exercise] (saved): its own questions and tally, its first question at once if it has none yet. */
+    /**
+     * Picks [exercise] (saved): its own questions and tally, its first question at once if it has none yet. A question
+     * the tuning or choices changed meanwhile no longer offer (a guitar's chord shape on a ukulele) gives way to a new
+     * one now: only the exercise shown replaces its question when they change.
+     */
     fun pickExercise(exercise: Exercise) {
         if (exercise == shown.value.exercise) return
         nextJob?.cancel()
@@ -379,7 +410,7 @@ class EarTrainingViewModel(
         val visit = visitOf(exercise)
         when {
             visit == null -> start(exercise)
-            visit.answered -> ask(visit)
+            visit.answered || !offersCurrent(visit) -> ask(visit)
             else -> publish()
         }
     }
@@ -448,6 +479,7 @@ class EarTrainingViewModel(
      */
     fun replay() {
         listenAgain()
+        forgetCall()
         when (shown.value.exercise) {
             Exercise.PLAY_IT_BACK -> playBack?.current?.let {
                 playAnswer?.replayed()
@@ -535,8 +567,8 @@ class EarTrainingViewModel(
     /** The player left the tool: this visit's questions and tallies are dropped, never saved, and a tuning changed from now on asks nothing. */
     fun endVisit() {
         visiting = false
-        nextJob?.cancel()
         stopSound()
+        forgetCall()
         playBack = null
         playAnswer = null
         holdEnd = null
@@ -560,6 +592,9 @@ class EarTrainingViewModel(
         Exercise.CHORD_TYPE -> chordVisit
     }
 
+    /** Whether [visit] has a question and its choices, as they are now, could still ask it. */
+    private fun <Q : Any> offersCurrent(visit: EarTrainingVisit<Q>): Boolean = visit.current?.let(visit.source::offers) ?: false
+
     /** Play it back's questions as the player chose them, on the tuning picked. */
     private fun noteQuestions(): NoteQuestions = shown.value.let { NoteQuestions(settings.value.tuning, it.noteChoice, it.notesInRow) }
 
@@ -567,8 +602,7 @@ class EarTrainingViewModel(
     private fun changeNotes() {
         val visit = playBack ?: return
         visit.change(noteQuestions())
-        val current = visit.current
-        if (current == null || !visit.source.offers(current)) {
+        if (!offersCurrent(visit)) {
             if (shown.value.exercise == Exercise.PLAY_IT_BACK) {
                 nextJob?.cancel()
                 ask(visit)
@@ -585,8 +619,7 @@ class EarTrainingViewModel(
     private fun changeIntervals() {
         val visit = intervalVisit ?: return
         visit.change(intervalQuestions())
-        val current = visit.current
-        if (current == null || !visit.source.offers(current)) {
+        if (!offersCurrent(visit)) {
             if (shown.value.exercise == Exercise.INTERVALS) {
                 nextJob?.cancel()
                 ask(visit)
@@ -606,7 +639,6 @@ class EarTrainingViewModel(
         val visit = chordVisit
         val showing = shown.value.exercise == Exercise.CHORD_TYPE
         if (visit == null) {
-            chordVisit = null
             if (showing) {
                 nextJob?.cancel()
                 stopSound()
@@ -615,8 +647,7 @@ class EarTrainingViewModel(
             return
         }
         visit.change(ChordTypeQuestions(tuning, shown.value.chordTypes))
-        val current = visit.current
-        if (current == null || !visit.source.offers(current)) {
+        if (!offersCurrent(visit)) {
             if (showing) {
                 nextJob?.cancel()
                 ask(visit)
@@ -933,6 +964,9 @@ class EarTrainingViewModel(
 
         /** After a wrong button, a little longer (the mock-up's 2½ s), to see the right one glow. */
         const val NEXT_DELAY_AFTER_MISS_MILLIS = 2_500L
+
+        /** "Can't play during a call" stays this long, as the metronome's line and Chords' balloon. */
+        const val IN_CALL_MILLIS = 8_000L
 
         /** Two to four notes in a row start this far apart. */
         const val NOTE_SPACING_MILLIS = 700L

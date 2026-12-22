@@ -426,6 +426,7 @@ class MetronomeStylesTest {
                 ListenUi(ListenPhase.LISTENING, wasPlaying = true, startedAtNanos = 1L, estimate = 96),
                 ListenUi(ListenPhase.NO_BEAT),
                 ListenUi(ListenPhase.MIC_OFF_SETTINGS),
+                ListenUi(ListenPhase.IN_CALL),
             )) {
                 shownListen.value = listen
                 compose.waitForIdle()
@@ -563,6 +564,7 @@ class MetronomeStylesTest {
                     ListenUi(ListenPhase.NO_BEAT),
                     ListenUi(ListenPhase.MIC_BUSY),
                     ListenUi(ListenPhase.MIC_OFF_SETTINGS),
+                    ListenUi(ListenPhase.IN_CALL),
                 )
                 for (listen in lines) {
                     shownListen.value = listen

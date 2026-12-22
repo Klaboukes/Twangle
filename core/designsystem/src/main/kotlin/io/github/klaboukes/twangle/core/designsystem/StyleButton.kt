@@ -79,10 +79,6 @@ class ButtonLook(
 fun buttonLook(): ButtonLook =
     ButtonLook(MaterialTheme.shapes.small, MaterialTheme.colorScheme, MaterialTheme.styleTokens.highContrast, LocalFaceGround.current)
 
-/** The button face shape ([ButtonLook.buttonShape]), for a button of the same kind drawn by hand. */
-@Composable
-fun styleButtonShape(): Shape = buttonLook().buttonShape
-
 /** A see-through button's backing ([ButtonLook.fill]). */
 @Composable
 fun faceFill(picked: Boolean = false): Color = buttonLook().fill(picked)

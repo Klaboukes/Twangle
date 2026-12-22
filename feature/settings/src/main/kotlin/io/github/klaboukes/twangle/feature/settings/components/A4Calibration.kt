@@ -1,5 +1,6 @@
 package io.github.klaboukes.twangle.feature.settings.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.klaboukes.twangle.core.designsystem.StepperButton
 import io.github.klaboukes.twangle.core.designsystem.TwangleTextButton
+import io.github.klaboukes.twangle.core.designsystem.focusRing
 import io.github.klaboukes.twangle.core.designsystem.rememberScreenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.screenReaderFocus
 import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
@@ -64,6 +66,7 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
     val said = rememberSaidValue(shown.roundToInt())
     val resetFocus = rememberScreenReaderFocus()
     val scope = rememberCoroutineScope()
+    val sliderTouches = remember { MutableInteractionSource() }
 
     val a4Title = stringResource(R.string.settings_a4_title)
     val a4Value = stringResource(R.string.settings_a4_value, shown.roundToInt())
@@ -104,6 +107,7 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
                     enabled = shown > MIN_HZ,
                 )
                 Slider(
+                    interactionSource = sliderTouches,
                     value = shown,
                     onValueChange = { pending = AppSettings.normalizeA4(it) },
                     onValueChangeFinished = { pending?.let(onA4Change) },
@@ -116,6 +120,7 @@ fun A4Calibration(a4Hz: Float, onA4Change: (Float) -> Unit, modifier: Modifier =
                     // settled on, not each step as they count; a move of the slider itself it hears at once.
                     modifier = Modifier
                         .weight(1f)
+                        .focusRing(sliderTouches, MaterialTheme.shapes.medium)
                         .testTag(A4_SLIDER_TAG)
                         .semantics {
                             stateDescription = a4Said

@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.wear
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -125,7 +126,11 @@ class DataStoreWatchMetronomeStore(
 }
 
 /** The one DataStore for the file in this process: the app and its tile read the same. */
-private val Context.watchMetronomeData: DataStore<Preferences> by preferencesDataStore(name = WATCH_METRONOME_FILE)
+private val Context.watchMetronomeData: DataStore<Preferences> by preferencesDataStore(
+    name = WATCH_METRONOME_FILE,
+    // A file that can't be read any more is replaced: the choices are back at their defaults, and new ones are kept again.
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /** The DataStore's name; on disk `files/datastore/watch_metronome.preferences_pb` (left out of backups). */
 internal const val WATCH_METRONOME_FILE = "watch_metronome"

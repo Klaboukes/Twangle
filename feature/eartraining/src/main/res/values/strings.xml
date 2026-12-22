@@ -37,6 +37,8 @@
     <string name="ear_notes_naturals">Natural notes to the 5th fret</string>
     <!-- What is asked panel, Play it back: choice under Notes; any note on any string up to the 12th fret is asked. -->
     <string name="ear_notes_all">Every note to the 12th fret</string>
+    <!-- A short balloon under the round play button (and its state for TalkBack) when the question can't sound because the phone rings or a call is going on. -->
+    <string name="ear_in_call">Can\'t play during a call</string>
     <!-- Play it back without the microphone: the status line, then a button that asks for it again or opens Settings. -->
     <string name="ear_mic_off">Microphone is off</string>
     <!-- Play it back without the microphone: button under "Microphone is off" that asks for the microphone permission. Short. -->

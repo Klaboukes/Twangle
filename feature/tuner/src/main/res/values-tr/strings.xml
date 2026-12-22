@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Sesi durdur</string>
     <string name="tuner_string_tuned">Akortlandı</string>
     <string name="tuner_string_locked_tuned">Sabitlendi, akortlandı</string>
-    <string name="tuner_string_locked_mark">Sabitlendi, %1$s</string>
     <!-- Sayıdan sonra isim tekil kalır: "12 sent". -->
     <string name="tuner_cents_zero">0 sent</string>
     <plurals name="tuner_cents_flat">
@@ -175,7 +174,6 @@
         <item quantity="one">%1$d / %2$d akortlu</item>
         <item quantity="other">%1$d / %2$d akortlu</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Duyulmadı</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">12. perde kontrolü</string>
     <string name="tuner_intonation_check_summary">Alt eşik doğru yerde mi?</string>

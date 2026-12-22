@@ -122,12 +122,12 @@ class HeardStrumInterpreter {
  * [frameSeconds] apart), it keeps [shown]:
  * - **While a strum rings** ([rings]: a strum of the open strings being read) the tuner's own note is set aside
  *   ([setsAside]): the screen shows the strum, not one of its notes as a string.
- * - **The marks follow the strings tuned after the strum:** once the tuner reads one of the strum's strings on its
+ * - **The verdicts follow the strings tuned after the strum:** once the tuner reads one of the strum's strings on its
  *   own, that string's verdict becomes the tuner's (in tune once [TunerUiState.Detected.inTune], else the way its
  *   steady [TunerHint] points), so "4 of 6 in tune" counts up as the strings are tuned one by one, and a string the
  *   strum found in tune but now played off says so. The others keep the strum's verdicts.
  * - **Everything goes after a quiet spell:** [QUIET_SECONDS] in which the tuner hears no note and no sudden sound
- *   (the phone put down, the player gone) clear the marks and the count.
+ *   (the phone put down, the player gone) clear the verdicts and the count.
  * A strum gone this way comes back only with a new strum (a higher [HeardStrum.strumCount]); the
  * interpreter's [HeardStrum.None] (the tuning, the A4 or the mode changed, a brake, the 12th-fret check) clears
  * everything at once. Allocates only when what is shown changes. Not thread-safe; one per listening session.

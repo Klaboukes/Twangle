@@ -28,19 +28,28 @@ import io.github.klaboukes.twangle.feature.settings.rowTitleStyle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import io.github.klaboukes.twangle.core.designsystem.PressIndication
+import io.github.klaboukes.twangle.core.designsystem.isHighContrast
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.designsystem.pressSink
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
+import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
 import io.github.klaboukes.twangle.core.designsystem.softEdge
 import io.github.klaboukes.twangle.core.designsystem.softFaceMuted
 import io.github.klaboukes.twangle.core.designsystem.softFill
@@ -50,11 +59,11 @@ import kotlin.math.roundToInt
  * A titled grid of look cards, three to a row (two from 1.3× system font on a small window,
  * [lookCardsPerRow]), which 1.1's style, wave look and meter look pickers shared and the lens's Meter cards use
  * since Phase 72 ([MeterPicker]). Each card shows [preview] above its [label], on a soft face (no art; the plain
- * background colour inside a hairline until Phase 100); with [edgeToEdge] the
- * preview runs across the card's whole width (the meter and wave looks, Phase 65: their pictures are drawn on the
- * card's own ground and are small enough as it is), else 6 dp in from its sides (the style cards' framed pictures). The [selected] card has a ring; tapping a card calls [onSelect]. A name too long for its card gets
+ * background colour inside a hairline until Phase 100), 6 dp in from its sides. The [selected] card has a ring, and in
+ * the high-contrast look, where every card has a line round it, a thicker one and its name on the ink; tapping a card
+ * calls [onSelect]. A name too long for its card gets
  * smaller rather than breaking in the middle of a word. The cards form one selectable group for
- * TalkBack, which reads each card as a radio button with its name and whether it is selected.
+ * TalkBack named [title], which reads each card as a radio button with its name and whether it is selected.
  *
  * [demo] is advanced on every animation frame while some of the cards are on screen; the previews
  * read what it moves in their layer and draw phases only, so nothing is recomposed. It is an
@@ -72,8 +81,7 @@ internal fun <T> LookCardGrid(
     label: @Composable (T) -> String,
     demo: LookDemo,
     modifier: Modifier = Modifier,
-    edgeToEdge: Boolean = false,
-    preview: @Composable ColumnScope.(look: T, selected: Boolean) -> Unit,
+    preview: @Composable ColumnScope.(look: T) -> Unit,
 ) {
     var onScreen by remember { mutableStateOf(false) }
     val animationsOff = rememberAnimationsOff()
@@ -91,10 +99,12 @@ internal fun <T> LookCardGrid(
     }
     val perRow = lookCardsPerRow(LocalDensity.current.fontScale, LocalSettingsWindow.current)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = title, style = rowTitleStyle())
+        // The group's own name says it, once.
+        Text(text = title, style = rowTitleStyle(), modifier = Modifier.shownNotSaid())
         Column(
             modifier = Modifier
                 .selectableGroup()
+                .semantics { contentDescription = title }
                 .onVisibilityChanged(minFractionVisible = MIN_VISIBLE) {
                     onScreen = it
                     demo.onScreenChanged(it)
@@ -104,14 +114,12 @@ internal fun <T> LookCardGrid(
             looks.chunked(perRow).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { look ->
-                        val isSelected = look == selected
                         LookCard(
                             label = label(look),
-                            selected = isSelected,
+                            selected = look == selected,
                             onClick = { onSelect(look) },
-                            edgeToEdge = edgeToEdge,
                             modifier = Modifier.weight(1f).testTag(cardTag(look)),
-                        ) { preview(look, isSelected) }
+                        ) { preview(look) }
                     }
                     // Keeps the cards of a shorter last row as wide as the others.
                     repeat(perRow - row.size) { Column(Modifier.weight(1f)) {} }
@@ -138,12 +146,12 @@ private fun LookCard(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    edgeToEdge: Boolean,
     modifier: Modifier = Modifier,
     preview: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.medium
+    val highContrast = colors.isHighContrast
     // The press effect, as the metronome's meter cards: the card sinks and lights up, the light over
     // its preview (which fills most of it).
     val press = remember { MutableInteractionSource() }
@@ -155,7 +163,7 @@ private fun LookCard(
             // A soft face as the Practice cards' (Phase 100; the flat background inside a hairline until then):
             // opaque, and about as light as the middle of the stage the tuner draws its meter on.
             .background(softFill(colors))
-            .border(if (selected) BorderStroke(2.dp, colors.primary) else softEdge(colors), shape)
+            .border(if (selected) BorderStroke(if (highContrast) PICKED_RING_HIGH_CONTRAST else PICKED_RING, colors.primary) else softEdge(colors), shape)
             .selectable(selected = selected, interactionSource = press, indication = PressIndication(shape, above = true), role = Role.RadioButton) {
                 press.pressFlash()
                 onClick()
@@ -165,7 +173,7 @@ private fun LookCard(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = if (edgeToEdge) 0.dp else CARD_PADDING_SIDE),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = CARD_PADDING_SIDE),
             horizontalAlignment = Alignment.CenterHorizontally,
             content = preview,
         )
@@ -173,7 +181,11 @@ private fun LookCard(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            color = if (selected) colors.onSurface else softFaceMuted(colors),
+            color = when {
+                selected && highContrast -> colors.onPrimary
+                selected -> colors.onSurface
+                else -> softFaceMuted(colors)
+            },
             // One line, shrinking to fit: a long name never breaks in the middle of a word. Never wrapped, so the
             // auto-size sees a name too wide (Ear training's AnswerButton in IntervalsPart.kt says why).
             maxLines = 1,
@@ -183,12 +195,29 @@ private fun LookCard(
                 maxFontSize = MaterialTheme.typography.bodyMedium.fontSize,
                 stepSize = 1.sp,
             ),
-            modifier = Modifier.padding(horizontal = CARD_PADDING_SIDE),
+            modifier = Modifier
+                .padding(horizontal = CARD_PADDING_SIDE)
+                .then(if (selected && highContrast) Modifier.onThePickedMark(colors.primary) else Modifier),
         )
     }
 }
 
-/** A card's room above its preview and below its name, and beside a framed preview and the name. */
+/** A pill of [ink] behind the picked card's name, a little wider than it and taking no room, so no card changes size. */
+private fun Modifier.onThePickedMark(ink: Color): Modifier = drawBehind {
+    val side = PICKED_MARK_SIDE.toPx()
+    val above = PICKED_MARK_ABOVE.toPx()
+    val height = size.height + 2 * above
+    drawRoundRect(ink, Offset(-side, -above), Size(size.width + 2 * side, height), CornerRadius(height / 2))
+}
+
+private val PICKED_MARK_SIDE = 6.dp
+private val PICKED_MARK_ABOVE = 1.dp
+
+/** The picked card's ring; thicker in the high-contrast look, where the other cards have a line of the same ink. */
+private val PICKED_RING = 2.dp
+private val PICKED_RING_HIGH_CONTRAST = 4.dp
+
+/** A card's room above its preview and below its name, and beside its preview and the name. */
 private val CARD_PADDING = 8.dp
 private val CARD_PADDING_SIDE = 6.dp
 
