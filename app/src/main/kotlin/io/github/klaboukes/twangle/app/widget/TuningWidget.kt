@@ -15,7 +15,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.toArgb
 import io.github.klaboukes.twangle.app.MainActivity
@@ -208,16 +207,14 @@ object TuningWidget {
 
     /**
      * [context] in the language picked in the app's Settings. Android 13+ gives the app that language
-     * itself; before, AppCompat sets it only on the app's activities, so the widget asks AppCompat.
-     * (In a process started for the widget alone, before the app has been opened, AppCompat hasn't
-     * read the saved language yet; the widget then shows the phone's language until the app opens.)
+     * itself; before, AppCompat sets it only on the app's activities, so the widget asks [WidgetLanguage].
      */
     private fun inAppLanguage(context: Context): Context {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return context
-        val picked = AppCompatDelegate.getApplicationLocales()
-        if (picked.isEmpty) return context
+        if (WidgetLanguage.givenByAndroid) return context
+        val picked = WidgetLanguage.of(context)
+        if (picked.isEmpty()) return context
         val configuration = Configuration(context.resources.configuration)
-        configuration.setLocales(LocaleList.forLanguageTags(picked.toLanguageTags()))
+        configuration.setLocales(LocaleList.forLanguageTags(picked))
         return context.createConfigurationContext(configuration)
     }
 
