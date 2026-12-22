@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.em
 import io.github.klaboukes.twangle.core.designsystem.TwangleButton
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
+import io.github.klaboukes.twangle.core.designsystem.appLocale
 import io.github.klaboukes.twangle.core.designsystem.crossingMark
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
 import io.github.klaboukes.twangle.core.dsp.intonation.IntonationResult
@@ -346,6 +347,7 @@ private fun IntonationSummary(state: TunerUiState.IntonationCheck, colours: Into
     val spokenStrings = rememberSpokenStrings()
     val nameStyle = MaterialTheme.typography.titleMedium.copy(lineHeight = TextUnit.Unspecified)
     val numberStyle = TextStyle(fontFamily = NumberFont, fontFeatureSettings = "lnum")
+    val locale = appLocale()
     val notChecked = stringResource(R.string.tuner_intonation_spoken_not_checked)
     val separator = stringResource(R.string.tuner_spoken_separator)
     Row(Modifier.fillMaxSize().testTag(TunerTestTags.INTONATION_PANEL), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -359,7 +361,7 @@ private fun IntonationSummary(state: TunerUiState.IntonationCheck, colours: Into
             } else {
                 stringResource(R.string.tuner_strum_spoken_string, spokenName, spokenMark(mark) + separator + centsPhrase(result.offsetCents))
             }
-            val label = result?.let { signedCents(it.offsetCents) } ?: NOT_CHECKED_MARK
+            val label = result?.let { signedCentsText(it.offsetCents, locale) } ?: NOT_CHECKED_MARK
             Box(
                 Modifier
                     .weight(1f)
@@ -431,16 +433,6 @@ private fun centsPhrase(offsetCents: Float): String {
         cents > 0 -> pluralStringResource(R.plurals.tuner_cents_sharp, cents, cents)
         cents < 0 -> pluralStringResource(R.plurals.tuner_cents_flat, -cents, -cents)
         else -> stringResource(R.string.tuner_in_tune)
-    }
-}
-
-/** "+8", "−6" or "0", as the summary's columns write a string's cents. */
-private fun signedCents(offsetCents: Float): String {
-    val cents = offsetCents.roundToInt()
-    return when {
-        cents > 0 -> "+$cents"
-        cents < 0 -> "−${-cents}"
-        else -> "0"
     }
 }
 
