@@ -1,0 +1,6 @@
+Gitár-, basszus-, ukulele- és hegedűhangoló metronómmal. Nincs reklám. Offline.
+
+- Nyugodtabb megjelenés: lágyabb gombok és egy kis mélység a háttérben.
+- Új kezdőképernyő-widget: a hangszered és a hangolás, meg egy gomb a metronómhoz.
+- Halk pengetés után az első másodpercben pontosabb a kijelzés.
+- Apró javítások a TalkBackhez és a jobb olvashatóságért.

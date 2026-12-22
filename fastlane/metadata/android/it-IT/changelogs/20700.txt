@@ -1,0 +1,6 @@
+Accordatore e metronomo per chitarra, basso, ukulele, violino. Senza pubblicità.
+
+- Un aspetto più calmo: pulsanti più morbidi e uno sfondo con un po' di profondità.
+- Un nuovo widget per la schermata Home: il tuo strumento, l'accordatura e un pulsante per il metronomo.
+- Se pizzichi piano una corda, la lettura è più precisa nel primo secondo.
+- Piccole correzioni per TalkBack e la leggibilità.

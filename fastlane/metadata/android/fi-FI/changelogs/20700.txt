@@ -1,0 +1,6 @@
+Kitaran, basson, ukulelen ja viulun viritin ja metronomi. Ei mainoksia. Offline.
+
+- Rauhallisempi ulkoasu: pehmeämmät painikkeet ja tausta, jossa on hieman syvyyttä.
+- Uusi aloitusnäytön widget: soittimesi ja virityksesi sekä painike metronomille.
+- Kun näppäät kieltä hiljaa, lukema on tarkempi ensimmäisen sekunnin aikana.
+- Pieniä parannuksia TalkBackiin ja luettavuuteen.

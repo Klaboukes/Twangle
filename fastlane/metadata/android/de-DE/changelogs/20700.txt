@@ -1,0 +1,6 @@
+Stimmgerät und Metronom für Gitarre, Bass, Ukulele, Geige. Werbefrei. Offline.
+
+- Ruhigeres Aussehen: weichere Tasten und ein Hintergrund mit etwas Tiefe.
+- Ein neues Widget für den Startbildschirm: dein Instrument, deine Stimmung und eine Taste für das Metronom.
+- Nach leisem Zupfen ist die Anzeige in der ersten Sekunde genauer.
+- Kleine Verbesserungen für TalkBack und die Lesbarkeit.
