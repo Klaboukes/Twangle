@@ -65,10 +65,9 @@ import kotlin.math.roundToInt
  * up, flat down, ±50 cents, the in-tune band round its centre, neutral until the string reads in tune, then in the
  * in-tune colour; its centre mark muted until the string is heard) with a marker at the string's reading, and under it
  * a check mark in the in-tune colour, or the cents off in the amber of a string far off ("−12", "+8"; taken toward the
- * ink as the word's colour is, [wordInkShare], so the marks over the pegs and the tuner's own tone say off the same
- * way), or "–" for a string that wasn't heard. A less sure string (read from peaks merged with another string's, [StrumString.sure]) gets a hollow marker
- * and paler figures. While a new strum is heard, the strum before stays faded; before any strum ([state]'s strings
- * empty) the columns wait, empty. After the strum each string played on its own moves its own marker (`HeardShown`).
+ * ink as the word's colour is, [wordInkShare], so the panel and the tuner's own tone say off the same way), or "–" for a string that wasn't heard. A less sure string (read from peaks merged with another string's, [StrumString.sure]) gets a hollow, paler
+ * marker and its figures in the muted grey (which reads at 7:1; the amber at 70 % did at 3:1). While a new strum is
+ * heard, the strum before stays faded; before any strum ([state]'s strings empty) the columns wait, empty. After the strum each string played on its own moves its own marker (`HeardShown`).
  * Drawn in the look's colours straight on the stage, as the 12th-fret check's, sized by its width (not the font size);
  * TalkBack hears each string as one item ("A 2, 12 cents flat, Tighten"). With [onClose], a small × in its top end
  * corner closes it, as on the 12th-fret check's panel.
@@ -199,6 +198,7 @@ private fun StrumCell(
     val inTune = string?.verdict == StrumVerdict.IN_TUNE
     val sure = string?.sure != false
     val dim = if (faded) FADED_ALPHA else 1f
+    val unsureAlpha = MaterialTheme.styleTokens.fade(UNSURE_ALPHA)
     val markerColour = if (inTune) colours.inTune else colours.offTune
     // Green only ever means in tune: the band round the centre is neutral until this string reads in
     // tune, so a panel still waiting for its strum doesn't look like six strings in tune.
@@ -210,7 +210,7 @@ private fun StrumCell(
             val u = size.height / UNITS_HIGH
             val maxTextWidth = size.width * TEXT_WIDTH_SHARE
             val nameLayout = measurer.fitted(name, nameStyle.copy(color = colours.ink, fontSize = (NAME_UNITS * u).toSpNoScale(this)), maxTextWidth)
-            val labelColour = if (string?.verdict == StrumVerdict.NOT_HEARD) colours.muted else colours.offTune
+            val labelColour = if (string?.verdict == StrumVerdict.NOT_HEARD || !sure) colours.muted else colours.offTune
             val labelLayout = if (label.isEmpty()) {
                 null
             } else {
@@ -251,7 +251,7 @@ private fun StrumCell(
                 // The string's reading.
                 if (markerAlpha > 0f) {
                     val y = mid - markerCents * perCent
-                    val alpha = markerAlpha * dim * (if (sure) 1f else UNSURE_ALPHA)
+                    val alpha = markerAlpha * dim * (if (sure) 1f else unsureAlpha)
                     val topLeft = Offset(x - markerSize.width / 2f, y - markerSize.height / 2f)
                     val corner = CornerRadius(markerSize.height / 2f)
                     if (sure) {
@@ -261,11 +261,10 @@ private fun StrumCell(
                         drawRoundRect(markerColour, topLeft, markerSize, corner, alpha = alpha, style = hollow)
                     }
                 }
-                val labelAlpha = dim * (if (sure) 1f else UNSURE_ALPHA)
                 if (inTune) {
-                    drawPath(check, colours.inTune, alpha = labelAlpha, style = checkStroke)
+                    drawPath(check, colours.inTune, alpha = dim * (if (sure) 1f else unsureAlpha), style = checkStroke)
                 } else if (labelLayout != null) {
-                    drawText(labelLayout, topLeft = Offset(x - labelLayout.size.width / 2f, LABEL_CENTRE * u - labelLayout.size.height / 2f), alpha = labelAlpha)
+                    drawText(labelLayout, topLeft = Offset(x - labelLayout.size.width / 2f, LABEL_CENTRE * u - labelLayout.size.height / 2f), alpha = dim)
                 }
             }
         },
@@ -332,6 +331,8 @@ private const val MAX_SHOWN_CENTS = 99f
 
 private const val NOT_HEARD_MARK = "–"
 private const val NOT_HEARD_TRACK_ALPHA = 0.45f
-private const val UNSURE_ALPHA = 0.7f
+
+/** A less sure string's marker and check: paler, still 3:1 on the light background (0.7 was 2.9). */
+private const val UNSURE_ALPHA = 0.8f
 private const val FADED_ALPHA = 0.35f
 private const val MARKER_MILLIS = 250

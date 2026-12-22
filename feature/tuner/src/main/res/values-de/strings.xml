@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Ton stoppen</string>
     <string name="tuner_string_tuned">Gestimmt</string>
     <string name="tuner_string_locked_tuned">Festgelegt, gestimmt</string>
-    <string name="tuner_string_locked_mark">Festgelegt, %1$s</string>
     <!-- Nach einer Zahl bleibt „Cent“ in der Einzahl: „12 Cent“. -->
     <string name="tuner_cents_zero">0 Cent</string>
     <plurals name="tuner_cents_flat">
@@ -175,7 +174,6 @@
         <item quantity="one">%1$d von %2$d gestimmt</item>
         <item quantity="other">%1$d von %2$d gestimmt</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Nicht gehört</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Check am 12. Bund</string>
     <string name="tuner_intonation_check_summary">Sitzt der Saitenreiter richtig?</string>

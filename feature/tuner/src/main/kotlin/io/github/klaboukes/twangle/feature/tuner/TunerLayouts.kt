@@ -1,8 +1,10 @@
 package io.github.klaboukes.twangle.feature.tuner
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,22 +21,32 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,6 +63,7 @@ import io.github.klaboukes.twangle.core.designsystem.FitColumn
 import io.github.klaboukes.twangle.core.designsystem.PickerLine
 import io.github.klaboukes.twangle.core.designsystem.TopBar
 import io.github.klaboukes.twangle.core.designsystem.TopBarTitle
+import io.github.klaboukes.twangle.core.designsystem.focusRing
 import io.github.klaboukes.twangle.feature.tuner.components.FocusAction
 import io.github.klaboukes.twangle.feature.tuner.components.FocusModeButton
 import io.github.klaboukes.twangle.feature.tuner.components.shortStringGapFor
@@ -60,7 +73,6 @@ import io.github.klaboukes.twangle.feature.tuner.components.PEG_GRID_GAP
 import io.github.klaboukes.twangle.feature.tuner.components.TuneWordLine
 import io.github.klaboukes.twangle.feature.tuner.components.RULER_HEIGHT
 import io.github.klaboukes.twangle.feature.tuner.components.StringSelector
-import io.github.klaboukes.twangle.feature.tuner.components.StrumMark
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -261,9 +273,9 @@ internal val LocalLensWide = staticCompositionLocalOf { false }
 /**
  * Focus mode's full-screen tuner without its controls, around its [content]: the wide layout with nothing but the
  * ruler, the lens and the word (2.0, Phase 73), or the 12th-fret check's panel beside its lines ([CompactRow]).
- * No picker chip, tools' buttons or pegs. A tap anywhere, or TalkBack's double tap on the screen's "Show controls"
- * button, calls [onShowControls]. Focus mode's exit button ([onExitFocus]) sits in the top end corner, where the
- * button that turned it on is (owner, 2026-10-19: in place of a "Tap to show the controls" line, as the way out).
+ * No picker chip, tools' buttons or pegs. A tap anywhere, TalkBack's double tap on the screen's "Show controls"
+ * button, or Enter on a keyboard with the focus on it (ringed), calls [onShowControls]. Focus mode's exit button
+ * ([onExitFocus]) sits in the top end corner, where the button that turned it on is (owner, 2026-10-19: in place of a "Tap to show the controls" line, as the way out).
  */
 @Composable
 internal fun CompactLayout(
@@ -273,11 +285,26 @@ internal fun CompactLayout(
 ) {
     val showControls = stringResource(R.string.tuner_show_controls)
     val currentOnShowControls by rememberUpdatedState(onShowControls)
+    var focused by remember { mutableStateOf(false) }
+    val focus = remember { MutableInteractionSource() }
+    val inputModes = LocalInputModeManager.current
     Box(
         modifier = Modifier
             .fillMaxSize()
             .testTag(TunerTestTags.COMPACT)
             .pointerInput(Unit) { detectTapGestures { currentOnShowControls() } }
+            // For a keyboard: a clickable would do, but it would merge the word and the exit button into this one stop
+            // for TalkBack. isFocused, not hasFocus: the exit button inside takes its own keys. As a clickable's, no
+            // focus from a touch.
+            .onFocusChanged { focused = it.isFocused }
+            .onKeyEvent { event ->
+                val shows = focused && event.key in SHOW_CONTROLS_KEYS
+                if (shows && event.type == KeyEventType.KeyUp) currentOnShowControls()
+                shows
+            }
+            .focusRing(focus, RectangleShape)
+            .focusProperties { canFocus = inputModes.inputMode != InputMode.Touch }
+            .focusable(interactionSource = focus)
             .semantics {
                 contentDescription = showControls
                 role = Role.Button
@@ -548,8 +575,8 @@ private fun WideBottomLine(word: @Composable () -> Unit, pegs: (@Composable () -
  * The [count] pegs ([strings]) with the strum check's button ([button]) beside them, in the wide layout
  * ([GuitarControls] with `beside`): the pegs [WIDE_PEG_PITCH] apart (closer where the width is short), the button
  * after the last string in a slot of at least [WIDE_TOOL_SLOT], and as wide a slot kept empty before the first, so the
- * strings stay centred and never move when the button comes or goes. Above the pegs [MARKS_ROOM] is kept for a
- * strum's marks ([StrumMark]), shown or not. Until the 12th-fret check moved to the picker sheet (Phase 71,
+ * strings stay centred and never move when the button comes or goes. Above the pegs [PEGS_CLEARANCE] is kept.
+ * Until the 12th-fret check moved to the picker sheet (Phase 71,
  * 2026-11-03) its button stood before the first peg. [shortGap] is the room for the gap after a banjo's short string
  * ([shortStringGapFor]).
  */
@@ -564,14 +591,14 @@ internal fun WidePegs(count: Int, strings: @Composable () -> Unit, button: @Comp
         // A dp to spare, so rounding to pixels never leaves the row a hair short of full-size buttons (it would squeeze them).
         val stringsWidth = minOf(stringsRoom, (WIDE_PEG_PITCH * count + shortGap + 1.dp).roundToPx())
         val stringsPlaceable = stringMeasurables.single().measure(loose.copy(maxWidth = stringsWidth))
-        val marks = MARKS_ROOM.roundToPx()
+        val clearance = PEGS_CLEARANCE.roundToPx()
         val row = maxOf(stringsPlaceable.height, buttonPlaceable?.height ?: 0)
         val width = (stringsPlaceable.width + 2 * (slot + gap)).coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = (marks + row).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val height = (clearance + row).coerceIn(constraints.minHeight, constraints.maxHeight)
         layout(width, height) {
             val stringsX = (width - stringsPlaceable.width) / 2
-            stringsPlaceable.placeRelative(stringsX, marks + (row - stringsPlaceable.height) / 2)
-            buttonPlaceable?.placeRelative(stringsX + stringsPlaceable.width + gap, marks + (row - buttonPlaceable.height) / 2)
+            stringsPlaceable.placeRelative(stringsX, clearance + (row - stringsPlaceable.height) / 2)
+            buttonPlaceable?.placeRelative(stringsX + stringsPlaceable.width + gap, clearance + (row - buttonPlaceable.height) / 2)
         }
     }
 }
@@ -644,7 +671,15 @@ private val WIDE_PEG_PITCH = 56.dp
 /** Beside the pegs the word needs at least this much room, else it stands over them. */
 private val WIDE_WORD_LEAST = 96.dp
 
-/** The compact layout's gauge, at least [gaugeMinWidth] wide, beside the tool's lines ([status]), or the [error]. */
+/** What presses a control from a keyboard or a D-pad. */
+private val SHOW_CONTROLS_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.DirectionCenter, Key.Spacebar)
+
+/**
+ * The compact layout's gauge, at least [gaugeMinWidth] wide, beside the tool's lines ([status]), or the [error].
+ * With a [statusShare] the lines take that share of the width, whatever they say: the tuner's word fills the width it
+ * is given, so its bounds never change under TalkBack ([TuneWordLine]), and without a share it took all but the
+ * gauge's least width, leaving the strum check's panel 160 dp wide on an empty screen.
+ */
 @Composable
 internal fun CompactRow(
     error: TunerError?,
@@ -653,12 +688,18 @@ internal fun CompactRow(
     status: @Composable () -> Unit,
     below: @Composable () -> Unit,
     gaugeMinWidth: Dp,
+    statusShare: Float? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         // The lines' column never takes the gauge's last [gaugeMinWidth]: long lines at 2× text (the 12th-fret check
         // in Dutch) would otherwise leave the panel no width at all, and the strum check's columns, which are buttons,
         // too little.
         val statusMaxWidth = (maxWidth - SECTION_SPACING - gaugeMinWidth).coerceAtLeast(0.dp)
+        val statusWidth = if (statusShare == null) {
+            Modifier.widthIn(max = statusMaxWidth)
+        } else {
+            Modifier.width(((maxWidth - SECTION_SPACING) * statusShare).coerceIn(0.dp, statusMaxWidth))
+        }
         Row(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically,
@@ -676,8 +717,7 @@ internal fun CompactRow(
                 Column(
                     // With a very large system font the column can be taller than the screen; then it scrolls,
                     // clear of focus mode's exit button in the top end corner (and as far from the bottom).
-                    modifier = Modifier
-                        .widthIn(max = statusMaxWidth)
+                    modifier = statusWidth
                         .padding(vertical = COMPACT_CORNER_CLEARANCE)
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -693,7 +733,7 @@ internal fun CompactRow(
 
 /**
  * Under a tool's lines in the compact layout: the 12th-fret check's small pegs, the string being checked ringed;
- * nothing under the strum check's and the chord name's. (The plain tuner's focus mode shows no pegs.)
+ * nothing under the strum check's panel. (The plain tuner's focus mode shows no pegs.)
  */
 @Composable
 internal fun CompactPegsFor(state: TunerUiState) {
@@ -701,6 +741,7 @@ internal fun CompactPegsFor(state: TunerUiState) {
         StringSelector(state.tuning, state.string, notation = state.notation, small = true)
     }
 }
+
 /**
  * The gauge as wide as the space allows (at most [maxWidth]), shrinking (keeping its shape, down to
  * [GAUGE_MIN_WIDTH]) when it would be taller than the space, or than [maxHeight] where that is given.
@@ -724,13 +765,22 @@ internal fun FitGauge(gauge: @Composable () -> Unit, maxWidth: Dp, maxHeight: Dp
     }
 }
 
-/** Calls [onTouch] whenever a finger goes down here, before (and without taking) the touch from what's under it. */
-internal fun Modifier.onEveryTouch(onTouch: () -> Unit): Modifier = pointerInput(Unit) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        onTouch()
+/**
+ * Calls [onTouch] whenever a finger goes down here, a key is pressed or a keyboard's focus comes in, before (and
+ * without taking) the touch or the key from what's under it.
+ */
+internal fun Modifier.onEveryTouch(onTouch: () -> Unit): Modifier = this
+    .onFocusChanged { if (it.hasFocus) onTouch() }
+    .onPreviewKeyEvent { event ->
+        if (event.type == KeyEventType.KeyDown) onTouch()
+        false
     }
-}
+    .pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            onTouch()
+        }
+    }
 
 /**
  * [gauge] above [status] (the word, or a tool's lines), for the two-pane layout. The status keeps its natural size
@@ -765,5 +815,5 @@ private fun GaugeAboveStatus(gauge: @Composable () -> Unit, status: @Composable 
     }
 }
 
-/** The wide layout's pegs: one row of 48 dp buttons (a strum's marks' room above, [MARKS_ROOM]). */
+/** The wide layout's pegs: one row of 48 dp buttons ([PEGS_CLEARANCE] above). */
 internal val WIDE_PEGS_HEIGHT = 48.dp

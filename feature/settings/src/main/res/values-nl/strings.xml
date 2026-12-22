@@ -57,13 +57,13 @@
     <string name="settings_under_meter_cents">Cent: −12</string>
     <string name="settings_keep_screen_on_title">Scherm aan laten</string>
     <string name="settings_keep_screen_on_summary">Het scherm blijft aan terwijl je stemt</string>
-    <string name="settings_vibrate_in_tune_title">Trillen bij zuivere toon</string>
+    <string name="settings_vibrate_in_tune_title">Trillen bij zuivere noot</string>
     <string name="settings_vibrate_in_tune_summary">Kort trillen zodra de noot zuiver is</string>
     <string name="settings_vibration_guide_title">Stemmen op gevoel</string>
     <string name="settings_vibration_guide_summary">Tikjes tijdens het stemmen: één = strakker, twee = losser, lang = zuiver</string>
     <string name="settings_sound_guide_title">Stemmen op geluid</string>
     <string name="settings_sound_guide_summary">Zachte tonen tijdens het stemmen: laag = te laag, hoog = te hoog, langzamer als je dichterbij komt, een akkoord = zuiver</string>
-    <string name="settings_sound_guide_talkback">TalkBack zegt dan alleen welke snaar je speelt en wanneer die zuiver is</string>
+    <string name="settings_sound_guide_talkback">TalkBack zegt dan alleen welke snaar je moet spelen en wanneer die zuiver is</string>
     <string name="settings_in_tune_sound_title">Akkoord bij zuiver</string>
     <string name="settings_in_tune_sound_short">Kort</string>
     <string name="settings_in_tune_sound_one_second">1 seconde</string>
@@ -94,7 +94,7 @@
     <string name="settings_about_free_title">Voor altijd gratis</string>
     <string name="settings_about_free_summary">Geen advertenties, geen account, geen aankopen in de app en geen tracking. Nu niet en later ook niet.</string>
     <string name="settings_about_privacy_title">Privacy</string>
-    <string name="settings_about_privacy_summary">Twangle verzamelt geen gegevens over jou. De microfoon staat alleen aan zolang een scherm dat luistert open is: de stemmer, Luisteren bij de metronoom of Naspelen in Gehoortraining. Het geluid wordt live geanalyseerd en nooit opgenomen, bewaard of verstuurd. Twangle heeft geen internettoestemming en kan dus niets versturen. Je instellingen blijven op dit apparaat (en in de eigen back-up van Android, als je die hebt aangezet).</string>
+    <string name="settings_about_privacy_summary">Twangle verzamelt geen gegevens over jou. De microfoon staat alleen aan zolang een scherm dat luistert open is: de stemmer, de toonlijn, Naspelen in Gehoortraining, of Luisteren bij Akkoorden en de metronoom. Het geluid wordt live geanalyseerd en nooit opgenomen, bewaard of verstuurd. Twangle heeft geen internettoestemming en kan dus niets versturen. Je instellingen blijven op dit apparaat (en in de eigen back-up van Android, als je die hebt aangezet).</string>
     <string name="settings_about_rate_title">Beoordeel Twangle</string>
     <string name="settings_about_rate_summary">Twangle op Google Play</string>
     <string name="settings_about_website_title">Hulp en website</string>

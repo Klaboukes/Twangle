@@ -79,6 +79,7 @@ fun tuningNameRes(id: String): Int? = when (id) {
     "banjo_open_g" -> R.string.tuning_open_g
     "banjo_double_c" -> R.string.tuning_double_c
     "banjo_double_d" -> R.string.tuning_double_d
+    "banjo_open_d" -> R.string.tuning_open_d
     else -> null
 }
 
@@ -134,7 +135,7 @@ fun instrumentNameRes(id: String): Int? = when (id) {
 
 /**
  * The string of what the tuner leaves out for the instrument [id], shown quietly under its tunings in
- * the panel, or null where it leaves out nothing: the 12-string's strum check and chord name.
+ * the panel, or null where it leaves out nothing: the 12-string's strum check.
  */
 @StringRes
 fun instrumentNoteRes(id: String): Int? = when (id) {

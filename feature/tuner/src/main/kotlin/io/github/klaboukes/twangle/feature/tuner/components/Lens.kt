@@ -265,9 +265,6 @@ private class TunerLensReading(
 
     override val cents: Float get() = marker.value
 
-    // The vector, not Animatable.velocity, which boxes a new Float on every read.
-    override val velocity: Float get() = marker.velocityVector.value
-
     override val presence: Float get() = liveTone.value.presence
 
     // Both deepen as the needle closes in on 0 (owner, 2026-12-03): fully only within a cent, part way at the window's edge.

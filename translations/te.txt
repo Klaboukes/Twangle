@@ -497,7 +497,6 @@ feature/tuner tuner_spoken_tuning 75e53fce
 feature/tuner tuner_spoken_wavering 46769cb3
 feature/tuner tuner_string_lock c0cdfc34
 feature/tuner tuner_string_locked a424e33d
-feature/tuner tuner_string_locked_mark 04d796f5
 feature/tuner tuner_string_locked_tuned 29970a87
 feature/tuner tuner_string_play 1f512491
 feature/tuner tuner_string_stop_tone 5338e77a
@@ -508,7 +507,6 @@ feature/tuner tuner_strum_check 3def8cd5
 feature/tuner tuner_strum_close a6c45ff7
 feature/tuner tuner_strum_count fe322fd7
 feature/tuner tuner_strum_less_sure_tip 4d9d27c1
-feature/tuner tuner_strum_not_heard 882de4e9
 feature/tuner tuner_strum_spoken_less_sure e604de2d
 feature/tuner tuner_strum_spoken_not_heard d80d4133
 feature/tuner tuner_strum_spoken_string 75e53fce

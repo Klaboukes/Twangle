@@ -282,4 +282,35 @@ class RatingMomentTest {
         advanceTimeBy(14_000)
         assertFalse(vm.ratingDue.value)
     }
+
+    @Test
+    fun `never on coming back, when the tuner was left right after the tuning`() = runTest(dispatcher) {
+        val vm = viewModel(tuningRecorder(tailSeconds = 20), settings())
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        // The last string has just gone quiet, the wait is under way: another screen, and back within the
+        // microphone's 5 s.
+        advanceTimeBy(9_200)
+        assertFalse(vm.ratingDue.value)
+        vm.setShown(false)
+        advanceTimeBy(2_000)
+        vm.setShown(true)
+        advanceTimeBy(15_000)
+        assertFalse(vm.ratingDue.value)
+    }
+
+    @Test
+    fun `due but not shown yet, it goes when the tuner is left`() = runTest(dispatcher) {
+        val vm = viewModel(tuningRecorder(tailSeconds = 20), settings())
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(14_000)
+        assertTrue(vm.ratingDue.value)
+        vm.setShown(false)
+        // Another screen takes a moment to open and close.
+        advanceTimeBy(500)
+        vm.setShown(true)
+        advanceTimeBy(5_000)
+        assertFalse(vm.ratingDue.value)
+    }
 }

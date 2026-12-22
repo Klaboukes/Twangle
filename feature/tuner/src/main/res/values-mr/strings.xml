@@ -90,7 +90,6 @@
     <string name="tuner_string_stop_tone">टोन थांबवा</string>
     <string name="tuner_string_tuned">ट्यून झाली</string>
     <string name="tuner_string_locked_tuned">लॉक आहे, ट्यून झाली</string>
-    <string name="tuner_string_locked_mark">लॉक आहे, %1$s</string>
 
     <string name="tuner_cents_zero">० सेंट</string>
     <plurals name="tuner_cents_flat">
@@ -176,7 +175,6 @@
         <item quantity="one">%2$d पैकी %1$d सुरात</item>
         <item quantity="other">%2$d पैकी %1$d सुरात</item>
     </plurals>
-    <string name="tuner_strum_not_heard">ऐकू आली नाही</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
 
     <string name="tuner_intonation_check">१२व्या फ्रेटची तपासणी</string>

@@ -430,9 +430,16 @@ class SettingsContentTest {
         val res = resourcesIn(locale)
         assertEquals(listOf(title, words, cents), listOf(R.string.settings_under_meter_title, R.string.settings_under_meter_words, R.string.settings_under_meter_cents).map(res::getString))
         compose.onNodeWithText(title).performScrollTo().assertIsDisplayed()
+        assertGroupNamed(title)
         compose.onNodeWithText(words).performScrollTo().assertIsSelected()
         compose.onNodeWithText(cents).performScrollTo().assertIsNotSelected().performClick()
         assertEquals(listOf(UnderMeter.CENTS), underMeterChanges)
+    }
+
+    /** TalkBack hears a group of choices by its title, said once: the title itself is hidden from it. */
+    private fun assertGroupNamed(title: String) {
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup) and hasContentDescription(title)).assertExists()
+        compose.onNodeWithText(title).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))
     }
 
     @Test
@@ -886,6 +893,7 @@ class SettingsContentTest {
             tag.startsWith("meter_look_card_") || tag.startsWith("wave_look_card_")
         }
         compose.onAllNodes(lookCards, useUnmergedTree = true).assertCountEquals(0)
+        assertGroupNamed(context.getString(R.string.settings_meter_title))
         val top = { text: Int -> compose.onNodeWithText(context.getString(text)).fetchSemanticsNode().positionInRoot.y }
         val theme = top(R.string.settings_theme_title)
         val meter = top(R.string.settings_meter_title)

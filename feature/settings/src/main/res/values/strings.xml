@@ -7,9 +7,9 @@
     <!-- Group headings, in this order. -->
     <!-- Settings group heading over the reference pitch (A4), the note names and how close counts as in tune. One short word. -->
     <string name="settings_group_tuning">Tuning</string>
-    <!-- Settings group heading over what happens while tuning: keep screen on, the buzz when in tune, the string ticks. -->
+    <!-- Settings group heading over what happens while tuning: keep screen on and the buzz when in tune. -->
     <string name="settings_group_while_tuning">While tuning</string>
-    <!-- Settings group heading, right under While tuning, over the helpers for tuning without looking at the screen: the vibration, sound and spoken guides, one string at a time and repeating a string's note. For blind players, and for anyone on a dark stage or with eyes on the guitar. Short. -->
+    <!-- Settings group heading, right under While tuning, over the helpers for tuning without looking at the screen: the vibration, sound and spoken guides, the string ticks, one string at a time and repeating a string's note. For blind players, and for anyone on a dark stage or with eyes on the guitar. Short. -->
     <string name="settings_group_without_looking">Without looking</string>
     <!-- Settings, the first row of Without looking: opens a short panel that says what the vibration guide's taps mean and where the helpers for tuning without looking are. Also the panel's title. Short. -->
     <string name="settings_how_it_works_title">How this works</string>
@@ -21,7 +21,7 @@
     <string name="settings_how_it_works_helpers">Every helper for tuning without looking is here, in this group. Turn each one on or off as you like.</string>
     <!-- Button at the bottom of the How this works panel: opens the Accessibility page of Twangle's website in the phone's browser (each helper in detail, and Twangle with TalkBack). -->
     <string name="settings_how_it_works_website">More on Twangle\'s website</string>
-    <!-- Settings group heading over light or dark, wallpaper colours, the meter's look and left-handed charts. -->
+    <!-- Settings group heading over the meter's look and what shows under it, light or dark, high contrast, wallpaper colours and left-handed charts. -->
     <string name="settings_group_look">Look</string>
     <!-- Settings group heading over the last rows, about the app itself: its language and About. The app's name, the same in every language. -->
     <string name="settings_group_twangle" translatable="false">Twangle</string>
@@ -77,7 +77,7 @@
     <!-- The line under the Wallpaper colours switch. -->
     <string name="settings_dynamic_color_summary">Use colours from your wallpaper</string>
 
-    <!-- Meter: the title over three picture cards that choose what the tuner draws in its box under the note names (in the Tuner screen group). -->
+    <!-- Meter: the title over three picture cards that choose what the tuner draws in its box under the note names (in the Look group). -->
     <string name="settings_meter_title">Meter</string>
     <!-- Meter look, the name under its card: a needle on a numbered half-circle dial, as on an analogue meter (the default). Shown on one line. -->
     <string name="settings_meter_classic">Classic</string>
@@ -129,15 +129,15 @@
     <string name="settings_string_tick_off_summary">A check on each string once it\'s in tune, and “All strings in tune. Play.” when all are</string>
     <!-- The line under the Tick off tuned strings switch instead of the one above while TalkBack (or another screen reader) is on: what TalkBack then says as strings come in tune. The quoted words are TalkBack's own words on the tuner: "4 of 6 tuned" is tuner_spoken_strings_tuned with 4 and 6, "All strings in tune. Play." is tuner_hint_all_in_tune; use the same translations. -->
     <string name="settings_string_tick_off_summary_spoken">Says “4 of 6 tuned” as each string comes in tune, and “All strings in tune. Play.” when all are</string>
-    <!-- Settings, While tuning: a switch. With it on, the tuner listens for one string at a time in guitar mode, the lowest not yet in tune first, and moves on to the next by itself once that one is in tune. Short. -->
+    <!-- Settings, Without looking: a switch. With it on, the tuner listens for one string at a time in guitar mode, the lowest not yet in tune first, and moves on to the next by itself once that one is in tune. Short. -->
     <string name="settings_string_by_string_title">One string at a time</string>
     <!-- The line under the One string at a time switch: the tuner reads every note as the string it waits for (lowest first), and once it is in tune goes on to the next string. -->
     <string name="settings_string_by_string_summary">Listens for one string, lowest first, and goes on to the next once it\'s in tune</string>
-    <!-- Settings, While tuning: a switch. A string's note, played by holding its button on the tuner (to tune by ear), plays again and again until the player stops it, so both hands stay on the instrument. Short. -->
+    <!-- Settings, Without looking: a switch. A string's note, played by holding its button on the tuner (to tune by ear), plays again and again until the player stops it, so both hands stay on the instrument. Short. -->
     <string name="settings_repeat_tone_title">Repeat a string\'s note</string>
     <!-- The line under the Repeat a string's note switch: holding a string's button plays its note; with this on it plays again every few seconds until a tap on any string stops it. -->
     <string name="settings_repeat_tone_summary">A held string\'s note plays again every few seconds, until you tap</string>
-    <!-- Settings, While tuning: a switch. Twangle says the tuner's reading aloud itself (which way to turn the peg, how far off, in tune), through the phone's text-to-speech, for players who don't use a screen reader. Short. -->
+    <!-- Settings, Without looking: a switch. Twangle says the tuner's reading aloud itself (which way to turn the peg, how far off, in tune), through the phone's text-to-speech, for players who don't use a screen reader. Short. -->
     <string name="settings_spoken_guide_title">Spoken guide</string>
     <!-- The line under the Spoken guide switch: what the voice says while the player tunes. "Which way" is which way to turn the peg (tighten or loosen). -->
     <string name="settings_spoken_guide_summary">Says the reading aloud while you tune: which way, how far, and when it\'s in tune</string>
@@ -174,8 +174,8 @@
     <string name="settings_about_free_summary">No ads, no account, no in-app purchases and no tracking. Not now, not later.</string>
     <!-- About page: heading over the privacy text. -->
     <string name="settings_about_privacy_title">Privacy</string>
-    <!-- About page: the privacy text. Keep it as exact as the English; it matches the published privacy policy. -->
-    <string name="settings_about_privacy_summary">Twangle collects no data about you. The microphone is only on while a screen that listens is open: the tuner, the metronome\'s Listen or Ear training\'s Play it back. The sound is analysed live and never recorded, saved or sent. Twangle has no internet permission, so it cannot send anything anywhere. Your settings stay on this device (and in Android\'s own backup, if you have turned it on).</string>
+    <!-- About page: the privacy text. "Pitch trail", "Play it back" and "Listen" are the names of those tools and buttons in the app, "Chords" the name of a Practice tool. Keep it as exact as the English; it matches the published privacy policy. -->
+    <string name="settings_about_privacy_summary">Twangle collects no data about you. The microphone is only on while a screen that listens is open: the tuner, the pitch trail, Ear training\'s Play it back, or Listen in Chords and the metronome. The sound is analysed live and never recorded, saved or sent. Twangle has no internet permission, so it cannot send anything anywhere. Your settings stay on this device (and in Android\'s own backup, if you have turned it on).</string>
     <!-- About page: row that opens the app's Google Play page to rate it. -->
     <string name="settings_about_rate_title">Rate Twangle</string>
     <!-- About page: the line under Rate Twangle. Keep "Google Play" as is. -->

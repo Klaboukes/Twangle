@@ -36,7 +36,6 @@ import androidx.compose.ui.BiasAbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -48,8 +47,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import io.github.klaboukes.twangle.core.designsystem.shownNotSaid
-import io.github.klaboukes.twangle.core.dsp.strum.StrumVerdict
-import io.github.klaboukes.twangle.feature.tuner.StrumString
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -128,11 +125,6 @@ import io.github.klaboukes.twangle.feature.tuner.TunerTestTags
  * button's box so nothing moves; TalkBack hears "Tuned" as the button's state ("Locked, tuned" on the
  * locked string). [tuned] must be of this [tuning]. The [small] chips leave it out.
  *
- * With [strumMarks] (a strum of the open strings heard, 2.0 Phase 74) each string's verdict stands above its peg
- * ([StrumMark]: ↑ tighten, ↓ loosen, ✓ in tune, – not heard), [MARK_SIZE] high and [MARK_GAP] above the face, outside
- * the peg's box so nothing moves (the row above the pegs keeps room for it, `GuitarControls`), and TalkBack hears it
- * as the peg's state ("Tighten"; "Locked, Tighten" on the locked peg).
- *
  * With [columns] (the phone on its side, 2026-12-03) the full-size pegs stand in a grid that many across, low to
  * high row by row (a six-string's 3 + 3, like a headstock), [PEG_GRID_GAP] apart, never squeezed.
  *
@@ -156,7 +148,6 @@ fun StringSelector(
     checking: Boolean = false,
     tuned: TunedStrings? = null,
     tone: LiveTone? = null,
-    strumMarks: List<StrumString>? = null,
     columns: Int? = null,
 ) {
     val checkLabel = stringResource(R.string.tuner_intonation_check_string)
@@ -167,9 +158,6 @@ fun StringSelector(
     val lockedState = stringResource(R.string.tuner_string_locked)
     val tunedState = stringResource(R.string.tuner_string_tuned)
     val lockedTunedState = stringResource(R.string.tuner_string_locked_tuned)
-    val lockedMarkState = stringResource(R.string.tuner_string_locked_mark)
-    val strumLabels = StrumVerdict.entries.associateWith { strumMarkLabel(it) }
-    val marksAnimationsOff = strumMarks != null && rememberAnimationsOff()
     val playLabel = stringResource(R.string.tuner_string_play)
     val animationsOff = soundingString != null && rememberAnimationsOff()
     val spokenStrings = rememberSpokenStrings()
@@ -196,17 +184,14 @@ fun StringSelector(
                     val mark = marks?.getOrNull(index)
                     val octaveString = tuning.hasOctaveString(index)
                     val ticked = !small && tuned != null && index in tuned
-                    val strum = strumMarks?.getOrNull(index)?.takeIf { !small }
-                    val strumLabel = strum?.let { strumLabels.getValue(it.verdict) }
-                    PegWithMark(
-                        mark = strum?.let { { StrumMark(it, index, animationsOff = marksAnimationsOff) } },
+                    Box(
                         modifier = when {
                             fit.squeezed -> squeezedPeg
                             // Outside the button, so the gap is no part of it to touch.
                             endsShortStrings(tuning, index) -> Modifier.padding(end = shortGap)
                             else -> Modifier
                         },
-                        faceInset = fit.ringGapDp.dp,
+                        propagateMinConstraints = true,
                     ) {
                     StringChip(
                         name = name,
@@ -229,11 +214,9 @@ fun StringSelector(
                         // No "Playing" while its tone sounds: said on the focused button just as the tone starts, it
                         // talked over the pluck's attack, the part to hear (2026-12-12). The tap's action says it instead.
                         state = when {
-                            locked && strumLabel != null -> lockedMarkState.format(strumLabel)
                             locked && ticked -> lockedTunedState
                             locked -> lockedState
                             mark != null -> markLabels.getValue(mark)
-                            strumLabel != null -> strumLabel
                             ticked -> tunedState
                             else -> null
                         },
@@ -291,26 +274,6 @@ private fun PegGrid(columns: Int, content: @Composable () -> Unit) {
 
 /** Between the pegs of a [PegGrid], across and down: as the upright six-string's spread row (48 dp buttons 56 apart). */
 internal val PEG_GRID_GAP = 8.dp
-
-/**
- * A [peg] with its strum [mark] (if any) centred above it, [MARK_GAP] above its face (its box less [faceInset] at the
- * top), placed outside the peg's box: the row and everything round it keep their places with or without it.
- */
-@Composable
-private fun PegWithMark(mark: (@Composable () -> Unit)?, modifier: Modifier, faceInset: Dp, peg: @Composable () -> Unit) {
-    val markSlot = @Composable { if (mark != null) mark() }
-    Layout(contents = listOf(peg, markSlot), modifier = modifier) { (pegMeasurables, markMeasurables), constraints ->
-        val pegPlaceable = pegMeasurables.single().measure(constraints)
-        val markPlaceable = markMeasurables.firstOrNull()?.measure(Constraints())
-        layout(pegPlaceable.width, pegPlaceable.height) {
-            pegPlaceable.placeRelative(0, 0)
-            markPlaceable?.placeRelative(
-                (pegPlaceable.width - markPlaceable.width) / 2,
-                faceInset.roundToPx() - MARK_GAP.roundToPx() - markPlaceable.height,
-            )
-        }
-    }
-}
 
 /** How far in from each end of a full-size row [width] wide of [tuning]'s string buttons the faces are, in dp ([stringFaceInset]). */
 internal fun stringFaceInsetFor(width: Dp, tuning: Tuning): Float {

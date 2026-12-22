@@ -90,7 +90,6 @@
     <string name="tuner_string_stop_tone">Διακοπή του ήχου</string>
     <string name="tuner_string_tuned">Κουρδισμένη</string>
     <string name="tuner_string_locked_tuned">Κλειδωμένη, κουρδισμένη</string>
-    <string name="tuner_string_locked_mark">Κλειδωμένη, %1$s</string>
     <string name="tuner_cents_zero">0 σεντ</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d σεντ χαμηλά</item>
@@ -175,7 +174,6 @@
         <item quantity="one">%1$d από %2$d κουρδισμένη</item>
         <item quantity="other">%1$d από %2$d κουρδισμένες</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Δεν ακούστηκε</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Έλεγχος 12ου τάστου</string>
     <string name="tuner_intonation_check_summary">Είναι το σαμαράκι στη σωστή θέση;</string>

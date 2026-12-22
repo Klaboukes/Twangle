@@ -91,7 +91,6 @@
     <string name="tuner_string_stop_tone">Zastavit tón</string>
     <string name="tuner_string_tuned">Naladěno</string>
     <string name="tuner_string_locked_tuned">Zamčeno, naladěno</string>
-    <string name="tuner_string_locked_mark">Zamčeno, %1$s</string>
     <string name="tuner_cents_zero">0 centů</string>
     <!-- 1 cent; 2–4 centy; 0, 5 a víc centů; desetinná čísla (many) centu. -->
     <plurals name="tuner_cents_flat">
@@ -189,7 +188,6 @@
         <item quantity="many">%1$d z %2$d naladěno</item>
         <item quantity="other">%1$d z %2$d naladěno</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Není slyšet</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Kontrola 12. pražce</string>
     <string name="tuner_intonation_check_summary">Je sedélko na správném místě?</string>

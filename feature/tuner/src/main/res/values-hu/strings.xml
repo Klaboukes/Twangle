@@ -90,7 +90,6 @@
     <string name="tuner_string_stop_tone">A hang leállítása</string>
     <string name="tuner_string_tuned">Behangolva</string>
     <string name="tuner_string_locked_tuned">Rögzítve, behangolva</string>
-    <string name="tuner_string_locked_mark">Rögzítve, %1$s</string>
     <string name="tuner_cents_zero">0 cent</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d centtel mélyebb</item>
@@ -175,7 +174,6 @@
         <item quantity="one">%2$d húrból %1$d tiszta</item>
         <item quantity="other">%2$d húrból %1$d tiszta</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Nem hallatszott</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Oktávpróba</string>
     <string name="tuner_intonation_check_summary">Jó helyen van a húrláb nyerge?</string>

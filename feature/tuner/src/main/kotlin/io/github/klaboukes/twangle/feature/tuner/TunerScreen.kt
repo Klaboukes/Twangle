@@ -1,10 +1,6 @@
 package io.github.klaboukes.twangle.feature.tuner
 
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,11 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -45,6 +39,7 @@ import io.github.klaboukes.twangle.core.audio.MicPermissionStatus
 import io.github.klaboukes.twangle.core.audio.ScreenReaderSpeech
 import io.github.klaboukes.twangle.core.audio.SpokenGuide
 import io.github.klaboukes.twangle.core.audio.TonePlayer
+import io.github.klaboukes.twangle.core.designsystem.KeepScreenOn
 import io.github.klaboukes.twangle.core.designsystem.appLanguage
 import io.github.klaboukes.twangle.core.designsystem.rememberAnimationsOff
 import io.github.klaboukes.twangle.core.designsystem.rememberTouchExploration
@@ -296,17 +291,7 @@ fun TunerScreen(
                     onHowItWorksSaid = viewModel::onHowItWorksSaid,
                     question = question,
                 )
-                val fade = if (animationsOff) 0 else WARNING_FADE_MILLIS
-                AnimatedVisibility(
-                    visible = keepScreenOn && awake.phase == ScreenAwakePhase.WARNING,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .zIndex(1f),
-                    enter = fadeIn(tween(fade)),
-                    exit = fadeOut(tween(fade)),
-                ) {
-                    ScreenOffWarning(left = awake::warningLeft, onKeepOn = awake::touched, animationsOff = animationsOff)
-                }
+                ScreenOffWarningOver(awake, enabled = keepScreenOn, animationsOff = animationsOff)
             } else {
                 PermissionPrompt(
                     status = mic.status,
@@ -368,23 +353,5 @@ private fun StopToneWhenHidden(stopTone: () -> Unit) {
             lifecycle.removeObserver(observer)
             currentStopTone()
         }
-    }
-}
-
-
-/** How long Keep screen on's warning takes to fade in and out. */
-private const val WARNING_FADE_MILLIS = 400
-
-/**
- * Stops the screen from dimming and locking while this is in the composition: while the tuner is
- * shown and hears playing (see [rememberScreenAwake]). Leaving the screen (or the app) lets it time
- * out normally again.
- */
-@Composable
-private fun KeepScreenOn() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
     }
 }

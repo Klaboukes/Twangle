@@ -90,7 +90,6 @@
     <string name="tuner_string_stop_tone">Pysäytä ääni</string>
     <string name="tuner_string_tuned">Vireessä</string>
     <string name="tuner_string_locked_tuned">Lukittu, vireessä</string>
-    <string name="tuner_string_locked_mark">Lukittu, %1$s</string>
     <string name="tuner_cents_zero">0 senttiä</string>
     <!-- Luvun jälkeen partitiivi: 1 sentti, 2 senttiä. -->
     <plurals name="tuner_cents_flat">
@@ -176,7 +175,6 @@
         <item quantity="one">%1$d/%2$d vireessä</item>
         <item quantity="other">%1$d/%2$d vireessä</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Ei kuulunut</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">12. nauhan testi</string>
     <string name="tuner_intonation_check_summary">Onko talla oikeassa kohdassa?</string>

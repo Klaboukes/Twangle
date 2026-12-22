@@ -349,9 +349,9 @@ class TunerViewModel(
 
     /**
      * Whether the strum check's button is on (2.0, Phase 74, after the owner's guitar check of 2026-11-03: deciding by
-     * itself what each sound was flickered): the next strum is read as a strum of the open strings, its marks shown above
-     * the pegs, and once it has rung out the button turns itself off, so the strings are tuned one by one with the marks
-     * following them ([heardStrum]). Only in guitar mode, where [tunerTools] offers it; kept in memory only.
+     * itself what each sound was flickered): the next strum is read as a strum of the open strings, its verdicts shown
+     * in the panel, and once it has rung out the button turns itself off, so the strings are tuned one by one with the
+     * panel following them ([heardStrum]). Only in guitar mode, where [tunerTools] offers it; kept in memory only.
      */
     val strumCheck: StateFlow<Boolean> = strumOn
 
@@ -583,7 +583,7 @@ class TunerViewModel(
     }
 
     /**
-     * Turns the strum check's button [on] (only where [tunerTools] offers it): the marks of the strum before go and the
+     * Turns the strum check's button [on] (only where [tunerTools] offers it): the verdicts of the strum before go and the
      * next strum is read. Off by a tap again, or by itself once that strum has rung out (in [listen]).
      */
     fun setStrumCheck(on: Boolean) {
@@ -658,7 +658,8 @@ class TunerViewModel(
     /**
      * Plays string [index]'s tone again [TONE_REPEAT_GAP_MS] after each one dies away, up to [TONE_REPEATS] times (about a
      * minute, so a tone forgotten while the player turns away stops by itself), unless a tap, another string, a new
-     * tuning or the tuner leaving the screen stops it first ([stopTone], which cancels this). Phase 98: a player tuning
+     * tuning or the tuner leaving the screen stops it first ([stopTone], which cancels this), or the phone cut the tone
+     * short ([TonePlayer.cutShort]: another app's sound, a call, headphones unplugged). Phase 98: a player tuning
      * by ear keeps both hands on the guitar, where a held peg had to be pressed again for each tone.
      */
     private suspend fun repeatTone(index: Int) {
@@ -668,8 +669,10 @@ class TunerViewModel(
                 // The tone starts (a refused one, during a call, never does: then nothing repeats), then dies away.
                 withTimeoutOrNull(TONE_START_TIMEOUT_MS) { tonePlayer.isPlaying.first { it } } ?: return
                 tonePlayer.isPlaying.first { !it }
-                if (played == TONE_REPEATS) return
+                if (played == TONE_REPEATS || tonePlayer.cutShort) return
                 delay(TONE_REPEAT_GAP_MS)
+                // Asked again: a refused tone is told a moment after it has ended.
+                if (tonePlayer.cutShort) return
                 if (!soundString(index)) return
             }
         } finally {
@@ -694,7 +697,11 @@ class TunerViewModel(
      */
     fun setShown(shown: Boolean) {
         this.shown.value = shown
-        if (!shown) stopGuide()
+        if (!shown) {
+            stopGuide()
+            // Google's rating window comes only right after the tuning, never on coming back ([followRatingMoment]).
+            ratingDueNow.value = false
+        }
     }
 
     /**
@@ -785,9 +792,16 @@ class TunerViewModel(
      * Follows every state of a listening session on the DSP thread, for Google's rating window: once
      * [AllStringsInTune] has [completed] the tuning while the window may be asked for ([armed] true, returned), the
      * first stretch of [RatingMoment.QUIET_MILLIS] without a note makes [ratingDue] true. A note heard
-     * meanwhile starts the wait again, so the window never comes mid-tuning. Allocates nothing per state.
+     * meanwhile starts the wait again, so the window never comes mid-tuning. With the tuner's screen gone (the
+     * microphone outlives it by 5 s) the moment is over: nothing waits on for the player's return. Allocates nothing
+     * per state.
      */
     private fun followRatingMoment(shown: TunerUiState, completed: Boolean, armed: Boolean): Boolean {
+        if (!this.shown.value) {
+            ratingWait?.cancel()
+            ratingWait = null
+            return false
+        }
         val nowArmed = armed || (completed && mayAskRating())
         if (!nowArmed) return false
         if (shown is TunerUiState.Listening) {
@@ -795,7 +809,7 @@ class TunerViewModel(
                 ratingWait = viewModelScope.launch {
                     delay(RatingMoment.QUIET_MILLIS)
                     untilScreenReaderQuiet()
-                    if (mayAskRating()) ratingDueNow.value = true
+                    if (this@TunerViewModel.shown.value && mayAskRating()) ratingDueNow.value = true
                 }
             }
         } else {
@@ -976,6 +990,7 @@ class TunerViewModel(
         .onCompletion {
             ratingWait?.cancel()
             ratingWait = null
+            ratingDueNow.value = false
             tunedNow.value = null
             heardNow.value = HeardStrum.None
             strumOn.value = false
@@ -1044,7 +1059,7 @@ class TunerViewModel(
 
             override fun range(): PitchRange = (options.value ?: initial).pitchRange
         }
-        // The button's turn whose strum is shown: a new one clears the marks of the strum before.
+        // The button's turn whose strum is shown: a new one clears the verdicts of the strum before.
         var shownAttempt = initial.strumAttempt
         emitAll(
             pipeline.listen(
@@ -1066,7 +1081,7 @@ class TunerViewModel(
                     val shown = heardShown.heard(heardInterpreter.interpret(reading, current))
                     publishHeard(shown)
                     // The strum the button waited for has rung out (or a new sound began over it): the button turns
-                    // off, and the strings are tuned one by one with its marks. A sound too few strings rang in waits on.
+                    // off, and the strings are tuned one by one with its verdicts. A sound too few strings rang in waits on.
                     val check = (heardInterpreter.shown as? HeardStrum.OpenStrings)?.check
                     if (current.strumCheck && check != null && check.strings.isNotEmpty() && check.phase != StrumPhase.RINGING) {
                         strumOn.value = false
@@ -1205,7 +1220,7 @@ private data class GuideSwitches(val vibration: Boolean, val sound: Boolean, val
 /** The string the 12th-fret check checks (null: none chosen), and a count that starts it afresh when it goes up. */
 private data class IntonationChoice(val string: Int?, val attempt: Int)
 
-/** Whether the strum check's button is on, and how often it was turned on (each time the marks before go). */
+/** Whether the strum check's button is on, and how often it was turned on (each time the verdicts before go). */
 private data class StrumChoice(val on: Boolean, val attempt: Int)
 
 /** Whether the 12th-fret check is on, its [choice], and the strum check's [strum]; one value, so the options combine stays small. */

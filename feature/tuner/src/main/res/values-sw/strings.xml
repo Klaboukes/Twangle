@@ -90,7 +90,6 @@
     <string name="tuner_string_stop_tone">Kusimamisha sauti</string>
     <string name="tuner_string_tuned">Umerekebishwa</string>
     <string name="tuner_string_locked_tuned">Imefungwa, umerekebishwa</string>
-    <string name="tuner_string_locked_mark">Imefungwa, %1$s</string>
     <string name="tuner_cents_zero">Senti 0</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">senti %1$d chini</item>
@@ -175,7 +174,6 @@
         <item quantity="one">%1$d kati ya %2$d uko sawa</item>
         <item quantity="other">%1$d kati ya %2$d ziko sawa</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Haukusikika</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Ukaguzi wa fret ya 12</string>
     <string name="tuner_intonation_check_summary">Je, saddle iko mahali sahihi?</string>

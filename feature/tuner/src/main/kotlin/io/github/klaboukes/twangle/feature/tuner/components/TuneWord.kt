@@ -113,7 +113,8 @@ private fun agrees(readout: NoteReadout, word: TuneWord): Boolean = when (word) 
  * green, green in tune; at rest nearly the ink, [REST_WORD_INK], not the muted colour, which read too faint on a
  * dimmed screen, the owner's review of 2026-11-03), read while drawing, so a reading recolours it without recomposing; on a
  * light background it is taken a little toward the ink, as much as the amber needs to read ([wordInkShare]). A
- * [tip] about the sound ("Play a bit louder") takes the small line's place, in the accent colour; without a note,
+ * [tip] about the sound ("Play a bit louder") takes the small line's place, in the accent colour, taken toward the ink
+ * as far as it needs to read on the tinted screen; without a note,
  * [quietSmall] goes there too, in the cents' colour (the strum check's "Pluck the pale ones on their own"). With [quietInTune]
  * (every string ticked off, the string tick-off's "All strings in tune. Play.") the [quiet] text is in the in-tune colour,
  * taken toward the ink as the word is.
@@ -236,6 +237,10 @@ fun TuneWordLine(
     val quietInk = remember(muted, ink, background, tokens.farOff, tokens.inTune) {
         mixColour(muted, ink, mutedInkShare(muted, ink, background, tokens.farOff, tokens.inTune))
     }
+    val accent = colors.primary
+    val tipInk = remember(accent, ink, background, tokens.farOff, tokens.inTune) {
+        mixColour(accent, ink, mutedInkShare(accent, ink, background, tokens.farOff, tokens.inTune))
+    }
     val green = tokens.inTune
     val allInTune = word == TuneWord.PLAY && quietInTuneShown
     // The high-contrast look (Phase 86): the word in the ink, never a tone, and in tune also marked (InTuneMark).
@@ -332,7 +337,7 @@ fun TuneWordLine(
             Text(
                 text = small,
                 style = smallStyle,
-                color = if (tipText != null) colors.primary else if (highContrast) ink else quietInk,
+                color = if (tipText != null) tipInk else if (highContrast) ink else quietInk,
                 textAlign = textAlign,
                 maxLines = 1,
                 softWrap = false,
@@ -378,8 +383,8 @@ internal fun wordInkShare(farOff: Color, green: Color, ink: Color, background: C
 }
 
 /**
- * How far a quiet line's [muted] colour (the cents under the word) is taken toward the [ink] so it still reads on
- * [background] at the screen's strongest tint toward any tone from [farOff] to [green] (on a light background
+ * How far a quiet line's [muted] colour (the cents under the word, or a tip's accent) is taken toward the [ink] so it
+ * still reads on [background] at the screen's strongest tint toward any tone from [farOff] to [green] (on a light background
  * 14 % of the green brings the muted colour to 3.9 : 1); 0 where it reads already.
  */
 internal fun mutedInkShare(muted: Color, ink: Color, background: Color, farOff: Color, green: Color): Float {

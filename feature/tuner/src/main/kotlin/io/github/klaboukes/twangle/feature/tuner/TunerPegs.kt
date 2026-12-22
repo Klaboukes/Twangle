@@ -29,9 +29,8 @@ import kotlin.math.min
 // The pegs' slot under the word: the strings to tap and hold, the strum check's button, the 12th-fret check's panel.
 
 /**
- * The [PegsSlot] for each [TunerUiState]: the pegs (with the strum check's button [strumButton] and a strum's
- * marks above them in the plain tuner) in guitar mode; chromatic mode (Any note) leaves the slot empty, at
- * the same height.
+ * The [PegsSlot] for each [TunerUiState]: the pegs (with the strum check's button [strumButton] above
+ * them in the plain tuner) in guitar mode; chromatic mode (Any note) leaves the slot empty, at the same height.
  */
 @Composable
 internal fun GuitarSlotFor(
@@ -51,14 +50,12 @@ internal fun GuitarSlotFor(
             state.tuning, state.notation, state.targetString, state.lockedString, state.inTune,
             tuned = strings.tuned?.takeIf { it.tuning == state.tuning },
             tone = strings.tone,
-            strumMarks = strings.strumMarks,
         )
         // A locked string is the target before anything is played, so it stays ringed (in the resting tone).
         is TunerUiState.Listening -> GuitarControlsState(
             state.tuning, state.notation, state.lockedString, state.lockedString, inTune = false,
             tuned = strings.tuned?.takeIf { it.tuning == state.tuning },
             tone = strings.tone,
-            strumMarks = strings.strumMarks,
         )
         // The 12th-fret check: the string being checked, and every string's result on its button.
         is TunerUiState.IntonationCheck ->
@@ -81,7 +78,6 @@ internal fun GuitarSlotFor(
                 checking = controls.checking,
                 tuned = controls.tuned,
                 tone = controls.tone,
-                strumMarks = controls.strumMarks,
                 strumButton = button,
                 beside = wide,
                 grid = grid,
@@ -92,7 +88,7 @@ internal fun GuitarSlotFor(
     }
     val least = when {
         grid -> 0.dp
-        wide -> WIDE_PEGS_HEIGHT + MARKS_ROOM
+        wide -> WIDE_PEGS_HEIGHT + PEGS_CLEARANCE
         else -> GUITAR_SLOT_HEIGHT
     }
     PegsSlot(shown = mode == TunerMode.AUTO, pegs = guitar, minHeight = least)
@@ -109,14 +105,13 @@ private data class GuitarControlsState(
     val checking: Boolean = false,
     val tuned: TunedStrings? = null,
     val tone: LiveTone? = null,
-    val strumMarks: List<StrumString>? = null,
 )
 
 /**
  * What the pegs do: a tap ([onClick]: lock or unlock, or stop a sounding tone), a long-press
  * ([onLongClick]: play the string's note, none without it), which string's tone is [sounding],
- * which strings are ticked off as tuned ([tuned], only with the string tick-off on), the reading's [tone] the
- * heard peg is ringed in, and a strum's verdicts to mark above the pegs ([strumMarks], Phase 74).
+ * which strings are ticked off as tuned ([tuned], only with the string tick-off on), and the reading's [tone] the
+ * heard peg is ringed in.
  */
 internal data class StringActions(
     val onClick: (Int) -> Unit,
@@ -124,7 +119,6 @@ internal data class StringActions(
     val sounding: Int?,
     val tuned: TunedStrings? = null,
     val tone: LiveTone? = null,
-    val strumMarks: List<StrumString>? = null,
 )
 
 /** Whether these ticks are of [tuning] and tick off every one of its strings. */
@@ -145,9 +139,8 @@ internal fun instrumentOf(state: TunerUiState): Instrument {
  * The string row: what guitar mode shows in the [PegsSlot]. The strum check's button ([strumButton], 2.0 Phase 74,
  * the owner's pick after the guitar check of 2026-11-03) sits in a row of its own above the strings at its end, its
  * outline ending in line with the last string's button ([stringFaceInsetFor]); between that row and the pegs
- * [MARKS_ROOM] is kept for a strum's marks above each peg ([strumMarks]: ↑ ↓ ✓), so a mark never meets the button and
- * nothing moves when either comes or goes. The row's height is kept without the button too (the 12-string, the
- * 12th-fret check, a build without the check). [beside] (the wide layout, Phase 73, where height is scarce) puts the
+ * [PEGS_CLEARANCE] is kept, and nothing moves when the button comes or goes. The row's height is kept without the
+ * button too (the 12-string, the 12th-fret check, a build without the check). [beside] (the wide layout, Phase 73, where height is scarce) puts the
  * button beside the strings instead, after the last, in a slot kept whether it shows or not and as wide a one before
  * the first, so the strings stay centred and never move. [grid] (a phone on its side, beside the meter, 2026-12-03)
  * stands the pegs in a grid ([pegColumnsFor]) with the button after its last row ([GridPegs]). The instrument button and
@@ -166,7 +159,6 @@ internal fun GuitarControls(
     checking: Boolean = false,
     tuned: TunedStrings? = null,
     tone: LiveTone? = null,
-    strumMarks: List<StrumString>? = null,
     strumButton: (@Composable () -> Unit)? = null,
     beside: Boolean = false,
     grid: Boolean = false,
@@ -186,7 +178,6 @@ internal fun GuitarControls(
             checking = checking,
             tuned = tuned,
             tone = tone,
-            strumMarks = strumMarks,
             columns = if (grid) pegColumnsFor(tuning.strings.size) else null,
         )
     }
@@ -216,9 +207,9 @@ internal fun GuitarControls(
             val outlineInset = (it.width - TUNER_BUTTON_FACE.roundToPx()).coerceAtLeast(0) / 2
             (facesEnd + outlineInset - it.width).coerceIn(0, (width - it.width).coerceAtLeast(0))
         }
-        // The button's row, kept without it too, then room for a strum's marks above the pegs (Phase 74).
+        // The button's row, kept without it too, then the clearance above the pegs.
         val rowHeight = maxOf(STRUM_ROW_HEIGHT.roundToPx(), buttonPlaceable?.height ?: 0)
-        val stringsY = rowHeight + MARKS_ROOM.roundToPx()
+        val stringsY = rowHeight + PEGS_CLEARANCE.roundToPx()
         val height = (stringsY + stringsPlaceable.height).coerceIn(constraints.minHeight, constraints.maxHeight)
         // For the header over the strings on its side: as wide as the faces (they are centred, as it is).
         facesSpan?.width = (facesEnd - facesStart).coerceAtLeast(0)

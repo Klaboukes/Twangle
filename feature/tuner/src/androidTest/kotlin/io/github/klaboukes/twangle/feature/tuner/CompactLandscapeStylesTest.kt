@@ -2,19 +2,26 @@ package io.github.klaboukes.twangle.feature.tuner
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
@@ -22,7 +29,9 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.DpSize
@@ -79,8 +88,9 @@ class CompactLandscapeStylesTest {
     private val shownDark = mutableStateOf(false)
     private val shownCompact = mutableStateOf(true)
 
-    private fun show() {
+    private fun show(inContent: @Composable () -> Unit = {}) {
         compose.setContent {
+            inContent()
             // The area inside the bars: TunerScreen keeps TunerContent clear of them.
             PhoneScreen(shownSize.value, SystemBars.NONE, shownFontScale.value) {
                 TwangleTheme(darkTheme = shownDark.value, animate = false) {
@@ -219,6 +229,31 @@ class CompactLandscapeStylesTest {
             .performSemanticsAction(SemanticsActions.OnClick)
         compose.mainClock.advanceTimeBy(FADE_MS)
         pickerChip.assertIsDisplayed()
+    }
+
+    /** From a keyboard: Enter on the full-screen tuner brings the controls, and each key keeps them a while longer. */
+    @Test
+    @OptIn(ExperimentalTestApi::class)
+    fun aKeyboardBringsBackTheControlsAndKeepsThem() {
+        lateinit var inputModes: InputModeManager
+        show { inputModes = LocalInputModeManager.current }
+        compose.runOnIdle { inputModes.requestInputMode(InputMode.Keyboard) }
+        val tuner = compose.onNodeWithTag(TunerTestTags.COMPACT)
+        tuner.performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.waitForIdle()
+        tuner.assertIsFocused()
+        compose.mainClock.autoAdvance = false
+        tuner.performKeyInput { pressKey(Key.Enter) }
+        compose.mainClock.advanceTimeBy(FADE_MS)
+        pickerChip.assertIsDisplayed()
+        // A key on a control two seconds before they would go.
+        pickerChip.performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.mainClock.advanceTimeBy(COMPACT_CONTROLS_SHOWN_MS - 2_000)
+        pickerChip.performKeyInput { pressKey(Key.ShiftLeft) }
+        compose.mainClock.advanceTimeBy(COMPACT_CONTROLS_SHOWN_MS - 1_000)
+        pickerChip.assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(1_000 + FADE_MS)
+        pickerChip.assertDoesNotExist()
     }
 
     /** Focus mode's exit button in the top end corner, wholly shown, also at 2× font. */

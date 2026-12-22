@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">소리 멈추기</string>
     <string name="tuner_string_tuned">튜닝됨</string>
     <string name="tuner_string_locked_tuned">고정됨, 튜닝됨</string>
-    <string name="tuner_string_locked_mark">고정됨, %1$s</string>
     <string name="tuner_cents_zero">0센트</string>
     <plurals name="tuner_cents_flat">
         <item quantity="other">%1$d센트 낮음</item>
@@ -168,7 +167,6 @@
     <plurals name="tuner_strum_count">
         <item quantity="other">%2$d줄 중 %1$d줄 맞음</item>
     </plurals>
-    <string name="tuner_strum_not_heard">안 들림</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">12프렛 체크</string>
     <string name="tuner_intonation_check_summary">새들 위치가 맞나요?</string>

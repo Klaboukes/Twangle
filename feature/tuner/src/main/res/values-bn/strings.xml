@@ -85,7 +85,6 @@
     <string name="tuner_string_stop_tone">টোন থামান</string>
     <string name="tuner_string_tuned">টিউন হয়েছে</string>
     <string name="tuner_string_locked_tuned">লক করা, টিউন হয়েছে</string>
-    <string name="tuner_string_locked_mark">লক করা, %1$s</string>
     <string name="tuner_cents_zero">০ সেন্ট</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d সেন্ট নিচে</item>
@@ -166,7 +165,6 @@
         <item quantity="one">%2$dটির মধ্যে %1$dটি সুরে</item>
         <item quantity="other">%2$dটির মধ্যে %1$dটি সুরে</item>
     </plurals>
-    <string name="tuner_strum_not_heard">শোনা যায়নি</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">১২তম ফ্রেট চেক</string>
     <string name="tuner_intonation_check_summary">স্যাডল কি ঠিক জায়গায় আছে?</string>

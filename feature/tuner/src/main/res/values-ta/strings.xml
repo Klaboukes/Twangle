@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">ஒலியை நிறுத்த</string>
     <string name="tuner_string_tuned">ட்யூன் ஆனது</string>
     <string name="tuner_string_locked_tuned">பூட்டப்பட்டது, ட்யூன் ஆனது</string>
-    <string name="tuner_string_locked_mark">பூட்டப்பட்டது, %1$s</string>
     <string name="tuner_cents_zero">0 சென்ட்</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d சென்ட் குறைவு</item>
@@ -174,7 +173,6 @@
         <item quantity="one">%2$d-இல் %1$d சுருதி சரி</item>
         <item quantity="other">%2$d-இல் %1$d சுருதி சரி</item>
     </plurals>
-    <string name="tuner_strum_not_heard">கேட்கவில்லை</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">12-ஆவது ஃப்ரெட் சோதனை</string>
     <string name="tuner_intonation_check_summary">சேடில் சரியான இடத்தில் உள்ளதா?</string>

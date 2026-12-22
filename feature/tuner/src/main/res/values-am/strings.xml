@@ -90,7 +90,6 @@
     <string name="tuner_string_stop_tone">ድምፁን ማቆም</string>
     <string name="tuner_string_tuned">ተቃኝቷል</string>
     <string name="tuner_string_locked_tuned">ተቆልፏል፣ ተቃኝቷል</string>
-    <string name="tuner_string_locked_mark">ተቆልፏል፣ %1$s</string>
     <string name="tuner_cents_zero">0 ሴንት</string>
     <plurals name="tuner_cents_flat">
         <item quantity="one">%1$d ሴንት ዝቅ</item>
@@ -175,7 +174,6 @@
         <item quantity="one">%1$d ከ%2$d ተቃኝቷል</item>
         <item quantity="other">%1$d ከ%2$d ተቃኝተዋል</item>
     </plurals>
-    <string name="tuner_strum_not_heard">አልተሰማም</string>
     <string name="tuner_strum_spoken_string">%1$s፣ %2$s</string>
     <string name="tuner_intonation_check">የ12ኛ ፍሬት ፍተሻ</string>
     <string name="tuner_intonation_check_summary">ሳድሉ በትክክለኛው ቦታ ላይ ነው?</string>

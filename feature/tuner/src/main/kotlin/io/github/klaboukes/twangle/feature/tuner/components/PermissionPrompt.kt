@@ -29,7 +29,9 @@ import io.github.klaboukes.twangle.feature.tuner.R
  * or open Settings once Android won't show the dialog any more. Meant for every status except
  * [MicPermissionStatus.GRANTED]. The title is a heading for TalkBack; a line under the button says what
  * works without the microphone: the metronome, and with [practiceTab] (the Practice tab's switch,
- * `ToolSwitches.practiceTab`) the Practice tools, so a player who says no knows the app still has a use.
+ * `ToolSwitches.practiceTab`) chords, scales and the capo helper, so a player who says no knows the app still has a
+ * use. On the [pitchTrail] the texts speak of the trail, not of strings to tune, and that line is left out: the tools
+ * it names are one tap back.
  */
 @Composable
 fun PermissionPrompt(
@@ -38,6 +40,7 @@ fun PermissionPrompt(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     practiceTab: Boolean = true,
+    pitchTrail: Boolean = false,
 ) {
     val permanentlyDenied = status == MicPermissionStatus.PERMANENTLY_DENIED
     Column(
@@ -63,9 +66,9 @@ fun PermissionPrompt(
         Text(
             text = stringResource(
                 when (status) {
-                    MicPermissionStatus.DENIED -> R.string.mic_permission_rationale
+                    MicPermissionStatus.DENIED -> if (pitchTrail) R.string.mic_permission_trail_rationale else R.string.mic_permission_rationale
                     MicPermissionStatus.PERMANENTLY_DENIED -> settingsHint()
-                    else -> R.string.mic_permission_intro
+                    else -> if (pitchTrail) R.string.mic_permission_trail_intro else R.string.mic_permission_intro
                 },
             ),
             style = MaterialTheme.typography.bodyLarge,
@@ -79,7 +82,7 @@ fun PermissionPrompt(
                 ),
             )
         }
-        Text(
+        if (!pitchTrail) Text(
             text = stringResource(
                 if (practiceTab) R.string.mic_permission_without_mic else R.string.mic_permission_without_mic_metronome,
             ),

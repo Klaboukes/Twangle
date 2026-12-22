@@ -1,10 +1,15 @@
 package io.github.klaboukes.twangle.feature.tuner
 
 import android.os.SystemClock
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +39,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -45,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -119,8 +128,9 @@ internal fun soundOf(state: TunerUiState): ScreenAwakeRule.Sound = when (state) 
 }
 
 /**
- * The tuner's [ScreenAwake], fed every state of [readings] while [enabled] (Keep screen on, with the
- * microphone allowed). Turning on, and the tuner coming back to the screen, start the quiet time afresh.
+ * A listening screen's [ScreenAwake] (the tuner's, the pitch trail's), fed every state of [readings] while [enabled]
+ * (Keep screen on, with the microphone allowed). Turning on, and the app coming back to the screen, start the quiet
+ * time afresh.
  * While [screenReader] is on the warning lasts longer ([ScreenAwake.warnLonger]).
  */
 @Composable
@@ -143,15 +153,39 @@ internal fun rememberScreenAwake(readings: State<TunerUiState>, enabled: Boolean
 }
 
 /**
- * Tells [awake] of every touch on this element or anything in it, before its children see it and
- * without taking it from them: a tap on a string still picks the string.
+ * Tells [awake] of every touch on this element or anything in it, and every key pressed there, before its children
+ * see it and without taking it from them: a tap on a string still picks the string.
  */
-internal fun Modifier.touchesKeepAwake(awake: ScreenAwake): Modifier = pointerInput(awake) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        awake.touched()
+internal fun Modifier.touchesKeepAwake(awake: ScreenAwake): Modifier = this
+    .onPreviewKeyEvent { event ->
+        if (event.type == KeyEventType.KeyDown) awake.touched()
+        false
+    }
+    .pointerInput(awake) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            awake.touched()
+        }
+    }
+
+/** [ScreenOffWarning] at the bottom of a screen that listens (the tuner, the pitch trail), over all else, while [awake] warns. */
+@Composable
+internal fun BoxScope.ScreenOffWarningOver(awake: ScreenAwake, enabled: Boolean, animationsOff: Boolean) {
+    val fade = if (animationsOff) 0 else WARNING_FADE_MILLIS
+    AnimatedVisibility(
+        visible = enabled && awake.phase == ScreenAwakePhase.WARNING,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .zIndex(1f),
+        enter = fadeIn(tween(fade)),
+        exit = fadeOut(tween(fade)),
+    ) {
+        ScreenOffWarning(left = awake::warningLeft, onKeepOn = awake::touched, animationsOff = animationsOff)
     }
 }
+
+/** How long Keep screen on's warning takes to fade in and out. */
+private const val WARNING_FADE_MILLIS = 400
 
 /**
  * The last seconds' warning before the screen is let go: "Screen turns off soon", "Tap to keep it

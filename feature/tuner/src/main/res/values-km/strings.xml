@@ -86,7 +86,6 @@
     <string name="tuner_string_stop_tone">បញ្ឈប់\u200Bសំឡេង</string>
     <string name="tuner_string_tuned">បាន\u200Bតម្រូវ\u200Bរួច</string>
     <string name="tuner_string_locked_tuned">បាន\u200Bចាក់\u200Bសោ, បាន\u200Bតម្រូវ\u200Bរួច</string>
-    <string name="tuner_string_locked_mark">បាន\u200Bចាក់\u200Bសោ, %1$s</string>
     <string name="tuner_cents_zero">0 សេ\u2060ន</string>
     <plurals name="tuner_cents_flat">
         <item quantity="other">ទាប %1$d សេ\u2060ន</item>
@@ -161,7 +160,6 @@
     <plurals name="tuner_strum_count">
         <item quantity="other">ត្រូវ\u200Bសំឡេង %1$d ក្នុង %2$d ខ្សែ</item>
     </plurals>
-    <string name="tuner_strum_not_heard">មិន\u200Bឮ</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">ពិនិត្យ\u200Bហ្វ្រេ\u2060ត\u200Bទី 12</string>
     <string name="tuner_intonation_check_summary">តើ\u200Bឆ្អឹង\u200Bស្ពាន\u200Bនៅ\u200Bត្រូវ\u200Bកន្លែង\u200Bទេ?</string>

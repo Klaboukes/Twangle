@@ -1,9 +1,6 @@
 package io.github.klaboukes.twangle.feature.tuner
 
 import androidx.compose.ui.unit.dp
-import io.github.klaboukes.twangle.feature.tuner.components.MARK_GAP
-import io.github.klaboukes.twangle.feature.tuner.components.MARK_SIZE
-import io.github.klaboukes.twangle.feature.tuner.components.StrumMark
 
 // The sizes the tuner's layouts share.
 
@@ -28,10 +25,10 @@ internal val LARGE_RULER_MIN_HEIGHT = 640.dp
 internal val RULER_METER_GAP = 12.dp
 
 /**
- * Above the pegs, room kept for a strum's marks ([StrumMark], Phase 74): the mark, its gap to the face and a little
- * clear of what is above (upright the strum check's button, whose outline sits 2 dp inside its row).
+ * Kept clear above the pegs, under the strum check's button upright. (It held a strum's marks for a few hours of
+ * Phase 74; the marks went for the panel's columns, the spacing stayed.)
  */
-internal val MARKS_ROOM = MARK_SIZE + MARK_GAP + 2.dp
+internal val PEGS_CLEARANCE = 24.dp
 
 /** The single column's text margin at each side. */
 internal val COLUMN_PADDING = 16.dp
@@ -73,6 +70,12 @@ internal val CHIP_LINE_MIN_HEIGHT = 500.dp
 /** The gear's 48 dp touch area reaches this far past its 44 dp outline at each side. */
 internal val GEAR_OUTLINE_INSET = 2.dp
 
+/**
+ * In the compact layout the word beside the strum check's panel takes this share of the width: the panel then has
+ * 48 dp and more a string on a phone on its side, and the word keeps to its line.
+ */
+internal const val COMPACT_WORD_SHARE = 1f / 3f
+
 /** Above and below the compact layout's column of a tool's lines: focus mode's exit button (48 dp at 8 dp from the top) stays clear. */
 internal val COMPACT_CORNER_CLEARANCE = 56.dp
 
@@ -92,7 +95,7 @@ internal val CONTROLS_PANE_CLEARANCE = 56.dp
 internal val STRUM_ROW_HEIGHT = 48.dp
 
 /**
- * The strum check's button's row, the room for a strum's marks and the string row (48 dp). Until the 12th-fret check
+ * The strum check's button's row, the clearance above the pegs and the string row (48 dp). Until the 12th-fret check
  * moved to the picker sheet (Phase 71, 2026-11-03) its button stood in that row, at the other end.
  */
-internal val GUITAR_SLOT_HEIGHT = STRUM_ROW_HEIGHT + MARKS_ROOM + 48.dp
+internal val GUITAR_SLOT_HEIGHT = STRUM_ROW_HEIGHT + PEGS_CLEARANCE + 48.dp

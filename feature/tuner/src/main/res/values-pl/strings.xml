@@ -89,7 +89,6 @@
     <string name="tuner_string_stop_tone">Zatrzymaj dźwięk</string>
     <string name="tuner_string_tuned">Nastrojona</string>
     <string name="tuner_string_locked_tuned">Zablokowana, nastrojona</string>
-    <string name="tuner_string_locked_mark">Zablokowana, %1$s</string>
     <!-- 1 cent; 2–4, 22–24 … centy (ale 12–14 centów); 0, 5–21, 25 … centów. -->
     <string name="tuner_cents_zero">0 centów</string>
     <plurals name="tuner_cents_flat">
@@ -187,7 +186,6 @@
         <item quantity="many">Nastrojone: %1$d z %2$d</item>
         <item quantity="other">Nastrojone: %1$d z %2$d</item>
     </plurals>
-    <string name="tuner_strum_not_heard">Nie słychać</string>
     <string name="tuner_strum_spoken_string">%1$s, %2$s</string>
     <string name="tuner_intonation_check">Test 12. progu</string>
     <string name="tuner_intonation_check_summary">Czy siodełko stoi dobrze?</string>

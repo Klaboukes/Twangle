@@ -259,10 +259,9 @@ fun TunerContent(
     }
     // wide: the pegs in the wide layout's one row (Phase 73); grid: in a grid beside the meter (a phone on its side).
     val guitarSlotWith = @Composable { wide: Boolean, grid: Boolean ->
-        // No marks over the pegs: the panel's columns show the strum (the marks stay for the other layouts' tests).
         // Kept while they stay the same, so the pegs aren't redrawn with each reading (Phase 89).
         val strings = remember(onStringClick, onStringLongClick, soundingString, ticks, tone) {
-            StringActions(onStringClick, onStringLongClick, soundingString, ticks, tone, null)
+            StringActions(onStringClick, onStringLongClick, soundingString, ticks, tone)
         }
         // The strum check's button above the pegs at their end (beside them, after the last, on its side).
         // Not in Any note, where the pegs are measured but not shown (the row keeps its height without it).
@@ -395,7 +394,7 @@ fun TunerContent(
                 !focusMode || (layout == TunerLayout.SINGLE_COLUMN && !columnFocus) -> controls()
                 else -> {
                     var controlsShown by remember { mutableStateOf(false) }
-                    // Every touch while the controls show, and an open instrument and tuning panel, keep them a while longer.
+                    // Every touch or key while the controls show, and an open instrument and tuning panel, keep them a while longer.
                     var touches by remember { mutableIntStateOf(0) }
                     val accessibility = LocalAccessibilityManager.current
                     val shownMillis = remember(accessibility) {
@@ -418,7 +417,7 @@ fun TunerContent(
                         onDispose { contentState.hideControls = null }
                     }
                     // A screen reader's swipes and double taps are no touches (they never reach onEveryTouch), so while
-                    // one is on the controls stay until its user takes them away with the button.
+                    // one is on the controls stay until its user takes them away with the button. A keyboard's keys count.
                     LaunchedEffect(controlsShown, touches, pickerOpen, touchExploration) {
                         if (controlsShown && !pickerOpen && !touchExploration) {
                             delay(shownMillis)
@@ -450,6 +449,8 @@ fun TunerContent(
                                         status = { status(false) },
                                         below = { CompactPegsFor(state) },
                                         gaugeMinWidth = GAUGE_MIN_WIDTH,
+                                        // The 12th-fret check's lines take the width they need; the word a steady share.
+                                        statusShare = if (strumPanel != null) COMPACT_WORD_SHARE else null,
                                     )
                                 }
                             }

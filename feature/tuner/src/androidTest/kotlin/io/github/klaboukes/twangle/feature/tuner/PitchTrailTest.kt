@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.klaboukes.twangle.core.designsystem.LocalHighContrastByDefault
 import io.github.klaboukes.twangle.core.designsystem.StyleBackdrop
 import io.github.klaboukes.twangle.core.designsystem.TwangleTheme
 import io.github.klaboukes.twangle.core.designsystem.lens.readingToneAmount
@@ -73,13 +75,16 @@ class PitchTrailTest {
     private val shownSize = mutableStateOf(PHONE_UPRIGHT)
     private val shownDark = mutableStateOf(false)
     private val shownPrecision = mutableStateOf(InTunePrecision.RELAXED)
+
+    /** The high-contrast look, or the run's own (null). */
+    private val shownHighContrast = mutableStateOf<Boolean?>(null)
     private var farOff = Color.Unspecified
     private var green = Color.Unspecified
 
     private fun show() {
         compose.setContent {
             PhoneScreen(shownSize.value) {
-                TwangleTheme(darkTheme = shownDark.value, animate = false) {
+                TwangleTheme(darkTheme = shownDark.value, animate = false, highContrast = shownHighContrast.value ?: LocalHighContrastByDefault.current) {
                     farOff = MaterialTheme.styleTokens.farOff
                     green = MaterialTheme.styleTokens.inTune
                     StyleBackdrop(Modifier.fillMaxSize())
@@ -205,6 +210,40 @@ class PitchTrailTest {
         }
     }
 
+    /**
+     * In high contrast the band's edges and the line stand out at 3:1 at least (WCAG's line for graphics), the line
+     * near the bottom too, where it has faded away in the plain look.
+     */
+    @Test
+    fun inHighContrastTheBandAndTheLineAreClear() {
+        shownHighContrast.value = true
+        forEachCase { case ->
+            shownState.value = LensLooksTest.listening
+            shownHistory.value = PitchHistory()
+            compose.waitForIdle()
+            val empty = capture()
+            val half = empty.width / 2f - SCALE_INSET * empty.pxPerDp
+            val row = empty.height / 2
+            val edge = stretched(5f) / 50f * half
+            for (side in listOf(-1f, 1f)) {
+                val line = empty.at((empty.centreX + side * (edge + empty.pxPerDp)).toInt(), row)
+                val page = empty.at((empty.centreX + side * (edge + 8f * empty.pxPerDp)).toInt(), row)
+                assertTrue("$case the band's edge at ${contrast(line, page)}:1", contrast(line, page) >= 3f)
+            }
+            shownState.value = LensLooksTest.detected(30f)
+            shownHistory.value = LensLooksTestHistory.of { 30f }
+            compose.waitForIdle()
+            val held = capture()
+            val x = held.centreX + stretched(30f) / 50f * half
+            for (down in listOf(0.5f, 0.85f)) {
+                val y = (held.height * down).toInt()
+                val line = held.at(x.toInt(), y)
+                val page = held.at((x + 12f * held.pxPerDp).toInt(), y)
+                assertTrue("$case the line ${(down * 100).toInt()} % down at ${contrast(line, page)}:1", contrast(line, page) >= 3f)
+            }
+        }
+    }
+
     @Test
     fun nothingIsRed() {
         forEachCase { case ->
@@ -299,6 +338,10 @@ class PitchTrailTest {
         val t = readingToneAmount(cents, 5f)
         return Color(farOff.red + (green.red - farOff.red) * t, farOff.green + (green.green - farOff.green) * t, farOff.blue + (green.blue - farOff.blue) * t)
     }
+
+    /** WCAG 2's contrast ratio. */
+    private fun contrast(a: Color, b: Color): Float =
+        (max(a.luminance(), b.luminance()) + 0.05f) / (min(a.luminance(), b.luminance()) + 0.05f)
 
     private fun distance(a: Color, b: Color): Float = max(abs(a.red - b.red), max(abs(a.green - b.green), abs(a.blue - b.blue)))
 
