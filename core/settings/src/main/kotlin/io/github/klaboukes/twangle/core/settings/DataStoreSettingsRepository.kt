@@ -784,17 +784,17 @@ class DataStoreSettingsRepository internal constructor(
             return if (saved == PracticeTool.CHORDS && prefs[OLD_PRACTICE_CHART] == "SCALES") PracticeTool.SCALES else saved
         }
 
+        /** The choice saved; without one, Cents for a 1.1 player who had turned the tune hint off, else Words. */
+        private fun underMeter(prefs: Preferences): UnderMeter =
+            enumOrNull<UnderMeter>(prefs[UNDER_METER])
+                ?: if (prefs[OLD_SHOW_TUNE_HINT] == false) UnderMeter.CENTS else UnderMeter.DEFAULT
+
         /**
          * The meter look's rule (docs/architecture/v2-plan.md, *Settings from 1.1*): a saved look 2.0 has (1.1's Classic
          * and Light arc included); else the strobe where 1.1 showed its strobe wave under the meter ([showedStrobe]); else
          * null, the default. 1.1's other meter looks (Pointers, Loupe, Arrows, Light bars and older names) and 2.0's
          * trail of Phases 71 to 77 say nothing.
          */
-        /** The choice saved; without one, Cents for a 1.1 player who had turned the tune hint off, else Words. */
-        private fun underMeter(prefs: Preferences): UnderMeter =
-            enumOrNull<UnderMeter>(prefs[UNDER_METER])
-                ?: if (prefs[OLD_SHOW_TUNE_HINT] == false) UnderMeter.CENTS else UnderMeter.DEFAULT
-
         private fun lensLook(prefs: Preferences): LensLook? =
             enumOrNull<LensLook>(prefs[METER_LOOK]) ?: LensLook.STROBE.takeIf { showedStrobe(prefs) }
 

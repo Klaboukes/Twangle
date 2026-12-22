@@ -23,7 +23,9 @@ import kotlin.math.min
  * background, the surface and the surface container; onAccent and onInTune 4.5:1 on their fills; ink
  * 4.5:1 on the selected container. The mock-ups' light muted, accent and green (#6B7482, #1E7FE0, #15A35A)
  * fell short of it as text (4.2, 3.6 and 2.9 to 1 on the container), so light Ink darkens each in its own hue
- * just enough (Phase 67); dark Ink is the mock-ups' as drawn.
+ * just enough (Phase 67); dark Ink is the mock-ups' as drawn. The review of 2026-12-22 took light Ink's accent and
+ * amber a shade further: the accent reads at 4.5:1 on panels and dialogs and on the tuner's tinted stage too, and the
+ * amber, which draws the needle and the lights, stands out at 3:1 there.
  */
 @Immutable
 data class Palette(
@@ -148,12 +150,12 @@ private val InkLight = Palette(
     ink = Color(0xFF14181D),
     muted = Color(0xFF4D5560),
     track = Color(0xFFE1E5EA),
-    accent = Color(0xFF1A6FC4),
+    accent = Color(0xFF1766B5),
     onAccent = Color(0xFFFFFFFF),
     inTune = Color(0xFF107E46),
     onInTune = Color(0xFFFFFFFF),
-    farOff = Color(0xFFD98400),
-    second = Color(0xFF1A6FC4),
+    farOff = Color(0xFFBC7200),
+    second = Color(0xFF1766B5),
     third = Color(0xFF666F7C),
 )
 

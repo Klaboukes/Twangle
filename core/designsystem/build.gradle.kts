@@ -14,7 +14,7 @@ android {
 dependencies {
     // Light or dark and the wallpaper's colours are saved settings (ThemeMode, dynamicColor).
     api(project(":core:settings"))
-    // WaveMotion drifts by the strobe's speed rule (StrobeMotion).
+    // The strobe's stripes move by its speed rule (StrobeMotion).
     implementation(project(":core:dsp"))
 
     implementation(libs.androidx.core.ktx)

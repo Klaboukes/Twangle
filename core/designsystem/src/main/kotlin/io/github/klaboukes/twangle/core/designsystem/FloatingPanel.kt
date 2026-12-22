@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -27,16 +28,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -80,6 +88,9 @@ enum class PanelEdge { START, END }
  * ([Modifier.hiddenUnderPanels], the screen's own and the app's bar or rail). Closed, TalkBack's focus goes back to
  * [opener], the button that opened it, unless another panel has opened meanwhile (the metronome's speed trainer from its
  * options).
+ *
+ * **With a keyboard** the focus goes to the panel's first control as it opens, Tab and the arrows stay inside it while
+ * it is open (they never reach the screen behind it), and it goes back to [opener] as the panel closes.
  */
 @Composable
 fun FloatingPanel(
@@ -106,13 +117,24 @@ fun FloatingPanel(
         onDispose { cover.change(-1) }
     }
     val panelFocus = rememberScreenReaderFocus()
+    val keyboardFocus = remember { FocusRequester() }
+    val inputMode = LocalInputModeManager.current
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(showing) {
         if (showing) {
             shown = true
+            // A screen reader's focus goes to the panel itself, which says its name; a keyboard's to its first control,
+            // once the panel is laid out (and after another panel's closing gave it back to that one's opener).
+            if (!panelFocus.on && inputMode.inputMode == InputMode.Keyboard) {
+                withFrameNanos { }
+                runCatching { keyboardFocus.requestFocus() }
+            }
             panelFocus.bring()
         } else if (shown) {
             shown = false
+            if (opener != null && !opener.on && inputMode.inputMode == InputMode.Keyboard) {
+                runCatching { opener.requester.requestFocus() }
+            }
             // Once the screen behind it is back in TalkBack's view, and only if no other panel took over.
             delay(SCREEN_READER_FOCUS_DELAY_MILLIS)
             if (cover?.covering != true) opener?.bring(waitMillis = 0)
@@ -143,7 +165,7 @@ fun FloatingPanel(
                                 }
                             },
                     )
-                    PanelSurface(title, tag, panelFocus, onDismiss, content)
+                    PanelSurface(title, tag, panelFocus, keyboardFocus, onDismiss, content)
                 },
                 modifier = Modifier.fillMaxSize(),
             ) { measurables, constraints ->
@@ -216,12 +238,16 @@ fun rememberPanelCover(): PanelCover {
 /** This and all in it hidden from TalkBack while a panel of [cover] is open: a screen behind its panels. */
 fun Modifier.hiddenUnderPanels(cover: PanelCover): Modifier = if (cover.covering) clearAndSetSemantics {} else this
 
-/** The panel's surface holding its parts: for TalkBack a group named [title], the place of [focus]. */
+/**
+ * The panel's surface holding its parts: for TalkBack a group named [title], the place of [focus]; for a keyboard a
+ * group that [keyboardFocus] enters and that Tab and the arrows don't leave.
+ */
 @Composable
 private fun PanelSurface(
     title: String?,
     tag: String?,
     focus: ScreenReaderFocus,
+    keyboardFocus: FocusRequester,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -241,6 +267,13 @@ private fun PanelSurface(
                         true
                     }
                 }
+                .focusRequester(keyboardFocus)
+                .focusProperties {
+                    onExit = {
+                        if (requestedFocusDirection in MOVES) cancelFocusChange()
+                    }
+                }
+                .focusGroup()
                 .screenReaderFocus(focus)
                 .shadow(PANEL_LIFT, shape, ambientColor = shadow, spotColor = shadow)
                 .background(scheme.surfaceContainerHigh, shape)
@@ -250,6 +283,16 @@ private fun PanelSurface(
         )
     }
 }
+
+/** A keyboard's own moves, Tab and the arrows; closing the panel and [ScreenReaderFocus] use others. */
+private val MOVES = setOf(
+    FocusDirection.Next,
+    FocusDirection.Previous,
+    FocusDirection.Up,
+    FocusDirection.Down,
+    FocusDirection.Left,
+    FocusDirection.Right,
+)
 
 /** A panel's width unless asked otherwise: the metronome's, as its mock-up (280 dp). */
 val FLOATING_PANEL_WIDTH = 280.dp
