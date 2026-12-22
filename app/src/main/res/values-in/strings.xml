@@ -4,7 +4,7 @@
     <string name="nav_practice">Latihan</string>
     <string name="nav_settings">Setelan</string>
     <string name="widget_name">Tuner</string>
-    <string name="widget_description">Menampilkan instrumen dan stem Anda. Ketuk sekali untuk membuka tuner.</string>
+    <string name="widget_description">Menampilkan instrumen dan stem Anda. Ketuk sekali untuk membuka tuner atau metronom.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Buka tuner</string>
 </resources>

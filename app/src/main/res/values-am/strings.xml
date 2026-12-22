@@ -4,7 +4,7 @@
     <string name="nav_practice">ልምምድ</string>
     <string name="nav_settings">ቅንብሮች</string>
     <string name="widget_name">መቃኛ</string>
-    <string name="widget_description">መሣሪያዎን እና ቅኝቱን ያሳያል። አንድ ንክኪ መቃኛውን ይከፍታል።</string>
+    <string name="widget_description">መሣሪያዎን እና ቅኝቱን ያሳያል። አንድ ንክኪ መቃኛውን ወይም ሜትሮኖሙን ይከፍታል።</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">መቃኛውን ክፈት</string>
 </resources>

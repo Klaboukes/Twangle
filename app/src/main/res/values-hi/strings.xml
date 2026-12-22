@@ -4,7 +4,7 @@
     <string name="nav_practice">अभ्यास</string>
     <string name="nav_settings">सेटिंग्स</string>
     <string name="widget_name">ट्यूनर</string>
-    <string name="widget_description">आपका वाद्य और ट्यूनिंग दिखाता है। एक टैप से ट्यूनर खुलता है।</string>
+    <string name="widget_description">आपका वाद्य और ट्यूनिंग दिखाता है। एक टैप से ट्यूनर या मेट्रोनोम खुलता है।</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">ट्यूनर खोलें</string>
 </resources>

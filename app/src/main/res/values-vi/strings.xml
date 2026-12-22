@@ -4,7 +4,7 @@
     <string name="nav_practice">Luyện tập</string>
     <string name="nav_settings">Cài đặt</string>
     <string name="widget_name">Lên dây</string>
-    <string name="widget_description">Hiện nhạc cụ và kiểu lên dây của bạn. Chạm một lần để mở máy lên dây.</string>
+    <string name="widget_description">Hiện nhạc cụ và kiểu lên dây của bạn. Chạm một lần để mở máy lên dây hoặc máy đếm nhịp.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Mở máy lên dây</string>
 </resources>

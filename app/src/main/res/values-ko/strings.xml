@@ -4,7 +4,7 @@
     <string name="nav_practice">연습</string>
     <string name="nav_settings">설정</string>
     <string name="widget_name">튜너</string>
-    <string name="widget_description">악기와 튜닝을 보여줘요. 한 번 탭하면 튜너가 열려요.</string>
+    <string name="widget_description">악기와 튜닝을 보여줘요. 한 번 탭하면 튜너나 메트로놈이 열려요.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">튜너 열기</string>
 </resources>

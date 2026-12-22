@@ -4,7 +4,7 @@
     <string name="nav_practice">Cvičení</string>
     <string name="nav_settings">Nastavení</string>
     <string name="widget_name">Ladička</string>
-    <string name="widget_description">Ukazuje tvůj nástroj a ladění. Jedno klepnutí otevře ladičku.</string>
+    <string name="widget_description">Ukazuje tvůj nástroj a ladění. Jedno klepnutí otevře ladičku nebo metronom.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Otevřít ladičku</string>
 </resources>

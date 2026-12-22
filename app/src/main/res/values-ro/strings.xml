@@ -4,7 +4,7 @@
     <string name="nav_practice">Exersare</string>
     <string name="nav_settings">Setări</string>
     <string name="widget_name">Acordor</string>
-    <string name="widget_description">Afișează instrumentul și acordajul. O atingere deschide acordorul.</string>
+    <string name="widget_description">Afișează instrumentul și acordajul. O atingere deschide acordorul sau metronomul.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Deschideți acordorul</string>
 </resources>

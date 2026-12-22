@@ -4,7 +4,7 @@
     <string name="nav_practice">సాధన</string>
     <string name="nav_settings">సెట్టింగ్‌లు</string>
     <string name="widget_name">ట్యూనర్</string>
-    <string name="widget_description">మీ వాయిద్యాన్ని, ట్యూనింగ్‌ను చూపుతుంది. ఒక్క ట్యాప్‌తో ట్యూనర్ తెరుచుకుంటుంది.</string>
+    <string name="widget_description">మీ వాయిద్యాన్ని, ట్యూనింగ్‌ను చూపుతుంది. ఒక్క ట్యాప్‌తో ట్యూనర్ లేదా మెట్రోనోమ్ తెరుచుకుంటుంది.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">ట్యూనర్‌ను తెరవండి</string>
 </resources>
