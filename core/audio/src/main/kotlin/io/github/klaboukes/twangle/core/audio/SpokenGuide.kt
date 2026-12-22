@@ -90,6 +90,16 @@ internal class SpokenQueue {
         return next()
     }
 
+    /**
+     * The engine died or refused [unsaid]: not ready until a new one is, the voice free, and [unsaid] waits for it
+     * unless a newer text does already.
+     */
+    fun lost(unsaid: String?) {
+        ready = false
+        busy = false
+        if (waiting == null) waiting = unsaid
+    }
+
     /** Back to the start: not ready, quiet, nothing waiting. */
     fun clear() {
         ready = false

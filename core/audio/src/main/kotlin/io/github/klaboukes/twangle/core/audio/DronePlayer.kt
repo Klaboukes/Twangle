@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.core.audio
 
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSound
 import io.github.klaboukes.twangle.core.dsp.drone.DroneVoicing
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -21,6 +22,9 @@ interface DronePlayer {
      * while the drone still fades out, so a ▶ / ■ button can follow it directly.
      */
     val isPlaying: StateFlow<Boolean>
+
+    /** Told each time a call keeps the drone from starting. Nothing is replayed to a new collector. */
+    val blockedByCall: Flow<Unit>
 
     /**
      * Sounds the drone on [rootHz] (`DroneSynth.MIN_ROOT_HZ`..`MAX_ROOT_HZ`) in [sound] and

@@ -1,6 +1,7 @@
 package io.github.klaboukes.twangle.core.audio
 
 import io.github.klaboukes.twangle.core.dsp.synth.StringVoice
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,12 @@ class FakeTonePlayer : TonePlayer {
 
     private val playing = MutableStateFlow(false)
     override val isPlaying: StateFlow<Boolean> = playing.asStateFlow()
+
+    override var cutShort: Boolean = false
+        private set
+
+    private val callBlock = CallBlock()
+    override val blockedByCall: Flow<Unit> = callBlock.flow
 
     private val plays = mutableListOf<Float>()
     private val playedVoices = mutableListOf<StringVoice>()
@@ -58,6 +65,7 @@ class FakeTonePlayer : TonePlayer {
         plays += frequencyHz
         playedVoices += voice
         playedPairs += octavePair
+        cutShort = false
         playing.value = true
     }
 
@@ -68,6 +76,7 @@ class FakeTonePlayer : TonePlayer {
         playedStrums += strumSeconds
         playedTogetherPairs += octavePairs.toList()
         playedTogetherVoices += voice
+        cutShort = false
         playing.value = true
     }
 
@@ -79,5 +88,18 @@ class FakeTonePlayer : TonePlayer {
     /** The tone ends by itself, as the real one does after a few seconds. */
     fun finish() {
         playing.value = false
+    }
+
+    /** The phone cuts the tone short, as when another app takes the sound or headphones are unplugged ([cutShort]). */
+    fun cutOff() {
+        cutShort = true
+        playing.value = false
+    }
+
+    /** A call keeps the tone from sounding, or stops it: it ends by itself, [cutShort] and [blockedByCall] is told. */
+    fun blockByCall() {
+        cutShort = true
+        playing.value = false
+        callBlock.tell()
     }
 }

@@ -2,6 +2,7 @@ package io.github.klaboukes.twangle.core.audio
 
 import io.github.klaboukes.twangle.core.dsp.synth.StringMix
 import io.github.klaboukes.twangle.core.dsp.synth.StringVoice
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -20,6 +21,17 @@ interface TonePlayer {
      * it is true the tuner should not trust the microphone: it would hear the tone itself.
      */
     val isPlaying: StateFlow<Boolean>
+
+    /**
+     * Whether the phone cut the tone asked for last short, or never let it sound: another app took the sound, a call,
+     * headphones unplugged. Not after [stop] or a tone that died away; false again from the next [play] or
+     * [playTogether]. What plays a tone again by itself stops then. For a tone that never sounded it may turn true a
+     * moment after [isPlaying] has turned false.
+     */
+    val cutShort: Boolean
+
+    /** Told each time a call keeps a tone from sounding. Nothing is replayed to a new collector. */
+    val blockedByCall: Flow<Unit>
 
     /**
      * Sounds a note at [frequencyHz] (above 0, at most a few kHz) in [voice]. A tone still sounding

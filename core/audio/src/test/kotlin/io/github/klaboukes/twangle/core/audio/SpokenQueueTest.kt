@@ -39,6 +39,25 @@ class SpokenQueueTest {
     }
 
     @Test
+    fun `an engine that died has its text said by the next one, unless a newer one waits`() {
+        val queue = SpokenQueue()
+        queue.ready()
+        queue.offer("Tighten, 12 cents")
+        queue.lost("Tighten, 12 cents")
+        assertFalse(queue.ready)
+        assertFalse(queue.busy)
+        assertEquals("Tighten, 12 cents", queue.ready())
+
+        assertNull(queue.offer("In tune"))
+        queue.lost("Tighten, 12 cents")
+        assertEquals("the newer text", "In tune", queue.ready())
+
+        queue.lost(null)
+        assertNull("nothing left to say", queue.ready())
+        assertEquals("the voice is free again", "Next: A 2", queue.offer("Next: A 2"))
+    }
+
+    @Test
     fun `cleared, nothing waits and the engine must get ready again`() {
         val queue = SpokenQueue()
         queue.ready()

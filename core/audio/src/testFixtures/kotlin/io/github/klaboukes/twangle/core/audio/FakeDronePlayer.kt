@@ -3,6 +3,7 @@ package io.github.klaboukes.twangle.core.audio
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSound
 import io.github.klaboukes.twangle.core.dsp.drone.DroneSynth
 import io.github.klaboukes.twangle.core.dsp.drone.DroneVoicing
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,9 @@ class FakeDronePlayer : DronePlayer {
 
     private val playing = MutableStateFlow(false)
     override val isPlaying: StateFlow<Boolean> = playing.asStateFlow()
+
+    private val callBlock = CallBlock()
+    override val blockedByCall: Flow<Unit> = callBlock.flow
 
     private val calls = mutableListOf<DronePlay>()
 
@@ -55,5 +59,11 @@ class FakeDronePlayer : DronePlayer {
     /** The drone stops by itself, as the real one does on a call or when headphones come unplugged. */
     fun interrupt() {
         playing.value = false
+    }
+
+    /** A call keeps the drone from sounding, or stops it: it ends by itself and [blockedByCall] is told. */
+    fun blockByCall() {
+        playing.value = false
+        callBlock.tell()
     }
 }

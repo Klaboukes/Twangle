@@ -69,6 +69,17 @@ class MicPermissionRulesTest {
     }
 
     @Test
+    fun `only a permanent refusal from before was answered without a dialog`() {
+        assertTrue(MicPermissionRules.answeredWithoutDialog(after(refusedBefore = true), rationaleBefore = false))
+        // The dialog showed and the player refused in it, for good or not.
+        assertFalse(MicPermissionRules.answeredWithoutDialog(after(rationaleBefore = true, refusedBefore = true), rationaleBefore = true))
+        assertFalse(MicPermissionRules.answeredWithoutDialog(after(rationaleAfter = true), rationaleBefore = false))
+        // Dismissed, or allowed.
+        assertFalse(MicPermissionRules.answeredWithoutDialog(after(), rationaleBefore = false))
+        assertFalse(MicPermissionRules.answeredWithoutDialog(after(granted = true), rationaleBefore = false))
+    }
+
+    @Test
     fun `granting in Settings is picked up on resume`() {
         for (status in MicPermissionStatus.entries) {
             for (rationale in listOf(false, true)) {

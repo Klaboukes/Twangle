@@ -5,6 +5,7 @@ import io.github.klaboukes.twangle.core.dsp.metronome.ClickTrack
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
 import io.github.klaboukes.twangle.core.dsp.metronome.SpeedTrainer
 import io.github.klaboukes.twangle.core.dsp.metronome.Subdivision
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,6 +28,9 @@ class FakeMetronomePlayer : MetronomePlayer {
 
     private val playing = MutableStateFlow(false)
     override val isPlaying: StateFlow<Boolean> = playing.asStateFlow()
+
+    private val callBlock = CallBlock()
+    override val blockedByCall: Flow<Unit> = callBlock.flow
 
     private val previewing = MutableStateFlow(false)
     override val isPreviewing: StateFlow<Boolean> = previewing.asStateFlow()
@@ -165,5 +169,12 @@ class FakeMetronomePlayer : MetronomePlayer {
         )
         upcomingFlow.tryEmit(beat)
         beatFlow.tryEmit(beat)
+    }
+
+    /** A call keeps the clicks or a preview from sounding, or stops it: it ends by itself and [blockedByCall] is told. */
+    fun blockByCall() {
+        playing.value = false
+        previewing.value = false
+        callBlock.tell()
     }
 }

@@ -27,6 +27,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -71,7 +72,7 @@ import kotlinx.coroutines.launch
  * No audio focus: the clicks play over another app's music (a backing track to play along with),
  * which keeps playing at its own volume, and another app taking the audio doesn't stop them. A call
  * does: the session checks the phone's audio mode ([isCallMode]: ringing, in a call or a voice chat)
- * every [MODE_CHECK_CHUNKS] chunks and stops, and doesn't start during one. Headphones coming
+ * every [MODE_CHECK_CHUNKS] chunks and stops, and doesn't start during one, telling [blockedByCall] either way. Headphones coming
  * unplugged (`ACTION_AUDIO_BECOMING_NOISY`, Bluetooth ones too) stop it, so it never carries on out
  * of the speaker. A failing track ends the session quietly (logged).
  *
@@ -132,6 +133,9 @@ class AndroidMetronomePlayer(context: Context) : MetronomePlayer {
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     override val upcomingBeats: SharedFlow<MetronomeBeat> = upcomingFlow.asSharedFlow()
+
+    private val callBlock = CallBlock()
+    override val blockedByCall: Flow<Unit> = callBlock.flow
 
     // Everything below is used only on the writer thread. The click track is made with the first session.
     private lateinit var clickTrack: ClickTrack
@@ -341,6 +345,7 @@ class AndroidMetronomePlayer(context: Context) : MetronomePlayer {
             if (!::clickTrack.isInitialized) clickTrack = ClickTrack(sampleRate)
             if (isCallMode(audioManager.mode)) {
                 Log.i(TAG, "A call: the metronome stays silent")
+                callBlock.tell()
                 return
             }
             // Only the system sends it (a protected broadcast), which reaches a not-exported receiver too.
@@ -366,6 +371,7 @@ class AndroidMetronomePlayer(context: Context) : MetronomePlayer {
                 currentCoroutineContext().ensureActive()
                 if (++chunk % MODE_CHECK_CHUNKS == 0 && isCallMode(audioManager.mode)) {
                     Log.i(TAG, "A call: the metronome stops")
+                    callBlock.tell()
                     stop()
                 }
                 if (takeRequests(previewHeard)) {

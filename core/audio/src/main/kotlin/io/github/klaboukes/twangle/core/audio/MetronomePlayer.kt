@@ -5,6 +5,7 @@ import io.github.klaboukes.twangle.core.dsp.metronome.ClickSound
 import io.github.klaboukes.twangle.core.dsp.metronome.Meter
 import io.github.klaboukes.twangle.core.dsp.metronome.SpeedTrainer
 import io.github.klaboukes.twangle.core.dsp.metronome.Subdivision
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -68,6 +69,12 @@ interface MetronomePlayer {
      * Nothing is replayed to a new collector.
      */
     val upcomingBeats: SharedFlow<MetronomeBeat>
+
+    /**
+     * Told each time a call (ringing, a phone call, a voice or video chat) keeps the clicks or a preview from starting,
+     * or stops them; [isPlaying] turns false by itself then. Nothing is replayed to a new collector.
+     */
+    val blockedByCall: Flow<Unit>
 
     /**
      * Starts clicking at [bpm] (clamped to 30–250) in [meter] with [sound] and [subdivision], beat 0
