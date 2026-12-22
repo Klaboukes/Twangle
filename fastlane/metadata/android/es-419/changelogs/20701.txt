@@ -1,0 +1,8 @@
+Afinador y metrónomo: guitarra, bajo, ukelele y violín. Sin anuncios. Offline.
+
+- Un aspecto más tranquilo: botones más suaves y un fondo con algo de profundidad.
+- Nuevo widget: tu instrumento, tu afinación y un botón para el metrónomo.
+- Banjo: Double D ya tiene las cuerdas correctas y Open D es nueva.
+- Al tocar una cuerda con suavidad, la lectura es más precisa en el primer segundo.
+- Corregido un cierre inesperado en Oído musical.
+- Pequeñas mejoras para TalkBack y la legibilidad.

@@ -1,0 +1,8 @@
+Afinador e metrônomo: violão, baixo, ukulele e violino. Sem anúncios. Offline.
+
+- Um visual mais calmo: botões mais suaves e um fundo com um pouco de profundidade.
+- Novo widget: instrumento, afinação e um botão para o metrônomo.
+- Banjo: Double D agora tem as cordas certas, e Open D é nova.
+- Ao tocar uma corda de leve, a leitura fica mais precisa no primeiro segundo.
+- Corrigida uma falha que fechava o app no Treino de ouvido.
+- Pequenas melhorias para o TalkBack e a legibilidade.

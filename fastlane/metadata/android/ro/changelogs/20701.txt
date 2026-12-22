@@ -1,0 +1,8 @@
+Acordor de chitară, bas, ukulele, vioară, plus metronom. Fără reclame. Offline.
+
+- Un aspect mai calm: butoane mai blânde și un fundal cu puțină profunzime.
+- Widget nou: instrumentul, acordajul și un buton pentru metronom.
+- Banjo: Double D are acum corzile corecte, iar Open D este nou.
+- Când ciupiți ușor o coardă, citirea este mai precisă în prima secundă.
+- A fost remediată o închidere neașteptată în Auz muzical.
+- Mici îmbunătățiri pentru TalkBack și lizibilitate.

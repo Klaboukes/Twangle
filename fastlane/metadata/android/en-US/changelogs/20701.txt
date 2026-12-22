@@ -1,0 +1,8 @@
+Tuner for guitar, bass, ukulele and violin, plus a metronome. No ads. Offline.
+
+- A calmer look: softer buttons and a background with a little depth.
+- A new home-screen widget: your instrument and tuning, and a button for the metronome.
+- Banjo: Double D has the right strings now, and Open D is new.
+- After a soft pluck, the reading is closer in the first second.
+- Fixed a crash in Ear training.
+- Small fixes for TalkBack and for easier reading.

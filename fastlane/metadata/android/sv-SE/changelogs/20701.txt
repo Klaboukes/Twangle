@@ -1,0 +1,8 @@
+Stämmare och metronom för gitarr, bas, ukulele och fiol. Ingen reklam. Offline.
+
+- Ett lugnare utseende: mjukare knappar och en bakgrund med lite djup.
+- Ny widget för hemskärmen: instrument, stämning och en knapp för metronomen.
+- Banjo: Double D har nu rätt strängar, och Open D är ny.
+- När du knäpper mjukt på en sträng är visningen mer exakt under den första sekunden.
+- En krasch i Gehörsträning är åtgärdad.
+- Små förbättringar för TalkBack och läsbarheten.

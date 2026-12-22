@@ -1,0 +1,8 @@
+Stemmer og metronom for gitar, bass, ukulele og fiolin. Ingen reklame. Offline.
+
+- Et roligere utseende: mykere knapper og en bakgrunn med litt dybde.
+- Ny widget til startskjermen: instrument, stemming og en knapp for metronomen.
+- Banjo: Dobbel D har nå de riktige strengene, og Åpen D er ny.
+- Når du slår an en streng forsiktig, er visningen mer nøyaktig i det første sekundet.
+- En krasj i Gehørtrening er rettet.
+- Små forbedringer for TalkBack og lesbarheten.

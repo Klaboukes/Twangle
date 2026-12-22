@@ -1,0 +1,8 @@
+Accordatore e metronomo per chitarra, basso, ukulele, violino. Senza pubblicità.
+
+- Un aspetto più calmo: pulsanti più morbidi e uno sfondo con un po' di profondità.
+- Nuovo widget: strumento, accordatura e un pulsante per il metronomo.
+- Banjo: Double D ora ha le corde giuste e Open D è nuova.
+- Se pizzichi piano una corda, la lettura è più precisa nel primo secondo.
+- Corretto un arresto anomalo in Orecchio musicale.
+- Piccole correzioni per TalkBack e la leggibilità.
