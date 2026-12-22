@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import io.github.klaboukes.twangle.core.designsystem.NumberFont
+import io.github.klaboukes.twangle.core.designsystem.appLocale
 import io.github.klaboukes.twangle.core.designsystem.crossingMark
 import io.github.klaboukes.twangle.core.designsystem.musicText
 import io.github.klaboukes.twangle.core.designsystem.styleTokens
@@ -52,6 +53,7 @@ import io.github.klaboukes.twangle.feature.tuner.StrumPhase
 import io.github.klaboukes.twangle.feature.tuner.StrumString
 import io.github.klaboukes.twangle.feature.tuner.TunerTestTags
 import io.github.klaboukes.twangle.feature.tuner.TunerUiState
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -165,6 +167,17 @@ private fun spokenStrumString(spokenName: String, string: StrumString?): String 
     return if (string.sure) spoken else stringResource(R.string.tuner_strum_spoken_less_sure, spoken)
 }
 
+/**
+ * What a string's column says under its scale: its cents in the digits of [locale] ("−15", "+١٤" in Arabic), a mark for
+ * a string not heard, nothing before the strum or in tune (the check mark stands there).
+ */
+internal fun strumLabel(string: StrumString?, locale: Locale): String = when (string?.verdict) {
+    null, StrumVerdict.IN_TUNE -> ""
+    StrumVerdict.NOT_HEARD -> NOT_HEARD_MARK
+    StrumVerdict.FLAT, StrumVerdict.SHARP ->
+        signedCentsText(string.cents.coerceIn(-MAX_SHOWN_CENTS, MAX_SHOWN_CENTS), locale)
+}
+
 /** One string's column: name, upright scale with its marker, and the check mark or the cents. */
 @Composable
 private fun StrumCell(
@@ -182,15 +195,7 @@ private fun StrumCell(
     val target = if (heard) string!!.cents.coerceIn(-SCALE_CENTS, SCALE_CENTS) else 0f
     val markerCents by animateFloatAsState(target, tween(MARKER_MILLIS), label = "strumMarker")
     val markerAlpha by animateFloatAsState(if (heard) 1f else 0f, tween(MARKER_MILLIS), label = "strumMarkerAlpha")
-    val label = when {
-        string == null -> ""
-        string.verdict == StrumVerdict.NOT_HEARD -> NOT_HEARD_MARK
-        string.verdict == StrumVerdict.IN_TUNE -> ""
-        else -> {
-            val cents = string.cents.roundToInt().coerceIn(-MAX_SHOWN_CENTS, MAX_SHOWN_CENTS)
-            if (cents < 0) "−${-cents}" else "+$cents"
-        }
-    }
+    val label = strumLabel(string, appLocale())
     val inTune = string?.verdict == StrumVerdict.IN_TUNE
     val sure = string?.sure != false
     val dim = if (faded) FADED_ALPHA else 1f
@@ -323,7 +328,7 @@ private const val TEXT_WIDTH_SHARE = 0.9f
 private const val SCALE_CENTS = 50f
 
 /** Figures stop here: "+99" for anything at least that sharp. */
-private const val MAX_SHOWN_CENTS = 99
+private const val MAX_SHOWN_CENTS = 99f
 
 private const val NOT_HEARD_MARK = "–"
 private const val NOT_HEARD_TRACK_ALPHA = 0.45f
