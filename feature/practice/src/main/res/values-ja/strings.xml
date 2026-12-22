@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">マイクがオフです</string>
     <string name="practice_drone_play">ドローンを再生</string>
     <string name="practice_drone_stop">ドローンを停止</string>
+    <string name="practice_drone_in_call">通話中は再生できません</string>
     <string name="practice_drone_sound_spoken">ドローンの音色：%1$s</string>
     <string name="practice_drone_sound">音色</string>
     <string name="practice_drone_tanpura">タンプーラ</string>

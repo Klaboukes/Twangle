@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">Nyuzi wazi</string>
     <string name="ear_notes_naturals">Noti asilia hadi fret ya 5</string>
     <string name="ear_notes_all">Kila noti hadi fret ya 12</string>
+    <string name="ear_in_call">Haiwezi kucheza wakati wa simu</string>
     <string name="ear_mic_off">Maikrofoni imezimwa</string>
     <string name="ear_mic_allow">Ruhusu maikrofoni</string>
     <string name="ear_open_settings">Fungua mipangilio</string>

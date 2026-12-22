@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">मोकळ्या तारा</string>
     <string name="ear_notes_naturals">५व्या फ्रेटपर्यंत शुद्ध स्वर</string>
     <string name="ear_notes_all">१२व्या फ्रेटपर्यंत सर्व स्वर</string>
+    <string name="ear_in_call">कॉलदरम्यान वाजू शकत नाही</string>
     <string name="ear_mic_off">मायक्रोफोन बंद आहे</string>
     <string name="ear_mic_allow">मायक्रोफोनला अनुमती द्या</string>
     <string name="ear_open_settings">सेटिंग्ज उघडा</string>

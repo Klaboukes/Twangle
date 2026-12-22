@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">మైక్రోఫోన్ ఆఫ్</string>
     <string name="practice_drone_play">డ్రోన్ వాయించు</string>
     <string name="practice_drone_stop">డ్రోన్ ఆపు</string>
+    <string name="practice_drone_in_call">కాల్ సమయంలో మోగదు</string>
     <string name="practice_drone_sound_spoken">డ్రోన్ ధ్వని: %1$s</string>
     <string name="practice_drone_sound">ధ్వని</string>
     <string name="practice_drone_tanpura">తంబూరా</string>

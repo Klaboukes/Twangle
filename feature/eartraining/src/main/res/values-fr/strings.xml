@@ -21,6 +21,7 @@
     <string name="ear_notes_open_strings">Cordes à vide</string>
     <string name="ear_notes_naturals">Notes naturelles jusqu\'à la 5e case</string>
     <string name="ear_notes_all">Toutes les notes jusqu\'à la 12e case</string>
+    <string name="ear_in_call">Impossible pendant un appel</string>
     <string name="ear_mic_off">Micro désactivé</string>
     <string name="ear_mic_allow">Autoriser le micro</string>
     <string name="ear_open_settings">Ouvrir les paramètres</string>

@@ -77,5 +77,6 @@
     <string name="metronome_try_again">もう一度</string>
     <string name="metronome_mic_busy">マイクが使用中です</string>
     <string name="metronome_mic_off">マイクがオフです</string>
+    <string name="metronome_in_call">通話中は再生できません</string>
     <string name="metronome_open_settings">設定を開く</string>
 </resources>

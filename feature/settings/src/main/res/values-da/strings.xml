@@ -87,7 +87,7 @@
     <string name="settings_about_free_title">Gratis for altid</string>
     <string name="settings_about_free_summary">Ingen reklamer, ingen konto, ingen køb i appen og ingen sporing. Hverken nu eller senere.</string>
     <string name="settings_about_privacy_title">Privatliv</string>
-    <string name="settings_about_privacy_summary">Twangle indsamler ingen data om dig. Mikrofonen er kun tændt, mens en skærm, der lytter, er åben: tuneren, metronomens Lyt eller Gehørtræningens Spil efter. Lyden analyseres live og bliver aldrig optaget, gemt eller sendt. Twangle har ingen tilladelse til internettet, så den kan ikke sende noget nogen steder hen. Dine indstillinger bliver på denne enhed (og i Androids egen sikkerhedskopi, hvis du har slået den til).</string>
+    <string name="settings_about_privacy_summary">Twangle indsamler ingen data om dig. Mikrofonen er kun tændt, mens en skærm, der lytter, er åben: tuneren, tonesporet, Gehørtræningens Spil efter eller Lyt i Akkorder og metronomen. Lyden analyseres live og bliver aldrig optaget, gemt eller sendt. Twangle har ingen tilladelse til internettet, så den kan ikke sende noget nogen steder hen. Dine indstillinger bliver på denne enhed (og i Androids egen sikkerhedskopi, hvis du har slået den til).</string>
     <string name="settings_about_rate_title">Bedøm Twangle</string>
     <string name="settings_about_rate_summary">Twangle på Google Play</string>
     <string name="settings_about_website_title">Hjælp og hjemmeside</string>

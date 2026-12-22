@@ -3,9 +3,11 @@
     <string name="mic_permission_title">Twangle ត្រូវ\u200Bការ\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន\u200Bរបស់\u200Bអ្នក</string>
     <string name="mic_permission_intro">ដើម្បី\u200Bតម្រូវ\u200Bសំឡេង Twangle ស្ដាប់\u200Bឧបករណ៍\u200Bភ្លេង\u200Bរបស់\u200Bអ្នក។ សំឡេង\u200Bត្រូវ\u200Bបាន\u200Bវិភាគ\u200Bនៅ\u200Bលើ\u200Bឧបករណ៍\u200Bរបស់\u200Bអ្នក ហើយ\u200Bមិន\u200Bដែល\u200Bត្រូវ\u200Bបាន\u200Bថត ឬ\u200Bផ្ញើ\u200Bទៅ\u200Bកន្លែង\u200Bណា\u200Bឡើយ។</string>
     <string name="mic_permission_rationale">បើ\u200Bគ្មាន\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន Twangle មិន\u200Bអាច\u200Bឮ\u200Bខ្សែ\u200Bរបស់\u200Bអ្នក\u200Bទេ ដូច្នេះ\u200Bមិន\u200Bអាច\u200Bប្រាប់\u200Bថា\u200Bខ្សែ\u200Bត្រូវ\u200Bសំឡេង\u200Bឬ\u200Bទេ។ សំឡេង\u200Bមិន\u200Bដែល\u200Bចេញ\u200Bពី\u200Bឧបករណ៍\u200Bរបស់\u200Bអ្នក\u200Bឡើយ។</string>
+    <string name="mic_permission_trail_intro">ដើម្បី\u200Bគូរ\u200Bកម្ពស់\u200Bសំឡេង\u200Bរបស់\u200Bអ្នក Twangle ស្ដាប់\u200Bសំឡេង\u200Bច្រៀង ឬ\u200Bឧបករណ៍\u200Bភ្លេង\u200Bរបស់\u200Bអ្នក។ សំឡេង\u200Bត្រូវ\u200Bបាន\u200Bវិភាគ\u200Bនៅ\u200Bលើ\u200Bឧបករណ៍\u200Bរបស់\u200Bអ្នក ហើយ\u200Bមិន\u200Bដែល\u200Bត្រូវ\u200Bបាន\u200Bថត ឬ\u200Bផ្ញើ\u200Bទៅ\u200Bកន្លែង\u200Bណា\u200Bឡើយ។</string>
+    <string name="mic_permission_trail_rationale">បើ\u200Bគ្មាន\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន Twangle មិន\u200Bអាច\u200Bឮ\u200Bអ្នក\u200Bទេ ដូច្នេះ «ដាន\u200Bសំឡេង» នៅ\u200Bទទេ។ សំឡេង\u200Bមិន\u200Bដែល\u200Bចេញ\u200Bពី\u200Bឧបករណ៍\u200Bរបស់\u200Bអ្នក\u200Bឡើយ។</string>
     <string name="mic_permission_settings_hint">សិទ្ធិ\u200Bចូល\u200Bប្រើ\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន\u200Bត្រូវ\u200Bបាន\u200Bបិទ\u200Bសម្រាប់ Twangle។ បើក «ការ\u200Bកំណត់» ចុច «ការ\u200Bអនុញ្ញាត» បន្ទាប់\u200Bមក «មី\u2060ក្រូ\u2060ហ្វូ\u2060ន» រួច\u200Bជ្រើស\u200Bរើស\u200Bអនុញ្ញាត\u200Bតែ\u200Bនៅ\u200Bពេល\u200Bកំពុង\u200Bប្រើ\u200Bកម្មវិធី។</string>
     <string name="mic_permission_settings_hint_switch">សិទ្ធិ\u200Bចូល\u200Bប្រើ\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន\u200Bត្រូវ\u200Bបាន\u200Bបិទ\u200Bសម្រាប់ Twangle។ បើក «ការ\u200Bកំណត់» ចុច «ការ\u200Bអនុញ្ញាត» រួច\u200Bបើក «មី\u2060ក្រូ\u2060ហ្វូ\u2060ន»។</string>
-    <string name="mic_permission_without_mic">មេ\u2060ត្រូ\u2060ណូ\u2060ម និង\u200Bមុខ\u200Bងារ\u200Bក្នុង «ហាត់\u200Bរៀន» ដំណើរ\u200Bការ\u200Bដោយ\u200Bគ្មាន\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន។</string>
+    <string name="mic_permission_without_mic">មេ\u2060ត្រូ\u2060ណូ\u2060ម អា\u2060កូ\u2060ដ ស្កេ\u2060ល និង\u200Bកា\u2060ប៉ូ ដំណើរ\u200Bការ\u200Bដោយ\u200Bគ្មាន\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន។</string>
     <string name="mic_permission_without_mic_metronome">មេ\u2060ត្រូ\u2060ណូ\u2060ម\u200Bដំណើរ\u200Bការ\u200Bដោយ\u200Bគ្មាន\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន។</string>
     <string name="mic_permission_allow">អនុញ្ញាត\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន</string>
     <string name="mic_permission_open_settings">បើក\u200Bការ\u200Bកំណត់</string>
@@ -68,7 +70,7 @@
     <string name="instrument_cello">សែ\u2060ឡូ</string>
     <string name="instrument_mandolin">ម៉\u2060ង់\u2060ដូ\u2060លី\u2060ន</string>
     <string name="instrument_banjo_5">បែ\u2060ន\u2060ចូ 5 ខ្សែ</string>
-    <string name="instrument_note_guitar_12">«ពិនិត្យ\u200Bគ្រប់\u200Bខ្សែ» និង «ឈ្មោះ\u200Bអា\u2060កូ\u2060ដ» ត្រូវ\u200Bបាន\u200Bបិទ\u200Bសម្រាប់\u200Bហ្គី\u2060តា 12 ខ្សែ៖ ខ្សែ\u200Bទាំង 12 បន្លឺ\u200Bជិត\u200Bគ្នា\u200Bពេក មិន\u200Bអាច\u200Bបែង\u200Bចែក\u200Bបាន\u200Bទេ។</string>
+    <string name="instrument_note_guitar_12">«ពិនិត្យ\u200Bគ្រប់\u200Bខ្សែ» ត្រូវ\u200Bបាន\u200Bបិទ\u200Bសម្រាប់\u200Bហ្គី\u2060តា 12 ខ្សែ៖ ខ្សែ\u200Bទាំង 12 បន្លឺ\u200Bជិត\u200Bគ្នា\u200Bពេក មិន\u200Bអាច\u200Bបែង\u200Bចែក\u200Bបាន\u200Bទេ។</string>
     <string name="tuner_hint_play_string">ដេញ\u200Bខ្សែ\u200Bមួយ</string>
     <string name="tuner_hint_play_note">លេង\u200Bណុ\u2060ត\u200Bមួយ</string>
     <string name="tuner_hint_play_locked_string">ដេញ\u200Bខ្សែ %1$s</string>

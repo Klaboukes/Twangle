@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">Avoimet kielet</string>
     <string name="ear_notes_naturals">Kantasävelet 5. nauhaan asti</string>
     <string name="ear_notes_all">Kaikki sävelet 12. nauhaan asti</string>
+    <string name="ear_in_call">Ei toimi puhelun aikana</string>
     <string name="ear_mic_off">Mikrofoni on pois päältä</string>
     <string name="ear_mic_allow">Salli mikrofoni</string>
     <string name="ear_open_settings">Avaa asetukset</string>

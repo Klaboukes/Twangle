@@ -108,5 +108,6 @@
     <string name="metronome_try_again">أعد المحاولة</string>
     <string name="metronome_mic_busy">الميكروفون مشغول</string>
     <string name="metronome_mic_off">الميكروفون متوقف</string>
+    <string name="metronome_in_call">يتعذّر التشغيل أثناء المكالمة</string>
     <string name="metronome_open_settings">افتح الإعدادات</string>
 </resources>

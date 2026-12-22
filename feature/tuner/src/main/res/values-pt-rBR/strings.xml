@@ -2,9 +2,11 @@
     <string name="mic_permission_title">O Twangle precisa do seu microfone</string>
     <string name="mic_permission_intro">Para afinar, o Twangle ouve seu instrumento. O som é analisado no seu dispositivo e nunca é gravado nem enviado.</string>
     <string name="mic_permission_rationale">Sem o microfone, o Twangle não ouve suas cordas e não consegue dizer se estão afinadas. O som nunca sai do seu dispositivo.</string>
+    <string name="mic_permission_trail_intro">Para desenhar sua afinação, o Twangle ouve sua voz ou seu instrumento. O som é analisado no seu dispositivo e nunca é gravado nem enviado.</string>
+    <string name="mic_permission_trail_rationale">Sem o microfone, o Twangle não ouve você, e a linha de afinação fica vazia. O som nunca sai do seu dispositivo.</string>
     <string name="mic_permission_settings_hint">O acesso ao microfone está desativado para o Twangle. Abra as Configurações, toque em Permissões, depois em Microfone, e permita durante o uso do app.</string>
     <string name="mic_permission_settings_hint_switch">O acesso ao microfone está desativado para o Twangle. Abra as Configurações, toque em Permissões e ative Microfone.</string>
-    <string name="mic_permission_without_mic">O metrônomo e as ferramentas de Prática funcionam sem o microfone.</string>
+    <string name="mic_permission_without_mic">O metrônomo, os acordes, as escalas e o capotraste funcionam sem o microfone.</string>
     <string name="mic_permission_without_mic_metronome">O metrônomo funciona sem o microfone.</string>
     <string name="mic_permission_allow">Permitir microfone</string>
     <string name="mic_permission_open_settings">Abrir configurações</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">Violoncelo</string>
     <string name="instrument_mandolin">Bandolim</string>
     <string name="instrument_banjo_5">Banjo de 5 cordas</string>
-    <string name="instrument_note_guitar_12">O teste com batida e o nome do acorde ficam desligados no violão de 12 cordas: suas doze cordas soam próximas demais para distingui-las.</string>
+    <string name="instrument_note_guitar_12">O teste com batida fica desligado no violão de 12 cordas: suas doze cordas soam próximas demais para distingui-las.</string>
     <string name="tuner_hint_play_string">Toque uma corda</string>
     <string name="tuner_hint_play_note">Toque uma nota</string>
     <string name="tuner_hint_play_locked_string">Toque a corda %1$s</string>

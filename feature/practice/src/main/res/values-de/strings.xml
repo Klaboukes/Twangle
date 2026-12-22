@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Mikrofon ist aus</string>
     <string name="practice_drone_play">Bordun abspielen</string>
     <string name="practice_drone_stop">Bordun stoppen</string>
+    <string name="practice_drone_in_call">Bei Anrufen nicht möglich</string>
     <string name="practice_drone_sound_spoken">Bordunklang: %1$s</string>
     <string name="practice_drone_sound">Klang</string>
     <string name="practice_drone_tanpura">Tanpura</string>

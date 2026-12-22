@@ -86,7 +86,7 @@
     <string name="settings_about_free_title">永久免費</string>
     <string name="settings_about_free_summary">沒有廣告、不需帳號、沒有應用程式內購買，也不追蹤。現在不會，以後也不會。</string>
     <string name="settings_about_privacy_title">隱私權</string>
-    <string name="settings_about_privacy_summary">Twangle 不會收集任何關於你的資料。麥克風只在會聆聽的畫面開啟時才啟用：調音器、節拍器的「聆聽」或練耳的「聽音彈奏」。聲音只做即時分析，從不錄音、儲存或傳送。Twangle 沒有網路權限，因此無法將任何內容傳送到任何地方。你的設定會保留在這部裝置上（如果你開啟了 Android 內建的備份，也會包含在備份中）。</string>
+    <string name="settings_about_privacy_summary">Twangle 不會收集任何關於你的資料。麥克風只在會聆聽的畫面開啟時才啟用：調音器、音高軌跡、練耳的「聽音彈奏」，或者和弦與節拍器中的「聆聽」。聲音只做即時分析，從不錄音、儲存或傳送。Twangle 沒有網路權限，因此無法將任何內容傳送到任何地方。你的設定會保留在這部裝置上（如果你開啟了 Android 內建的備份，也會包含在備份中）。</string>
     <string name="settings_about_rate_title">為 Twangle 評分</string>
     <string name="settings_about_rate_summary">Google Play 上的 Twangle</string>
     <string name="settings_about_website_title">說明與網站</string>

@@ -3,9 +3,11 @@
     <string name="mic_permission_title">Το Twangle χρειάζεται το μικρόφωνό σας</string>
     <string name="mic_permission_intro">Για να κουρδίσει, το Twangle ακούει το όργανό σας. Ο ήχος αναλύεται στη συσκευή σας και δεν ηχογραφείται ούτε στέλνεται πουθενά.</string>
     <string name="mic_permission_rationale">Χωρίς το μικρόφωνο το Twangle δεν ακούει τις χορδές σας, άρα δεν μπορεί να πει αν είναι κουρδισμένες. Ο ήχος δεν φεύγει ποτέ από τη συσκευή σας.</string>
+    <string name="mic_permission_trail_intro">Για να σχεδιάσει το ύψος της νότας σας, το Twangle ακούει τη φωνή ή το όργανό σας. Ο ήχος αναλύεται στη συσκευή σας και δεν ηχογραφείται ούτε στέλνεται πουθενά.</string>
+    <string name="mic_permission_trail_rationale">Χωρίς το μικρόφωνο το Twangle δεν σας ακούει, άρα το ίχνος νότας μένει κενό. Ο ήχος δεν φεύγει ποτέ από τη συσκευή σας.</string>
     <string name="mic_permission_settings_hint">Η πρόσβαση στο μικρόφωνο είναι απενεργοποιημένη για το Twangle. Ανοίξτε τις Ρυθμίσεις, πατήστε Άδειες και μετά Μικρόφωνο, και επιλέξτε «Να επιτρέπεται μόνο κατά τη χρήση της εφαρμογής».</string>
     <string name="mic_permission_settings_hint_switch">Η πρόσβαση στο μικρόφωνο είναι απενεργοποιημένη για το Twangle. Ανοίξτε τις Ρυθμίσεις, πατήστε Άδειες και ενεργοποιήστε το Μικρόφωνο.</string>
-    <string name="mic_permission_without_mic">Ο μετρονόμος και τα εργαλεία της Εξάσκησης λειτουργούν χωρίς μικρόφωνο.</string>
+    <string name="mic_permission_without_mic">Ο μετρονόμος, οι συγχορδίες, οι κλίμακες και το καποτάστο λειτουργούν χωρίς μικρόφωνο.</string>
     <string name="mic_permission_without_mic_metronome">Ο μετρονόμος λειτουργεί χωρίς μικρόφωνο.</string>
     <string name="mic_permission_allow">Επιτρέψτε το μικρόφωνο</string>
     <string name="mic_permission_open_settings">Άνοιγμα ρυθμίσεων</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">Τσέλο</string>
     <string name="instrument_mandolin">Μαντολίνο</string>
     <string name="instrument_banjo_5">5χορδο μπάντζο</string>
-    <string name="instrument_note_guitar_12">Ο έλεγχος πενιάς και το όνομα συγχορδίας είναι απενεργοποιημένα στη 12χορδη: οι δώδεκα χορδές της ηχούν πολύ κοντά μεταξύ τους για να ξεχωρίσουν.</string>
+    <string name="instrument_note_guitar_12">Ο έλεγχος πενιάς είναι απενεργοποιημένος στη 12χορδη: οι δώδεκα χορδές της ηχούν πολύ κοντά μεταξύ τους για να ξεχωρίσουν.</string>
     <string name="tuner_hint_play_string">Παίξτε μια χορδή</string>
     <string name="tuner_hint_play_note">Παίξτε μια νότα</string>
     <string name="tuner_hint_play_locked_string">Παίξτε τη χορδή %1$s</string>

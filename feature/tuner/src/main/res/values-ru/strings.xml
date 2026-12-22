@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle нужен твой микрофон</string>
     <string name="mic_permission_intro">Для настройки Twangle слушает твой инструмент. Звук анализируется на устройстве и никогда не записывается и никуда не отправляется.</string>
     <string name="mic_permission_rationale">Без микрофона Twangle не слышит твои струны и не может сказать, настроены ли они. Звук не покидает устройство.</string>
+    <string name="mic_permission_trail_intro">Чтобы рисовать график высоты, Twangle слушает твой голос или инструмент. Звук анализируется на устройстве и никогда не записывается и никуда не отправляется.</string>
+    <string name="mic_permission_trail_rationale">Без микрофона Twangle тебя не слышит, поэтому график высоты остаётся пустым. Звук не покидает устройство.</string>
     <string name="mic_permission_settings_hint">Доступ к микрофону для Twangle выключен. Открой «Настройки», нажми «Разрешения», затем «Микрофон» и разреши доступ во время использования приложения.</string>
     <string name="mic_permission_settings_hint_switch">Доступ к микрофону для Twangle выключен. Открой «Настройки», нажми «Разрешения» и включи «Микрофон».</string>
-    <string name="mic_permission_without_mic">Метроном и функции вкладки «Практика» работают без микрофона.</string>
+    <string name="mic_permission_without_mic">Метроном, аккорды, гаммы и каподастр работают без микрофона.</string>
     <string name="mic_permission_without_mic_metronome">Метроном работает без микрофона.</string>
     <string name="mic_permission_allow">Разрешить микрофон</string>
     <string name="mic_permission_open_settings">Открыть настройки</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Виолончель</string>
     <string name="instrument_mandolin">Мандолина</string>
     <string name="instrument_banjo_5">5-струнное банджо</string>
-    <string name="instrument_note_guitar_12">Проверка струн и название аккорда недоступны для 12-струнной гитары: её двенадцать струн звучат слишком близко, чтобы их различить.</string>
+    <string name="instrument_note_guitar_12">Проверка струн недоступна для 12-струнной гитары: её двенадцать струн звучат слишком близко, чтобы их различить.</string>
     <string name="tuner_hint_play_string">Сыграй струну</string>
     <string name="tuner_hint_play_note">Сыграй ноту</string>
     <string name="tuner_hint_play_locked_string">Сыграй струну %1$s</string>

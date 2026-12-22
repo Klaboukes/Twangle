@@ -78,5 +78,6 @@
     <string name="metronome_try_again">Thử lại</string>
     <string name="metronome_mic_busy">Micrô đang bận</string>
     <string name="metronome_mic_off">Micrô đang tắt</string>
+    <string name="metronome_in_call">Không phát được khi có cuộc gọi</string>
     <string name="metronome_open_settings">Mở cài đặt</string>
 </resources>

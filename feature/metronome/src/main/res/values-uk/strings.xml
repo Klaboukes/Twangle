@@ -93,5 +93,6 @@
     <string name="metronome_try_again">Ще раз</string>
     <string name="metronome_mic_busy">Мікрофон зайнятий</string>
     <string name="metronome_mic_off">Мікрофон вимкнено</string>
+    <string name="metronome_in_call">Недоступно під час дзвінка</string>
     <string name="metronome_open_settings">До налаштувань</string>
 </resources>

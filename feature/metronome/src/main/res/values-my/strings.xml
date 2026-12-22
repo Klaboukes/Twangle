@@ -79,5 +79,6 @@
     <string name="metronome_try_again">ထပ်စမ်း</string>
     <string name="metronome_mic_busy">မိုက် မအား</string>
     <string name="metronome_mic_off">မိုက် ပိတ်ထား</string>
+    <string name="metronome_in_call">ဖုန်းခေါ်ဆိုစဉ် ဖွင့်၍ မရပါ</string>
     <string name="metronome_open_settings">ဆက်တင်</string>
 </resources>

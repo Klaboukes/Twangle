@@ -89,5 +89,6 @@
     <string name="metronome_try_again">Tentar de novo</string>
     <string name="metronome_mic_busy">Microfone ocupado</string>
     <string name="metronome_mic_off">Microfone desligado</string>
+    <string name="metronome_in_call">Indisponível durante ligações</string>
     <string name="metronome_open_settings">Abrir configurações</string>
 </resources>

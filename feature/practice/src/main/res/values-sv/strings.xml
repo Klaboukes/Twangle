@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Mikrofonen är av</string>
     <string name="practice_drone_play">Spela bordun</string>
     <string name="practice_drone_stop">Stoppa bordun</string>
+    <string name="practice_drone_in_call">Går inte under ett samtal</string>
     <string name="practice_drone_sound_spoken">Bordunljud: %1$s</string>
     <string name="practice_drone_sound">Ljud</string>
     <string name="practice_drone_tanpura">Tanpura</string>

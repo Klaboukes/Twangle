@@ -87,7 +87,7 @@
     <string name="settings_about_free_title">Für immer kostenlos</string>
     <string name="settings_about_free_summary">Keine Werbung, kein Konto, keine In-App-Käufe und kein Tracking. Nicht jetzt, nicht später.</string>
     <string name="settings_about_privacy_title">Datenschutz</string>
-    <string name="settings_about_privacy_summary">Twangle sammelt keine Daten über dich. Das Mikrofon ist nur an, solange ein Bildschirm offen ist, der zuhört: das Stimmgerät, „Zuhören“ beim Metronom oder „Nachspielen“ in der Gehörbildung. Der Ton wird live analysiert und nie aufgenommen, gespeichert oder gesendet. Twangle hat keine Internetberechtigung und kann daher nichts irgendwohin senden. Deine Einstellungen bleiben auf diesem Gerät (und in der Sicherung von Android selbst, wenn du sie eingeschaltet hast).</string>
+    <string name="settings_about_privacy_summary">Twangle sammelt keine Daten über dich. Das Mikrofon ist nur an, solange ein Bildschirm offen ist, der zuhört: das Stimmgerät, der Tonverlauf, „Nachspielen“ in der Gehörbildung oder „Zuhören“ bei den Akkorden und beim Metronom. Der Ton wird live analysiert und nie aufgenommen, gespeichert oder gesendet. Twangle hat keine Internetberechtigung und kann daher nichts irgendwohin senden. Deine Einstellungen bleiben auf diesem Gerät (und in der Sicherung von Android selbst, wenn du sie eingeschaltet hast).</string>
     <string name="settings_about_rate_title">Twangle bewerten</string>
     <string name="settings_about_rate_summary">Twangle bei Google Play</string>
     <string name="settings_about_website_title">Hilfe und Website</string>

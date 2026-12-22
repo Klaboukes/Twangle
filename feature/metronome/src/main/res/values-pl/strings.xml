@@ -95,5 +95,6 @@
     <string name="metronome_try_again">Spróbuj ponownie</string>
     <string name="metronome_mic_busy">Mikrofon zajęty</string>
     <string name="metronome_mic_off">Mikrofon wyłączony</string>
+    <string name="metronome_in_call">Niedostępne podczas rozmowy</string>
     <string name="metronome_open_settings">Otwórz ustawienia</string>
 </resources>

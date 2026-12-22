@@ -88,7 +88,7 @@
     <string name="settings_about_free_title">ለዘላለም ነፃ</string>
     <string name="settings_about_free_summary">ማስታወቂያ የለም፣ መለያ የለም፣ የውስጠ-መተግበሪያ ግዢ የለም፣ ክትትልም የለም። አሁንም ሆነ ወደፊት።</string>
     <string name="settings_about_privacy_title">ግላዊነት</string>
-    <string name="settings_about_privacy_summary">Twangle ስለእርስዎ ምንም ውሂብ አይሰበስብም። ማይክሮፎኑ የሚበራው የሚያዳምጥ ማያ ገጽ ክፍት ሲሆን ብቻ ነው፦ መቃኛው፣ የሜትሮኖሙ «አዳምጥ» ወይም የጆሮ ልምምድ «መልሰው ይጫወቱ»። ድምፁ በቀጥታ ይተነተናል፤ በጭራሽ አይቀዳም፣ አይቀመጥም፣ አይላክም። Twangle የኢንተርኔት ፈቃድ የለውም፤ ስለዚህ ምንም ነገር ወደየትም መላክ አይችልም። ቅንብሮችዎ በዚህ መሣሪያ ላይ ይቆያሉ (እና ካበሩት በAndroid የራሱ ምትኬ ውስጥ)።</string>
+    <string name="settings_about_privacy_summary">Twangle ስለእርስዎ ምንም ውሂብ አይሰበስብም። ማይክሮፎኑ የሚበራው የሚያዳምጥ ማያ ገጽ ክፍት ሲሆን ብቻ ነው፦ መቃኛው፣ የድምፅ ዱካው፣ የጆሮ ልምምድ «መልሰው ይጫወቱ» ወይም በኮርዶች እና በሜትሮኖሙ ያለው «አዳምጥ»። ድምፁ በቀጥታ ይተነተናል፤ በጭራሽ አይቀዳም፣ አይቀመጥም፣ አይላክም። Twangle የኢንተርኔት ፈቃድ የለውም፤ ስለዚህ ምንም ነገር ወደየትም መላክ አይችልም። ቅንብሮችዎ በዚህ መሣሪያ ላይ ይቆያሉ (እና ካበሩት በAndroid የራሱ ምትኬ ውስጥ)።</string>
     <string name="settings_about_rate_title">Twangleን ደረጃ ይስጡ</string>
     <string name="settings_about_rate_summary">Twangle በGoogle Play ላይ</string>
     <string name="settings_about_website_title">እገዛ እና ድር ጣቢያ</string>

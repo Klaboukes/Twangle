@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">திறந்த கம்பிகள்</string>
     <string name="ear_notes_naturals">5-ஆவது ஃப்ரெட் வரை நேச்சுரல் நோட்டுகள்</string>
     <string name="ear_notes_all">12-ஆவது ஃப்ரெட் வரை எல்லா நோட்டுகளும்</string>
+    <string name="ear_in_call">அழைப்பின்போது ஒலிக்காது</string>
     <string name="ear_mic_off">மைக்ரோஃபோன் முடக்கம்</string>
     <string name="ear_mic_allow">மைக்ரோஃபோனை அனுமதி</string>
     <string name="ear_open_settings">அமைப்புகளைத் திற</string>

@@ -78,7 +78,7 @@
     <string name="settings_about_free_title">চিরকাল ফ্রি</string>
     <string name="settings_about_free_summary">কোনো বিজ্ঞাপন নেই, অ্যাকাউন্ট নেই, অ্যাপের ভেতরে কেনাকাটা নেই, ট্র্যাকিং নেই। এখনও না, পরেও না।</string>
     <string name="settings_about_privacy_title">গোপনীয়তা</string>
-    <string name="settings_about_privacy_summary">Twangle আপনার সম্পর্কে কোনো ডেটা সংগ্রহ করে না। মাইক্রোফোন শুধু তখনই চালু থাকে, যখন শোনার কোনো স্ক্রিন খোলা থাকে: টিউনার, মেট্রোনোমের শুনুন, বা ইয়ার ট্রেনিংয়ের শুনে বাজান। আওয়াজ সঙ্গে সঙ্গে বিশ্লেষণ করা হয়, কখনো রেকর্ড, সেভ বা পাঠানো হয় না। Twangle-এর ইন্টারনেটের অনুমতি নেই, তাই এটি কোথাও কিছু পাঠাতে পারে না। আপনার সেটিংস এই ডিভাইসেই থাকে (আর Android-এর নিজের ব্যাকআপে, যদি আপনি সেটি চালু করে থাকেন)।</string>
+    <string name="settings_about_privacy_summary">Twangle আপনার সম্পর্কে কোনো ডেটা সংগ্রহ করে না। মাইক্রোফোন শুধু তখনই চালু থাকে, যখন শোনার কোনো স্ক্রিন খোলা থাকে: টিউনার, সুরের রেখা, ইয়ার ট্রেনিংয়ের শুনে বাজান, বা কর্ড ও মেট্রোনোমের শুনুন। আওয়াজ সঙ্গে সঙ্গে বিশ্লেষণ করা হয়, কখনো রেকর্ড, সেভ বা পাঠানো হয় না। Twangle-এর ইন্টারনেটের অনুমতি নেই, তাই এটি কোথাও কিছু পাঠাতে পারে না। আপনার সেটিংস এই ডিভাইসেই থাকে (আর Android-এর নিজের ব্যাকআপে, যদি আপনি সেটি চালু করে থাকেন)।</string>
     <string name="settings_about_rate_title">Twangle-কে রেটিং দিন</string>
     <string name="settings_about_rate_summary">Google Play-তে Twangle</string>
     <string name="settings_about_website_title">সাহায্য ও ওয়েবসাইট</string>

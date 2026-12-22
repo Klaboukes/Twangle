@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">Üres húrok</string>
     <string name="ear_notes_naturals">Törzshangok az 5. bundig</string>
     <string name="ear_notes_all">Minden hang a 12. bundig</string>
+    <string name="ear_in_call">Hívás közben nem szólhat</string>
     <string name="ear_mic_off">Mikrofon kikapcsolva</string>
     <string name="ear_mic_allow">Mikrofon engedélyezése</string>
     <string name="ear_open_settings">Beállítások</string>

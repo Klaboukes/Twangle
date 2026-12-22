@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle-க்கு உங்கள் மைக்ரோஃபோன் தேவை</string>
     <string name="mic_permission_intro">ட்யூன் செய்ய, Twangle உங்கள் இசைக்கருவியைக் கேட்கிறது. ஒலி உங்கள் சாதனத்திலேயே ஆராயப்படுகிறது; அது ஒருபோதும் பதிவு செய்யப்படுவதோ எங்கும் அனுப்பப்படுவதோ இல்லை.</string>
     <string name="mic_permission_rationale">மைக்ரோஃபோன் இல்லாமல் Twangle-ஆல் உங்கள் கம்பிகளைக் கேட்க முடியாது, அதனால் அவை சுருதியில் உள்ளனவா என்று சொல்ல முடியாது. ஒலி ஒருபோதும் உங்கள் சாதனத்தை விட்டு வெளியேறாது.</string>
+    <string name="mic_permission_trail_intro">உங்கள் சுருதியை வரைய, Twangle உங்கள் குரலை அல்லது இசைக்கருவியைக் கேட்கிறது. ஒலி உங்கள் சாதனத்திலேயே ஆராயப்படுகிறது; அது ஒருபோதும் பதிவு செய்யப்படுவதோ எங்கும் அனுப்பப்படுவதோ இல்லை.</string>
+    <string name="mic_permission_trail_rationale">மைக்ரோஃபோன் இல்லாமல் Twangle-ஆல் உங்களைக் கேட்க முடியாது, அதனால் சுருதிக் கோடு காலியாகவே இருக்கும். ஒலி ஒருபோதும் உங்கள் சாதனத்தை விட்டு வெளியேறாது.</string>
     <string name="mic_permission_settings_hint">Twangle-க்கு மைக்ரோஃபோன் அணுகல் முடக்கப்பட்டுள்ளது. அமைப்புகளைத் திறந்து, அனுமதிகள், பிறகு மைக்ரோஃபோன் என்பதைத் தட்டி, ஆப்ஸைப் பயன்படுத்தும்போது மட்டும் அனுமதிக்கவும்.</string>
     <string name="mic_permission_settings_hint_switch">Twangle-க்கு மைக்ரோஃபோன் அணுகல் முடக்கப்பட்டுள்ளது. அமைப்புகளைத் திறந்து, அனுமதிகள் என்பதைத் தட்டி, மைக்ரோஃபோனை இயக்கவும்.</string>
-    <string name="mic_permission_without_mic">மெட்ரோனோமும் பயிற்சிக் கருவிகளும் மைக்ரோஃபோன் இல்லாமலே வேலை செய்யும்.</string>
+    <string name="mic_permission_without_mic">மெட்ரோனோம், கார்டுகள், ஸ்கேல்கள், கேப்போ ஆகியவை மைக்ரோஃபோன் இல்லாமலே வேலை செய்யும்.</string>
     <string name="mic_permission_without_mic_metronome">மெட்ரோனோம் மைக்ரோஃபோன் இல்லாமலே வேலை செய்யும்.</string>
     <string name="mic_permission_allow">மைக்ரோஃபோனை அனுமதி</string>
     <string name="mic_permission_open_settings">அமைப்புகளைத் திற</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">செல்லோ</string>
     <string name="instrument_mandolin">மாண்டலின்</string>
     <string name="instrument_banjo_5">5-கம்பி பான்ஜோ</string>
-    <string name="instrument_note_guitar_12">12-கம்பி கிட்டாருக்கு ஸ்ட்ரம் சோதனையும் கார்டு பெயரும் இல்லை: அதன் பன்னிரண்டு கம்பிகளும் பிரித்தறிய முடியாத அளவு நெருக்கமாக ஒலிக்கின்றன.</string>
+    <string name="instrument_note_guitar_12">12-கம்பி கிட்டாருக்கு ஸ்ட்ரம் சோதனை இல்லை: அதன் பன்னிரண்டு கம்பிகளும் பிரித்தறிய முடியாத அளவு நெருக்கமாக ஒலிக்கின்றன.</string>
     <string name="tuner_hint_play_string">ஒரு கம்பியை மீட்டவும்</string>
     <string name="tuner_hint_play_note">ஒரு நோட்டை வாசிக்கவும்</string>
     <string name="tuner_hint_play_locked_string">%1$s கம்பியை மீட்டவும்</string>

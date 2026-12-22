@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">খোলা তার</string>
     <string name="ear_notes_naturals">৫ম ফ্রেট পর্যন্ত ন্যাচারাল নোট</string>
     <string name="ear_notes_all">১২তম ফ্রেট পর্যন্ত সব নোট</string>
+    <string name="ear_in_call">কলের সময় বাজানো যায় না</string>
     <string name="ear_mic_off">মাইক্রোফোন বন্ধ</string>
     <string name="ear_mic_allow">মাইক্রোফোনের অনুমতি দিন</string>
     <string name="ear_open_settings">সেটিংস খুলুন</string>

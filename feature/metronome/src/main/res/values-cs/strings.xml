@@ -98,5 +98,6 @@
     <string name="metronome_try_again">Znovu</string>
     <string name="metronome_mic_busy">Mikrofon je obsazený</string>
     <string name="metronome_mic_off">Mikrofon je vypnutý</string>
+    <string name="metronome_in_call">Při hovoru nelze přehrávat</string>
     <string name="metronome_open_settings">Nastavení</string>
 </resources>

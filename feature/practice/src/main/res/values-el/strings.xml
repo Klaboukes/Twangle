@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Μικρόφωνο κλειστό</string>
     <string name="practice_drone_play">Αναπαραγωγή ισοκρατήματος</string>
     <string name="practice_drone_stop">Διακοπή ισοκρατήματος</string>
+    <string name="practice_drone_in_call">Μη διαθέσιμο κατά την κλήση</string>
     <string name="practice_drone_sound_spoken">Ήχος ισοκρατήματος: %1$s</string>
     <string name="practice_drone_sound">Ήχος</string>
     <string name="practice_drone_tanpura">Τανπούρα</string>

@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Микрофон выключен</string>
     <string name="practice_drone_play">Включить бурдон</string>
     <string name="practice_drone_stop">Остановить бурдон</string>
+    <string name="practice_drone_in_call">Недоступно во время звонка</string>
     <string name="practice_drone_sound_spoken">Звук бурдона: %1$s</string>
     <string name="practice_drone_sound">Звук</string>
     <string name="practice_drone_tanpura">Танпура</string>

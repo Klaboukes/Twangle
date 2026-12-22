@@ -81,5 +81,6 @@
     <string name="metronome_try_again">আবার চেষ্টা করুন</string>
     <string name="metronome_mic_busy">মাইক্রোফোন ব্যস্ত</string>
     <string name="metronome_mic_off">মাইক্রোফোন বন্ধ</string>
+    <string name="metronome_in_call">কলের সময় বাজানো যায় না</string>
     <string name="metronome_open_settings">সেটিংস খুলুন</string>
 </resources>

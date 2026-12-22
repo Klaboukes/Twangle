@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Mikrofon kapalı</string>
     <string name="practice_drone_play">Demi çal</string>
     <string name="practice_drone_stop">Demi durdur</string>
+    <string name="practice_drone_in_call">Arama sırasında çalınamaz</string>
     <string name="practice_drone_sound_spoken">Dem sesi: %1$s</string>
     <string name="practice_drone_sound">Ses</string>
     <string name="practice_drone_tanpura">Tanpura</string>

@@ -84,5 +84,6 @@
     <string name="metronome_try_again">Jaribu tena</string>
     <string name="metronome_mic_busy">Maikrofoni inatumika</string>
     <string name="metronome_mic_off">Maikrofoni imezimwa</string>
+    <string name="metronome_in_call">Haiwezi kucheza wakati wa simu</string>
     <string name="metronome_open_settings">Mipangilio</string>
 </resources>

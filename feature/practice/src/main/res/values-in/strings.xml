@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Mikrofon mati</string>
     <string name="practice_drone_play">Putar drone</string>
     <string name="practice_drone_stop">Hentikan drone</string>
+    <string name="practice_drone_in_call">Tidak bisa diputar saat ada panggilan</string>
     <string name="practice_drone_sound_spoken">Suara drone: %1$s</string>
     <string name="practice_drone_sound">Suara</string>
     <string name="practice_drone_tanpura">Tanpura</string>

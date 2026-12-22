@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">麦克风已关闭</string>
     <string name="practice_drone_play">播放持续音</string>
     <string name="practice_drone_stop">停止持续音</string>
+    <string name="practice_drone_in_call">通话时无法播放</string>
     <string name="practice_drone_sound_spoken">持续音音色：%1$s</string>
     <string name="practice_drone_sound">音色</string>
     <string name="practice_drone_tanpura">坦普拉琴</string>

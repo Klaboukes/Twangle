@@ -23,6 +23,7 @@
     <string name="ear_notes_open_strings">Prázdné struny</string>
     <string name="ear_notes_naturals">Kmenové tóny do 5. pražce</string>
     <string name="ear_notes_all">Všechny tóny do 12. pražce</string>
+    <string name="ear_in_call">Při hovoru nelze přehrávat</string>
     <string name="ear_mic_off">Mikrofon je vypnutý</string>
     <string name="ear_mic_allow">Povolit mikrofon</string>
     <string name="ear_open_settings">Otevřít nastavení</string>

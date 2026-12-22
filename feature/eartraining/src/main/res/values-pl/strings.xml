@@ -22,6 +22,7 @@
     <string name="ear_notes_open_strings">Puste struny</string>
     <string name="ear_notes_naturals">Dźwięki naturalne do 5. progu</string>
     <string name="ear_notes_all">Wszystkie dźwięki do 12. progu</string>
+    <string name="ear_in_call">Niedostępne podczas rozmowy</string>
     <string name="ear_mic_off">Mikrofon wyłączony</string>
     <string name="ear_mic_allow">Zezwól na mikrofon</string>
     <string name="ear_open_settings">Otwórz ustawienia</string>

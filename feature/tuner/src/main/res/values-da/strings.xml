@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle skal bruge din mikrofon</string>
     <string name="mic_permission_intro">For at stemme lytter Twangle til dit instrument. Lyden analyseres på din enhed og bliver aldrig optaget eller sendt nogen steder hen.</string>
     <string name="mic_permission_rationale">Uden mikrofonen kan Twangle ikke høre dine strenge, så den kan ikke se, om de er stemt. Lyden forlader aldrig din enhed.</string>
+    <string name="mic_permission_trail_intro">For at tegne din tonehøjde lytter Twangle til din stemme eller dit instrument. Lyden analyseres på din enhed og bliver aldrig optaget eller sendt nogen steder hen.</string>
+    <string name="mic_permission_trail_rationale">Uden mikrofonen kan Twangle ikke høre dig, så tonesporet forbliver tomt. Lyden forlader aldrig din enhed.</string>
     <string name="mic_permission_settings_hint">Mikrofonadgang er slået fra for Twangle. Åbn Indstillinger, tryk på Tilladelser og derefter Mikrofon, og vælg Tillad kun, mens appen er i brug.</string>
     <string name="mic_permission_settings_hint_switch">Mikrofonadgang er slået fra for Twangle. Åbn Indstillinger, tryk på Tilladelser, og slå Mikrofon til.</string>
-    <string name="mic_permission_without_mic">Metronomen og værktøjerne under Øvelse virker uden mikrofon.</string>
+    <string name="mic_permission_without_mic">Metronom, akkorder, skalaer og capo virker uden mikrofon.</string>
     <string name="mic_permission_without_mic_metronome">Metronomen virker uden mikrofon.</string>
     <string name="mic_permission_allow">Tillad mikrofon</string>
     <string name="mic_permission_open_settings">Åbn indstillinger</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Cello</string>
     <string name="instrument_mandolin">Mandolin</string>
     <string name="instrument_banjo_5">5-strenget banjo</string>
-    <string name="instrument_note_guitar_12">Anslagstjek og akkordnavn er slået fra for den 12-strengede: Dens tolv strenge klinger for tæt sammen til at kunne skelnes.</string>
+    <string name="instrument_note_guitar_12">Anslagstjekket er slået fra for den 12-strengede: Dens tolv strenge klinger for tæt sammen til at kunne skelnes.</string>
     <string name="tuner_hint_play_string">Spil en streng</string>
     <string name="tuner_hint_play_note">Spil en tone</string>
     <string name="tuner_hint_play_locked_string">Spil %1$s-strengen</string>

@@ -3,9 +3,11 @@
     <string name="mic_permission_title">Twangle ማይክሮፎንዎን ይፈልጋል</string>
     <string name="mic_permission_intro">ለመቃኘት Twangle የሙዚቃ መሣሪያዎን ያዳምጣል። ድምፁ የሚተነተነው በመሣሪያዎ ላይ ነው፤ በጭራሽ አይቀዳም፣ ወደየትም አይላክም።</string>
     <string name="mic_permission_rationale">ያለ ማይክሮፎን Twangle ክሮችዎን መስማት አይችልም፤ ስለዚህ መቃኘታቸውን ማወቅ አይችልም። ድምፅ ከመሣሪያዎ በጭራሽ አይወጣም።</string>
+    <string name="mic_permission_trail_intro">የድምፅዎን ከፍታ ለመሳል Twangle ድምፅዎን ወይም የሙዚቃ መሣሪያዎን ያዳምጣል። ድምፁ የሚተነተነው በመሣሪያዎ ላይ ነው፤ በጭራሽ አይቀዳም፣ ወደየትም አይላክም።</string>
+    <string name="mic_permission_trail_rationale">ያለ ማይክሮፎን Twangle እርስዎን መስማት አይችልም፤ ስለዚህ የድምፅ ዱካው ባዶ ይሆናል። ድምፅ ከመሣሪያዎ በጭራሽ አይወጣም።</string>
     <string name="mic_permission_settings_hint">የማይክሮፎን መዳረሻ ለTwangle ጠፍቷል። ቅንብሮችን ይክፈቱ፣ ፈቃዶችን መታ ያድርጉ፣ ከዚያ ማይክሮፎንን፣ እና መተግበሪያውን እየተጠቀሙ ሳለ ብቻ እንዲፈቀድ ይምረጡ።</string>
     <string name="mic_permission_settings_hint_switch">የማይክሮፎን መዳረሻ ለTwangle ጠፍቷል። ቅንብሮችን ይክፈቱ፣ ፈቃዶችን መታ ያድርጉ እና ማይክሮፎንን ያብሩ።</string>
-    <string name="mic_permission_without_mic">ሜትሮኖሙ እና የልምምድ ክፍሉ ያለ ማይክሮፎን ይሠራሉ።</string>
+    <string name="mic_permission_without_mic">ሜትሮኖሙ፣ ኮርዶች፣ ስኬሎች እና ካፖ ያለ ማይክሮፎን ይሠራሉ።</string>
     <string name="mic_permission_without_mic_metronome">ሜትሮኖሙ ያለ ማይክሮፎን ይሠራል።</string>
     <string name="mic_permission_allow">ማይክሮፎን ፍቀድ</string>
     <string name="mic_permission_open_settings">ቅንብሮችን ክፈት</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">ቼሎ</string>
     <string name="instrument_mandolin">ማንዶሊን</string>
     <string name="instrument_banjo_5">ባለ 5 ክር ባንጆ</string>
-    <string name="instrument_note_guitar_12">የስትራም ፍተሻ እና የኮርድ ስም ለባለ 12 ክር ጊታር ጠፍተዋል፤ 12ቱ ክሮች በጣም ተቀራርበው ስለሚጮኹ ለመለየት አይቻልም።</string>
+    <string name="instrument_note_guitar_12">የስትራም ፍተሻ ለባለ 12 ክር ጊታር ጠፍቷል፤ 12ቱ ክሮች በጣም ተቀራርበው ስለሚጮኹ ለመለየት አይቻልም።</string>
     <string name="tuner_hint_play_string">አንድ ክር ይምቱ</string>
     <string name="tuner_hint_play_note">አንድ ኖታ ይጫወቱ</string>
     <string name="tuner_hint_play_locked_string">የ%1$s ክሩን ይምቱ</string>

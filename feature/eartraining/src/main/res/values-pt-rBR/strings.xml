@@ -21,6 +21,7 @@
     <string name="ear_notes_open_strings">Cordas soltas</string>
     <string name="ear_notes_naturals">Notas naturais até a casa 5</string>
     <string name="ear_notes_all">Todas as notas até a casa 12</string>
+    <string name="ear_in_call">Indisponível durante ligações</string>
     <string name="ear_mic_off">Microfone desligado</string>
     <string name="ear_mic_allow">Permitir microfone</string>
     <string name="ear_open_settings">Abrir configurações</string>

@@ -83,5 +83,6 @@
     <string name="metronome_try_again">Tekrar dene</string>
     <string name="metronome_mic_busy">Mikrofon meşgul</string>
     <string name="metronome_mic_off">Mikrofon kapalı</string>
+    <string name="metronome_in_call">Arama sırasında çalınamaz</string>
     <string name="metronome_open_settings">Ayarları aç</string>
 </resources>

@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle\'ın mikrofona ihtiyacı var</string>
     <string name="mic_permission_intro">Akort için Twangle enstrümanını dinler. Ses cihazında analiz edilir; asla kaydedilmez ve hiçbir yere gönderilmez.</string>
     <string name="mic_permission_rationale">Mikrofon olmadan Twangle tellerini duyamaz, bu yüzden akortlu olup olmadıklarını söyleyemez. Ses cihazından hiç çıkmaz.</string>
+    <string name="mic_permission_trail_intro">Ses perdeni çizmek için Twangle sesini veya enstrümanını dinler. Ses cihazında analiz edilir; asla kaydedilmez ve hiçbir yere gönderilmez.</string>
+    <string name="mic_permission_trail_rationale">Mikrofon olmadan Twangle seni duyamaz, bu yüzden ses izi boş kalır. Ses cihazından hiç çıkmaz.</string>
     <string name="mic_permission_settings_hint">Twangle için mikrofon erişimi kapalı. Ayarlar\'ı aç, İzinler\'e, sonra Mikrofon\'a dokun ve uygulama kullanılırken izin ver.</string>
     <string name="mic_permission_settings_hint_switch">Twangle için mikrofon erişimi kapalı. Ayarlar\'ı aç, İzinler\'e dokun ve Mikrofon\'u aç.</string>
-    <string name="mic_permission_without_mic">Metronom ve Pratik araçları mikrofon olmadan çalışır.</string>
+    <string name="mic_permission_without_mic">Metronom, akorlar, gamlar ve kapo mikrofon olmadan çalışır.</string>
     <string name="mic_permission_without_mic_metronome">Metronom mikrofon olmadan çalışır.</string>
     <string name="mic_permission_allow">Mikrofona izin ver</string>
     <string name="mic_permission_open_settings">Ayarları aç</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Çello</string>
     <string name="instrument_mandolin">Mandolin</string>
     <string name="instrument_banjo_5">5 telli banjo</string>
-    <string name="instrument_note_guitar_12">12 telli gitarda tel kontrolü ve akor adı kapalıdır: on iki teli birbirinden ayırt edilemeyecek kadar yakın tınlar.</string>
+    <string name="instrument_note_guitar_12">12 telli gitarda tel kontrolü kapalıdır: on iki teli birbirinden ayırt edilemeyecek kadar yakın tınlar.</string>
     <string name="tuner_hint_play_string">Bir tel çal</string>
     <string name="tuner_hint_play_note">Bir nota çal</string>
     <string name="tuner_hint_play_locked_string">%1$s telini çal</string>

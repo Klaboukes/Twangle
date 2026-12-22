@@ -83,5 +83,6 @@
     <string name="metronome_try_again">Nochmal</string>
     <string name="metronome_mic_busy">Mikrofon ist belegt</string>
     <string name="metronome_mic_off">Mikrofon ist aus</string>
+    <string name="metronome_in_call">Bei Anrufen nicht möglich</string>
     <string name="metronome_open_settings">Einstellungen öffnen</string>
 </resources>

@@ -88,7 +88,7 @@
     <string name="settings_about_free_title">Bure milele</string>
     <string name="settings_about_free_summary">Hakuna matangazo, akaunti, ununuzi ndani ya programu wala ufuatiliaji. Si sasa, si baadaye.</string>
     <string name="settings_about_privacy_title">Faragha</string>
-    <string name="settings_about_privacy_summary">Twangle haikusanyi data yoyote kukuhusu. Maikrofoni huwashwa tu wakati skrini inayosikiliza iko wazi: tuner, Sikiliza ya metronomu au Piga uliyosikia ya Mazoezi ya sikio. Sauti huchanganuliwa papo hapo na hairekodiwi, kuhifadhiwa wala kutumwa kamwe. Twangle haina ruhusa ya intaneti, kwa hivyo haiwezi kutuma chochote popote. Mipangilio yako hubaki kwenye kifaa hiki (na kwenye hifadhi rudufu ya Android yenyewe, ikiwa umeiwasha).</string>
+    <string name="settings_about_privacy_summary">Twangle haikusanyi data yoyote kukuhusu. Maikrofoni huwashwa tu wakati skrini inayosikiliza iko wazi: tuner, mstari wa sauti, Piga uliyosikia ya Mazoezi ya sikio, au Sikiliza katika Kodi na metronomu. Sauti huchanganuliwa papo hapo na hairekodiwi, kuhifadhiwa wala kutumwa kamwe. Twangle haina ruhusa ya intaneti, kwa hivyo haiwezi kutuma chochote popote. Mipangilio yako hubaki kwenye kifaa hiki (na kwenye hifadhi rudufu ya Android yenyewe, ikiwa umeiwasha).</string>
     <string name="settings_about_rate_title">Kadiria Twangle</string>
     <string name="settings_about_rate_summary">Twangle kwenye Google Play</string>
     <string name="settings_about_website_title">Msaada na tovuti</string>

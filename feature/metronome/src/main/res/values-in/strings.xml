@@ -77,5 +77,6 @@
     <string name="metronome_try_again">Coba lagi</string>
     <string name="metronome_mic_busy">Mikrofon sedang dipakai</string>
     <string name="metronome_mic_off">Mikrofon mati</string>
+    <string name="metronome_in_call">Tidak bisa diputar saat ada panggilan</string>
     <string name="metronome_open_settings">Buka setelan</string>
 </resources>

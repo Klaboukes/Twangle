@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle ला तुमचा मायक्रोफोन हवा आहे</string>
     <string name="mic_permission_intro">ट्यून करण्यासाठी Twangle तुमचे वाद्य ऐकते. आवाजाचे विश्लेषण तुमच्या डिव्हाइसवरच होते; तो कधीही रेकॉर्ड केला किंवा कुठे पाठवला जात नाही.</string>
     <string name="mic_permission_rationale">मायक्रोफोनशिवाय Twangle तुमच्या तारा ऐकू शकत नाही, त्यामुळे त्या सुरात आहेत की नाही ते सांगू शकत नाही. आवाज कधीही तुमच्या डिव्हाइसबाहेर जात नाही.</string>
+    <string name="mic_permission_trail_intro">तुमचा सूर रेखाटण्यासाठी Twangle तुमचा आवाज किंवा वाद्य ऐकते. आवाजाचे विश्लेषण तुमच्या डिव्हाइसवरच होते; तो कधीही रेकॉर्ड केला किंवा कुठे पाठवला जात नाही.</string>
+    <string name="mic_permission_trail_rationale">मायक्रोफोनशिवाय Twangle तुम्हाला ऐकू शकत नाही, त्यामुळे सुराची रेषा रिकामी राहते. आवाज कधीही तुमच्या डिव्हाइसबाहेर जात नाही.</string>
     <string name="mic_permission_settings_hint">Twangle साठी मायक्रोफोनची परवानगी बंद आहे. सेटिंग्ज उघडा, परवानग्या वर टॅप करा, मग मायक्रोफोन वर, आणि “ॲप वापरत असतानाच अनुमती द्या” निवडा.</string>
     <string name="mic_permission_settings_hint_switch">Twangle साठी मायक्रोफोनची परवानगी बंद आहे. सेटिंग्ज उघडा, परवानग्या वर टॅप करा आणि मायक्रोफोन सुरू करा.</string>
-    <string name="mic_permission_without_mic">मेट्रोनोम आणि सरावातील टूल मायक्रोफोनशिवाय चालतात.</string>
+    <string name="mic_permission_without_mic">मेट्रोनोम, कॉर्ड, स्केल आणि कॅपो मायक्रोफोनशिवाय चालतात.</string>
     <string name="mic_permission_without_mic_metronome">मेट्रोनोम मायक्रोफोनशिवाय चालतो.</string>
     <string name="mic_permission_allow">मायक्रोफोनला अनुमती द्या</string>
     <string name="mic_permission_open_settings">सेटिंग्ज उघडा</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">चेलो</string>
     <string name="instrument_mandolin">मँडोलिन</string>
     <string name="instrument_banjo_5">५-तारी बँजो</string>
-    <string name="instrument_note_guitar_12">१२-तारी गिटारसाठी स्ट्रम चेक आणि कॉर्डचे नाव बंद आहेत: तिच्या बारा तारा इतक्या जवळजवळ वाजतात की त्या वेगळ्या ओळखता येत नाहीत.</string>
+    <string name="instrument_note_guitar_12">१२-तारी गिटारसाठी स्ट्रम चेक बंद आहे: तिच्या बारा तारा इतक्या जवळजवळ वाजतात की त्या वेगळ्या ओळखता येत नाहीत.</string>
 
     <string name="tuner_hint_play_string">एखादी तार वाजवा</string>
     <string name="tuner_hint_play_note">एखादा स्वर वाजवा</string>

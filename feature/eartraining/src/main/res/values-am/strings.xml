@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">ክፍት ክሮች</string>
     <string name="ear_notes_naturals">ተፈጥሯዊ ኖታዎች እስከ 5ኛው ፍሬት</string>
     <string name="ear_notes_all">ሁሉም ኖታዎች እስከ 12ኛው ፍሬት</string>
+    <string name="ear_in_call">በጥሪ ጊዜ ማጫወት አይቻልም</string>
     <string name="ear_mic_off">ማይክሮፎን ጠፍቷል</string>
     <string name="ear_mic_allow">ማይክሮፎን ፍቀድ</string>
     <string name="ear_open_settings">ቅንብሮችን ክፈት</string>

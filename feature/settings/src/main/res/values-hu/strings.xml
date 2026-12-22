@@ -87,7 +87,7 @@
     <string name="settings_about_free_title">Örökre ingyenes</string>
     <string name="settings_about_free_summary">Nincs reklám, nincs fiók, nincsenek alkalmazáson belüli vásárlások és nincs követés. Sem most, sem később.</string>
     <string name="settings_about_privacy_title">Adatvédelem</string>
-    <string name="settings_about_privacy_summary">A Twangle semmilyen adatot nem gyűjt rólad. A mikrofon csak akkor van bekapcsolva, amikor egy figyelő képernyő nyitva van: a hangoló, a metronóm Figyelés funkciója vagy a Hallásfejlesztés Játszd vissza gyakorlata. A hangot élőben elemzi, és soha nem rögzíti, menti vagy küldi el. A Twangle-nek nincs internetengedélye, így semmit sem tud elküldeni sehova. A beállításaid ezen a készüléken maradnak (és az Android saját biztonsági mentésében, ha bekapcsoltad).</string>
+    <string name="settings_about_privacy_summary">A Twangle semmilyen adatot nem gyűjt rólad. A mikrofon csak akkor van bekapcsolva, amikor egy figyelő képernyő nyitva van: a hangoló, a hanggörbe, a Hallásfejlesztés Játszd vissza gyakorlata, vagy az Akkordok és a metronóm Figyelés funkciója. A hangot élőben elemzi, és soha nem rögzíti, menti vagy küldi el. A Twangle-nek nincs internetengedélye, így semmit sem tud elküldeni sehova. A beállításaid ezen a készüléken maradnak (és az Android saját biztonsági mentésében, ha bekapcsoltad).</string>
     <string name="settings_about_rate_title">A Twangle értékelése</string>
     <string name="settings_about_rate_summary">A Twangle a Google Playen</string>
     <string name="settings_about_website_title">Súgó és weboldal</string>

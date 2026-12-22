@@ -85,5 +85,6 @@
     <string name="metronome_try_again">እንደገና</string>
     <string name="metronome_mic_busy">ማይክሮፎኑ ተይዟል</string>
     <string name="metronome_mic_off">ማይክሮፎን ጠፍቷል</string>
+    <string name="metronome_in_call">በጥሪ ጊዜ ማጫወት አይቻልም</string>
     <string name="metronome_open_settings">ቅንብሮች</string>
 </resources>

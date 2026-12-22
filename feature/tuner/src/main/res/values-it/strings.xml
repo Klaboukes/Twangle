@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle ha bisogno del microfono</string>
     <string name="mic_permission_intro">Per accordare, Twangle ascolta il tuo strumento. Il suono viene analizzato sul dispositivo e mai registrato o inviato.</string>
     <string name="mic_permission_rationale">Senza microfono Twangle non sente le tue corde, quindi non può dirti se sono intonate. Il suono non lascia mai il dispositivo.</string>
+    <string name="mic_permission_trail_intro">Per tracciare la tua intonazione, Twangle ascolta la tua voce o il tuo strumento. Il suono viene analizzato sul dispositivo e mai registrato o inviato.</string>
+    <string name="mic_permission_trail_rationale">Senza microfono Twangle non ti sente, quindi la traccia dell\'intonazione resta vuota. Il suono non lascia mai il dispositivo.</string>
     <string name="mic_permission_settings_hint">L\'accesso al microfono è disattivato per Twangle. Apri Impostazioni, tocca Autorizzazioni, poi Microfono, e scegli di consentirlo solo mentre l\'app è in uso.</string>
     <string name="mic_permission_settings_hint_switch">L\'accesso al microfono è disattivato per Twangle. Apri Impostazioni, tocca Autorizzazioni e attiva Microfono.</string>
-    <string name="mic_permission_without_mic">Il metronomo e le funzioni di Pratica non richiedono il microfono.</string>
+    <string name="mic_permission_without_mic">Metronomo, accordi, scale e capotasto non richiedono il microfono.</string>
     <string name="mic_permission_without_mic_metronome">Il metronomo non richiede il microfono.</string>
     <string name="mic_permission_allow">Consenti microfono</string>
     <string name="mic_permission_open_settings">Apri impostazioni</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Violoncello</string>
     <string name="instrument_mandolin">Mandolino</string>
     <string name="instrument_banjo_5">Banjo a 5 corde</string>
-    <string name="instrument_note_guitar_12">Il controllo a pennata e il nome dell\'accordo sono disattivati per la 12 corde: le sue dodici corde suonano troppo vicine per distinguerle.</string>
+    <string name="instrument_note_guitar_12">Il controllo a pennata è disattivato per la 12 corde: le sue dodici corde suonano troppo vicine per distinguerle.</string>
     <string name="tuner_hint_play_string">Suona una corda</string>
     <string name="tuner_hint_play_note">Suona una nota</string>
     <string name="tuner_hint_play_locked_string">Suona la corda %1$s</string>

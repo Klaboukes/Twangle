@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle 需要使用麦克风</string>
     <string name="mic_permission_intro">调音时，Twangle 会聆听你的乐器。声音在设备上分析，从不录制，也不会发送到任何地方。</string>
     <string name="mic_permission_rationale">没有麦克风，Twangle 就听不到你的琴弦，也就无法判断音准。声音永远不会离开你的设备。</string>
+    <string name="mic_permission_trail_intro">为了画出你的音高，Twangle 会聆听你的嗓音或乐器。声音在设备上分析，从不录制，也不会发送到任何地方。</string>
+    <string name="mic_permission_trail_rationale">没有麦克风，Twangle 就听不到你，音高轨迹也就一直是空的。声音永远不会离开你的设备。</string>
     <string name="mic_permission_settings_hint">Twangle 的麦克风权限已关闭。打开设置，点按“权限”，再点按“麦克风”，然后选择“仅在使用该应用时允许”。</string>
     <string name="mic_permission_settings_hint_switch">Twangle 的麦克风权限已关闭。打开设置，点按“权限”，然后开启“麦克风”。</string>
-    <string name="mic_permission_without_mic">节拍器和“练习”中的工具无需麦克风即可使用。</string>
+    <string name="mic_permission_without_mic">节拍器、和弦、音阶和变调夹无需麦克风即可使用。</string>
     <string name="mic_permission_without_mic_metronome">节拍器无需麦克风即可使用。</string>
     <string name="mic_permission_allow">允许使用麦克风</string>
     <string name="mic_permission_open_settings">打开设置</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">大提琴</string>
     <string name="instrument_mandolin">曼陀林</string>
     <string name="instrument_banjo_5">五弦班卓琴</string>
-    <string name="instrument_note_guitar_12">十二弦吉他不提供扫弦检查和和弦名称：十二根弦的声音太接近，无法逐一分辨。</string>
+    <string name="instrument_note_guitar_12">十二弦吉他不提供扫弦检查：十二根弦的声音太接近，无法逐一分辨。</string>
     <string name="tuner_hint_play_string">弹一根弦</string>
     <string name="tuner_hint_play_note">弹一个音</string>
     <string name="tuner_hint_play_locked_string">弹 %1$s 弦</string>

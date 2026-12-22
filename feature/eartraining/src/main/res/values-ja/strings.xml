@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">開放弦</string>
     <string name="ear_notes_naturals">5フレットまでの幹音</string>
     <string name="ear_notes_all">12フレットまでのすべての音</string>
+    <string name="ear_in_call">通話中は再生できません</string>
     <string name="ear_mic_off">マイクがオフです</string>
     <string name="ear_mic_allow">マイクを許可</string>
     <string name="ear_open_settings">設定を開く</string>

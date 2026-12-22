@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">Dây buông</string>
     <string name="ear_notes_naturals">Nốt tự nhiên đến phím 5</string>
     <string name="ear_notes_all">Mọi nốt đến phím 12</string>
+    <string name="ear_in_call">Không phát được khi có cuộc gọi</string>
     <string name="ear_mic_off">Micrô đang tắt</string>
     <string name="ear_mic_allow">Cho phép micrô</string>
     <string name="ear_open_settings">Mở cài đặt</string>

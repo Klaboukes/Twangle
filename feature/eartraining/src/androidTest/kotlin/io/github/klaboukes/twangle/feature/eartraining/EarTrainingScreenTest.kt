@@ -1184,6 +1184,10 @@ class EarTrainingScreenTest {
                 shownMic.value = MicPermissionStatus.GRANTED
                 checkExercisesAtTwiceTheTextSize(language, size)
                 val single = shownState.value
+                // The balloon under ▶ during a call.
+                shownState.value = single.copy(inCall = true)
+                compose.waitForIdle()
+                compose.assertEveryTextWhollyShown("$language $size during a call at 2x:")
                 for ((name, state) in playItBackStates()) {
                     shownState.value = state
                     compose.waitForIdle()

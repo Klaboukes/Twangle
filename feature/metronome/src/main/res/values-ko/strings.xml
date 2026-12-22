@@ -77,5 +77,6 @@
     <string name="metronome_try_again">다시 시도</string>
     <string name="metronome_mic_busy">마이크가 사용 중이에요</string>
     <string name="metronome_mic_off">마이크가 꺼져 있어요</string>
+    <string name="metronome_in_call">통화 중에는 재생할 수 없어요</string>
     <string name="metronome_open_settings">설정 열기</string>
 </resources>

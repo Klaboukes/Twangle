@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle trenger mikrofonen din</string>
     <string name="mic_permission_intro">For å stemme lytter Twangle til instrumentet ditt. Lyden analyseres på enheten og blir aldri tatt opp eller sendt noe sted.</string>
     <string name="mic_permission_rationale">Uten mikrofonen kan Twangle ikke høre strengene dine, så den kan ikke si om de er stemt. Lyden forlater aldri enheten.</string>
+    <string name="mic_permission_trail_intro">For å tegne tonehøyden din lytter Twangle til stemmen din eller instrumentet ditt. Lyden analyseres på enheten og blir aldri tatt opp eller sendt noe sted.</string>
+    <string name="mic_permission_trail_rationale">Uten mikrofonen kan Twangle ikke høre deg, så tonesporet forblir tomt. Lyden forlater aldri enheten.</string>
     <string name="mic_permission_settings_hint">Mikrofontilgang er slått av for Twangle. Åpne Innstillinger, trykk på Tillatelser og så Mikrofon, og velg «Tillat bare når appen er i bruk».</string>
     <string name="mic_permission_settings_hint_switch">Mikrofontilgang er slått av for Twangle. Åpne Innstillinger, trykk på Tillatelser og slå på Mikrofon.</string>
-    <string name="mic_permission_without_mic">Metronomen og verktøyene under Øving virker uten mikrofon.</string>
+    <string name="mic_permission_without_mic">Metronom, akkorder, skalaer og capo virker uten mikrofon.</string>
     <string name="mic_permission_without_mic_metronome">Metronomen virker uten mikrofon.</string>
     <string name="mic_permission_allow">Tillat mikrofon</string>
     <string name="mic_permission_open_settings">Åpne innstillinger</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Cello</string>
     <string name="instrument_mandolin">Mandolin</string>
     <string name="instrument_banjo_5">5-strengs banjo</string>
-    <string name="instrument_note_guitar_12">Strumsjekken og akkordnavnet er av for 12-strengs gitar: de tolv strengene klinger for tett til å skilles fra hverandre.</string>
+    <string name="instrument_note_guitar_12">Strumsjekken er av for 12-strengs gitar: de tolv strengene klinger for tett til å skilles fra hverandre.</string>
     <string name="tuner_hint_play_string">Spill en streng</string>
     <string name="tuner_hint_play_note">Spill en tone</string>
     <string name="tuner_hint_play_locked_string">Spill %1$s-strengen</string>

@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">ఓపెన్ తీగలు</string>
     <string name="ear_notes_naturals">5వ ఫ్రెట్ వరకు నేచురల్ నోట్‌లు</string>
     <string name="ear_notes_all">12వ ఫ్రెట్ వరకు ప్రతి నోట్</string>
+    <string name="ear_in_call">కాల్ సమయంలో మోగదు</string>
     <string name="ear_mic_off">మైక్రోఫోన్ ఆఫ్‌లో ఉంది</string>
     <string name="ear_mic_allow">మైక్రోఫోన్‌ను అనుమతించు</string>
     <string name="ear_open_settings">సెట్టింగ్‌లను తెరువు</string>

@@ -78,5 +78,6 @@
     <string name="metronome_try_again">ลองอีกครั้ง</string>
     <string name="metronome_mic_busy">ไมโครโฟนไม่ว่าง</string>
     <string name="metronome_mic_off">ไมโครโฟนปิดอยู่</string>
+    <string name="metronome_in_call">เล่นไม่ได้\u200Bขณะโทร</string>
     <string name="metronome_open_settings">เปิดการตั้งค่า</string>
 </resources>

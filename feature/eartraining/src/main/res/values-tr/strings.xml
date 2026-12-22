@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">Açık teller</string>
     <string name="ear_notes_naturals">5. perdeye kadar doğal notalar</string>
     <string name="ear_notes_all">12. perdeye kadar tüm notalar</string>
+    <string name="ear_in_call">Arama sırasında çalınamaz</string>
     <string name="ear_mic_off">Mikrofon kapalı</string>
     <string name="ear_mic_allow">Mikrofona izin ver</string>
     <string name="ear_open_settings">Ayarları aç</string>

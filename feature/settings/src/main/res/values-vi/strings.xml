@@ -86,7 +86,7 @@
     <string name="settings_about_free_title">Miễn phí mãi mãi</string>
     <string name="settings_about_free_summary">Không quảng cáo, không tài khoản, không mua hàng trong ứng dụng và không theo dõi. Bây giờ cũng như sau này.</string>
     <string name="settings_about_privacy_title">Quyền riêng tư</string>
-    <string name="settings_about_privacy_summary">Twangle không thu thập dữ liệu nào về bạn. Micrô chỉ bật khi đang mở một màn hình cần nghe: máy lên dây, chức năng Nghe của máy đếm nhịp hoặc Đàn lại trong Luyện tai. Âm thanh được phân tích trực tiếp và không bao giờ được ghi âm, lưu hay gửi đi. Twangle không có quyền truy cập internet, nên không thể gửi bất cứ thứ gì đi đâu. Cài đặt của bạn nằm trên thiết bị này (và trong bản sao lưu của Android, nếu bạn đã bật).</string>
+    <string name="settings_about_privacy_summary">Twangle không thu thập dữ liệu nào về bạn. Micrô chỉ bật khi đang mở một màn hình cần nghe: máy lên dây, Đường cao độ, Đàn lại trong Luyện tai, hoặc chức năng Nghe trong Hợp âm và máy đếm nhịp. Âm thanh được phân tích trực tiếp và không bao giờ được ghi âm, lưu hay gửi đi. Twangle không có quyền truy cập internet, nên không thể gửi bất cứ thứ gì đi đâu. Cài đặt của bạn nằm trên thiết bị này (và trong bản sao lưu của Android, nếu bạn đã bật).</string>
     <string name="settings_about_rate_title">Đánh giá Twangle</string>
     <string name="settings_about_rate_summary">Twangle trên Google Play</string>
     <string name="settings_about_website_title">Trợ giúp và trang web</string>

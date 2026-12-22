@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Mikrofon je vypnutý</string>
     <string name="practice_drone_play">Spustit bordun</string>
     <string name="practice_drone_stop">Zastavit bordun</string>
+    <string name="practice_drone_in_call">Při hovoru nelze přehrávat</string>
     <string name="practice_drone_sound_spoken">Zvuk bordunu: %1$s</string>
     <string name="practice_drone_sound">Zvuk</string>
     <string name="practice_drone_tanpura">Tanpura</string>

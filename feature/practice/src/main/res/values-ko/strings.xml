@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">마이크가 꺼져 있어요</string>
     <string name="practice_drone_play">드론 재생</string>
     <string name="practice_drone_stop">드론 정지</string>
+    <string name="practice_drone_in_call">통화 중에는 재생할 수 없어요</string>
     <string name="practice_drone_sound_spoken">드론 소리: %1$s</string>
     <string name="practice_drone_sound">소리</string>
     <string name="practice_drone_tanpura">탄푸라</string>

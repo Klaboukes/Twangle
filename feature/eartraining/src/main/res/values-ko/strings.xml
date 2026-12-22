@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">개방현</string>
     <string name="ear_notes_naturals">5프렛까지의 원음</string>
     <string name="ear_notes_all">12프렛까지의 모든 음</string>
+    <string name="ear_in_call">통화 중에는 재생할 수 없어요</string>
     <string name="ear_mic_off">마이크가 꺼져 있어요</string>
     <string name="ear_mic_allow">마이크 허용</string>
     <string name="ear_open_settings">설정 열기</string>

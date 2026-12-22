@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">空弦</string>
     <string name="ear_notes_naturals">5 品以内的自然音</string>
     <string name="ear_notes_all">12 品以内的所有音</string>
+    <string name="ear_in_call">通话时无法播放</string>
     <string name="ear_mic_off">麦克风已关闭</string>
     <string name="ear_mic_allow">允许使用麦克风</string>
     <string name="ear_open_settings">打开设置</string>

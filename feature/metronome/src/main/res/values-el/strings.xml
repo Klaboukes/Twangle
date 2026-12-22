@@ -85,5 +85,6 @@
     <string name="metronome_try_again">Ξανά</string>
     <string name="metronome_mic_busy">Μικρόφωνο σε χρήση</string>
     <string name="metronome_mic_off">Μικρόφωνο κλειστό</string>
+    <string name="metronome_in_call">Μη διαθέσιμο κατά την κλήση</string>
     <string name="metronome_open_settings">Ρυθμίσεις</string>
 </resources>

@@ -85,5 +85,6 @@
     <string name="metronome_try_again">மீண்டும்</string>
     <string name="metronome_mic_busy">மைக்ரோஃபோன் பயன்பாட்டில்</string>
     <string name="metronome_mic_off">மைக்ரோஃபோன் முடக்கம்</string>
+    <string name="metronome_in_call">அழைப்பின்போது ஒலிக்காது</string>
     <string name="metronome_open_settings">அமைப்புகள்</string>
 </resources>

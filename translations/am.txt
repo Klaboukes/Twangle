@@ -57,6 +57,7 @@ feature/eartraining ear_exercise_play_back 8bd8cafe
 feature/eartraining ear_exercise_spoken 0a0546f1
 feature/eartraining ear_exercises 9bc3516b
 feature/eartraining ear_hold cd8c7184
+feature/eartraining ear_in_call f32f135e
 feature/eartraining ear_interval_major_second be2963d3
 feature/eartraining ear_interval_major_seventh f27ec3f9
 feature/eartraining ear_interval_major_sixth 8a1a52fa
@@ -107,6 +108,7 @@ feature/metronome metronome_beats_in_bar 618dff12
 feature/metronome metronome_faster 8d0160c0
 feature/metronome metronome_heard 868a3a32
 feature/metronome metronome_heard_spoken b1f25960
+feature/metronome metronome_in_call f32f135e
 feature/metronome metronome_listen 225d29f6
 feature/metronome metronome_listen_speed c372fee9
 feature/metronome metronome_listen_stop_spoken 94fa9b23
@@ -220,6 +222,7 @@ feature/practice practice_drone_fifth 8000a3fe
 feature/practice practice_drone_fifth_octave 8d2d1e36
 feature/practice practice_drone_flute_organ ea8a57ac
 feature/practice practice_drone_harmonium de8205f9
+feature/practice practice_drone_in_call f32f135e
 feature/practice practice_drone_lower 4e8bbf3a
 feature/practice practice_drone_notes 8a7525b1
 feature/practice practice_drone_play b25f486d
@@ -298,7 +301,7 @@ feature/settings settings_about_licence_open 7f7f7f5a
 feature/settings settings_about_link_summary d5021d52
 feature/settings settings_about_name_meaning b6e2f195
 feature/settings settings_about_name_title ceee4f20
-feature/settings settings_about_privacy_summary 24003433
+feature/settings settings_about_privacy_summary 7e974eb4
 feature/settings settings_about_privacy_title 54a57c31
 feature/settings settings_about_rate_summary 2c974b3d
 feature/settings settings_about_rate_title c06ba01b
@@ -384,7 +387,7 @@ feature/tuner instrument_guitar_12 1b1b8ba2
 feature/tuner instrument_guitar_7 b7d5644c
 feature/tuner instrument_guitar_8 922512c2
 feature/tuner instrument_mandolin 6498e025
-feature/tuner instrument_note_guitar_12 2ee6cd62
+feature/tuner instrument_note_guitar_12 a593507d
 feature/tuner instrument_ukulele 46f71fa0
 feature/tuner instrument_viola caeda42e
 feature/tuner instrument_violin d6ca1483
@@ -395,7 +398,9 @@ feature/tuner mic_permission_rationale 5744b0b4
 feature/tuner mic_permission_settings_hint 10c3443f
 feature/tuner mic_permission_settings_hint_switch 097daf39
 feature/tuner mic_permission_title bfd6639c
-feature/tuner mic_permission_without_mic e068bd72
+feature/tuner mic_permission_trail_intro de1735dd
+feature/tuner mic_permission_trail_rationale 210c13c1
+feature/tuner mic_permission_without_mic e08d6964
 feature/tuner mic_permission_without_mic_metronome 53629237
 feature/tuner tuner_any_note b801333c
 feature/tuner tuner_any_note_summary 3b0d9df2

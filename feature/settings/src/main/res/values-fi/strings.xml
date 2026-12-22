@@ -86,7 +86,7 @@
     <string name="settings_about_free_title">Ilmainen ikuisesti</string>
     <string name="settings_about_free_summary">Ei mainoksia, ei tiliä, ei sovelluksen sisäisiä ostoja eikä seurantaa. Ei nyt eikä myöhemmin.</string>
     <string name="settings_about_privacy_title">Tietosuoja</string>
-    <string name="settings_about_privacy_summary">Twangle ei kerää sinusta mitään tietoja. Mikrofoni on päällä vain, kun kuunteleva näkymä on auki: viritin, metronomin Kuuntele tai Korvaharjoituksen Soita perässä. Ääni analysoidaan reaaliajassa, eikä sitä koskaan nauhoiteta, tallenneta tai lähetetä. Twanglella ei ole internet-käyttöoikeutta, joten se ei voi lähettää mitään minnekään. Asetuksesi pysyvät tällä laitteella (ja Androidin omassa varmuuskopiossa, jos olet ottanut sen käyttöön).</string>
+    <string name="settings_about_privacy_summary">Twangle ei kerää sinusta mitään tietoja. Mikrofoni on päällä vain, kun kuunteleva näkymä on auki: viritin, sävelkäyrä, Korvaharjoituksen Soita perässä tai Sointujen ja metronomin Kuuntele. Ääni analysoidaan reaaliajassa, eikä sitä koskaan nauhoiteta, tallenneta tai lähetetä. Twanglella ei ole internet-käyttöoikeutta, joten se ei voi lähettää mitään minnekään. Asetuksesi pysyvät tällä laitteella (ja Androidin omassa varmuuskopiossa, jos olet ottanut sen käyttöön).</string>
     <string name="settings_about_rate_title">Arvioi Twangle</string>
     <string name="settings_about_rate_summary">Twangle Google Playssa</string>
     <string name="settings_about_website_title">Ohjeet ja verkkosivu</string>

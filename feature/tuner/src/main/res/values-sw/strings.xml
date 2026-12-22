@@ -3,9 +3,11 @@
     <string name="mic_permission_title">Twangle inahitaji maikrofoni yako</string>
     <string name="mic_permission_intro">Ili kurekebisha sauti, Twangle husikiliza ala yako. Sauti huchanganuliwa kwenye kifaa chako na hairekodiwi wala kutumwa popote.</string>
     <string name="mic_permission_rationale">Bila maikrofoni Twangle haiwezi kusikia nyuzi zako, kwa hivyo haiwezi kujua kama ziko sawa. Sauti haitoki kamwe kwenye kifaa chako.</string>
+    <string name="mic_permission_trail_intro">Ili kuchora mstari wa sauti, Twangle husikiliza sauti yako au ala yako. Sauti huchanganuliwa kwenye kifaa chako na hairekodiwi wala kutumwa popote.</string>
+    <string name="mic_permission_trail_rationale">Bila maikrofoni Twangle haiwezi kukusikia, kwa hivyo mstari wa sauti hubaki mtupu. Sauti haitoki kamwe kwenye kifaa chako.</string>
     <string name="mic_permission_settings_hint">Ufikiaji wa maikrofoni umezimwa kwa Twangle. Fungua Mipangilio, gusa Ruhusa, kisha Maikrofoni, na uchague Ruhusu tu unapotumia programu.</string>
     <string name="mic_permission_settings_hint_switch">Ufikiaji wa maikrofoni umezimwa kwa Twangle. Fungua Mipangilio, gusa Ruhusa, kisha uwashe Maikrofoni.</string>
-    <string name="mic_permission_without_mic">Metronomu na zana za Mazoezi hufanya kazi bila maikrofoni.</string>
+    <string name="mic_permission_without_mic">Metronomu, kodi, skeli na kapo hufanya kazi bila maikrofoni.</string>
     <string name="mic_permission_without_mic_metronome">Metronomu hufanya kazi bila maikrofoni.</string>
     <string name="mic_permission_allow">Ruhusu maikrofoni</string>
     <string name="mic_permission_open_settings">Fungua mipangilio</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">Selo</string>
     <string name="instrument_mandolin">Mandolini</string>
     <string name="instrument_banjo_5">Banjo ya nyuzi 5</string>
-    <string name="instrument_note_guitar_12">Ukaguzi wa nyuzi na jina la kodi vimezimwa kwa gitaa ya nyuzi 12: nyuzi zake kumi na mbili zinalia karibu mno kiasi kwamba haziwezi kutofautishwa.</string>
+    <string name="instrument_note_guitar_12">Ukaguzi wa nyuzi umezimwa kwa gitaa ya nyuzi 12: nyuzi zake kumi na mbili zinalia karibu mno kiasi kwamba haziwezi kutofautishwa.</string>
     <string name="tuner_hint_play_string">Piga uzi</string>
     <string name="tuner_hint_play_note">Piga noti</string>
     <string name="tuner_hint_play_locked_string">Piga uzi wa %1$s</string>
