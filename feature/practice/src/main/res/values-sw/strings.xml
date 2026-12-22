@@ -106,6 +106,7 @@
     <string name="practice_chords_mic_off">Maikrofoni imezimwa</string>
     <string name="practice_drone_play">Cheza sauti endelevu</string>
     <string name="practice_drone_stop">Simamisha sauti endelevu</string>
+    <string name="practice_drone_in_call">Haiwezi kucheza wakati wa simu</string>
     <string name="practice_drone_sound_spoken">Sauti endelevu: %1$s</string>
     <string name="practice_drone_sound">Sauti</string>
     <string name="practice_drone_tanpura">Tanpura</string>

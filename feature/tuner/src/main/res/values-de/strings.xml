@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle braucht dein Mikrofon</string>
     <string name="mic_permission_intro">Zum Stimmen hört Twangle deinem Instrument zu. Der Ton wird auf deinem Gerät analysiert und nie aufgenommen oder gesendet.</string>
     <string name="mic_permission_rationale">Ohne Mikrofon hört Twangle deine Saiten nicht und kann nicht sagen, ob sie gestimmt sind. Der Ton verlässt nie dein Gerät.</string>
+    <string name="mic_permission_trail_intro">Um deine Tonhöhe zu zeichnen, hört Twangle deiner Stimme oder deinem Instrument zu. Der Ton wird auf deinem Gerät analysiert und nie aufgenommen oder gesendet.</string>
+    <string name="mic_permission_trail_rationale">Ohne Mikrofon hört Twangle dich nicht und der Tonverlauf bleibt leer. Der Ton verlässt nie dein Gerät.</string>
     <string name="mic_permission_settings_hint">Der Mikrofonzugriff ist für Twangle ausgeschaltet. Öffne die Einstellungen, tippe auf Berechtigungen, dann auf Mikrofon und wähle „Nur während der Nutzung der App zulassen“.</string>
     <string name="mic_permission_settings_hint_switch">Der Mikrofonzugriff ist für Twangle ausgeschaltet. Öffne die Einstellungen, tippe auf Berechtigungen und schalte Mikrofon ein.</string>
-    <string name="mic_permission_without_mic">Das Metronom und die Werkzeuge unter Üben funktionieren ohne Mikrofon.</string>
+    <string name="mic_permission_without_mic">Metronom, Akkorde, Tonleitern und Kapo funktionieren ohne Mikrofon.</string>
     <string name="mic_permission_without_mic_metronome">Das Metronom funktioniert ohne Mikrofon.</string>
     <string name="mic_permission_allow">Mikrofon erlauben</string>
     <string name="mic_permission_open_settings">Einstellungen öffnen</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Cello</string>
     <string name="instrument_mandolin">Mandoline</string>
     <string name="instrument_banjo_5">5-saitiges Banjo</string>
-    <string name="instrument_note_guitar_12">Anschlag-Check und Akkordname sind bei der 12-saitigen aus: Ihre zwölf Saiten klingen zu dicht beieinander, um sie zu unterscheiden.</string>
+    <string name="instrument_note_guitar_12">Der Anschlag-Check ist bei der 12-saitigen aus: Ihre zwölf Saiten klingen zu dicht beieinander, um sie zu unterscheiden.</string>
     <string name="tuner_hint_play_string">Spiel eine Saite</string>
     <string name="tuner_hint_play_note">Spiel einen Ton</string>
     <string name="tuner_hint_play_locked_string">Spiel die %1$s-Saite</string>

@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle potrzebuje twojego mikrofonu</string>
     <string name="mic_permission_intro">Aby stroić, Twangle słucha twojego instrumentu. Dźwięk jest analizowany na urządzeniu i nigdy nie jest nagrywany ani nigdzie wysyłany.</string>
     <string name="mic_permission_rationale">Bez mikrofonu Twangle nie słyszy twoich strun, więc nie wie, czy są nastrojone. Dźwięk nigdy nie opuszcza urządzenia.</string>
+    <string name="mic_permission_trail_intro">Aby rysować wysokość dźwięku, Twangle słucha twojego głosu lub instrumentu. Dźwięk jest analizowany na urządzeniu i nigdy nie jest nagrywany ani nigdzie wysyłany.</string>
+    <string name="mic_permission_trail_rationale">Bez mikrofonu Twangle cię nie słyszy, więc ślad wysokości pozostaje pusty. Dźwięk nigdy nie opuszcza urządzenia.</string>
     <string name="mic_permission_settings_hint">Dostęp do mikrofonu dla Twangle jest wyłączony. Otwórz Ustawienia, dotknij Uprawnienia, potem Mikrofon i zezwól tylko podczas używania aplikacji.</string>
     <string name="mic_permission_settings_hint_switch">Dostęp do mikrofonu dla Twangle jest wyłączony. Otwórz Ustawienia, dotknij Uprawnienia i włącz Mikrofon.</string>
-    <string name="mic_permission_without_mic">Metronom i narzędzia z zakładki Ćwiczenia działają bez mikrofonu.</string>
+    <string name="mic_permission_without_mic">Metronom, akordy, skale i kapodaster działają bez mikrofonu.</string>
     <string name="mic_permission_without_mic_metronome">Metronom działa bez mikrofonu.</string>
     <string name="mic_permission_allow">Zezwól na mikrofon</string>
     <string name="mic_permission_open_settings">Otwórz ustawienia</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Wiolonczela</string>
     <string name="instrument_mandolin">Mandolina</string>
     <string name="instrument_banjo_5">Banjo 5-strunowe</string>
-    <string name="instrument_note_guitar_12">Test strun i nazwa akordu są wyłączone dla gitary 12-strunowej: jej dwanaście strun brzmi zbyt blisko siebie, by je rozróżnić.</string>
+    <string name="instrument_note_guitar_12">Test strun jest wyłączony dla gitary 12-strunowej: jej dwanaście strun brzmi zbyt blisko siebie, by je rozróżnić.</string>
     <string name="tuner_hint_play_string">Zagraj na strunie</string>
     <string name="tuner_hint_play_note">Zagraj dźwięk</string>
     <string name="tuner_hint_play_locked_string">Zagraj na strunie %1$s</string>

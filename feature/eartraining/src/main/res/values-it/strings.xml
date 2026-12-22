@@ -21,6 +21,7 @@
     <string name="ear_notes_open_strings">Corde a vuoto</string>
     <string name="ear_notes_naturals">Note naturali fino al 5° tasto</string>
     <string name="ear_notes_all">Tutte le note fino al 12° tasto</string>
+    <string name="ear_in_call">Non disponibile in chiamata</string>
     <string name="ear_mic_off">Microfono disattivato</string>
     <string name="ear_mic_allow">Consenti microfono</string>
     <string name="ear_open_settings">Apri impostazioni</string>

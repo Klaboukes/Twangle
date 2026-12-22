@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle tarvitsee mikrofonia</string>
     <string name="mic_permission_intro">Virittääkseen Twangle kuuntelee soitintasi. Ääni analysoidaan laitteellasi, eikä sitä koskaan tallenneta tai lähetetä minnekään.</string>
     <string name="mic_permission_rationale">Ilman mikrofonia Twangle ei kuule kieliäsi eikä voi kertoa, ovatko ne vireessä. Ääni ei koskaan poistu laitteeltasi.</string>
+    <string name="mic_permission_trail_intro">Piirtääkseen sävelkorkeutesi Twangle kuuntelee ääntäsi tai soitintasi. Ääni analysoidaan laitteellasi, eikä sitä koskaan tallenneta tai lähetetä minnekään.</string>
+    <string name="mic_permission_trail_rationale">Ilman mikrofonia Twangle ei kuule sinua, joten sävelkäyrä jää tyhjäksi. Ääni ei koskaan poistu laitteeltasi.</string>
     <string name="mic_permission_settings_hint">Twangle ei saa käyttää mikrofonia. Avaa Asetukset, napauta Käyttöoikeudet ja sitten Mikrofoni ja valitse ”Salli vain sovelluksen käytön aikana”.</string>
     <string name="mic_permission_settings_hint_switch">Twangle ei saa käyttää mikrofonia. Avaa Asetukset, napauta Käyttöoikeudet ja ota Mikrofoni käyttöön.</string>
-    <string name="mic_permission_without_mic">Metronomi ja Harjoitus-välilehden työkalut toimivat ilman mikrofonia.</string>
+    <string name="mic_permission_without_mic">Metronomi, soinnut, asteikot ja kapo toimivat ilman mikrofonia.</string>
     <string name="mic_permission_without_mic_metronome">Metronomi toimii ilman mikrofonia.</string>
     <string name="mic_permission_allow">Salli mikrofoni</string>
     <string name="mic_permission_open_settings">Avaa asetukset</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">Sello</string>
     <string name="instrument_mandolin">Mandoliini</string>
     <string name="instrument_banjo_5">5-kielinen banjo</string>
-    <string name="instrument_note_guitar_12">Lyöntitesti ja soinnun nimi eivät ole käytössä 12-kielisellä: sen kaksitoista kieltä soivat niin lähekkäin, ettei niitä voi erottaa toisistaan.</string>
+    <string name="instrument_note_guitar_12">Lyöntitesti ei ole käytössä 12-kielisellä: sen kaksitoista kieltä soivat niin lähekkäin, ettei niitä voi erottaa toisistaan.</string>
     <string name="tuner_hint_play_string">Soita kieli</string>
     <string name="tuner_hint_play_note">Soita sävel</string>
     <string name="tuner_hint_play_locked_string">Soita kieli %1$s</string>

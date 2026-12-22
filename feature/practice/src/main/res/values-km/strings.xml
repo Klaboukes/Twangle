@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">មី\u2060ក្រូ\u2060ហ្វូ\u2060ន\u200Bបិទ</string>
     <string name="practice_drone_play">លេង\u200Bសំឡេង\u200Bទ្រ</string>
     <string name="practice_drone_stop">បញ្ឈប់\u200Bសំឡេង\u200Bទ្រ</string>
+    <string name="practice_drone_in_call">លេង\u200Bមិន\u200Bបាន\u200Bពេល\u200Bហៅ\u200Bទូរសព្ទ</string>
     <string name="practice_drone_sound_spoken">សំឡេង\u200Bទ្រ៖ %1$s</string>
     <string name="practice_drone_sound">សំឡេង</string>
     <string name="practice_drone_tanpura">តា\u2060ន\u2060ពូ\u2060រ៉ា</string>

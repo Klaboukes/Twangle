@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle အတွက် မိုက်ခရိုဖုန်း လိုပါသည်</string>
     <string name="mic_permission_intro">အသံညှိရန် Twangle က သင့်တူရိယာကို နားထောင်ပါသည်။ အသံကို သင့်စက်ပေါ်တွင်သာ စစ်ဆေးပြီး ဘယ်တော့မှ မှတ်တမ်းမတင်၊ ဘယ်ကိုမှ မပို့ပါ။</string>
     <string name="mic_permission_rationale">မိုက်ခရိုဖုန်း မရှိလျှင် Twangle က သင့်ကြိုးများကို မကြားရသဖြင့် အသံမှန်မမှန် မပြောနိုင်ပါ။ အသံသည် သင့်စက်မှ ဘယ်တော့မှ အပြင်မထွက်ပါ။</string>
+    <string name="mic_permission_trail_intro">သင့်အသံလမ်းကြောင်းကို ရေးဆွဲရန် Twangle က သင့်အသံ သို့မဟုတ် တူရိယာကို နားထောင်ပါသည်။ အသံကို သင့်စက်ပေါ်တွင်သာ စစ်ဆေးပြီး ဘယ်တော့မှ မှတ်တမ်းမတင်၊ ဘယ်ကိုမှ မပို့ပါ။</string>
+    <string name="mic_permission_trail_rationale">မိုက်ခရိုဖုန်း မရှိလျှင် Twangle က သင့်ကို မကြားရသဖြင့် အသံလမ်းကြောင်း ဗလာဖြစ်နေပါမည်။ အသံသည် သင့်စက်မှ ဘယ်တော့မှ အပြင်မထွက်ပါ။</string>
     <string name="mic_permission_settings_hint">Twangle အတွက် မိုက်ခရိုဖုန်း သုံးခွင့်ကို ပိတ်ထားသည်။ ဆက်တင်များကို ဖွင့်ပါ၊ ခွင့်ပြုချက်များ၊ ထို့နောက် မိုက်ခရိုဖုန်းကို တို့ပြီး အက်ပ်သုံးနေစဉ်သာ ခွင့်ပြုရန်ကို ရွေးပါ။</string>
     <string name="mic_permission_settings_hint_switch">Twangle အတွက် မိုက်ခရိုဖုန်း သုံးခွင့်ကို ပိတ်ထားသည်။ ဆက်တင်များကို ဖွင့်ပါ၊ ခွင့်ပြုချက်များကို တို့ပြီး မိုက်ခရိုဖုန်းကို ဖွင့်ပါ။</string>
-    <string name="mic_permission_without_mic">မက်ထရိုနုမ်းနှင့် လေ့ကျင့် ကိရိယာများကို မိုက်ခရိုဖုန်း မပါဘဲ သုံးနိုင်သည်။</string>
+    <string name="mic_permission_without_mic">မက်ထရိုနုမ်း၊ ကော့ဒ်များ၊ စကေးများနှင့် ကာပိုကို မိုက်ခရိုဖုန်း မပါဘဲ သုံးနိုင်သည်။</string>
     <string name="mic_permission_without_mic_metronome">မက်ထရိုနုမ်းကို မိုက်ခရိုဖုန်း မပါဘဲ သုံးနိုင်သည်။</string>
     <string name="mic_permission_allow">မိုက်ခရိုဖုန်း ခွင့်ပြုရန်</string>
     <string name="mic_permission_open_settings">ဆက်တင်များ ဖွင့်ရန်</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">ချယ်လို</string>
     <string name="instrument_mandolin">မန်ဒိုလင်</string>
     <string name="instrument_banjo_5">၅ ကြိုး ဘန်ဂျို</string>
-    <string name="instrument_note_guitar_12">၁၂ ကြိုး ဂီတာအတွက် “ကြိုးအားလုံး စစ်” နှင့် ကော့ဒ်အမည်ကို ပိတ်ထားသည်။ ကြိုး ၁၂ ချောင်း၏ အသံများ အလွန်နီးကပ်၍ ခွဲခြား၍ မရပါ။</string>
+    <string name="instrument_note_guitar_12">၁၂ ကြိုး ဂီတာအတွက် “ကြိုးအားလုံး စစ်” ကို ပိတ်ထားသည်။ ကြိုး ၁၂ ချောင်း၏ အသံများ အလွန်နီးကပ်၍ ခွဲခြား၍ မရပါ။</string>
     <string name="tuner_hint_play_string">ကြိုးတစ်ချောင်း တီးပါ</string>
     <string name="tuner_hint_play_note">နုတ်တစ်ခု တီးပါ</string>
     <string name="tuner_hint_play_locked_string">%1$s ကြိုးကို တီးပါ</string>

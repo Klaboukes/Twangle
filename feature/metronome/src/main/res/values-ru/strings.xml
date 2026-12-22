@@ -95,5 +95,6 @@
     <string name="metronome_try_again">Ещё раз</string>
     <string name="metronome_mic_busy">Микрофон занят</string>
     <string name="metronome_mic_off">Микрофон выключен</string>
+    <string name="metronome_in_call">Недоступно во время звонка</string>
     <string name="metronome_open_settings">Открыть настройки</string>
 </resources>

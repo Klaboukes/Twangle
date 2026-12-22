@@ -24,6 +24,7 @@
     <string name="ear_notes_open_strings">الأوتار المفتوحة</string>
     <string name="ear_notes_naturals">النغمات الطبيعية حتى الدستان الخامس</string>
     <string name="ear_notes_all">كل النغمات حتى الدستان الثاني عشر</string>
+    <string name="ear_in_call">يتعذّر التشغيل أثناء المكالمة</string>
     <string name="ear_mic_off">الميكروفون متوقف</string>
     <string name="ear_mic_allow">اسمح بالميكروفون</string>
     <string name="ear_open_settings">افتح الإعدادات</string>

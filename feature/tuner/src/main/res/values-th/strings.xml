@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle ต้องใช้ไมโครโฟน</string>
     <string name="mic_permission_intro">Twangle ต้องฟังเสียงเครื่องดนตรีของคุณเพื่อจูน เสียงจะถูกวิเคราะห์บนอุปกรณ์ ไม่มีการบันทึกหรือส่งไปที่ใดเลย</string>
     <string name="mic_permission_rationale">หากไม่มีไมโครโฟน Twangle จะไม่ได้ยินเสียงสาย จึงบอกไม่ได้ว่าเสียงตรงหรือไม่ เสียงไม่เคยออกจากอุปกรณ์ของคุณ</string>
+    <string name="mic_permission_trail_intro">Twangle ต้องฟังเสียงร้องหรือเครื่องดนตรีของคุณเพื่อวาดเส้นระดับเสียง เสียงจะถูกวิเคราะห์บนอุปกรณ์ ไม่มีการบันทึกหรือส่งไปที่ใดเลย</string>
+    <string name="mic_permission_trail_rationale">หากไม่มีไมโครโฟน Twangle จะไม่ได้ยินเสียงของคุณ เส้นระดับเสียงจึงว่างเปล่า เสียงไม่เคยออกจากอุปกรณ์ของคุณ</string>
     <string name="mic_permission_settings_hint">การเข้าถึงไมโครโฟนของ Twangle ปิดอยู่ เปิดการตั้งค่า แตะสิทธิ์ แล้วแตะไมโครโฟน และเลือกอนุญาตเฉพาะขณะใช้แอป</string>
     <string name="mic_permission_settings_hint_switch">การเข้าถึงไมโครโฟนของ Twangle ปิดอยู่ เปิดการตั้งค่า แตะสิทธิ์ แล้วเปิดไมโครโฟน</string>
-    <string name="mic_permission_without_mic">เมโทรนอมและเครื่องมือในแท็บฝึกซ้อมใช้ได้โดยไม่ต้องใช้ไมโครโฟน</string>
+    <string name="mic_permission_without_mic">เมโทรนอม คอร์ด สเกล และคาโป้ใช้ได้โดยไม่ต้องใช้ไมโครโฟน</string>
     <string name="mic_permission_without_mic_metronome">เมโทรนอมใช้ได้โดยไม่ต้องใช้ไมโครโฟน</string>
     <string name="mic_permission_allow">อนุญาตไมโครโฟน</string>
     <string name="mic_permission_open_settings">เปิดการตั้งค่า</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">เชลโล</string>
     <string name="instrument_mandolin">แมนโดลิน</string>
     <string name="instrument_banjo_5">แบนโจ 5 สาย</string>
-    <string name="instrument_note_guitar_12">“เช็กทุกสาย” และ “ชื่อคอร์ด” ปิดอยู่สำหรับกีตาร์ 12 สาย เพราะทั้ง 12 สายมีเสียงใกล้กันเกินกว่าจะแยกออกได้</string>
+    <string name="instrument_note_guitar_12">“เช็กทุกสาย” ปิดอยู่สำหรับกีตาร์ 12 สาย เพราะทั้ง 12 สายมีเสียงใกล้กันเกินกว่าจะแยกออกได้</string>
     <string name="tuner_hint_play_string">เล่นสักสาย</string>
     <string name="tuner_hint_play_note">เล่นสักโน้ต</string>
     <string name="tuner_hint_play_locked_string">เล่นสาย %1$s</string>

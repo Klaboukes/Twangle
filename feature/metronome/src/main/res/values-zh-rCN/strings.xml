@@ -78,5 +78,6 @@
     <string name="metronome_try_again">重试</string>
     <string name="metronome_mic_busy">麦克风被占用</string>
     <string name="metronome_mic_off">麦克风已关闭</string>
+    <string name="metronome_in_call">通话时无法播放</string>
     <string name="metronome_open_settings">打开设置</string>
 </resources>

@@ -21,6 +21,7 @@
     <string name="ear_notes_open_strings">Cuerdas al aire</string>
     <string name="ear_notes_naturals">Notas naturales hasta el traste 5</string>
     <string name="ear_notes_all">Todas las notas hasta el traste 12</string>
+    <string name="ear_in_call">No disponible en llamada</string>
     <string name="ear_mic_off">Micrófono desactivado</string>
     <string name="ear_mic_allow">Permitir micrófono</string>
     <string name="ear_open_settings">Abrir ajustes</string>

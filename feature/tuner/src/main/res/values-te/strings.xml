@@ -3,9 +3,11 @@
     <string name="mic_permission_title">Twangleకు మీ మైక్రోఫోన్ అవసరం</string>
     <string name="mic_permission_intro">ట్యూన్ చేయడానికి Twangle మీ వాయిద్యాన్ని వింటుంది. ధ్వనిని మీ పరికరంలోనే విశ్లేషిస్తుంది, ఎప్పుడూ రికార్డ్ చేయదు, ఎక్కడికీ పంపదు.</string>
     <string name="mic_permission_rationale">మైక్రోఫోన్ లేకుండా Twangle మీ తీగలను వినలేదు, కాబట్టి అవి శ్రుతిలో ఉన్నాయో లేదో చెప్పలేదు. ధ్వని ఎప్పుడూ మీ పరికరం దాటి వెళ్లదు.</string>
+    <string name="mic_permission_trail_intro">మీ శ్రుతిని గీయడానికి Twangle మీ గొంతును లేదా వాయిద్యాన్ని వింటుంది. ధ్వనిని మీ పరికరంలోనే విశ్లేషిస్తుంది, ఎప్పుడూ రికార్డ్ చేయదు, ఎక్కడికీ పంపదు.</string>
+    <string name="mic_permission_trail_rationale">మైక్రోఫోన్ లేకుండా Twangle మిమ్మల్ని వినలేదు, కాబట్టి శ్రుతి రేఖ ఖాళీగా ఉంటుంది. ధ్వని ఎప్పుడూ మీ పరికరం దాటి వెళ్లదు.</string>
     <string name="mic_permission_settings_hint">Twangleకు మైక్రోఫోన్ యాక్సెస్ ఆఫ్ చేయబడింది. సెట్టింగ్‌లను తెరిచి, అనుమతులు, ఆపై మైక్రోఫోన్‌ను ట్యాప్ చేసి, యాప్‌ను ఉపయోగిస్తున్నప్పుడు మాత్రమే అనుమతించండి.</string>
     <string name="mic_permission_settings_hint_switch">Twangleకు మైక్రోఫోన్ యాక్సెస్ ఆఫ్ చేయబడింది. సెట్టింగ్‌లను తెరిచి, అనుమతులను ట్యాప్ చేసి, మైక్రోఫోన్‌ను ఆన్ చేయండి.</string>
-    <string name="mic_permission_without_mic">మెట్రోనోమ్, సాధన టూల్‌లు మైక్రోఫోన్ లేకుండానే పని చేస్తాయి.</string>
+    <string name="mic_permission_without_mic">మెట్రోనోమ్, కార్డ్‌లు, స్కేల్‌లు, కపో మైక్రోఫోన్ లేకుండానే పని చేస్తాయి.</string>
     <string name="mic_permission_without_mic_metronome">మెట్రోనోమ్ మైక్రోఫోన్ లేకుండానే పని చేస్తుంది.</string>
     <string name="mic_permission_allow">మైక్రోఫోన్‌ను అనుమతించు</string>
     <string name="mic_permission_open_settings">సెట్టింగ్‌లను తెరువు</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">చెల్లో</string>
     <string name="instrument_mandolin">మాండొలిన్</string>
     <string name="instrument_banjo_5">5-తీగల బాంజో</string>
-    <string name="instrument_note_guitar_12">12-తీగల గిటార్‌కు స్ట్రమ్ చెక్, కార్డ్ పేరు ఆఫ్‌లో ఉంటాయి: దాని పన్నెండు తీగలు వేరు చేయలేనంత దగ్గరగా మోగుతాయి.</string>
+    <string name="instrument_note_guitar_12">12-తీగల గిటార్‌కు స్ట్రమ్ చెక్ ఆఫ్‌లో ఉంటుంది: దాని పన్నెండు తీగలు వేరు చేయలేనంత దగ్గరగా మోగుతాయి.</string>
     <string name="tuner_hint_play_string">ఒక తీగను మీటండి</string>
     <string name="tuner_hint_play_note">ఒక నోట్ వాయించండి</string>
     <string name="tuner_hint_play_locked_string">%1$s తీగను మీటండి</string>

@@ -76,5 +76,6 @@
     <string name="metronome_try_again">ម្ដង\u200Bទៀត</string>
     <string name="metronome_mic_busy">មី\u2060ក្រូ\u2060ហ្វូ\u2060ន\u200Bជាប់\u200Bរវល់</string>
     <string name="metronome_mic_off">មី\u2060ក្រូ\u2060ហ្វូ\u2060ន\u200Bបិទ</string>
+    <string name="metronome_in_call">លេង\u200Bមិន\u200Bបាន\u200Bពេល\u200Bហៅ\u200Bទូរសព្ទ</string>
     <string name="metronome_open_settings">ការ\u200Bកំណត់</string>
 </resources>

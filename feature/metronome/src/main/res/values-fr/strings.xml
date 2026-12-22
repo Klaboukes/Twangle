@@ -89,5 +89,6 @@
     <string name="metronome_try_again">Réessayer</string>
     <string name="metronome_mic_busy">Micro occupé</string>
     <string name="metronome_mic_off">Micro désactivé</string>
+    <string name="metronome_in_call">Impossible pendant un appel</string>
     <string name="metronome_open_settings">Ouvrir les paramètres</string>
 </resources>

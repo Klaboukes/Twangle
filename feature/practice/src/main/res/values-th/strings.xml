@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">ไมโครโฟนปิดอยู่</string>
     <string name="practice_drone_play">เล่นโดรน</string>
     <string name="practice_drone_stop">หยุดโดรน</string>
+    <string name="practice_drone_in_call">เล่นไม่ได้\u200Bขณะโทร</string>
     <string name="practice_drone_sound_spoken">เสียงโดรน: %1$s</string>
     <string name="practice_drone_sound">เสียง</string>
     <string name="practice_drone_tanpura">ตานปุระ</string>

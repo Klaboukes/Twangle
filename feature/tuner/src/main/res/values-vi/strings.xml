@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle cần dùng micrô</string>
     <string name="mic_permission_intro">Để lên dây, Twangle nghe nhạc cụ của bạn. Âm thanh được phân tích ngay trên thiết bị và không bao giờ được ghi âm hay gửi đi đâu.</string>
     <string name="mic_permission_rationale">Không có micrô, Twangle không nghe được dây đàn nên không thể biết dây đã chuẩn chưa. Âm thanh không bao giờ rời khỏi thiết bị của bạn.</string>
+    <string name="mic_permission_trail_intro">Để vẽ cao độ của bạn, Twangle nghe giọng hát hoặc nhạc cụ của bạn. Âm thanh được phân tích ngay trên thiết bị và không bao giờ được ghi âm hay gửi đi đâu.</string>
+    <string name="mic_permission_trail_rationale">Không có micrô, Twangle không nghe được bạn nên Đường cao độ sẽ để trống. Âm thanh không bao giờ rời khỏi thiết bị của bạn.</string>
     <string name="mic_permission_settings_hint">Quyền dùng micrô của Twangle đang tắt. Mở Cài đặt, chạm vào Quyền, rồi Micrô, và chọn Chỉ cho phép khi dùng ứng dụng.</string>
     <string name="mic_permission_settings_hint_switch">Quyền dùng micrô của Twangle đang tắt. Mở Cài đặt, chạm vào Quyền, rồi bật Micrô.</string>
-    <string name="mic_permission_without_mic">Máy đếm nhịp và các công cụ Luyện tập vẫn dùng được khi không có micrô.</string>
+    <string name="mic_permission_without_mic">Máy đếm nhịp, hợp âm, âm giai và capo vẫn dùng được khi không có micrô.</string>
     <string name="mic_permission_without_mic_metronome">Máy đếm nhịp vẫn dùng được khi không có micrô.</string>
     <string name="mic_permission_allow">Cho phép micrô</string>
     <string name="mic_permission_open_settings">Mở cài đặt</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Cello</string>
     <string name="instrument_mandolin">Mandolin</string>
     <string name="instrument_banjo_5">Banjo 5 dây</string>
-    <string name="instrument_note_guitar_12">Quét kiểm tra và tên hợp âm tắt với guitar 12 dây: mười hai dây ngân quá sát nhau nên không phân biệt được.</string>
+    <string name="instrument_note_guitar_12">Quét kiểm tra tắt với guitar 12 dây: mười hai dây ngân quá sát nhau nên không phân biệt được.</string>
     <string name="tuner_hint_play_string">Gảy một dây</string>
     <string name="tuner_hint_play_note">Đàn một nốt</string>
     <string name="tuner_hint_play_locked_string">Gảy dây %1$s</string>

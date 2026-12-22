@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">ကြိုးလွတ်များ</string>
     <string name="ear_notes_naturals">ဖရက် ၅ အထိ ရိုးရိုးနုတ်များ</string>
     <string name="ear_notes_all">ဖရက် ၁၂ အထိ နုတ်အားလုံး</string>
+    <string name="ear_in_call">ဖုန်းခေါ်ဆိုစဉ် ဖွင့်၍ မရပါ</string>
     <string name="ear_mic_off">မိုက်ခရိုဖုန်း ပိတ်ထားသည်</string>
     <string name="ear_mic_allow">မိုက်ခရိုဖုန်း ခွင့်ပြုရန်</string>
     <string name="ear_open_settings">ဆက်တင်များ ဖွင့်ရန်</string>

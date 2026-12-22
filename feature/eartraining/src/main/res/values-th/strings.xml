@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">สายเปล่า</string>
     <string name="ear_notes_naturals">โน้ตไม่มี ♯/♭ ถึงเฟรตที่ 5</string>
     <string name="ear_notes_all">ทุกโน้ตถึงเฟรตที่ 12</string>
+    <string name="ear_in_call">เล่นไม่ได้\u200Bขณะโทร</string>
     <string name="ear_mic_off">ไมโครโฟนปิดอยู่</string>
     <string name="ear_mic_allow">อนุญาตไมโครโฟน</string>
     <string name="ear_open_settings">เปิดการตั้งค่า</string>

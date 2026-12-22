@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">Senar lepas</string>
     <string name="ear_notes_naturals">Nada natural sampai fret 5</string>
     <string name="ear_notes_all">Semua nada sampai fret 12</string>
+    <string name="ear_in_call">Tidak bisa diputar saat ada panggilan</string>
     <string name="ear_mic_off">Mikrofon mati</string>
     <string name="ear_mic_allow">Izinkan mikrofon</string>
     <string name="ear_open_settings">Buka setelan</string>

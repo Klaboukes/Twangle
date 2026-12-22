@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">Åpne strenger</string>
     <string name="ear_notes_naturals">Stamtoner til 5. bånd</string>
     <string name="ear_notes_all">Alle toner til 12. bånd</string>
+    <string name="ear_in_call">Går ikke under en samtale</string>
     <string name="ear_mic_off">Mikrofonen er av</string>
     <string name="ear_mic_allow">Tillat mikrofon</string>
     <string name="ear_open_settings">Åpne innstillinger</string>

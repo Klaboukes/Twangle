@@ -84,5 +84,6 @@
     <string name="metronome_try_again">Yritä uudelleen</string>
     <string name="metronome_mic_busy">Mikrofoni on varattu</string>
     <string name="metronome_mic_off">Mikrofoni on pois päältä</string>
+    <string name="metronome_in_call">Ei toimi puhelun aikana</string>
     <string name="metronome_open_settings">Avaa asetukset</string>
 </resources>

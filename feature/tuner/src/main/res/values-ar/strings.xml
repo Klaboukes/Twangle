@@ -2,9 +2,11 @@
     <string name="mic_permission_title">يحتاج Twangle إلى الميكروفون</string>
     <string name="mic_permission_intro">لضبط آلتك، يستمع Twangle إليها. يُحلَّل الصوت على جهازك ولا يُسجَّل ولا يُرسَل إلى أي مكان أبدًا.</string>
     <string name="mic_permission_rationale">بدون الميكروفون لا يسمع Twangle أوتارك، فلا يعرف إن كانت مضبوطة. الصوت لا يغادر جهازك أبدًا.</string>
+    <string name="mic_permission_trail_intro">لرسم نغمتك، يستمع Twangle إلى صوتك أو آلتك. يُحلَّل الصوت على جهازك ولا يُسجَّل ولا يُرسَل إلى أي مكان أبدًا.</string>
+    <string name="mic_permission_trail_rationale">بدون الميكروفون لا يسمعك Twangle، فيبقى أثر النغمة فارغًا. الصوت لا يغادر جهازك أبدًا.</string>
     <string name="mic_permission_settings_hint">وصول Twangle إلى الميكروفون متوقف. افتح الإعدادات، ثم «الأذونات»، ثم «الميكروفون»، واسمح بالوصول أثناء استخدام التطبيق.</string>
     <string name="mic_permission_settings_hint_switch">وصول Twangle إلى الميكروفون متوقف. افتح الإعدادات، ثم «الأذونات»، وشغّل «الميكروفون».</string>
-    <string name="mic_permission_without_mic">المترونوم وأدوات «تدريب» تعمل بدون الميكروفون.</string>
+    <string name="mic_permission_without_mic">المترونوم والكوردات والسلالم والكابو تعمل بدون الميكروفون.</string>
     <string name="mic_permission_without_mic_metronome">المترونوم يعمل بدون الميكروفون.</string>
     <string name="mic_permission_allow">اسمح بالميكروفون</string>
     <string name="mic_permission_open_settings">افتح الإعدادات</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">تشيلو</string>
     <string name="instrument_mandolin">ماندولين</string>
     <string name="instrument_banjo_5">بانجو خماسي الأوتار</string>
-    <string name="instrument_note_guitar_12">فحص بضربة واسم الكورد غير متاحين للجيتار ذي الاثني عشر وترًا: أوتاره الاثنا عشر تتقارب أصواتها كثيرًا فلا يمكن تمييزها.</string>
+    <string name="instrument_note_guitar_12">فحص بضربة غير متاح للجيتار ذي الاثني عشر وترًا: أوتاره الاثنا عشر تتقارب أصواتها كثيرًا فلا يمكن تمييزها.</string>
     <string name="tuner_hint_play_string">اعزف وترًا</string>
     <string name="tuner_hint_play_note">اعزف نغمة</string>
     <string name="tuner_hint_play_locked_string">اعزف وتر %1$s</string>

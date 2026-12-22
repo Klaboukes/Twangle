@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle को आपके माइक्रोफ़ोन की ज़रूरत है</string>
     <string name="mic_permission_intro">ट्यून करने के लिए Twangle आपका वाद्य सुनता है। आवाज़ का विश्लेषण आपके डिवाइस पर ही होता है, उसे कभी रिकॉर्ड या कहीं भेजा नहीं जाता।</string>
     <string name="mic_permission_rationale">माइक्रोफ़ोन के बिना Twangle आपके तार नहीं सुन सकता, इसलिए वह नहीं बता सकता कि वे सुर में हैं या नहीं। आवाज़ कभी आपके डिवाइस से बाहर नहीं जाती।</string>
+    <string name="mic_permission_trail_intro">आपके सुर की रेखा बनाने के लिए Twangle आपकी आवाज़ या वाद्य सुनता है। आवाज़ का विश्लेषण आपके डिवाइस पर ही होता है, उसे कभी रिकॉर्ड या कहीं भेजा नहीं जाता।</string>
+    <string name="mic_permission_trail_rationale">माइक्रोफ़ोन के बिना Twangle आपको नहीं सुन सकता, इसलिए सुर की रेखा खाली रहती है। आवाज़ कभी आपके डिवाइस से बाहर नहीं जाती।</string>
     <string name="mic_permission_settings_hint">Twangle के लिए माइक्रोफ़ोन की अनुमति बंद है। सेटिंग्स खोलें, अनुमतियाँ पर टैप करें, फिर माइक्रोफ़ोन पर, और ऐप इस्तेमाल करते समय अनुमति दें।</string>
     <string name="mic_permission_settings_hint_switch">Twangle के लिए माइक्रोफ़ोन की अनुमति बंद है। सेटिंग्स खोलें, अनुमतियाँ पर टैप करें, और माइक्रोफ़ोन चालू करें।</string>
-    <string name="mic_permission_without_mic">मेट्रोनोम और अभ्यास के टूल माइक्रोफ़ोन के बिना काम करते हैं।</string>
+    <string name="mic_permission_without_mic">मेट्रोनोम, कॉर्ड, स्केल और कैपो माइक्रोफ़ोन के बिना काम करते हैं।</string>
     <string name="mic_permission_without_mic_metronome">मेट्रोनोम माइक्रोफ़ोन के बिना काम करता है।</string>
     <string name="mic_permission_allow">माइक्रोफ़ोन की अनुमति दें</string>
     <string name="mic_permission_open_settings">सेटिंग्स खोलें</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">चेलो</string>
     <string name="instrument_mandolin">मैंडोलिन</string>
     <string name="instrument_banjo_5">5-तार बैंजो</string>
-    <string name="instrument_note_guitar_12">12-तार गिटार के लिए स्ट्रम चेक और कॉर्ड का नाम बंद हैं: इसके बारह तार इतने पास-पास बजते हैं कि उन्हें अलग-अलग नहीं पहचाना जा सकता।</string>
+    <string name="instrument_note_guitar_12">12-तार गिटार के लिए स्ट्रम चेक बंद है: इसके बारह तार इतने पास-पास बजते हैं कि उन्हें अलग-अलग नहीं पहचाना जा सकता।</string>
     <string name="tuner_hint_play_string">कोई तार बजाएँ</string>
     <string name="tuner_hint_play_note">कोई नोट बजाएँ</string>
     <string name="tuner_hint_play_locked_string">%1$s तार बजाएँ</string>

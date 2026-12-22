@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Microfono disattivato</string>
     <string name="practice_drone_play">Suona il bordone</string>
     <string name="practice_drone_stop">Ferma il bordone</string>
+    <string name="practice_drone_in_call">Non disponibile in chiamata</string>
     <string name="practice_drone_sound_spoken">Suono del bordone: %1$s</string>
     <string name="practice_drone_sound">Suono</string>
     <string name="practice_drone_tanpura">Tanpura</string>

@@ -81,5 +81,6 @@
     <string name="metronome_try_again">पुन्हा</string>
     <string name="metronome_mic_busy">मायक्रोफोन व्यस्त</string>
     <string name="metronome_mic_off">मायक्रोफोन बंद</string>
+    <string name="metronome_in_call">कॉलदरम्यान वाजू शकत नाही</string>
     <string name="metronome_open_settings">सेटिंग्ज</string>
 </resources>

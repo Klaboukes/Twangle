@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">माइक्रोफ़ोन बंद है</string>
     <string name="practice_drone_play">ड्रोन बजाएँ</string>
     <string name="practice_drone_stop">ड्रोन रोकें</string>
+    <string name="practice_drone_in_call">कॉल के दौरान नहीं बज सकता</string>
     <string name="practice_drone_sound_spoken">ड्रोन का साउंड: %1$s</string>
     <string name="practice_drone_sound">साउंड</string>
     <string name="practice_drone_tanpura">तानपुरा</string>

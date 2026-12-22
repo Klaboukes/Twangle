@@ -21,6 +21,7 @@
     <string name="ear_notes_open_strings">Corzi libere</string>
     <string name="ear_notes_naturals">Note naturale până la tasta 5</string>
     <string name="ear_notes_all">Toate notele până la tasta 12</string>
+    <string name="ear_in_call">Nu merge în timpul unui apel</string>
     <string name="ear_mic_off">Microfonul este oprit</string>
     <string name="ear_mic_allow">Permiteți microfonul</string>
     <string name="ear_open_settings">Deschideți setările</string>

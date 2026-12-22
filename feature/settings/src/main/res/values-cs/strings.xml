@@ -86,7 +86,7 @@
     <string name="settings_about_free_title">Navždy zdarma</string>
     <string name="settings_about_free_summary">Žádné reklamy, žádný účet, žádné nákupy v aplikaci a žádné sledování. Ani teď, ani později.</string>
     <string name="settings_about_privacy_title">Soukromí</string>
-    <string name="settings_about_privacy_summary">Twangle o tobě nesbírá žádná data. Mikrofon je zapnutý jen tehdy, když je otevřená obrazovka, která poslouchá: ladička, Poslech v metronomu nebo Zahraj po sluchu v Tréninku sluchu. Zvuk se analyzuje živě a nikdy se nenahrává, neukládá ani neodesílá. Twangle nemá oprávnění k internetu, takže nemůže nic nikam odeslat. Tvá nastavení zůstávají v tomto zařízení (a ve vlastní záloze Androidu, pokud ji máš zapnutou).</string>
+    <string name="settings_about_privacy_summary">Twangle o tobě nesbírá žádná data. Mikrofon je zapnutý jen tehdy, když je otevřená obrazovka, která poslouchá: ladička, Stopa tónu, Zahraj po sluchu v Tréninku sluchu nebo Poslech v Akordech a metronomu. Zvuk se analyzuje živě a nikdy se nenahrává, neukládá ani neodesílá. Twangle nemá oprávnění k internetu, takže nemůže nic nikam odeslat. Tvá nastavení zůstávají v tomto zařízení (a ve vlastní záloze Androidu, pokud ji máš zapnutou).</string>
     <string name="settings_about_rate_title">Ohodnotit Twangle</string>
     <string name="settings_about_rate_summary">Twangle na Google Play</string>
     <string name="settings_about_website_title">Nápověda a web</string>

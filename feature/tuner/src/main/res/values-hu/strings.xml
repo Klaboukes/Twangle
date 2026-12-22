@@ -3,9 +3,11 @@
     <string name="mic_permission_title">A hangoláshoz kell a mikrofon</string>
     <string name="mic_permission_intro">A hangoláshoz a Twangle a hangszeredet hallgatja. A hangot a készüléked elemzi, és soha nem rögzíti vagy küldi el sehova.</string>
     <string name="mic_permission_rationale">Mikrofon nélkül a Twangle nem hallja a húrjaidat, így azt sem tudja megmondani, hogy tiszták-e. A hang soha nem hagyja el a készülékedet.</string>
+    <string name="mic_permission_trail_intro">A hangmagasságod kirajzolásához a Twangle a hangodat vagy a hangszeredet hallgatja. A hangot a készüléked elemzi, és soha nem rögzíti vagy küldi el sehova.</string>
+    <string name="mic_permission_trail_rationale">Mikrofon nélkül a Twangle nem hall téged, így a hanggörbe üres marad. A hang soha nem hagyja el a készülékedet.</string>
     <string name="mic_permission_settings_hint">A Twangle mikrofonhozzáférése ki van kapcsolva. Nyisd meg a Beállításokat, koppints az Engedélyek, majd a Mikrofon pontra, és válaszd az engedélyezést csak az alkalmazás használata közben.</string>
     <string name="mic_permission_settings_hint_switch">A Twangle mikrofonhozzáférése ki van kapcsolva. Nyisd meg a Beállításokat, koppints az Engedélyek pontra, és kapcsold be a Mikrofont.</string>
-    <string name="mic_permission_without_mic">A metronóm és a Gyakorlás eszközei mikrofon nélkül is működnek.</string>
+    <string name="mic_permission_without_mic">A metronóm, az akkordok, a skálák és a capo mikrofon nélkül is működnek.</string>
     <string name="mic_permission_without_mic_metronome">A metronóm mikrofon nélkül is működik.</string>
     <string name="mic_permission_allow">Mikrofon engedélyezése</string>
     <string name="mic_permission_open_settings">Beállítások</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">Cselló</string>
     <string name="instrument_mandolin">Mandolin</string>
     <string name="instrument_banjo_5">5 húros bendzsó</string>
-    <string name="instrument_note_guitar_12">A 12 húros gitárnál a pengetéspróba és az akkordnév ki van kapcsolva: a tizenkét húr túl közel szól egymáshoz ahhoz, hogy szétválasszuk őket.</string>
+    <string name="instrument_note_guitar_12">A 12 húros gitárnál a pengetéspróba ki van kapcsolva: a tizenkét húr túl közel szól egymáshoz ahhoz, hogy szétválasszuk őket.</string>
     <string name="tuner_hint_play_string">Pengess egy húrt</string>
     <string name="tuner_hint_play_note">Játssz egy hangot</string>
     <string name="tuner_hint_play_locked_string">Pengesd meg a húrt: %1$s</string>

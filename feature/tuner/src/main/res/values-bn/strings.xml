@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle-এর আপনার মাইক্রোফোন দরকার</string>
     <string name="mic_permission_intro">টিউন করতে Twangle আপনার বাদ্যযন্ত্র শোনে। আওয়াজ আপনার ডিভাইসেই বিশ্লেষণ করা হয়, কখনো রেকর্ড করা হয় না বা কোথাও পাঠানো হয় না।</string>
     <string name="mic_permission_rationale">মাইক্রোফোন ছাড়া Twangle আপনার তার শুনতে পায় না, তাই সেগুলো সুরে আছে কি না বলতে পারে না। আওয়াজ কখনো আপনার ডিভাইসের বাইরে যায় না।</string>
+    <string name="mic_permission_trail_intro">আপনার সুর আঁকতে Twangle আপনার গলা বা বাদ্যযন্ত্র শোনে। আওয়াজ আপনার ডিভাইসেই বিশ্লেষণ করা হয়, কখনো রেকর্ড করা হয় না বা কোথাও পাঠানো হয় না।</string>
+    <string name="mic_permission_trail_rationale">মাইক্রোফোন ছাড়া Twangle আপনাকে শুনতে পায় না, তাই সুরের রেখা ফাঁকা থাকে। আওয়াজ কখনো আপনার ডিভাইসের বাইরে যায় না।</string>
     <string name="mic_permission_settings_hint">Twangle-এর জন্য মাইক্রোফোনের অনুমতি বন্ধ আছে। সেটিংস খুলুন, অনুমতিতে ট্যাপ করুন, তারপর মাইক্রোফোনে, আর শুধু অ্যাপ ব্যবহারের সময় অনুমতি দিন।</string>
     <string name="mic_permission_settings_hint_switch">Twangle-এর জন্য মাইক্রোফোনের অনুমতি বন্ধ আছে। সেটিংস খুলুন, অনুমতিতে ট্যাপ করুন, আর মাইক্রোফোন চালু করুন।</string>
-    <string name="mic_permission_without_mic">মেট্রোনোম আর অনুশীলনের টুলগুলো মাইক্রোফোন ছাড়াই কাজ করে।</string>
+    <string name="mic_permission_without_mic">মেট্রোনোম, কর্ড, স্কেল আর ক্যাপো মাইক্রোফোন ছাড়াই কাজ করে।</string>
     <string name="mic_permission_without_mic_metronome">মেট্রোনোম মাইক্রোফোন ছাড়াই কাজ করে।</string>
     <string name="mic_permission_allow">মাইক্রোফোনের অনুমতি দিন</string>
     <string name="mic_permission_open_settings">সেটিংস খুলুন</string>
@@ -67,7 +69,7 @@
     <string name="instrument_cello">চেলো</string>
     <string name="instrument_mandolin">ম্যান্ডোলিন</string>
     <string name="instrument_banjo_5">৫-তারের ব্যাঞ্জো</string>
-    <string name="instrument_note_guitar_12">১২-তারের গিটারে স্ট্রাম চেক আর কর্ডের নাম বন্ধ থাকে: এর বারোটি তার এত কাছাকাছি বাজে যে আলাদা করে চেনা যায় না।</string>
+    <string name="instrument_note_guitar_12">১২-তারের গিটারে স্ট্রাম চেক বন্ধ থাকে: এর বারোটি তার এত কাছাকাছি বাজে যে আলাদা করে চেনা যায় না।</string>
     <string name="tuner_hint_play_string">একটি তার বাজান</string>
     <string name="tuner_hint_play_note">একটি নোট বাজান</string>
     <string name="tuner_hint_play_locked_string">%1$s তারটি বাজান</string>

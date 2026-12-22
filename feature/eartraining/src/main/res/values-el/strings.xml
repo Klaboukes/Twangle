@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">Ανοιχτές χορδές</string>
     <string name="ear_notes_naturals">Φυσικές νότες έως το 5ο τάστο</string>
     <string name="ear_notes_all">Κάθε νότα έως το 12ο τάστο</string>
+    <string name="ear_in_call">Μη διαθέσιμο κατά την κλήση</string>
     <string name="ear_mic_off">Μικρόφωνο κλειστό</string>
     <string name="ear_mic_allow">Επιτρέψτε το μικρόφωνο</string>
     <string name="ear_open_settings">Άνοιγμα ρυθμίσεων</string>

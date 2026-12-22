@@ -3,9 +3,11 @@
     <string name="mic_permission_title">Twangle potřebuje mikrofon</string>
     <string name="mic_permission_intro">Při ladění Twangle poslouchá tvůj nástroj. Zvuk se zpracovává v zařízení a nikdy se nenahrává ani nikam neodesílá.</string>
     <string name="mic_permission_rationale">Bez mikrofonu Twangle tvé struny neslyší, a tak nepozná, jestli jsou naladěné. Zvuk nikdy neopustí tvé zařízení.</string>
+    <string name="mic_permission_trail_intro">Aby Twangle nakreslil výšku tónu, poslouchá tvůj hlas nebo nástroj. Zvuk se zpracovává v zařízení a nikdy se nenahrává ani nikam neodesílá.</string>
+    <string name="mic_permission_trail_rationale">Bez mikrofonu tě Twangle neslyší, a tak stopa tónu zůstane prázdná. Zvuk nikdy neopustí tvé zařízení.</string>
     <string name="mic_permission_settings_hint">Přístup k mikrofonu je pro Twangle vypnutý. Otevři Nastavení, klepni na Oprávnění, pak na Mikrofon a vyber Povolit, jen když se aplikace používá.</string>
     <string name="mic_permission_settings_hint_switch">Přístup k mikrofonu je pro Twangle vypnutý. Otevři Nastavení, klepni na Oprávnění a zapni Mikrofon.</string>
-    <string name="mic_permission_without_mic">Metronom a vše ve Cvičení funguje i bez mikrofonu.</string>
+    <string name="mic_permission_without_mic">Metronom, akordy, stupnice a kapodastr fungují i bez mikrofonu.</string>
     <string name="mic_permission_without_mic_metronome">Metronom funguje i bez mikrofonu.</string>
     <string name="mic_permission_allow">Povolit mikrofon</string>
     <string name="mic_permission_open_settings">Otevřít nastavení</string>
@@ -73,7 +75,7 @@
     <string name="instrument_cello">Violoncello</string>
     <string name="instrument_mandolin">Mandolína</string>
     <string name="instrument_banjo_5">5strunné banjo</string>
-    <string name="instrument_note_guitar_12">Kontrola brnknutím a název akordu jsou pro 12strunnou kytaru vypnuté: jejích dvanáct strun zní příliš blízko sebe, aby šly rozlišit.</string>
+    <string name="instrument_note_guitar_12">Kontrola brnknutím je pro 12strunnou kytaru vypnutá: jejích dvanáct strun zní příliš blízko sebe, aby šly rozlišit.</string>
     <string name="tuner_hint_play_string">Zahraj strunu</string>
     <string name="tuner_hint_play_note">Zahraj tón</string>
     <string name="tuner_hint_play_locked_string">Zahraj strunu %1$s</string>

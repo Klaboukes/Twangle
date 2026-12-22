@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">खुले तार</string>
     <string name="ear_notes_naturals">5वें फ़्रेट तक नैचुरल सुर</string>
     <string name="ear_notes_all">12वें फ़्रेट तक सभी सुर</string>
+    <string name="ear_in_call">कॉल के दौरान नहीं बज सकता</string>
     <string name="ear_mic_off">माइक्रोफ़ोन बंद है</string>
     <string name="ear_mic_allow">माइक्रोफ़ोन की अनुमति दें</string>
     <string name="ear_open_settings">सेटिंग्स खोलें</string>

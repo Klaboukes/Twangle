@@ -86,7 +86,7 @@
     <string name="settings_about_free_title">Gratuit pentru totdeauna</string>
     <string name="settings_about_free_summary">Fără reclame, fără cont, fără achiziții în aplicație și fără urmărire. Nici acum, nici mai târziu.</string>
     <string name="settings_about_privacy_title">Confidențialitate</string>
-    <string name="settings_about_privacy_summary">Twangle nu colectează date despre dumneavoastră. Microfonul este pornit doar cât timp este deschis un ecran care ascultă: acordorul, Ascultați din metronom sau Reproduceți din Auz muzical. Sunetul este analizat pe loc și nu este niciodată înregistrat, salvat sau trimis. Twangle nu are permisiunea de acces la internet, deci nu poate trimite nimic nicăieri. Setările rămân pe acest dispozitiv (și în backupul propriu Android, dacă l-ați activat).</string>
+    <string name="settings_about_privacy_summary">Twangle nu colectează date despre dumneavoastră. Microfonul este pornit doar cât timp este deschis un ecran care ascultă: acordorul, urma notei, Reproduceți din Auz muzical sau Ascultați din Acorduri și din metronom. Sunetul este analizat pe loc și nu este niciodată înregistrat, salvat sau trimis. Twangle nu are permisiunea de acces la internet, deci nu poate trimite nimic nicăieri. Setările rămân pe acest dispozitiv (și în backupul propriu Android, dacă l-ați activat).</string>
     <string name="settings_about_rate_title">Evaluați Twangle</string>
     <string name="settings_about_rate_summary">Twangle pe Google Play</string>
     <string name="settings_about_website_title">Ajutor și site</string>

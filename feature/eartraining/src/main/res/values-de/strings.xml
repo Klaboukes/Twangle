@@ -20,6 +20,7 @@
     <string name="ear_notes_open_strings">Leere Saiten</string>
     <string name="ear_notes_naturals">Stammtöne bis zum 5. Bund</string>
     <string name="ear_notes_all">Alle Töne bis zum 12. Bund</string>
+    <string name="ear_in_call">Bei Anrufen nicht möglich</string>
     <string name="ear_mic_off">Mikrofon ist aus</string>
     <string name="ear_mic_allow">Mikrofon erlauben</string>
     <string name="ear_open_settings">Einstellungen öffnen</string>

@@ -85,5 +85,6 @@
     <string name="metronome_try_again">Újra</string>
     <string name="metronome_mic_busy">A mikrofon foglalt</string>
     <string name="metronome_mic_off">Mikrofon kikapcsolva</string>
+    <string name="metronome_in_call">Hívás közben nem szólhat</string>
     <string name="metronome_open_settings">Beállítások</string>
 </resources>

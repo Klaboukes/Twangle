@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle are nevoie de microfon</string>
     <string name="mic_permission_intro">Pentru acordare, Twangle ascultă instrumentul. Sunetul este analizat pe dispozitiv și nu este niciodată înregistrat sau trimis.</string>
     <string name="mic_permission_rationale">Fără microfon, Twangle nu vă aude corzile, deci nu poate spune dacă sunt acordate. Sunetul nu părăsește niciodată dispozitivul.</string>
+    <string name="mic_permission_trail_intro">Pentru a desena înălțimea notei, Twangle vă ascultă vocea sau instrumentul. Sunetul este analizat pe dispozitiv și nu este niciodată înregistrat sau trimis.</string>
+    <string name="mic_permission_trail_rationale">Fără microfon, Twangle nu vă aude, deci urma notei rămâne goală. Sunetul nu părăsește niciodată dispozitivul.</string>
     <string name="mic_permission_settings_hint">Accesul la microfon este dezactivat pentru Twangle. Deschideți Setări, atingeți Permisiuni, apoi Microfon, și alegeți să îl permiteți numai în timp ce folosiți aplicația.</string>
     <string name="mic_permission_settings_hint_switch">Accesul la microfon este dezactivat pentru Twangle. Deschideți Setări, atingeți Permisiuni și activați Microfon.</string>
-    <string name="mic_permission_without_mic">Metronomul și funcțiile din Exersare merg fără microfon.</string>
+    <string name="mic_permission_without_mic">Metronomul, acordurile, gamele și capodastrul merg fără microfon.</string>
     <string name="mic_permission_without_mic_metronome">Metronomul merge fără microfon.</string>
     <string name="mic_permission_allow">Permiteți microfonul</string>
     <string name="mic_permission_open_settings">Deschideți setările</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Violoncel</string>
     <string name="instrument_mandolin">Mandolină</string>
     <string name="instrument_banjo_5">Banjo cu 5 corzi</string>
-    <string name="instrument_note_guitar_12">Testul pe toate corzile și numele acordului sunt oprite pentru chitara cu 12 corzi: cele douăsprezece corzi sună prea apropiat ca să fie deosebite.</string>
+    <string name="instrument_note_guitar_12">Testul pe toate corzile este oprit pentru chitara cu 12 corzi: cele douăsprezece corzi sună prea apropiat ca să fie deosebite.</string>
     <string name="tuner_hint_play_string">Ciupiți o coardă</string>
     <string name="tuner_hint_play_note">Cântați o notă</string>
     <string name="tuner_hint_play_locked_string">Ciupiți coarda %1$s</string>

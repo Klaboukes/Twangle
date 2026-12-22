@@ -2,9 +2,11 @@
     <string name="mic_permission_title">Twangle behöver din mikrofon</string>
     <string name="mic_permission_intro">För att stämma lyssnar Twangle på ditt instrument. Ljudet analyseras på din enhet och spelas aldrig in eller skickas någonstans.</string>
     <string name="mic_permission_rationale">Utan mikrofonen kan Twangle inte höra dina strängar och kan därför inte säga om de är stämda. Ljudet lämnar aldrig din enhet.</string>
+    <string name="mic_permission_trail_intro">För att rita din tonhöjd lyssnar Twangle på din röst eller ditt instrument. Ljudet analyseras på din enhet och spelas aldrig in eller skickas någonstans.</string>
+    <string name="mic_permission_trail_rationale">Utan mikrofonen kan Twangle inte höra dig, så tonkurvan förblir tom. Ljudet lämnar aldrig din enhet.</string>
     <string name="mic_permission_settings_hint">Mikrofonen är avstängd för Twangle. Öppna Inställningar, tryck på Behörigheter och sedan Mikrofon, och välj Tillåt bara när appen används.</string>
     <string name="mic_permission_settings_hint_switch">Mikrofonen är avstängd för Twangle. Öppna Inställningar, tryck på Behörigheter och slå på Mikrofon.</string>
-    <string name="mic_permission_without_mic">Metronomen och verktygen under Öva fungerar utan mikrofon.</string>
+    <string name="mic_permission_without_mic">Metronom, ackord, skalor och capo fungerar utan mikrofon.</string>
     <string name="mic_permission_without_mic_metronome">Metronomen fungerar utan mikrofon.</string>
     <string name="mic_permission_allow">Tillåt mikrofon</string>
     <string name="mic_permission_open_settings">Öppna inställningar</string>
@@ -71,7 +73,7 @@
     <string name="instrument_cello">Cello</string>
     <string name="instrument_mandolin">Mandolin</string>
     <string name="instrument_banjo_5">5-strängad banjo</string>
-    <string name="instrument_note_guitar_12">Anslagstest och ackordnamn är avstängda för 12-strängad gitarr: de tolv strängarna klingar för nära varandra för att skiljas åt.</string>
+    <string name="instrument_note_guitar_12">Anslagstestet är avstängt för 12-strängad gitarr: de tolv strängarna klingar för nära varandra för att skiljas åt.</string>
     <string name="tuner_hint_play_string">Spela en sträng</string>
     <string name="tuner_hint_play_note">Spela en ton</string>
     <string name="tuner_hint_play_locked_string">Spela %1$s-strängen</string>

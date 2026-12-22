@@ -3,9 +3,11 @@
     <string name="mic_permission_title">Twangle a besoin de votre micro</string>
     <string name="mic_permission_intro">Pour accorder, Twangle écoute votre instrument. Le son est analysé sur votre appareil, jamais enregistré ni envoyé.</string>
     <string name="mic_permission_rationale">Sans le micro, Twangle ne peut pas entendre vos cordes, ni savoir si elles sont justes. Le son ne quitte jamais votre appareil.</string>
+    <string name="mic_permission_trail_intro">Pour tracer la hauteur de votre note, Twangle écoute votre voix ou votre instrument. Le son est analysé sur votre appareil, jamais enregistré ni envoyé.</string>
+    <string name="mic_permission_trail_rationale">Sans le micro, Twangle ne peut pas vous entendre et la trace de hauteur reste vide. Le son ne quitte jamais votre appareil.</string>
     <string name="mic_permission_settings_hint">L\'accès au micro est désactivé pour Twangle. Ouvrez les paramètres, touchez Autorisations, puis Micro, et autorisez-le pendant l\'utilisation de l\'application.</string>
     <string name="mic_permission_settings_hint_switch">L\'accès au micro est désactivé pour Twangle. Ouvrez les paramètres, touchez Autorisations et activez Micro.</string>
-    <string name="mic_permission_without_mic">Le métronome et les outils de Pratique fonctionnent sans le micro.</string>
+    <string name="mic_permission_without_mic">Le métronome, les accords, les gammes et le capo fonctionnent sans le micro.</string>
     <string name="mic_permission_without_mic_metronome">Le métronome fonctionne sans le micro.</string>
     <string name="mic_permission_allow">Autoriser le micro</string>
     <string name="mic_permission_open_settings">Ouvrir les paramètres</string>
@@ -72,7 +74,7 @@
     <string name="instrument_cello">Violoncelle</string>
     <string name="instrument_mandolin">Mandoline</string>
     <string name="instrument_banjo_5">Banjo 5 cordes</string>
-    <string name="instrument_note_guitar_12">Le test en grattant et le nom d\'accord sont désactivés pour la 12 cordes : ses douze cordes sonnent trop près les unes des autres pour être distinguées.</string>
+    <string name="instrument_note_guitar_12">Le test en grattant est désactivé pour la 12 cordes : ses douze cordes sonnent trop près les unes des autres pour être distinguées.</string>
     <string name="tuner_hint_play_string">Jouez une corde</string>
     <string name="tuner_hint_play_note">Jouez une note</string>
     <string name="tuner_hint_play_locked_string">Jouez la corde %1$s</string>

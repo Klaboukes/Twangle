@@ -84,5 +84,6 @@
     <string name="metronome_try_again">Prøv igjen</string>
     <string name="metronome_mic_busy">Mikrofonen er opptatt</string>
     <string name="metronome_mic_off">Mikrofonen er av</string>
+    <string name="metronome_in_call">Går ikke under en samtale</string>
     <string name="metronome_open_settings">Åpne innstillinger</string>
 </resources>

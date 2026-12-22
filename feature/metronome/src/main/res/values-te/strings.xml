@@ -85,5 +85,6 @@
     <string name="metronome_try_again">మళ్లీ</string>
     <string name="metronome_mic_busy">మైక్రోఫోన్ బిజీగా ఉంది</string>
     <string name="metronome_mic_off">మైక్రోఫోన్ ఆఫ్</string>
+    <string name="metronome_in_call">కాల్ సమయంలో మోగదు</string>
     <string name="metronome_open_settings">సెట్టింగ్‌లు</string>
 </resources>

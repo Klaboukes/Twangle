@@ -19,6 +19,7 @@
     <string name="ear_notes_open_strings">ខ្សែ\u200Bទទេ</string>
     <string name="ear_notes_naturals">ណុ\u2060ត\u200Bធម្មជាតិ\u200Bដល់\u200Bហ្វ្រេ\u2060ត\u200Bទី 5</string>
     <string name="ear_notes_all">គ្រប់\u200Bណុ\u2060ត\u200Bដល់\u200Bហ្វ្រេ\u2060ត\u200Bទី 12</string>
+    <string name="ear_in_call">លេង\u200Bមិន\u200Bបាន\u200Bពេល\u200Bហៅ\u200Bទូរសព្ទ</string>
     <string name="ear_mic_off">មី\u2060ក្រូ\u2060ហ្វូ\u2060ន\u200Bបិទ</string>
     <string name="ear_mic_allow">អនុញ្ញាត\u200Bមី\u2060ក្រូ\u2060ហ្វូ\u2060ន</string>
     <string name="ear_open_settings">បើក\u200Bការ\u200Bកំណត់</string>

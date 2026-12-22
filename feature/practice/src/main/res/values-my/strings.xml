@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">မိုက် ပိတ်ထား</string>
     <string name="practice_drone_play">ဒရုန်း ဖွင့်ရန်</string>
     <string name="practice_drone_stop">ဒရုန်း ရပ်ရန်</string>
+    <string name="practice_drone_in_call">ဖုန်းခေါ်ဆိုစဉ် ဖွင့်၍ မရပါ</string>
     <string name="practice_drone_sound_spoken">ဒရုန်း အသံ: %1$s</string>
     <string name="practice_drone_sound">အသံ</string>
     <string name="practice_drone_tanpura">တန်ပူရာ</string>

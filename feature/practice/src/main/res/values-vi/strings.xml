@@ -103,6 +103,7 @@
     <string name="practice_chords_mic_off">Micrô đang tắt</string>
     <string name="practice_drone_play">Phát âm nền</string>
     <string name="practice_drone_stop">Dừng âm nền</string>
+    <string name="practice_drone_in_call">Không phát được khi có cuộc gọi</string>
     <string name="practice_drone_sound_spoken">Tiếng âm nền: %1$s</string>
     <string name="practice_drone_sound">Âm thanh</string>
     <string name="practice_drone_tanpura">Tanpura</string>

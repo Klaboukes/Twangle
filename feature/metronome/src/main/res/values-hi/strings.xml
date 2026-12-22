@@ -84,5 +84,6 @@
     <string name="metronome_try_again">फिर से करें</string>
     <string name="metronome_mic_busy">माइक्रोफ़ोन व्यस्त है</string>
     <string name="metronome_mic_off">माइक्रोफ़ोन बंद है</string>
+    <string name="metronome_in_call">कॉल के दौरान नहीं बज सकता</string>
     <string name="metronome_open_settings">सेटिंग्स खोलें</string>
 </resources>

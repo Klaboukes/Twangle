@@ -91,5 +91,6 @@
     <string name="metronome_try_again">Reîncercați</string>
     <string name="metronome_mic_busy">Microfon ocupat</string>
     <string name="metronome_mic_off">Microfon oprit</string>
+    <string name="metronome_in_call">Nu merge în timpul unui apel</string>
     <string name="metronome_open_settings">Setări</string>
 </resources>

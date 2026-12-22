@@ -22,6 +22,7 @@
     <string name="ear_notes_open_strings">Открытые струны</string>
     <string name="ear_notes_naturals">Натуральные ноты до 5-го лада</string>
     <string name="ear_notes_all">Все ноты до 12-го лада</string>
+    <string name="ear_in_call">Недоступно во время звонка</string>
     <string name="ear_mic_off">Микрофон выключен</string>
     <string name="ear_mic_allow">Разрешить микрофон</string>
     <string name="ear_open_settings">Открыть настройки</string>
