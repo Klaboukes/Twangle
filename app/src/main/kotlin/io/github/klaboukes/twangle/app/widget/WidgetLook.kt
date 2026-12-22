@@ -5,7 +5,7 @@ import android.content.res.Configuration
 /**
  * What of the phone's configuration the widget's drawing depends on: its [languages] (the names are in the app's
  * language), whether [dark] mode is on (its colours, before Android 12 or with a theme of its own) and the text size,
- * [fontScale] (Phase 91: how high a tile must be for "Open the tuner" under the chip, [TuningWidget.roomForBothLines]).
+ * [fontScale] (Phase 91: which tiles have room for the tuning under the instrument and for the mark, [TuningWidget.room]).
  */
 internal data class WidgetLook(val languages: String, val dark: Boolean, val fontScale: Float = 1f) {
     companion object {

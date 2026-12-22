@@ -4,17 +4,19 @@ import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.appwidget.AppWidgetHostView
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.media.AudioManager
 import android.os.Build
 import android.os.SystemClock
-import android.util.TypedValue
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -25,12 +27,17 @@ import io.github.klaboukes.twangle.app.MainActivity
 import io.github.klaboukes.twangle.app.R
 import io.github.klaboukes.twangle.app.navigation.Destination
 import io.github.klaboukes.twangle.app.navigation.NavigationTestTags
+import io.github.klaboukes.twangle.core.designsystem.softEdgeColour
+import io.github.klaboukes.twangle.core.designsystem.softFill
+import io.github.klaboukes.twangle.core.designsystem.stageCentre
+import io.github.klaboukes.twangle.core.designsystem.stageEdge
 import io.github.klaboukes.twangle.core.designsystem.tokensFor
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.core.settings.ThemeMode
 import io.github.klaboukes.twangle.core.settings.TunerMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -39,10 +46,10 @@ import org.junit.runner.RunWith
 import io.github.klaboukes.twangle.feature.tuner.R as TunerR
 
 /**
- * The home-screen widget (2.0's look, Phase 75): drawn as the launcher draws it, it names the
- * instrument and tuning in a chip like the tuner's picker chip, with "Open the tuner" under it, in
- * Ink's colours, light or dark (the picker's preview too), and opens nothing by itself (the
- * microphone stays off); its tap brings the open app back to the tuner.
+ * The home-screen widget (the owner's choice of 2026-12-22, Phase 101): drawn as the launcher draws it, it shows
+ * Twangle's mark, the instrument with its tuning under it and the metronome button, in the app's colours, light or
+ * dark (the picker's preview too), leaves out what a small tile has no room for, and opens nothing by itself (the
+ * microphone stays off); its tap brings the open app back to the tuner, its button to the metronome.
  *
  * The app runs as itself here (`ActivityScenario`, no Compose test rule): its opening screen waits
  * for the first real frame, which a Compose rule's test clock would hold back.
@@ -65,7 +72,7 @@ class TuningWidgetTest {
         context.createConfigurationContext(Configuration(context.resources.configuration).apply { this.fontScale = fontScale })
 
     /**
-     * The widget for [settings] as a launcher shows it, in a tile [heightDp] high (one row) and three cells wide, on a
+     * The widget for [settings] as a launcher shows it, in a tile [heightDp] high (one row) and [widthDp] wide, on a
      * phone whose text is [fontScale] times as big: drawn by the app there and applied in an [AppWidgetHostView], which
      * picks the drawing for the tile's size as a launcher does (Android 12+). The phone asks for high contrast when
      * [phoneHighContrast] says so, whatever the test phone's own setting.
@@ -74,12 +81,13 @@ class TuningWidgetTest {
         settings: AppSettings,
         fontScale: Float = 1f,
         heightDp: Int = TILE_HEIGHT_DP,
+        widthDp: Int = TILE_WIDTH_DP,
         phoneHighContrast: Boolean = false,
     ): View {
         val phone = phone(fontScale)
         val views = TuningWidget.views(phone, WidgetState.from(settings, phoneHighContrast))
         val density = phone.resources.displayMetrics.density
-        val width = (TILE_WIDTH_DP * density).toInt()
+        val width = (widthDp * density).toInt()
         val height = (heightDp * density).toInt()
         lateinit var tile: AppWidgetHostView
         instrumentation.runOnMainSync {
@@ -110,8 +118,11 @@ class TuningWidgetTest {
         return top
     }
 
-    /** The colour an image of the widget is drawn in (its shape tinted by its colour filter): its middle, drawn alone. */
-    private fun View.tint(id: Int): Int {
+    /** The colour an image of the widget is drawn in (its shape tinted by its colour filter), drawn alone. */
+    private fun View.tint(id: Int): Int = columnOf(id).maxBy { Color.alpha(it) }
+
+    /** The pixels of an image of the widget, drawn alone, from its middle up to its top edge. */
+    private fun View.columnOf(id: Int): List<Int> {
         val image = findViewById<ImageView>(id)
         val bitmap = Bitmap.createBitmap(SAMPLE_WIDTH, SAMPLE_HEIGHT, Bitmap.Config.ARGB_8888)
         instrumentation.runOnMainSync {
@@ -122,38 +133,53 @@ class TuningWidgetTest {
             image.layout(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT)
             image.draw(Canvas(bitmap))
         }
-        return bitmap.getPixel(SAMPLE_WIDTH / 2, SAMPLE_HEIGHT / 2)
+        return (SAMPLE_HEIGHT / 2 downTo 0).map { bitmap.getPixel(SAMPLE_WIDTH / 2, it) }
     }
 
+    /** Checks that [view] is in the colours of [scheme], for [case]: the tile and its light, the texts and the button. */
+    private fun assertColours(case: String, scheme: ColorScheme, view: View) {
+        assertEquals("$case: instrument", scheme.onSurface.toArgb(), view.findViewById<TextView>(R.id.widget_title).currentTextColor)
+        assertEquals("$case: tuning", scheme.onSurfaceVariant.toArgb(), view.findViewById<TextView>(R.id.widget_subtitle).currentTextColor)
+        assertEquals("$case: the button", softFill(scheme).toArgb(), view.tint(R.id.widget_button_fill))
+        assertEquals("$case: the button's edge is a ring", 0, Color.alpha(view.columnOf(R.id.widget_button_line).first()))
+        assertEquals("$case: the button's edge", softEdgeColour(scheme).toArgb(), view.tint(R.id.widget_button_line))
+        assertEquals("$case: the tile", stageEdge(scheme).toArgb(), view.tint(R.id.widget_backdrop))
+        // Brightest in the middle, where the picture's own strength is a shade under full.
+        val light = view.tint(R.id.widget_light)
+        assertTrue("$case: the light on it is there", Color.alpha(light) > 0xF0)
+        assertEquals("$case: the light on it", stageCentre(scheme).toArgb() and 0xFFFFFF, light and 0xFFFFFF)
+    }
+
+    private fun View.shows(id: Int) = findViewById<View>(id).visibility == View.VISIBLE
+
     @Test
-    fun namesTheInstrumentAndTuningInAChipInInksColours() {
+    fun showsTheMarkTheInstrumentWithItsTuningAndTheMetronome() {
         // Ink's own colours, said outright: the wallpaper's (when picked) differ from phone to phone.
         val view = drawn(AppSettings(tuning = Tunings.DROP_D, theme = ThemeMode.DARK, dynamicColor = false))
         val title = view.findViewById<TextView>(R.id.widget_title)
         val guitar = context.getString(TunerR.string.instrument_guitar)
         val dropD = context.getString(TunerR.string.tuning_drop_d)
-        assertEquals(context.getString(R.string.widget_title, guitar, dropD), title.text.toString())
-        assertEquals(context.getString(TunerR.string.tuner_spoken_picker, guitar, dropD), title.contentDescription)
-        val scheme = tokensFor(dark = true).scheme
-        assertEquals(scheme.onSurface.toArgb(), title.currentTextColor)
-        val subtitle = view.findViewById<TextView>(R.id.widget_subtitle)
-        assertEquals(context.getString(R.string.widget_open_tuner), subtitle.text.toString())
-        assertEquals(scheme.onSurfaceVariant.toArgb(), subtitle.currentTextColor)
-        assertEquals("the chip's fill", scheme.surface.toArgb(), view.tint(R.id.widget_chip))
-        assertEquals("the chip's line", scheme.outlineVariant.toArgb(), view.tint(R.id.widget_chip_line))
-        assertEquals("the tile", scheme.background.toArgb(), view.tint(R.id.widget_backdrop))
+        assertEquals(guitar, title.text.toString())
+        assertEquals(dropD, view.findViewById<TextView>(R.id.widget_subtitle).text.toString())
+        for (id in listOf(R.id.widget_mark, R.id.widget_subtitle, R.id.widget_button)) {
+            assertTrue("${context.resources.getResourceEntryName(id)} shows", view.shows(id))
+        }
+        // TalkBack: one name for the tile, with what a tap does, and one for the button.
+        val names = context.getString(TunerR.string.tuner_spoken_picker, guitar, dropD)
+        assertEquals(names + context.getString(TunerR.string.tuner_spoken_separator) + context.getString(R.string.widget_open_tuner), title.contentDescription)
+        val metronome = view.findViewById<View>(R.id.widget_metronome)
+        assertEquals(context.getString(R.string.nav_metronome), metronome.contentDescription)
+        assertEquals("said as a button", "android.widget.ImageButton", metronome.accessibilityClassName)
+        assertColours("dark", tokensFor(dark = true).scheme, view)
         assertTrue("the whole tile can be tapped", view.findViewById<View>(android.R.id.background).hasOnClickListeners())
+        assertTrue("so can the metronome", metronome.hasOnClickListeners())
+        val density = context.resources.displayMetrics.density
+        assertTrue("a finger wide: ${metronome.width} x ${metronome.height} px", minOf(metronome.width, metronome.height) >= 48 * density)
     }
 
     @Test
     fun inTheLightThemeItIsInkLight() {
-        val view = drawn(AppSettings(theme = ThemeMode.LIGHT, dynamicColor = false))
-        val scheme = tokensFor(dark = false).scheme
-        assertEquals(scheme.onSurface.toArgb(), view.findViewById<TextView>(R.id.widget_title).currentTextColor)
-        assertEquals(scheme.onSurfaceVariant.toArgb(), view.findViewById<TextView>(R.id.widget_subtitle).currentTextColor)
-        assertEquals(scheme.surface.toArgb(), view.tint(R.id.widget_chip))
-        assertEquals(scheme.outlineVariant.toArgb(), view.tint(R.id.widget_chip_line))
-        assertEquals(scheme.background.toArgb(), view.tint(R.id.widget_backdrop))
+        assertColours("light", tokensFor(dark = false).scheme, drawn(AppSettings(theme = ThemeMode.LIGHT, dynamicColor = false)))
     }
 
     /**
@@ -173,13 +199,7 @@ class TuningWidgetTest {
                 Triple("switched off", AppSettings(theme = theme, dynamicColor = false, highContrast = false), ink),
             )
             for ((name, settings, scheme) in cases) {
-                val case = "$name, ${if (dark) "dark" else "light"}"
-                val view = drawn(settings, phoneHighContrast = true)
-                assertEquals("$case: name", scheme.onSurface.toArgb(), view.findViewById<TextView>(R.id.widget_title).currentTextColor)
-                assertEquals("$case: line under it", scheme.onSurfaceVariant.toArgb(), view.findViewById<TextView>(R.id.widget_subtitle).currentTextColor)
-                assertEquals("$case: chip", scheme.surface.toArgb(), view.tint(R.id.widget_chip))
-                assertEquals("$case: chip's line", scheme.outlineVariant.toArgb(), view.tint(R.id.widget_chip_line))
-                assertEquals("$case: tile", scheme.background.toArgb(), view.tint(R.id.widget_backdrop))
+                assertColours("$name, ${if (dark) "dark" else "light"}", scheme, drawn(settings, phoneHighContrast = true))
             }
         }
     }
@@ -198,75 +218,76 @@ class TuningWidgetTest {
             val preview = context.createConfigurationContext(configuration)
             val scheme = tokensFor(dark).scheme
             val case = if (dark) "dark" else "light"
-            assertEquals("$case background", scheme.background.toArgb(), preview.getColor(R.color.widget_background))
-            assertEquals("$case chip", scheme.surface.toArgb(), preview.getColor(R.color.widget_surface))
-            assertEquals("$case chip's line", scheme.outlineVariant.toArgb(), preview.getColor(R.color.widget_line))
+            assertEquals("$case tile", stageEdge(scheme).toArgb(), preview.getColor(R.color.widget_edge))
+            val light = stageCentre(scheme).toArgb()
+            assertEquals("$case light", light, preview.getColor(R.color.widget_light))
+            for (fading in listOf(R.color.widget_light_middle, R.color.widget_light_end)) {
+                assertEquals("$case light, fading", light and 0xFFFFFF, preview.getColor(fading) and 0xFFFFFF)
+            }
+            assertEquals("$case button", softFill(scheme).toArgb(), preview.getColor(R.color.widget_fill))
+            assertEquals("$case button's edge", softEdgeColour(scheme).toArgb(), preview.getColor(R.color.widget_line))
             assertEquals("$case ink", scheme.onSurface.toArgb(), preview.getColor(R.color.widget_ink))
             assertEquals("$case muted", scheme.onSurfaceVariant.toArgb(), preview.getColor(R.color.widget_muted))
         }
     }
 
-    // Until Phase 89 the chip was 30 dp high whatever the text's size, so at 2× its words were cut off. Until Phase 91
-    // this expected 14 sp × 2 exactly, but from Android 14 large text grows less (14 sp at 2× is about 26 dp, not 28).
+    // Phase 91: at 2x text a one-row tile has no room for both lines. They are then one ("Guitar · Standard"), and never
+    // cut off at the top or bottom. (Android 14's large text grows less than 2x: the layout itself is measured.)
     @Test
-    fun theChipGrowsWithTheTextAtTheLargestFont() {
-        val sizes = listOf(1f, 2f).map { scale ->
-            val title = drawn(AppSettings(), fontScale = scale).findViewById<TextView>(R.id.widget_title)
-            val metrics = phone(scale).resources.displayMetrics
-            val density = metrics.density
-            // The size Android itself gives 14 sp on this phone at this text size, its own scaling curve included.
-            val expected = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, metrics)
-            assertEquals("text at ${scale}×", expected, title.textSize, 1f)
-            val words = title.paint.fontMetricsInt.let { it.descent - it.ascent }
-            assertTrue(
-                "at ${scale}× the chip is ${title.height} px for words $words px high",
-                title.height >= words + title.paddingTop + title.paddingBottom,
-            )
-            assertTrue("at least 30 dp at ${scale}×", title.height >= (30 * density).toInt())
-            title.textSize
-        }
-        assertTrue("larger at 2× than at 1×: $sizes", sizes[1] > sizes[0] * 1.5f)
-    }
-
-    // Phase 91: in a one-row tile at 2× text there is no room for both lines; the line is then left out, never cut off.
-    @Test
-    fun openTheTunerIsWhollyInsideAOneRowTileOrLeftOut() {
-        assumeTrue("one drawing per height from Android 12", Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        val shown = mutableListOf<String>()
+    fun theNamesAreWhollyInsideAOneRowTileInTwoLinesOrInOne() {
+        assumeTrue("one drawing per size from Android 12", Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        val inTwo = mutableListOf<String>()
         for (scale in listOf(1f, 1.3f, 2f)) {
             for (heightDp in ONE_ROW_HEIGHTS_DP) {
                 val case = "${scale}× text in a tile $heightDp dp high"
                 val tile = drawn(AppSettings(), fontScale = scale, heightDp = heightDp)
-                val line = tile.findViewById<TextView>(R.id.widget_subtitle)
-                if (line.visibility != View.VISIBLE) {
-                    // Left out, it is still said (Phase 99): TalkBack hears what a tap does.
-                    val said = tile.findViewById<TextView>(R.id.widget_title).contentDescription.toString()
-                    assertTrue("$case: \"$said\" says what a tap does", said.endsWith(context.getString(R.string.widget_open_tuner)))
-                    continue
+                val title = tile.findViewById<TextView>(R.id.widget_title)
+                val both = context.getString(
+                    R.string.widget_title,
+                    context.getString(TunerR.string.instrument_guitar),
+                    context.getString(TunerR.string.tuning_standard),
+                )
+                if (tile.shows(R.id.widget_subtitle)) inTwo += case else assertEquals("$case: one line", both, title.text.toString())
+                for (id in listOf(R.id.widget_title, R.id.widget_subtitle).filter { tile.shows(it) }) {
+                    val line = tile.findViewById<TextView>(id)
+                    val top = topIn(tile, line)
+                    assertTrue("$case: \"${line.text}\" from $top to ${top + line.height} px in ${tile.height}", top >= 0 && top + line.height <= tile.height)
+                    val words = line.paint.fontMetricsInt.let { it.descent - it.ascent }
+                    assertTrue("$case: \"${line.text}\" is $words px high in ${line.height}", line.height >= words)
                 }
-                shown += case
-                val top = topIn(tile, line)
-                val bottom = top + line.height
-                var whole = 0
-                instrumentation.runOnMainSync {
-                    val any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-                    line.measure(any, any)
-                    whole = line.measuredHeight
-                }
-                assertTrue("$case: the line starts at $top px, inside the tile", top >= 0)
-                assertTrue("$case: the line ends at $bottom px, inside the tile of ${tile.height}", bottom <= tile.height)
-                assertTrue("$case: the line is ${line.height} px of its $whole", line.height >= whole)
             }
         }
-        val room = TuningWidget.roomForBothLines(phone(1f), widgetState(AppSettings()))
-        assertTrue("shown at 1× in a tile 70 dp high (room $room dp): $shown", "1.0× text in a tile 70 dp high" in shown)
-        assertTrue("left out at 2× in the shortest tile: $shown", "2.0× text in a tile ${ONE_ROW_HEIGHTS_DP.min()} dp high" !in shown)
+        assertTrue("two lines at 1× in a tile 70 dp high: $inTwo", "1.0× text in a tile 70 dp high" in inTwo)
+        assertTrue("one at 2× in the shortest tile: $inTwo", "2.0× text in a tile ${ONE_ROW_HEIGHTS_DP.min()} dp high" !in inTwo)
+    }
+
+    /** A narrower tile loses the mark first, then the button; the instrument always shows, and three cells show it all. */
+    @Test
+    fun aNarrowTileKeepsTheNamesThenTheButton() {
+        assumeTrue("one drawing per size from Android 12", Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        fun parts(widthDp: Int, settings: AppSettings = AppSettings()): List<Boolean> {
+            val tile = drawn(settings, widthDp = widthDp)
+            val title = tile.findViewById<TextView>(R.id.widget_title)
+            assertTrue("$widthDp dp wide: the instrument has room (${title.width} px)", title.width >= title.textSize * 2)
+            return listOf(tile.shows(R.id.widget_mark), tile.shows(R.id.widget_button))
+        }
+        assertEquals("three cells", listOf(true, true), parts(TILE_WIDTH_DP))
+        assertEquals("two cells", listOf(false, true), parts(160))
+        assertEquals("the narrowest", listOf(false, false), parts(110))
+        for (widthDp in listOf(TILE_WIDTH_DP, 270, 300, 370)) {
+            assertTrue("$widthDp dp wide: in two lines", drawn(AppSettings(), widthDp = widthDp).shows(R.id.widget_subtitle))
+        }
+        // Both names in one line (large text in one row): the mark makes room for them.
+        assertFalse("three cells at 2×", drawn(AppSettings(), fontScale = 2f).let { it.shows(R.id.widget_mark) && !it.shows(R.id.widget_subtitle) })
+        // A long tuning ends in "…" beside the mark, which doesn't come and go with it.
+        assertEquals("three cells, a long tuning", listOf(true, true), parts(TILE_WIDTH_DP, AppSettings(tuning = Tunings.OPEN_G.lowered(1))))
     }
 
     @Test
     fun chromaticModeSaysAnyNote() {
-        val title = drawn(AppSettings(mode = TunerMode.CHROMATIC)).findViewById<TextView>(R.id.widget_title)
-        assertEquals(context.getString(TunerR.string.tuner_any_note), title.text.toString())
+        val view = drawn(AppSettings(mode = TunerMode.CHROMATIC))
+        assertEquals(context.getString(TunerR.string.tuner_any_note), view.findViewById<TextView>(R.id.widget_title).text.toString())
+        assertFalse("no empty line under it", view.shows(R.id.widget_subtitle))
     }
 
     @Test
@@ -291,6 +312,36 @@ class TuningWidgetTest {
 
             TuningWidget.openTuner(context).send()
             assertTrue("the widget's tap shows the tuner", waitFor(5_000) { tab(tuner)?.isSelected == true })
+        }
+    }
+
+    @Test
+    fun theMetronomeButtonOpensTheMetronome() {
+        val tuner = NavigationTestTags.tab(Destination.TUNER)
+        val metronome = NavigationTestTags.tab(Destination.METRONOME)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            assertTrue("the app opens on the tuner", waitFor(5_000) { tab(tuner)?.isSelected == true })
+            TuningWidget.openMetronome(context).send()
+            assertTrue("the button shows the metronome", waitFor(5_000) { tab(metronome)?.isSelected == true })
+            TuningWidget.openTuner(context).send()
+            assertTrue("the rest of the widget the tuner", waitFor(5_000) { tab(tuner)?.isSelected == true })
+        }
+    }
+
+    /** With Twangle closed the button opens it on the metronome at once: the tuner never shows, so the microphone stays off. */
+    @Test
+    fun theMetronomeButtonStartsTwangleOnTheMetronome() {
+        val start = Intent(context, MainActivity::class.java).setAction(TuningWidget.ACTION_OPEN_METRONOME)
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        assertTrue("released before the check", waitFor(8_000) { audio.activeRecordingConfigurations.isEmpty() })
+        ActivityScenario.launch<MainActivity>(start).use {
+            assertTrue("the metronome shows", waitFor(5_000) { tab(NavigationTestTags.tab(Destination.METRONOME))?.isSelected == true })
+            SystemClock.sleep(500)
+            assertTrue("no recording", audio.activeRecordingConfigurations.isEmpty())
+        }
+        // Opened again from the recent apps, Android hands it that same tap: the tuner then.
+        ActivityScenario.launch<MainActivity>(start.addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)).use {
+            assertTrue("the tuner shows", waitFor(5_000) { tab(NavigationTestTags.tab(Destination.TUNER))?.isSelected == true })
         }
     }
 
@@ -320,8 +371,8 @@ class TuningWidgetTest {
 
     private companion object {
         /** The size each image is drawn at to read its colour: a small pill. */
-        const val SAMPLE_WIDTH = 120
-        const val SAMPLE_HEIGHT = 40
+        const val SAMPLE_WIDTH = 480
+        const val SAMPLE_HEIGHT = 160
 
         /** A tile of three cells across, as a launcher gives the widget on a phone. */
         const val TILE_WIDTH_DP = 250

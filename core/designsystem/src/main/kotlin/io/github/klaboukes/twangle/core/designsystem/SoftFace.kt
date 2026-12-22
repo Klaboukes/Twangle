@@ -59,6 +59,16 @@ fun softEdge(scheme: ColorScheme, lineScale: Float = 1f): BorderStroke = when {
     )
 }
 
+/**
+ * [softEdge] as one opaque colour, for the home-screen widget's button, which can't take a brush: on a dark stage the
+ * edge halfway down the face.
+ */
+fun softEdgeColour(scheme: ColorScheme): Color = when {
+    scheme.isHighContrast -> scheme.onSurface
+    scheme.isLightGround -> quietEdge(scheme.outlineVariant, softFill(scheme))
+    else -> scheme.onSurface.copy(alpha = (SOFT_EDGE_TOP + SOFT_EDGE_BOTTOM) / 2).compositeOver(softFill(scheme))
+}
+
 /** [line] taken toward [face] just far enough to stand no more than [SOFT_EDGE_ON_LIGHT] to 1 on it; there already, [line] itself. */
 private fun quietEdge(line: Color, face: Color): Color {
     var share = 0f

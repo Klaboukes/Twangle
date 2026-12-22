@@ -81,3 +81,4 @@
 #187 2,5,7   the tempo ruler's fine marks (2), no darker patch behind the chord chart (5) and the strum check's panel (7); the pictures are in dark Ink with Classic, so the Light arc, wallpaper colours and TalkBack's first start show in none
 #189 7   the strum check's scales a little lighter in dark mode; the 12th-fret check shows in no picture
 #191 none   the strum check's cents in the language's own digits: only ar, bn-BD, mr-IN and my-MM write them, and their picture 7 is made again right after it, phone and tablet
+#196 none   the home-screen widget only, and which screen its tap opens: no store picture shows the widget

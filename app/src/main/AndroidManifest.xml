@@ -42,7 +42,7 @@
         </service>
 
         <!-- The home-screen widget (widget/TuningWidget): shows the instrument and tuning, and opens
-             the tuner. Exported so the launcher can place and draw it. -->
+             the tuner or the metronome. Exported so the launcher can place and draw it. -->
         <receiver
             android:name=".widget.TuningWidgetReceiver"
             android:exported="true"

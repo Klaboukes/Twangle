@@ -7,5 +7,4 @@
     <string name="widget_description">楽器とチューニングを表示します。タップするとチューナーが開きます。</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">チューナーを開く</string>
-    <string name="widget_preview_title">ギター · スタンダード</string>
 </resources>

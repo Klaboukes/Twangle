@@ -17,6 +17,7 @@ Writes, for the phone app and the watch app:
   res/drawable/ic_launcher_monochrome.xml   the themed icon: the three harmonics in one colour, three strengths
 wear/src/main/res/drawable/ic_twangle_mark.xml, the watch tile's and watch face shortcut's white mark,
 wear/src/main/res/drawable/ic_twangle_mark_colour.xml, the mark in its colours in the middle of the watch tile,
+app/src/main/res/drawable/widget_mark.xml, the mark at the start of the phone's home-screen widget,
 core/designsystem/src/main/res/drawable/twangle_icon_plucked.xml and website/twangle-icon.svg, the icon beside the
 name (TwangleName.kt, the website's top bar), plucked as the opening screen's, website/twangle-hero.svg, the home
 page's large mark, plucked the same way but slower, and
@@ -67,6 +68,7 @@ MARK_SCALE = 0.75
 # canvas. The whole swings only above the string (PHASES) and no harmonic ever past its resting height, so
 # the pluck stays inside it.
 MARK_CROP = (16.0, 28.0, 76.0, 44.0)
+WIDGET_MARK_DP = 48                          # how wide the mark is on the phone's home-screen widget
 
 
 def height(k, u):
@@ -197,9 +199,9 @@ HEADER = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def vector(size_dp, viewport, body, what, translate=None, scale=None, height=None):
+def vector(size_dp, viewport, body, what, translate=None, scale=None, height=None, height_dp=None):
     """A vector drawable size_dp across on a square viewport, or with height a viewport `viewport` wide and
-    `height` tall, in dp the same."""
+    `height` tall, height_dp tall (without it `height` in dp the same)."""
     group_open, group_close = "", ""
     if translate or scale:
         attrs = (f'android:translateX="{translate[0]}"\n        android:translateY="{translate[1]}"' if translate else
@@ -210,7 +212,7 @@ def vector(size_dp, viewport, body, what, translate=None, scale=None, height=Non
         body = "".join("    " + line + "\n" if line else "\n" for line in body.splitlines())
     return (HEADER.format(what=what)
             + '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
-            + f'    android:width="{size_dp}dp"\n    android:height="{size_dp if height is None else height}dp"\n'
+            + f'    android:width="{size_dp}dp"\n    android:height="{size_dp if height is None else height if height_dp is None else height_dp:g}dp"\n'
             + f'    android:viewportWidth="{viewport}"\n    android:viewportHeight="{viewport if height is None else height}">\n'
             + group_open + body + group_close + "</vector>\n")
 
@@ -500,6 +502,13 @@ def main():
                            "     (ic_launcher_foreground.xml) cropped to themselves, for the tile's black.",
                            translate=(-15, -11))
     (ROOT / "wear/src/main/res/drawable/ic_twangle_mark_colour.xml").write_text(coloured_mark, encoding="utf-8", newline="\n")
+    # The home-screen widget's (Phase 101): the same, cropped tight (MARK_CROP), 48 dp wide.
+    x, y, w, h = MARK_CROP
+    widget_mark = vector(WIDGET_MARK_DP, w, "".join(path_xml(c, d) for c, d in painted),
+                         "Twangle's mark at the start of the home-screen widget: the launcher icon's harmonics in their own\n"
+                         "     colours (ic_launcher_foreground.xml) cropped to themselves.",
+                         translate=(-x, -y), height=h, height_dp=round(WIDGET_MARK_DP * h / w, 1))
+    (ROOT / "app/src/main/res/drawable/widget_mark.xml").write_text(widget_mark, encoding="utf-8", newline="\n")
     for module in ("app", "wear"):
         res = ROOT / module / "src/main/res/drawable"
         (res / "ic_launcher_foreground.xml").write_text(foreground, encoding="utf-8", newline="\n")

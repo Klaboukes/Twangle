@@ -16,10 +16,15 @@ import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.toArgb
 import io.github.klaboukes.twangle.app.MainActivity
 import io.github.klaboukes.twangle.app.R
 import io.github.klaboukes.twangle.core.designsystem.colorSchemeFor
+import io.github.klaboukes.twangle.core.designsystem.softEdgeColour
+import io.github.klaboukes.twangle.core.designsystem.softFill
+import io.github.klaboukes.twangle.core.designsystem.stageCentre
+import io.github.klaboukes.twangle.core.designsystem.stageEdge
 import io.github.klaboukes.twangle.core.designsystem.useDarkTheme
 import io.github.klaboukes.twangle.core.settings.AppSettings
 import io.github.klaboukes.twangle.core.settings.ThemeMode
@@ -32,11 +37,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
+import kotlin.math.min
 
 /**
- * The home-screen widget (Phase 20; 2.0's look in Phase 75): the instrument and tuning the tuner is set to
- * ("Guitar · Standard", or "Any note") in a chip like the tuner's picker chip, "Open the tuner" under it in the quiet
- * face of the tuner's word, in the app's colours, and one tap opens the tuner. It is plain
+ * The home-screen widget (Phase 20; the owner's choice of 2026-12-22 since Phase 101): Twangle's mark, the instrument
+ * and tuning the tuner is set to ("Guitar", "Standard" under it; or "Any note") and a round button with the metronome,
+ * on the app's stage in small. One tap opens the tuner, one on the button the metronome. It is plain
  * [RemoteViews] (no Glance): one small layout, no extra library. It never touches the microphone;
  * the tuner it opens does that, as when opened from the launcher.
  *
@@ -48,6 +54,9 @@ import kotlin.math.ceil
 object TuningWidget {
     /** The intent action of a tap on the widget: [MainActivity] then shows the tuner, whatever screen was open. */
     const val ACTION_OPEN_TUNER = "io.github.klaboukes.twangle.action.OPEN_TUNER"
+
+    /** The intent action of a tap on the widget's metronome button: [MainActivity] then shows the metronome. */
+    const val ACTION_OPEN_METRONOME = "io.github.klaboukes.twangle.action.OPEN_METRONOME"
 
     /** The ids of the Twangle widgets on the home screen; none on a phone without widgets. */
     fun ids(context: Context): IntArray =
@@ -95,66 +104,103 @@ object TuningWidget {
     private const val TAG = "TuningWidget"
 
     /**
-     * The widget's views for [state], with their texts in the app's language. On Android 12+ in two heights, the
-     * launcher picking the one for the tile's size (Phase 91): with "Open the tuner" under the chip when the tile is
-     * at least [roomForBothLines] high, otherwise the chip alone, so the line is never cut off. A one-row tile is
-     * about 50 to 100 dp high, and at 2× text the two lines need about 80. Before Android 12 (text at most 1.3×
-     * there, so the line fits all but the shortest tiles) always both.
+     * The widget's views for [state], with their texts in the app's language. On Android 12+ one drawing for each
+     * [WidgetParts] the tile may have room for, the launcher picking the fullest that fits the tile's size (also on a
+     * turn of the phone), so nothing is ever cut off: the tuning under the instrument from [Room.bothLinesDp] high, else
+     * both in one line; the metronome button from [BUTTON_FROM_DP] wide; the mark from [Room.markFromDp] wide (in one
+     * line [Room.markFromOneLineDp]), the first to go, as it says the least. Before Android 12 always everything: there the widget can't be made
+     * narrower than three cells, and text is at most 1.3x as large.
      */
     internal fun views(context: Context, state: WidgetState): RemoteViews {
-        val withHint = drawing(context, state, withHint = true)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return withHint
+        val everything = drawing(context, state, WidgetParts())
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return everything
         val room = try {
-            roomForBothLines(context, state)
+            room(context, state)
         } catch (e: RuntimeException) {
             Log.w(TAG, "Widget's lines not measured", e)
-            return withHint
+            return everything
         }
-        return RemoteViews(
-            mapOf(
-                SizeF(0f, 0f) to drawing(context, state, withHint = false),
-                SizeF(0f, room) to withHint,
-            ),
-        )
+        // The launcher takes the size nearest to the tile's of those that fit in it. So the two-line drawings come in
+        // every width the one-line ones do: else a wide tile would be nearer to one line than to two.
+        fun widths(markFrom: Float) = listOf(1f to WidgetParts(mark = false, button = false), BUTTON_FROM_DP to WidgetParts(mark = false), markFrom to WidgetParts())
+        val oneLine = widths(room.markFromOneLineDp).map { (width, parts) -> SizeF(width, 1f) to parts.copy(bothLines = false) }
+        val bothLines = (widths(room.markFromDp) + (room.markFromOneLineDp to WidgetParts())).map { (width, parts) -> SizeF(width, room.bothLinesDp) to parts }
+        return RemoteViews((oneLine + bothLines).associate { (size, parts) -> size to drawing(context, state, parts) })
     }
 
-    /** The widget's views for [state], with "Open the tuner" under the chip or, without [withHint], the chip alone. */
-    internal fun drawing(context: Context, state: WidgetState, withHint: Boolean): RemoteViews {
+    /** What one drawing of the widget shows beside the instrument: see [views]. */
+    internal data class WidgetParts(val bothLines: Boolean = true, val mark: Boolean = true, val button: Boolean = true)
+
+    /** The widget's views for [state] with [parts] of it shown. */
+    internal fun drawing(context: Context, state: WidgetState, parts: WidgetParts): RemoteViews {
         val texts = inAppLanguage(context)
         return RemoteViews(context.packageName, R.layout.widget_tuning).apply {
-            setTextViewText(R.id.widget_title, state.title(texts.string))
-            val open = texts.getString(R.string.widget_open_tuner)
-            // Without the line under it TalkBack still says what a tap does (Phase 99): "Guitar, Standard, Open the tuner".
-            val names = state.spoken(texts.string)
-            setContentDescription(R.id.widget_title, if (withHint) names else names + texts.getString(TunerR.string.tuner_spoken_separator) + open)
+            val tuning = state.tuningName(texts.string)
+            setTextViewText(R.id.widget_title, if (parts.bothLines) state.name(texts.string) else state.title(texts.string))
+            setTextViewText(R.id.widget_subtitle, tuning.orEmpty())
+            // TalkBack says what a tap does too (Phase 99): "Guitar, Standard, Open the tuner".
+            setContentDescription(
+                R.id.widget_title,
+                state.spoken(texts.string) + texts.getString(TunerR.string.tuner_spoken_separator) + texts.getString(R.string.widget_open_tuner),
+            )
             // Set here, not only in the layout, which the launcher would read in the phone's language.
-            setTextViewText(R.id.widget_subtitle, open)
+            setContentDescription(R.id.widget_metronome, texts.getString(R.string.nav_metronome))
             // Both ways, said outright: a launcher reuses the views of one drawing for the other (the same layout).
-            setViewVisibility(R.id.widget_subtitle, if (withHint) View.VISIBLE else View.GONE)
+            fun show(id: Int, shown: Boolean) = setViewVisibility(id, if (shown) View.VISIBLE else View.GONE)
+            show(R.id.widget_subtitle, parts.bothLines && tuning != null)
+            show(R.id.widget_mark, parts.mark)
+            show(R.id.widget_button, parts.button)
             setOnClickPendingIntent(android.R.id.background, openTuner(context))
+            setOnClickPendingIntent(R.id.widget_metronome, openMetronome(context))
             paint(context, state)
         }
     }
 
     /**
-     * How high, in dp, a tile must be for both lines at the phone's text size: the layout itself measured with the
-     * real texts (a script with taller letters takes more), plus a little room so they don't touch the tile's edge.
-     * The launcher uses the same fonts and text size, so its drawing is as tall. A new text size redraws the widget
-     * ([WidgetLook]).
+     * What a tile must have room for, in dp: [bothLinesDp] high for the tuning under the instrument, [markFromDp] wide
+     * for the mark beside the names and the button, [markFromOneLineDp] where the names are one line.
      */
-    internal fun roomForBothLines(context: Context, state: WidgetState): Float {
+    internal data class Room(val bothLinesDp: Float, val markFromDp: Float, val markFromOneLineDp: Float)
+
+    /**
+     * The [Room] at the phone's text size: the names measured in the layout itself with the real texts (a script
+     * with taller letters takes more), plus a little so they don't touch the tile's edge. The mark stays while a
+     * long name has [NAMES_BESIDE_MARK_DP] (more with large text) and ends in "…" there, so another tuning doesn't make
+     * it come and go; beside one line only while that line is whole, since with large text the mark would leave the
+     * instrument alone. The launcher uses the same fonts and text size. A new text size redraws the widget ([WidgetLook]).
+     */
+    internal fun room(context: Context, state: WidgetState): Room {
         val texts = inAppLanguage(context)
         val layout = LayoutInflater.from(texts).inflate(R.layout.widget_tuning, FrameLayout(texts), false)
-        layout.findViewById<TextView>(R.id.widget_title).text = state.title(texts.string)
-        layout.findViewById<TextView>(R.id.widget_subtitle).text = texts.getString(R.string.widget_open_tuner)
-        val lines = layout.findViewById<View>(R.id.widget_content)
+        val title = layout.findViewById<TextView>(R.id.widget_title)
         val any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        lines.measure(any, any)
-        return ceil(lines.measuredHeight / texts.resources.displayMetrics.density) + EDGE_ROOM_DP
+        title.text = state.title(texts.string)
+        title.measure(any, any)
+        val oneLine = title.measuredWidth
+        title.text = state.name(texts.string)
+        layout.findViewById<TextView>(R.id.widget_subtitle).text = state.tuningName(texts.string).orEmpty()
+        val names = layout.findViewById<View>(R.id.widget_names)
+        names.measure(any, any)
+        val density = texts.resources.displayMetrics.density
+        val besideMark = NAMES_BESIDE_MARK_DP * texts.resources.configuration.fontScale.coerceAtLeast(1f)
+        return Room(
+            bothLinesDp = ceil(names.measuredHeight / density) + EDGE_ROOM_DP,
+            markFromDp = ALL_BUT_NAMES_DP + min(ceil(names.measuredWidth / density), besideMark),
+            markFromOneLineDp = ALL_BUT_NAMES_DP + ceil(oneLine / density),
+        )
     }
 
     /** The room kept between the lines and the tile's top and bottom edges together, in dp. */
     private const val EDGE_ROOM_DP = 4f
+
+    /** How wide a tile must be for the metronome button beside the names, in dp: two cells on most phones. */
+    private const val BUTTON_FROM_DP = 140f
+
+    /** What the layout takes beside the names, in dp: its paddings (16 and 6), the mark (48 and 12) and the button (60). */
+    private const val ALL_BUT_NAMES_DP = 142f
+
+    /** How much of a long name the mark leaves room for at 1x text, in dp: with it the mark shows in any three cells. */
+    private const val NAMES_BESIDE_MARK_DP = 80f
 
     /** A string resource with its format arguments, if any. */
     private val Context.string: (Int, Array<out Any>) -> String
@@ -176,45 +222,49 @@ object TuningWidget {
     }
 
     /**
-     * The app's colours (Ink, or the wallpaper's), as the tuner's top: its background on the tile, the chip as the
-     * picker chip (the surface, a fine line in the outline colour, the tuning in ink) and the muted colour under it.
+     * The app's colours (Ink, or the wallpaper's): the tile as the stage behind the screens, its light in the middle
+     * ([stageCentre]) falling off to the edge's colour ([stageEdge]), the button as the app's soft faces, the instrument
+     * and the metronome in ink and the tuning in the muted colour. The mark keeps the launcher icon's own.
      * With the theme set to follow the phone (Android 12+), the launcher picks the light or dark set itself, so a
      * switch of the phone's dark mode needs no redraw. In the high-contrast look (Phase 86, [WidgetState.highContrast])
      * black and white, as the app.
      */
     private fun RemoteViews.paint(context: Context, state: WidgetState) {
-        fun colors(dark: Boolean) = colorSchemeFor(context, dark, state.dynamicColor, state.highContrast).let {
-            intArrayOf(
-                it.background.toArgb(),
-                it.outlineVariant.toArgb(),
-                it.surface.toArgb(),
-                it.onSurface.toArgb(),
-                it.onSurfaceVariant.toArgb(),
-            )
-        }
-        val targets = listOf(
-            R.id.widget_backdrop to "setColorFilter",
-            R.id.widget_chip_line to "setColorFilter",
-            R.id.widget_chip to "setColorFilter",
-            R.id.widget_title to "setTextColor",
-            R.id.widget_subtitle to "setTextColor",
-        )
+        fun colors(dark: Boolean) = widgetColours(colorSchemeFor(context, dark, state.dynamicColor, state.highContrast))
         if (state.theme == ThemeMode.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val light = colors(dark = false)
             val dark = colors(dark = true)
-            targets.forEachIndexed { i, (id, method) -> setColorInt(id, method, light[i], dark[i]) }
+            for ((id, colour) in colors(dark = false)) setColorInt(id, colourMethod(id), colour, dark.getValue(id))
         } else {
             val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                 Configuration.UI_MODE_NIGHT_YES
-            val set = colors(state.theme.useDarkTheme(systemDark))
-            targets.forEachIndexed { i, (id, method) -> setInt(id, method, set[i]) }
+            for ((id, colour) in colors(state.theme.useDarkTheme(systemDark))) setInt(id, colourMethod(id), colour)
         }
     }
 
+    /** The colour of each view of the widget in [scheme]. */
+    internal fun widgetColours(scheme: ColorScheme): Map<Int, Int> = mapOf(
+        R.id.widget_backdrop to stageEdge(scheme),
+        R.id.widget_light to stageCentre(scheme),
+        R.id.widget_button_line to softEdgeColour(scheme),
+        R.id.widget_button_fill to softFill(scheme),
+        R.id.widget_metronome to scheme.onSurface,
+        R.id.widget_title to scheme.onSurface,
+        R.id.widget_subtitle to scheme.onSurfaceVariant,
+    ).mapValues { (_, colour) -> colour.toArgb() }
+
+    /** What sets the colour of view [id]: a text's own, an image's as a filter over its shape. */
+    private fun colourMethod(id: Int) =
+        if (id == R.id.widget_title || id == R.id.widget_subtitle) "setTextColor" else "setColorFilter"
+
     /** Opens the tuner: starts Twangle, or brings it forward and switches it to the tuner. */
-    internal fun openTuner(context: Context): PendingIntent {
+    internal fun openTuner(context: Context): PendingIntent = open(context, ACTION_OPEN_TUNER)
+
+    /** Opens the metronome, as [openTuner] the tuner. */
+    internal fun openMetronome(context: Context): PendingIntent = open(context, ACTION_OPEN_METRONOME)
+
+    private fun open(context: Context, action: String): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
-            .setAction(ACTION_OPEN_TUNER)
+            .setAction(action)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }

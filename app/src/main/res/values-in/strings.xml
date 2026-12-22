@@ -7,5 +7,4 @@
     <string name="widget_description">Menampilkan instrumen dan stem Anda. Ketuk sekali untuk membuka tuner.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Buka tuner</string>
-    <string name="widget_preview_title">Gitar · Standar</string>
 </resources>

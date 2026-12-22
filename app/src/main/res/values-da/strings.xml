@@ -7,5 +7,4 @@
     <string name="widget_description">Viser dit instrument og din stemning. Ét tryk åbner tuneren.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Åbn tuneren</string>
-    <string name="widget_preview_title">Guitar · Standard</string>
 </resources>
