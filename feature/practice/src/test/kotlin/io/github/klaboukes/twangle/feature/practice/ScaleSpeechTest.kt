@@ -116,7 +116,7 @@ class ScaleSpeechTest {
     /**
      * The banjo (Phase 59): the short fifth string is the "short fifth string, G 4" ("short" the owner's pick A), said first as the neck
      * draws it, its open note and then its frets counted on the neck ("fret 7 A", the note the 1st string has there),
-     * none below its start; the long strings as on any instrument. Double C and double D too ("short fifth string, F sharp 4").
+     * none below its start; the long strings as on any instrument. Double C and open D too ("short fifth string, F sharp 4").
      */
     @Test
     fun `the banjo's short string is said as the short fifth string, its frets counted on the neck`() {
@@ -135,8 +135,8 @@ class ScaleSpeechTest {
         val doubleC = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_c" }
         val c = spoken(Scale(PitchClass.C, ScaleType.MAJOR), doubleC, name = "C major")
         assertTrue(c, c.contains("short fifth string, G 4, open G, fret 7 A, fret 9 B, fret 10 C, root, fret 12 D, fourth string, C 3, open C, root"))
-        val doubleD = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_d" }
-        val d = spoken(Scale(PitchClass.D, ScaleType.MAJOR), doubleD, name = "D major")
+        val openD = Instruments.BANJO_5.tunings.single { it.id == "banjo_open_d" }
+        val d = spoken(Scale(PitchClass.D, ScaleType.MAJOR), openD, name = "D major")
         assertTrue(d, d.contains("short fifth string, F sharp 4, open F sharp, fret 6 G, fret 8 A, fret 10 B, fret 12 C sharp, fourth string, D 3, open D, root"))
         // On any other instrument no string is short.
         assertTrue(!spoken(Scale(PitchClass.G, ScaleType.MAJOR)).contains("short"))

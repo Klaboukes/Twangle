@@ -161,6 +161,8 @@
     <string name="metronome_mic_busy">Microphone is busy</string>
     <!-- The status line when the microphone was refused; Open settings may follow it on the same line. -->
     <string name="metronome_mic_off">Microphone is off</string>
+    <!-- The same status line, when the metronome can't start (or was stopped) because the phone rings or a call is going on. Short. -->
+    <string name="metronome_in_call">Can\'t play during a call</string>
     <!-- Action after "Microphone is off" on the same status line: opens the app's system settings. Short. -->
     <string name="metronome_open_settings">Open settings</string>
 </resources>

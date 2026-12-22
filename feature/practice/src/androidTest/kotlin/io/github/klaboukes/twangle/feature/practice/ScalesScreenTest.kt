@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -383,7 +384,7 @@ class ScalesScreenTest {
     /**
      * The banjo (Phase 59, the owner's picks in docs/design/banjo-charts-preview.html): Scales draws its neck, no quiet line
      * in its place, and TalkBack calls the short fifth string the "short fifth string, G 4" (pick A), its open note first and its
-     * frets counted on the neck, none below its start. G major on open G, C major on double C, D major on double D
+     * frets counted on the neck, none below its start. G major on open G, C major on double C, D major on open D
      * ("short fifth string, F sharp 4"). Upright and on its side, at normal and 2x text; another instrument and back changes only
      * the strings.
      */
@@ -417,7 +418,7 @@ class ScalesScreenTest {
         pick(PracticeTestTags.root(PitchClass.C))
         compose.waitUntil(WAIT_MS) { spokenNeck().startsWith("C major") }
         assertTrue(spokenNeck(), spokenNeck().contains("C major, notes C, D, E, F, G, A, B, short fifth string, G 4, open G, fret 7 A, fret 9 B, fret 10 C, root, fret 12 D, fourth string, C 3, open C, root"))
-        shownTuning.value = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_d" }
+        shownTuning.value = Instruments.BANJO_5.tunings.single { it.id == "banjo_open_d" }
         pick(PracticeTestTags.root(PitchClass.D))
         compose.waitUntil(WAIT_MS) { spokenNeck().startsWith("D major") }
         assertTrue(spokenNeck(), spokenNeck().contains("short fifth string, F sharp 4, open F sharp, fret 6 G, fret 8 A, fret 10 B, fret 12 C sharp, fourth string, D 3, open D, root"))
@@ -745,6 +746,24 @@ class ScalesScreenTest {
         compose.waitForIdle()
         node(PracticeTestTags.DRONE_PLAY).assert(hasContentDescription("Play the drone"))
         assertFalse(breathing())
+    }
+
+    /** During a call the drone can't sound: ▶ says so, in a balloon and as its state, and works again after the call. */
+    @Test
+    fun duringACallTheDroneSaysWhyItIsStill() {
+        show(PitchClass.D, ScaleType.DORIAN)
+        compose.waitForIdle()
+        val inCall = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Can't play during a call")
+        val at = node(PracticeTestTags.DRONE_PLAY).getBoundsInRoot()
+        node(PracticeTestTags.DRONE_PLAY).performClick()
+        compose.waitForIdle()
+        compose.runOnIdle { drone.blockByCall() }
+        compose.waitUntil(WAIT_MS) { compose.onAllNodes(inCall).fetchSemanticsNodes().isNotEmpty() }
+        node(PracticeTestTags.DRONE_PLAY).assert(inCall).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        assertEquals("nothing moves", at, node(PracticeTestTags.DRONE_PLAY).getBoundsInRoot())
+        node(PracticeTestTags.DRONE_PLAY).performClick()
+        compose.waitUntil(WAIT_MS) { compose.onAllNodes(inCall).fetchSemanticsNodes().isEmpty() }
+        assertTrue("the call is over", drone.isPlaying.value)
     }
 
     /** Scales going (another tool takes its place) stops the drone; back on Scales it stays still until a tap. */

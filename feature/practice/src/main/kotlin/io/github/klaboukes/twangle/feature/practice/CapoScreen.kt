@@ -165,7 +165,8 @@ fun CapoScreen(
     }
 
     val topRow = @Composable { BackAndTuningRow(PracticeTool.CAPO, onBack, tuningName, spokenTuningName, onPickInstrument) }
-    var shapesOpen by remember { mutableStateOf(false) }
+    // Kept when the phone turns: the panel opens again under the pill in its new place, as the metronome's.
+    var shapesOpen by rememberSaveable { mutableStateOf(false) }
     // TalkBack (Phase 99): the open panel hides the screen behind it, and the pill takes the focus back as it closes.
     val cover = rememberPanelCover()
     val shapesFocus = rememberScreenReaderFocus()

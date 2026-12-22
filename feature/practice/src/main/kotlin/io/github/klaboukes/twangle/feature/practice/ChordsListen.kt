@@ -17,19 +17,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -53,17 +45,18 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.klaboukes.twangle.core.audio.AudioRecorderException
 import io.github.klaboukes.twangle.core.audio.MicPermissionRules
 import io.github.klaboukes.twangle.core.audio.MicPermissionStatus
+import io.github.klaboukes.twangle.core.designsystem.KeepScreenOnWhilePlayed
 import io.github.klaboukes.twangle.core.designsystem.faceFill
 import io.github.klaboukes.twangle.core.designsystem.pressFeedback
 import io.github.klaboukes.twangle.core.designsystem.softEdge
 import io.github.klaboukes.twangle.core.designsystem.pressFlash
 import io.github.klaboukes.twangle.core.dsp.chord.Chord
 import io.github.klaboukes.twangle.core.dsp.pitch.PitchRange
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Listen in Chords (2.0, Phase 74; the owner's decision of 2026-11-03: the chord name belongs in Chords, not on the
@@ -76,12 +69,15 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * A microphone that can't be used (a call, another app, or on Android 8–9 the tuner not quite done with it: the
  * recorder's [AudioRecorderException]) turns Listen off with "Microphone is busy" in a balloon under it for
- * [BUSY_MILLIS] (Phase 89; until then the failure closed the app), also its TalkBack state, said as it comes; a tap
+ * a while ([NoticeBalloon]; Phase 89, until then the failure closed the app), also its TalkBack state, said as it comes; a tap
  * on Listen tries again. The microphone no longer allowed (taken back in the phone's settings while Listen was on, which
  * restarts the app with Listen still on) says "Microphone is off" instead (Phase 91), and the tap asks for it again, as
- * the tuner's prompt comes back when its permission is lost.
+ * the tuner's prompt comes back when its permission is lost. Refusing Android's question says the same (2026-12-22; until
+ * then Listen just stayed off), and refused for good, when Android asks no more, the tap opens the app's settings.
+ *
+ * While it listens the screen stays on, with [keepScreenOn] (the setting) and as long as something is strummed
+ * ([KeepScreenOnWhilePlayed]): both hands are on the instrument.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChordsListenButton(
     listener: ChordListener,
@@ -92,14 +88,21 @@ internal fun ChordsListenButton(
     onChord: (Chord) -> Unit,
     height: Dp,
     modifier: Modifier = Modifier,
+    keepScreenOn: Boolean = true,
 ) {
     var listening by rememberSaveable { mutableStateOf(false) }
-    // Each time the microphone failed (counted, so a second failure shows the balloon again); busy while it shows, and
-    // whether the last failure was the permission missing ("Microphone is off") rather than a busy microphone.
-    var failures by remember { mutableIntStateOf(0) }
-    var busy by remember { mutableStateOf(false) }
+    // What keeps Listen from listening: a busy microphone, or one it may not use ("Microphone is off").
+    val notice = rememberNotice()
     var off by remember { mutableStateOf(false) }
-    val permission = rememberChordsMicPermission(refusedBefore = micRefused, onGranted = { listening = true }, onRefused = onMicRefused)
+    val permission = rememberChordsMicPermission(
+        refusedBefore = micRefused,
+        onGranted = { listening = true },
+        onRefused = onMicRefused,
+        onMicOff = {
+            off = true
+            notice.show()
+        },
+    )
     val currentOnChord by rememberUpdatedState(onChord)
     if (listening) {
         val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -115,50 +118,28 @@ internal fun ChordsListenButton(
                 // says the microphone is off, and the next tap asks for it.
                 listening = false
                 off = e is AudioRecorderException.PermissionMissing
-                failures++
+                notice.show()
             }
         }
-    }
-    val busyBalloon = rememberTooltipState(isPersistent = true)
-    LaunchedEffect(failures) {
-        if (failures == 0) return@LaunchedEffect
-        val shown = failures
-        busy = true
-        try {
-            // Shown a while (or until a tap elsewhere), then gone; a tap on Listen tries again.
-            withTimeoutOrNull(BUSY_MILLIS) { busyBalloon.show() }
-        } finally {
-            // Unless a newer failure already shows its own.
-            if (failures == shown) {
-                busyBalloon.dismiss()
-                busy = false
-            }
-        }
+        val strums by listener.strums.collectAsStateWithLifecycle()
+        KeepScreenOnWhilePlayed(keepScreenOn, played = strums)
     }
     val scheme = MaterialTheme.colorScheme
     val press = remember { MutableInteractionSource() }
     val label = stringResource(R.string.practice_chords_listen)
-    val busyText = stringResource(if (off) R.string.practice_chords_mic_off else R.string.practice_chords_mic_busy)
+    val noticeText = stringResource(if (off) R.string.practice_chords_mic_off else R.string.practice_chords_mic_busy)
     val state = when {
         listening -> stringResource(R.string.practice_chords_listening)
-        busy -> busyText
+        notice.showing -> noticeText
         else -> ""
     }
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-        tooltip = { PlainTooltip { Text(busyText) } },
-        state = busyBalloon,
-        modifier = modifier,
-        // Only the busy balloon: no long-press tooltip, and taps go on to the screen under it.
-        focusable = false,
-        enableUserInput = false,
-    ) {
-        ListenFace(listening, busy, label, state, height, press, scheme) {
+    NoticeBalloon(notice, noticeText, modifier) {
+        ListenFace(listening, notice.showing, label, state, height, press, scheme) {
             press.pressFlash()
             if (listening) {
                 listening = false
             } else {
-                if (busy) busyBalloon.dismiss()
+                if (notice.showing) notice.dismiss()
                 permission.listen()
             }
         }
@@ -202,9 +183,6 @@ private fun ListenFace(
 
 private val LISTEN_ICON_SIZE = 24.dp
 
-/** How long "Microphone is busy" (or "is off") shows by Listen, as long as the metronome's Listen shows its line. */
-private const val BUSY_MILLIS = 8_000L
-
 /** Listen's way to the microphone: [listen] when it is tapped. */
 internal class ChordsMicPermission(private val onListen: () -> Unit) {
     /** Starts listening if the microphone is allowed; otherwise asks for it first (and listens once allowed). */
@@ -215,20 +193,25 @@ internal class ChordsMicPermission(private val onListen: () -> Unit) {
  * The microphone for Listen, by the tuner's rules ([MicPermissionRules], docs/architecture/lifecycle.md), as the
  * metronome's Listen asks (`rememberListenPermission` in `:feature:metronome`): a tap with the microphone allowed calls
  * [onGranted] at once; otherwise Android's dialog, and [onGranted] if the player allows it. A refusal calls
- * [onRefused] (saved, so a later refusal Android answers without a dialog is told apart, [refusedBefore]); refused
- * for good, the tap opens this app's page in system Settings, where it can be allowed. Nothing is asked when
- * Chords opens.
+ * [onRefused] (saved, so a later refusal Android answers without a dialog is told apart, [refusedBefore]) and
+ * [onMicOff], which says so. Refused for good, Android answers without a dialog: the tap then opens this app's page in
+ * system Settings, where it can be allowed. Nothing is asked when Chords opens.
  */
 @Composable
-internal fun rememberChordsMicPermission(refusedBefore: Boolean, onGranted: () -> Unit, onRefused: () -> Unit): ChordsMicPermission {
+internal fun rememberChordsMicPermission(
+    refusedBefore: Boolean,
+    onGranted: () -> Unit,
+    onRefused: () -> Unit,
+    onMicOff: () -> Unit,
+): ChordsMicPermission {
     val context = LocalContext.current
     val activity = LocalActivity.current
     // The rationale just before the dialog opened: its change tells a real "don't ask again" apart.
     var rationaleBefore by rememberSaveable { mutableStateOf(false) }
-    var refusedForGood by rememberSaveable { mutableStateOf(false) }
     val currentRefusedBefore by rememberUpdatedState(refusedBefore)
     val currentOnGranted by rememberUpdatedState(onGranted)
     val currentOnRefused by rememberUpdatedState(onRefused)
+    val currentOnMicOff by rememberUpdatedState(onMicOff)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val status = MicPermissionRules.afterRequest(
             granted = granted,
@@ -237,19 +220,22 @@ internal fun rememberChordsMicPermission(refusedBefore: Boolean, onGranted: () -
             refusedBefore = currentRefusedBefore,
         )
         if (MicPermissionRules.isRefusal(status)) currentOnRefused()
-        if (status == MicPermissionStatus.GRANTED) currentOnGranted()
-        refusedForGood = status == MicPermissionStatus.PERMANENTLY_DENIED
+        when {
+            status == MicPermissionStatus.GRANTED -> currentOnGranted()
+            MicPermissionRules.answeredWithoutDialog(status, rationaleBefore) -> context.startActivity(appSettingsIntent(context))
+            MicPermissionRules.isRefusal(status) -> currentOnMicOff()
+            // The dialog was dismissed without an answer: Listen asks again next time.
+            else -> Unit
+        }
     }
     return remember(context, launcher) {
         ChordsMicPermission(
             onListen = {
-                when {
-                    isGranted(context) -> currentOnGranted()
-                    refusedForGood -> context.startActivity(appSettingsIntent(context))
-                    else -> {
-                        rationaleBefore = shouldShowRationale(activity)
-                        launcher.launch(Manifest.permission.RECORD_AUDIO)
-                    }
+                if (isGranted(context)) {
+                    currentOnGranted()
+                } else {
+                    rationaleBefore = shouldShowRationale(activity)
+                    launcher.launch(Manifest.permission.RECORD_AUDIO)
                 }
             },
         )

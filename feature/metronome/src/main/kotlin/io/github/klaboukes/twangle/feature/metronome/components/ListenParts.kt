@@ -114,6 +114,8 @@ private sealed interface LineText {
     data object MicBusy : LineText
 
     data class MicOff(val needsSettings: Boolean) : LineText
+
+    data object InCall : LineText
 }
 
 private fun lineFor(listen: ListenUi): LineText = when (listen.phase) {
@@ -122,6 +124,7 @@ private fun lineFor(listen: ListenUi): LineText = when (listen.phase) {
     ListenPhase.MIC_BUSY -> LineText.MicBusy
     ListenPhase.MIC_OFF -> LineText.MicOff(needsSettings = false)
     ListenPhase.MIC_OFF_SETTINGS -> LineText.MicOff(needsSettings = true)
+    ListenPhase.IN_CALL -> LineText.InCall
     ListenPhase.IDLE, ListenPhase.FOUND -> LineText.Nothing
 }
 
@@ -132,7 +135,8 @@ private fun lineFor(listen: ListenUi): LineText = when (listen.phase) {
  * "Listening…", then "Listening… 96 BPM" with the number in ink (the Listen button beside it is Stop
  * then; until 2026-11-04 the line had a Stop of its own after the words); "No steady beat heard  Try
  * again"; "Microphone is busy  Try again"; "Microphone is off" (with "Open settings" when only Settings
- * can allow it). TalkBack hears its words from a polite live region of their own ([SaidLine]); while listening that
+ * can allow it); and, the metronome's own word, "Can't play during a call" when a call keeps the clicks
+ * from starting or stopped them (2026-12-22: Start did nothing and said nothing). TalkBack hears its words from a polite live region of their own ([SaidLine]); while listening that
  * says "Listening…" once and never the tempo settling (Phase 99: the tempo is said once, by the balloon, "Heard: 96
  * beats per minute"). While Listen has nothing to say it is empty.
  */
@@ -215,6 +219,7 @@ private fun saidWords(line: LineText): String? = when (line) {
     LineText.NoBeat -> stringResource(R.string.metronome_no_beat)
     LineText.MicBusy -> stringResource(R.string.metronome_mic_busy)
     is LineText.MicOff -> stringResource(R.string.metronome_mic_off)
+    LineText.InCall -> stringResource(R.string.metronome_in_call)
 }
 
 /** Stands in the tempo's place while the line's words are split around it, to set the number in its own font. */
@@ -247,6 +252,7 @@ private fun LineContent(line: LineText, body: TextStyle, onTryAgain: () -> Unit,
         }
         LineText.NoBeat -> LineWithAction(AnnotatedString(stringResource(R.string.metronome_no_beat)), stringResource(R.string.metronome_try_again), body, onTryAgain)
         LineText.MicBusy -> LineWithAction(AnnotatedString(stringResource(R.string.metronome_mic_busy)), stringResource(R.string.metronome_try_again), body, onTryAgain)
+        LineText.InCall -> LineWithAction(AnnotatedString(stringResource(R.string.metronome_in_call)), action = null, body, onAction = {})
         is LineText.MicOff -> LineWithAction(
             AnnotatedString(stringResource(R.string.metronome_mic_off)),
             if (line.needsSettings) stringResource(R.string.metronome_open_settings) else null,

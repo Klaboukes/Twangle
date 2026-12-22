@@ -135,9 +135,9 @@ class ChordSpeechTest {
         val d = ChordShapeFinder.shapesOf(Chord.of(PitchClass.D, ChordQuality.MAJOR), openG).first { it.toString() == "77777" }
         val spoken = spokenChart(d, 0, 6, openG, Notation.SHARPS, "D major", banjoWords, say)
         assertTrue(spoken, spoken.contains("barre, fret 7, finger 1, strings G 4 to D 4, short fifth string, G 4, fret 7, finger 1, A, fourth string, D 3, fret 7"))
-        // Double D's short string is the short F sharp 4 string.
-        val doubleD = Instruments.BANJO_5.tuningById("banjo_double_d")!!
-        val dd = spokenChart(first(PitchClass.D, ChordQuality.MAJOR, doubleD), 0, 1, doubleD, Notation.SHARPS, "D major", banjoWords, say)
+        // Open D's short string is the short F sharp 4 string.
+        val openD = Instruments.BANJO_5.tuningById("banjo_open_d")!!
+        val dd = spokenChart(first(PitchClass.D, ChordQuality.MAJOR, openD), 0, 1, openD, Notation.SHARPS, "D major", banjoWords, say)
         assertTrue(dd, dd.contains("short fifth string, F sharp 4, open, fourth string, D 3"))
         // Every other instrument's strings stay as they were.
         assertEquals(

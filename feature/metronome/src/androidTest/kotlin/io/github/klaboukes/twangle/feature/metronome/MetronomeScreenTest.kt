@@ -5,17 +5,23 @@ import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
@@ -31,6 +37,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -1099,6 +1106,91 @@ class MetronomeScreenTest {
         compose.waitForIdle()
         said.assert(hasContentDescription("Microphone is off"))
         compose.onNodeWithTag(MetronomeTestTags.LINE_ACTION).assert(hasText("Open settings"))
+        // The metronome's own: a call keeps it from sounding, and nothing can be done about it here.
+        listen.value = ListenUi(ListenPhase.IN_CALL)
+        compose.waitForIdle()
+        said.assert(hasContentDescription("Can't play during a call"))
+        compose.onNodeWithTag(MetronomeTestTags.LINE_ACTION).assertDoesNotExist()
+    }
+
+    /** During a call Start says why nothing sounds, on the line under the bars, and works again after it. */
+    @Test
+    fun startDuringACallSaysWhy() {
+        show()
+        start.performScrollTo().performClick()
+        compose.runOnIdle { player.blockByCall() }
+        lineSaysSoon("Can't play during a call")
+        assertFalse(player.isPlaying.value)
+        start.performClick()
+        compose.waitForIdle()
+        assertTrue(player.isPlaying.value)
+        compose.onNodeWithTag(MetronomeTestTags.LINE_SAID).assert(!hasContentDescription("Can't play during a call"))
+    }
+
+    /** A device that can't vibrate has no Vibrate button; its room stays, so Listen keeps its place. */
+    @Test
+    fun withoutAVibratorThereIsNoVibrateButton() {
+        val canVibrate = mutableStateOf(true)
+        compose.setContent {
+            PhoneScreen(PHONE, SystemBars.tab(onItsSide = false, Navigation.BUTTONS), 1f, "en") {
+                TwangleTheme(darkTheme = false, animate = false) {
+                    MetronomeContent(
+                        bpm = 96, meter = Meter.FOUR_FOUR, playing = false, vibrate = false,
+                        onBpmChange = {}, onBpmChangeFinished = {}, onStep = {}, onTap = {}, onMeterChange = {},
+                        onToggle = {}, onVibrateChange = {},
+                        canVibrate = canVibrate.value,
+                    )
+                }
+            }
+        }
+        val before = listenButton.getBoundsInRoot()
+        vibrateButton.assertExists()
+        canVibrate.value = false
+        compose.waitForIdle()
+        vibrateButton.assertDoesNotExist()
+        assertEquals(before, listenButton.getBoundsInRoot())
+    }
+
+    /** On a keyboard, Space and Enter tap the beat as the key goes down; a held key is one tap. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun tapTheBeatIsTappedFromAKeyboard() {
+        val taps = mutableListOf<Long>()
+        lateinit var inputModes: InputModeManager
+        compose.setContent {
+            inputModes = LocalInputModeManager.current
+            PhoneScreen(PHONE, SystemBars.tab(onItsSide = false, Navigation.BUTTONS), 1f, "en") {
+                TwangleTheme(darkTheme = false, animate = false) {
+                    MetronomeContent(
+                        bpm = 96, meter = Meter.FOUR_FOUR, playing = false, vibrate = false,
+                        onBpmChange = {}, onBpmChangeFinished = {}, onStep = {}, onTap = { taps += it }, onMeterChange = {},
+                        onToggle = {}, onVibrateChange = {},
+                    )
+                }
+            }
+        }
+        compose.runOnIdle { inputModes.requestInputMode(InputMode.Keyboard) }
+        val tap = compose.onNodeWithTag(MetronomeTestTags.TAP)
+        tap.performSemanticsAction(SemanticsActions.RequestFocus)
+        compose.waitForIdle()
+        tap.assertIsFocused()
+        tap.performKeyInput { keyDown(Key.Spacebar) }
+        compose.waitForIdle()
+        assertEquals("as the key goes down", 1, taps.size)
+        // Held: the key repeats, no more taps.
+        tap.performKeyInput {
+            advanceEventTime(1_000)
+            keyUp(Key.Spacebar)
+        }
+        compose.waitForIdle()
+        assertEquals("a held key is one tap", 1, taps.size)
+        tap.performKeyInput {
+            keyDown(Key.Enter)
+            keyUp(Key.Enter)
+        }
+        compose.waitForIdle()
+        assertEquals("one tap a key", 2, taps.size)
+        assertTrue("with the keys' own times", taps[1] - taps[0] >= 1_000)
     }
 
     /** TalkBack is given [words] for the status line soon. */

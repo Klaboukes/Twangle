@@ -69,6 +69,15 @@ class ChordListenerTest {
     }
 
     @Test
+    fun `every strum is counted, one that names nothing too`() = runTest {
+        // The screen stays on while the player plays, whatever is named.
+        val listener = ChordListener(FakeAudioRecorder(strum(midiHz(45)) + strum(midiHz(48, 52, 55, 60, 64))), StandardTestDispatcher(testScheduler))
+        assertEquals(0, listener.strums.value)
+        listener.chords(440f).toList()
+        assertTrue("two strums, ${listener.strums.value} counted", listener.strums.value >= 2)
+    }
+
+    @Test
     fun `a microphone that fails ends the chords with the recorder's own failure`() = runTest {
         // Phase 89: Listen catches this to turn off and say the microphone is busy, so it must arrive as it was thrown.
         val failure = runCatching {

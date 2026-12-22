@@ -29,9 +29,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -88,6 +94,7 @@ import io.github.klaboukes.twangle.core.designsystem.CHOICE_ROW_GAP
 import io.github.klaboukes.twangle.core.designsystem.ChoiceRow
 import io.github.klaboukes.twangle.core.designsystem.FLOATING_PANEL_WIDTH
 import io.github.klaboukes.twangle.core.designsystem.FloatingPanel
+import io.github.klaboukes.twangle.core.designsystem.KeepScreenOnWhilePlayed
 import io.github.klaboukes.twangle.core.designsystem.LocalPanelCover
 import io.github.klaboukes.twangle.core.designsystem.LocalTopScale
 import io.github.klaboukes.twangle.core.designsystem.MoreButton
@@ -138,7 +145,8 @@ import io.github.klaboukes.twangle.core.settings.SettingsRepository
  * listens again too; leaving the tool ends the visit (its tally and questions are dropped, never saved), while a
  * turned phone keeps it. [header] is the top row (the back arrow and the picker chip), which `:app` builds, putting
  * the end it is given (the "What is asked" ⋯) at the row's end; note names follow [notation]. While
- * [screenReaderSpeech] says TalkBack's voice plays, Play it back sets what it hears aside (Phase 81).
+ * [screenReaderSpeech] says TalkBack's voice plays, Play it back sets what it hears aside (Phase 81). While Play it back
+ * listens the screen stays on, as the Keep screen on setting says and as long as something is played ([KeepScreenOnWhilePlayed]).
  */
 @Composable
 fun EarTrainingScreen(
@@ -164,6 +172,12 @@ fun EarTrainingScreen(
     )
     val allowed = permission.status == MicPermissionStatus.GRANTED
     LaunchedEffect(allowed) { viewModel.setMicAllowed(allowed) }
+    val keepScreenOn by viewModel.keepScreenOn.collectAsStateWithLifecycle()
+    // A question comes by itself only after an answer, so a phone forgotten here goes dark too.
+    KeepScreenOnWhilePlayed(
+        enabled = keepScreenOn && state.exercise.listens && allowed && !state.micStopped,
+        played = listOf(heard, state.notes, state.found, state.tally),
+    )
     LaunchedEffect(viewModel) { viewModel.show() }
     EndVisitWhenLeft(onShown = viewModel::shownAgain, onHidden = viewModel::stopSound, onLeft = viewModel::endVisit)
 
@@ -267,7 +281,7 @@ fun EarTrainingContent(
     val answersFillRoom = state.exercise == Exercise.CHORD_TYPE && state.chord != null && state.chordsUnavailable == null
     // The ▶'s row and, with a screen reader on, the Next button's under it (kept while it waits, if the screen reader went).
     val replayRows = @Composable {
-        ReplayRow(onReplay, state.tally)
+        ReplayRow(onReplay, state.tally, state.inCall)
         if (state.screenReaderOn || state.waitingForNext) NextRow(state.waitingForNext, onNext)
         Spacer(Modifier.height(8.dp))
     }
@@ -539,11 +553,12 @@ internal val Exercise.label: Int
  * The ▶ ([ReplayButton]) in the middle of its row, and this visit's [tally] once a question was answered, quiet, at
  * the row's end (Phase 65: until then between the switch and that button, which
  * kept the switch short). The ▶ never moves when the tally appears; a long tally is set smaller to fit its room.
+ * While a call keeps the question from sounding ([inCall]) the ▶ says so ([InCallBalloon]).
  */
 @Composable
-private fun ReplayRow(onReplay: () -> Unit, tally: Tally) {
+private fun ReplayRow(onReplay: () -> Unit, tally: Tally, inCall: Boolean) {
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        ReplayButton(onReplay)
+        InCallBalloon(inCall) { ReplayButton(onReplay, inCall) }
         if (tally.asked > 0) {
             val spoken = pluralStringResource(R.plurals.ear_tally_spoken, tally.right, tally.right, tally.asked)
             val style = MaterialTheme.typography.bodyMedium
@@ -570,6 +585,26 @@ private fun ReplayRow(onReplay: () -> Unit, tally: Tally) {
 }
 
 /**
+ * [button] with "Can't play during a call" in a balloon under it while [inCall], as Chords' Listen says the microphone
+ * is busy: over the screen, so nothing moves.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InCallBalloon(inCall: Boolean, button: @Composable () -> Unit) {
+    val balloon = rememberTooltipState(isPersistent = true)
+    LaunchedEffect(balloon, inCall) { if (inCall) balloon.show() else balloon.dismiss() }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+        tooltip = { PlainTooltip { Text(stringResource(R.string.ear_in_call)) } },
+        state = balloon,
+        // Only this balloon: no long-press tooltip, and taps go on to the screen under it.
+        focusable = false,
+        enableUserInput = false,
+        content = button,
+    )
+}
+
+/**
  * [verdict] with this visit's [tally] after it, as TalkBack says an answered question (Phase 99): "Not that one. The
  * answer: 6th. 0 right of 1". The tally beside the ▶ is no live region of its own: changed in the same moment as the
  * verdict, TalkBack said the two in the screen's order, the tally first.
@@ -583,14 +618,16 @@ internal fun withTally(verdict: String, tally: Tally): String {
 
 /**
  * The ▶, [REPLAY_SIZE] across, that sounds the question again: the style's button ([StyleButton]), filled in
- * the accent as the screen's main action (`main`, as the metronome's Start; until Phase 63 a plain outline).
+ * the accent as the screen's main action (`main`, as the metronome's Start; until Phase 63 a plain outline). [inCall] is
+ * its TalkBack state too, said as it comes.
  */
 @Composable
-private fun ReplayButton(onReplay: () -> Unit) {
+private fun ReplayButton(onReplay: () -> Unit, inCall: Boolean) {
     StyleButton(
         onClick = onReplay,
         label = stringResource(R.string.ear_replay),
-        modifier = Modifier.testTag(EarTrainingTestTags.REPLAY),
+        modifier = Modifier.testTag(EarTrainingTestTags.REPLAY).semantics { if (inCall) liveRegion = LiveRegionMode.Polite },
+        state = if (inCall) stringResource(R.string.ear_in_call) else null,
         face = REPLAY_SIZE,
         main = true,
     ) {

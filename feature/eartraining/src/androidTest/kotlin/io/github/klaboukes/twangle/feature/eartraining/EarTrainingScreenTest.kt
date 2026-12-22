@@ -334,6 +334,23 @@ class EarTrainingScreenTest {
         assertEquals(72f, bounds.height.value, 0.5f)
     }
 
+    /** During a call no question can sound: the ▶ says why, in a balloon and as its state, and nothing moves. */
+    @Test
+    fun duringACallTheRoundButtonSaysWhyNothingSounds() {
+        show()
+        val replay = node(EarTrainingTestTags.REPLAY).getBoundsInRoot()
+        val waiting = node(EarTrainingTestTags.WAITING).getBoundsInRoot()
+        val inCall = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Can't play during a call")
+        shownState.value = shownState.value.copy(inCall = true)
+        compose.waitForIdle()
+        node(EarTrainingTestTags.REPLAY).assert(inCall).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        assertEquals(replay, node(EarTrainingTestTags.REPLAY).getBoundsInRoot())
+        assertEquals(waiting, node(EarTrainingTestTags.WAITING).getBoundsInRoot())
+        shownState.value = shownState.value.copy(inCall = false)
+        compose.waitForIdle()
+        assertTrue(compose.onAllNodes(inCall).fetchSemanticsNodes().isEmpty())
+    }
+
     @Test
     fun theTallyShowsOnceAQuestionWasAnsweredAndNothingMoves() {
         show()

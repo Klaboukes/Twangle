@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -32,6 +33,7 @@ import io.github.klaboukes.twangle.core.dsp.capo.SongKey
 import io.github.klaboukes.twangle.core.dsp.music.Tunings
 import io.github.klaboukes.twangle.core.dsp.scale.ScaleType
 import io.github.klaboukes.twangle.core.settings.PracticeTool
+import io.github.klaboukes.twangle.core.testing.ByTouch
 import io.github.klaboukes.twangle.core.testing.Navigation
 import io.github.klaboukes.twangle.core.testing.PhoneScreen
 import io.github.klaboukes.twangle.core.testing.SystemBars
@@ -68,7 +70,11 @@ class PracticeTalkBackFocusTest {
         compose.setContent {
             PhoneScreen(XIAOMI, SystemBars.tab(onItsSide = false, Navigation.BUTTONS), 1f, "en") {
                 TwangleTheme(darkTheme = false, animate = false) {
-                    CompositionLocalProvider(LocalTouchExplorationOverride provides screenReader.value) { content() }
+                    CompositionLocalProvider(
+                        LocalTouchExplorationOverride provides screenReader.value,
+                        LocalInputModeManager provides if (screenReader.value) LocalInputModeManager.current else ByTouch,
+                        content = content,
+                    )
                 }
             }
         }
@@ -199,6 +205,7 @@ class PracticeTalkBackFocusTest {
 
     @Test
     fun withoutAScreenReaderNothingTakesTheFocusAndNothingHides() {
+        // By touch ([show]): with a keyboard the panel takes the focus, and gives it back to its button.
         screenReader.value = false
         showChords()
         compose.mainClock.advanceTimeBy(FOCUS_WAIT_MS)

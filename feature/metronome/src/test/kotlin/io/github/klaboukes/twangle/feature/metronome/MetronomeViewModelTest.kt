@@ -14,8 +14,10 @@ import io.github.klaboukes.twangle.core.settings.ToolSwitches
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -323,6 +325,58 @@ class MetronomeViewModelTest {
         vm.toggle()
         assertEquals(80, player.bpm)
         assertEquals(2, player.startCount)
+    }
+
+    @Test
+    fun `stopped by itself, the trainer goes back to the start tempo as on Stop`() = runTest(dispatcher) {
+        val vm = viewModel(meter = Meter.TWO_FOUR, trainer = SpeedTrainer(80, 100, 10, 1), trainerOn = true)
+        advanceUntilIdle()
+        vm.toggle()
+        for (beat in 0L until 4L) player.beat(beat)
+        advanceUntilIdle()
+        assertEquals(90, vm.bpm.value)
+        // A call comes in: the clicks stop, not the player.
+        player.blockByCall()
+        runCurrent()
+        assertFalse(vm.isPlaying.value)
+        assertEquals("back at the start", 80, vm.bpm.value)
+        assertEquals(-1L, vm.trainerBar.value)
+        assertTrue("still on", vm.trainerOn.value)
+    }
+
+    @Test
+    fun `stopped by itself without the trainer, the tempo stays`() = runTest(dispatcher) {
+        val vm = viewModel(bpm = 96, trainer = SpeedTrainer(80, 100, 10, 1), trainerOn = false)
+        runCurrent()
+        vm.toggle()
+        vm.stepBpm(+1)
+        runCurrent()
+        player.blockByCall()
+        runCurrent()
+        assertEquals(97, vm.bpm.value)
+    }
+
+    @Test
+    fun `a call that keeps the clicks from sounding is said for a while, and Start tries again`() = runTest(dispatcher) {
+        val vm = viewModel()
+        runCurrent()
+        vm.toggle()
+        player.blockByCall()
+        runCurrent()
+        assertEquals(ListenPhase.IN_CALL, vm.listen.value.phase)
+        advanceTimeBy(MetronomeViewModel.LINE_MILLIS + 1)
+        runCurrent()
+        assertEquals("gone by itself", ListenPhase.IDLE, vm.listen.value.phase)
+
+        // Still in the call: said again. The call over: the line goes as the clicks start.
+        vm.toggle()
+        player.blockByCall()
+        runCurrent()
+        assertEquals(ListenPhase.IN_CALL, vm.listen.value.phase)
+        vm.toggle()
+        runCurrent()
+        assertEquals(ListenPhase.IDLE, vm.listen.value.phase)
+        assertTrue(vm.isPlaying.value)
     }
 
     @Test
