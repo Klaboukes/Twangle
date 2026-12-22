@@ -35,12 +35,13 @@ import kotlinx.coroutines.launch
  *
  * The vibration guide (Phase 85) is [guideOn]: the player's choice kept in [store], else on while a screen reader is.
  * While it is on, [guideVibrator] taps the wrist as the pipeline says, and only while the tuner is on screen ([setShown])
- * and listening; the screen's in-tune tap gives way to its long buzz.
+ * and listening; the screen's in-tune tap gives way to its long buzz. On a watch without a motor ([guideOffered] false) it
+ * is never on and its switch isn't shown.
  *
  * What the player tunes (Phase 95) is [pickedTuning]: the preset picked from `:core:dsp`'s `Instruments` ([pickTuning]),
  * kept in [store] (the guitar's standard tuning until a pick), or null for Any note; the pipeline reads it every
- * frame ([tuning]). [tunedStrings] are the strings of it that have been in tune since the tuner was last opened ([shown]) or the
- * tuning picked, so their letters stay green.
+ * frame ([tuning]). [tunedStrings] are the strings of it that have stayed in tune for a second since the tuner was last
+ * opened ([shown]), the tuning picked or the pitch of A changed, so their letters stay green, with a tick.
  *
  * The pitch of A (Phase 95, the phone's reference pitch) is [a4Hz]: 440 Hz until the player steps it ([stepA4], 1 Hz a
  * step, 415–466 Hz), kept in [store]; the pipeline reads it every frame, so a step is heard on the next.
@@ -54,8 +55,11 @@ class WatchTunerViewModel(
     private val listenLog: WatchListenLog = WatchListenLog.NONE,
 ) : ViewModel() {
 
+    /** Whether the vibration guide's switch is shown: only on a watch that can vibrate. */
+    val guideOffered: Boolean = guideVibrator.hasMotor
+
     /** Whether the vibration guide is on: the player's choice on the tuner's switch, else on while a screen reader is. */
-    val guideOn: StateFlow<Boolean> = combine(store.vibrationGuide, screenReaderSpeech.screenReaderOn) { choice, reader -> watchVibrationGuideOn(choice, reader) }
+    val guideOn: StateFlow<Boolean> = combine(store.vibrationGuide, screenReaderSpeech.screenReaderOn) { choice, reader -> guideOffered && watchVibrationGuideOn(choice, reader) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val picked = MutableStateFlow<PickedTuning?>(null)
@@ -73,7 +77,7 @@ class WatchTunerViewModel(
 
     private val tuned = MutableStateFlow(WatchTunedStrings())
 
-    /** The strings of [tuning] (by index) that have been in tune since the tuner was opened or the tuning picked. */
+    /** The strings of [tuning] (by index) that have stayed in tune since the tuner was opened, the tuning picked or the pitch of A changed. */
     val tunedStrings: StateFlow<Set<Int>> = combine(tuned, picked) { kept, now -> kept.of(now?.tuning) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
@@ -158,13 +162,17 @@ class WatchTunerViewModel(
         viewModelScope.launch { store.setTuning(tuning?.id) }
     }
 
-    /** The pitch of A [steps] whole Hz higher (lower if negative), held in the phone's range; kept on the watch. */
+    /**
+     * The pitch of A [steps] whole Hz higher (lower if negative), held in the phone's range; kept on the watch. The strings
+     * tuned to the old one wait again.
+     */
     fun stepA4(steps: Int) {
         if (steps == 0) return
         a4Touched = true
         val next = watchA4(a4.value + steps)
         if (next == a4.value) return
         a4.value = next
+        tuned.value = WatchTunedStrings()
         viewModelScope.launch { store.setA4Hz(next) }
     }
 

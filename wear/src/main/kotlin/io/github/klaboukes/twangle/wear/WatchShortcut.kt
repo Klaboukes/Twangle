@@ -37,10 +37,13 @@ internal val SHORTCUT_TYPES = listOf(
     ComplicationType.SMALL_IMAGE,
 )
 
+/** Opens the tuner's page by name: the app may be open on the metronome, which it would otherwise stay on. */
+internal fun shortcutIntent(context: Context): Intent = WatchActivity.intentFor(context, WatchPage.TUNER)
+
 /**
  * What the shortcut shows in a slot of [type], or null for a type it doesn't fill: the mark with
  * "Tune" in a short-text slot ("Twangle" was cut to "TWAN…" on the emulator's watch face), the mark alone (tinted by the watch face) in an icon slot, and
- * the launcher icon in a small-image slot. Every one opens the tuner.
+ * the launcher icon in a small-image slot. Every one opens the tuner ([shortcutIntent]).
  */
 internal fun shortcutData(context: Context, type: ComplicationType): ComplicationData? {
     val description = PlainComplicationText.Builder(context.getString(R.string.wear_shortcut_open)).build()
@@ -48,7 +51,7 @@ internal fun shortcutData(context: Context, type: ComplicationType): Complicatio
     val openTuner = PendingIntent.getActivity(
         context,
         0,
-        Intent(context, WatchActivity::class.java),
+        shortcutIntent(context),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
     return when (type) {

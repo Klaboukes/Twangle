@@ -167,7 +167,7 @@ class WatchGuideTest {
         val run = run(GuideRecorder(TestSignals.sawtooth(220f, length = 48_000 * 4)))
         assertEquals(listOf(GuidePulse.IN_TUNE), run.motor.played.map { it.second })
         val reading = run.states.filterIsInstance<WatchTunerState.Detected>().last()
-        assertEquals(WatchTunerState.Detected(Note.of(PitchClass.A, 3), 0, inTune = true), reading)
+        assertEquals(WatchTunerState.Detected(Note.of(PitchClass.A, 3), 0, inTune = true, stayedInTune = true), reading)
     }
 
     @Test

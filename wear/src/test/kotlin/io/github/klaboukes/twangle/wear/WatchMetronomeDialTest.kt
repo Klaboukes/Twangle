@@ -3,6 +3,7 @@ package io.github.klaboukes.twangle.wear
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 import kotlin.math.PI
 
 /** Where the watch metronome's beat lights sit for each meter the watch offers (Phase 95). */
@@ -37,5 +38,12 @@ class WatchMetronomeDialTest {
         val gap = (360f / 6 - 2 * half) / 360f * 2f * PI.toFloat() * radius
         val caps = dial * WatchMetronomeDial.LIGHT_STROKE * WatchMetronomeDial.DOWNBEAT_WIDTH
         assertTrue("$gap dp between the arcs, $caps dp of caps", gap - caps > 0.08f * dial)
+    }
+
+    @Test
+    fun `the meter is written in the language's digits`() {
+        val threeFour = WatchMetronomeChoices.METERS.first { it.beatsPerBar == 3 }
+        assertEquals("3/4", WatchMetronomeDial.meterLabel(threeFour, Locale.ENGLISH))
+        assertEquals("٣/٤", WatchMetronomeDial.meterLabel(threeFour, Locale.forLanguageTag("ar-u-nu-arab")))
     }
 }

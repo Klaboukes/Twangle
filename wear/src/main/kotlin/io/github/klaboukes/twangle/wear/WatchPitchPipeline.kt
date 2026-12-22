@@ -17,6 +17,7 @@ import io.github.klaboukes.twangle.core.dsp.pitch.PitchRange
 import io.github.klaboukes.twangle.core.dsp.pitch.SignalGate
 import io.github.klaboukes.twangle.core.dsp.smoothing.InTuneDetector
 import io.github.klaboukes.twangle.core.dsp.smoothing.PitchSmoother
+import io.github.klaboukes.twangle.core.dsp.smoothing.StayInTune
 import io.github.klaboukes.twangle.core.dsp.smoothing.StringTracker
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +47,10 @@ fun interface WatchA4Source {
  * [PitchSmoother] → note and cents (docs/architecture/signal-pipeline.md), and
  * the phone's [InTuneDetector] (within 2 cents for 300 ms, released past 4, a string plucked again past 7 for
  * half a second) for the in-tune ring.
+ *
+ * Whether a string *stayed* in tune, a second in all within that window ([StayInTune], as on the phone), goes with the
+ * reading, so a string counts as tuned only then. Silence keeps the time, the motor's and the voice's frames count as
+ * unheard, and another string starts it over.
  *
  * With Any note ([tuning] null) the watch names any note, but is worn by a player with a guitar, so its smoother knows
  * the strings of standard tuning as the phone's does in guitar mode: the next string plucked over the last one still
@@ -94,7 +99,7 @@ fun interface WatchA4Source {
  *
  * Everything is made once per collection and the per-frame loop allocates nothing: a new
  * [WatchTunerState] is only emitted when what the watch shows changes (the note or the whole
- * cents, or whether it is in tune), a few times a second at most while a note rings. DSP runs on [dspDispatcher].
+ * cents, or whether it is in tune or has stayed so), a few times a second at most while a note rings. DSP runs on [dspDispatcher].
  */
 class WatchPitchPipeline(
     private val recorder: AudioRecorder,
@@ -113,12 +118,15 @@ class WatchPitchPipeline(
         val strings = StringTracker()
         var mapper = NoteMapper(a4Hz.hz())
         val inTune = InTuneDetector()
+        val stay = StayInTune()
+        var stayMidi = NO_NOTE
         val guide = VibrationGuide(GuideTiming.WATCH)
         var guiding = false
         var lostFrames = 0
         var shownMidi = NO_NOTE
         var shownCents = 0
         var shownInTune = false
+        var shownStayed = false
         var shownString = NO_STRING
         var picked = tuning()
         var range = rangeFor(picked, mapper)
@@ -180,6 +188,7 @@ class WatchPitchPipeline(
                             smoother.strings = now ?: Tunings.STANDARD
                             smoother.reset()
                             strings.reset()
+                            stay.reset()
                             range = rangeFor(now, mapper)
                             analysis.listenIn(range)
                             lostFrames = holdFrames
@@ -190,6 +199,7 @@ class WatchPitchPipeline(
                             // These frames may hear the screen reader's voice: the reading holds as it is, and the
                             // smoothing starts afresh after it, so nothing of the voice carries over. The guide waits.
                             chain.skipFrame()
+                            stay.unheard(frameSeconds)
                             if (tapFrames > 0) tapFrames--
                             if (--spokenFrames == 0) smoother.reset()
                             if (!guided) guideFrame(false)
@@ -198,6 +208,7 @@ class WatchPitchPipeline(
                         if (tapFrames > 0) {
                             // These frames may hear the motor: the reading holds as it is, and the guide goes on with it.
                             chain.skipFrame()
+                            stay.unheard(frameSeconds)
                             tapFrames--
                             guideFrame(guided)
                             continue
@@ -237,18 +248,26 @@ class WatchPitchPipeline(
                         // back after a dropout keeps it.
                         if (midi != shownMidi || string != shownString) inTune.reset()
                         val isInTune = midi != NO_NOTE && inTune.update(exactCents, frameSeconds, chain.isSettling)
-                        if (midi != shownMidi || string != shownString || cents != shownCents || isInTune != shownInTune) {
+                        var stayed = false
+                        if (midi != NO_NOTE) {
+                            // Kept through silence, so short plucks add up; another string starts over.
+                            if (midi != stayMidi) stay.reset()
+                            stayMidi = midi
+                            stayed = stay.update(exactCents, frameSeconds, inTune.enterCents, inTune.exitCents, chain.isSettling) && isInTune
+                        }
+                        if (midi != shownMidi || string != shownString || cents != shownCents || isInTune != shownInTune || stayed != shownStayed) {
                             // The screen taps as the note comes in tune, unless the guide's buzz says so instead.
                             if (isInTune && !shownInTune && !guided) tapFrames = analysis.tapFrames
                             shownMidi = midi
                             shownString = string
                             shownCents = cents
                             shownInTune = isInTune
+                            shownStayed = stayed
                             emit(
                                 if (midi == NO_NOTE) {
                                     WatchTunerState.Listening
                                 } else {
-                                    WatchTunerState.Detected(Note(midi), cents, isInTune, string.takeIf { it != NO_STRING })
+                                    WatchTunerState.Detected(Note(midi), cents, isInTune, string.takeIf { it != NO_STRING }, stayed)
                                 },
                             )
                         }

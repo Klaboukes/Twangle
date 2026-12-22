@@ -17,7 +17,7 @@ import kotlinx.coroutines.delay
  * ([turned]) are said once they stop, [QUIET_MILLIS] after the last ([settled]): one "126 beats per minute" for six
  * clicks, never a count running past; until then the tempo said before stays. TalkBack's own slider swipes and any
  * other change are followed at once and silently ([followed]): TalkBack says its slider's new value itself, and a
- * live region on top would say it twice.
+ * live region on top would say it twice. The pitch of A's picker says its hertz the same way, + and − as turns.
  */
 @Stable
 internal class WatchSaidTempo(initial: Int) {
@@ -69,7 +69,7 @@ internal class WatchSaidTempo(initial: Int) {
     }
 }
 
-/** A [WatchSaidTempo] for [bpm], following it and saying it once the turns stop. */
+/** A [WatchSaidTempo] for [bpm] (or the pitch of A in Hz), following it and saying it once the turns stop. */
 @Composable
 internal fun rememberWatchSaidTempo(bpm: Int): WatchSaidTempo {
     val said = remember { WatchSaidTempo(bpm) }

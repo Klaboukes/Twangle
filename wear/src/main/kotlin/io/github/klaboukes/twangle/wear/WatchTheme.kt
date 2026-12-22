@@ -8,6 +8,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.CurvedTextStyle
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
@@ -43,6 +44,9 @@ object WatchColors {
     /** The watch's own: the patch under the string being played in the tuning bar, a step up from [surface]. */
     val stringLit = Color(0xFF2C3440)
 }
+
+/** The least a touch area is, either way, on any watch: Wear's 48 dp. */
+internal val MIN_TOUCH = 48.dp
 
 /**
  * Wear Material 3 in [WatchColors]: buttons in the accent, text in ink and muted, on black; every text in the phone's

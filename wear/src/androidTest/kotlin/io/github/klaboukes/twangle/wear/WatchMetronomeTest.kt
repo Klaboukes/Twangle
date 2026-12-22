@@ -232,6 +232,10 @@ class WatchMetronomeTest {
             assertEquals("$size dp: the speaker above it", c.y - d * WatchMetronomeDial.BUTTON_Y, speakerAt.y, 1.5f)
             assertTrue("$size dp: the speaker above the tempo", speakerAt.y < number.top + number.height * 0.25f)
             assertTrue("$size dp: ▶ below the tempo", playAt.y > number.bottom)
+            for (button in listOf(play, speaker)) {
+                val area = button.fetchSemanticsNode().boundsInRoot
+                assertTrue("$size dp: a touch area $area under 48 dp", with(compose.density) { area.height.toDp() } >= 47.5.dp)
+            }
             // The widest tempo stays clear of the beat lights at 3 and 9 o'clock.
             val inner = d * (0.5f - WatchMetronomeDial.LIGHT_INSET - WatchMetronomeDial.LIGHT_STROKE)
             val reach = maxOf(hypot(number.left - c.x, number.center.y - c.y), hypot(number.right - c.x, number.center.y - c.y))
@@ -327,6 +331,14 @@ class WatchMetronomeTest {
         state = state.copy(meter = Meter.SIX_EIGHT)
         compose.waitForIdle()
         assertEquals("Zesachtstemaat", stateOf(WatchMetronomeDial.LIGHTS_TAG))
+    }
+
+    /** The tempo and the meter in the language's own digits, as on the phone. */
+    @Test
+    fun inArabicTheNumbersAreInItsDigits() {
+        show(language = "ar-EG")
+        compose.onNodeWithText("١٢٠").assertIsDisplayed()
+        compose.onNodeWithText("٤/٤", useUnmergedTree = true).assertIsDisplayed()
     }
 
     private companion object {

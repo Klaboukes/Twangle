@@ -26,7 +26,7 @@ import kotlin.math.abs
  * (`:core:dsp`): the first text at once, a plucked note once it has been heard settling for 1.2 s, a new word after that
  * (Tighten, Loosen, In tune) after 400 ms (a reading with no word yet after a second), losing
  * the note after 1.5 s, the cents alone never (Phase 81: a reading is said once); "Play a note" again after a pluck dies away
- * is held for a touch, not announced ([announced]). The phone's `PacedSpeech` does the same; this one
+ * is not said ([say]). The phone's `PacedSpeech` does the same; this one
  * keeps the watch free of the phone's design system. Remember it above the tuner's states, so the
  * pacing carries over from a note to "Play a note".
  *
@@ -34,6 +34,11 @@ import kotlin.math.abs
  * puts its focus there as the page appears and says it, so announcing it too said "Play a string" twice as the tuner
  * opened (heard on the Galaxy Watch 5: the live region, the window's name "Twangle", then the focus). Everything
  * after it is announced as before.
+ *
+ * **"Play a string" after a pluck is left out, not only unannounced:** TalkBack's focus stays on that layer, and it says
+ * every change of what its focus is on, live region or not (found on the phone, 2026-12-15, `PacedSpeech.focused`). The
+ * layer then keeps the last reading, which a touch says again, until the next one or until the app leaves the screen
+ * ([restate]).
  */
 @Stable
 class WatchPacedSpeech {
@@ -50,6 +55,10 @@ class WatchPacedSpeech {
      */
     var announced by mutableStateOf(false)
         private set
+
+    // [spoken] is a reading, and whether a text was left out since it was said: the same words again are then new.
+    private var spokeReading = false
+    private var leftOut = false
 
     /** Waits as long as the throttle says, then gives TalkBack [text]; nothing if it already has it. */
     suspend fun offer(text: String, key: Any?) {
@@ -68,8 +77,26 @@ class WatchPacedSpeech {
     private fun say(text: String, key: Any?) {
         val first = spoken.isEmpty()
         throttle.publish(text, key, SystemClock.uptimeMillis())
+        if (!throttle.announced && spokeReading) {
+            leftOut = true
+            return
+        }
         announced = throttle.announced && !first
+        // "In tune, E 2" of the next pluck after "In tune, E 2": TalkBack says only what changes, so they differ in a space.
+        spoken = if (leftOut && text == spoken) "$text " else text
+        spokeReading = key != null
+        leftOut = false
+    }
+
+    /** The app has left the screen: [text] ("Play a string") is what TalkBack's focus finds on coming back, unannounced. */
+    fun restate(text: String) {
+        // Before the first text the layer says the screen's own words already.
+        if (spoken.isEmpty()) return
+        throttle.publish(text, null, SystemClock.uptimeMillis())
+        announced = false
         spoken = text
+        spokeReading = false
+        leftOut = false
     }
 }
 

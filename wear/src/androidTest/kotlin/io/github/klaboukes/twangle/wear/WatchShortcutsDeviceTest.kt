@@ -137,6 +137,13 @@ class WatchShortcutsDeviceTest {
     }
 
     @Test
+    fun theShortcutAsksForTheTunersPage() {
+        val intent = shortcutIntent(context)
+        assertEquals(WatchActivity::class.java.name, intent.component!!.className)
+        assertEquals(WatchPage.TUNER, WatchActivity.pageOf(intent))
+    }
+
+    @Test
     fun theShortcutLeavesOtherSlotsAlone() {
         for (type in listOf(ComplicationType.LONG_TEXT, ComplicationType.RANGED_VALUE, ComplicationType.PHOTO_IMAGE)) {
             assertNull("$type", shortcutData(context, type))

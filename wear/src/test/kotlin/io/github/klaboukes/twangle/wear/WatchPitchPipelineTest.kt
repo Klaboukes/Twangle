@@ -108,6 +108,27 @@ class WatchPitchPipelineTest {
     }
 
     @Test
+    fun `a string has stayed in tune only after about a second, not as it comes in tune`() = runTest {
+        val states = statesOver(TestSignals.sine(440f, length = 48_000 * 3), FakeScreenReaderSpeech())
+        val firstAt = states.first { it.second is WatchTunerState.Detected }.first
+        val inTuneAt = states.first { (it.second as? WatchTunerState.Detected)?.inTune == true }
+        val stayedAt = states.first { (it.second as? WatchTunerState.Detected)?.stayedInTune == true }.first
+        assertFalse((inTuneAt.second as WatchTunerState.Detected).stayedInTune)
+        assertTrue("in tune at ${inTuneAt.first} ms, stayed at $stayedAt ms", stayedAt >= inTuneAt.first + 400)
+        assertTrue("read from $firstAt ms, stayed at $stayedAt ms", stayedAt - firstAt in 850..1_600)
+    }
+
+    @Test
+    fun `a string turned past the note comes in tune for a moment but never stays`() = runTest {
+        // 0.6 s right on, then 20 cents sharp.
+        val states = statesFor(TestSignals.sine(440f, length = 28_800) + TestSignals.sine(440f * 2f.pow(20f / 1200f), length = 96_000))
+        val readings = states.filterIsInstance<WatchTunerState.Detected>()
+        assertTrue("in tune for a moment: $readings", readings.any { it.inTune })
+        assertTrue(readings.none { it.stayedInTune })
+        assertFalse(readings.last().inTune)
+    }
+
+    @Test
     fun `a note 3 and a half cents off is not in tune, as it was before Phase 97`() = runTest {
         val states = statesFor(TestSignals.sine(440f * 1.002f, length = 48_000)) // +3.5 cents
 
@@ -342,7 +363,7 @@ class WatchPitchPipelineTest {
         val firstAt = states.first { it.second is WatchTunerState.Detected }.first
         val tailMillis = (ScreenReaderSpeech.TAIL_SECONDS * 1000).toLong()
         assertTrue("first reading at $firstAt ms, after the voice and its tail", firstAt >= 1_000 + tailMillis)
-        assertEquals(WatchTunerState.Detected(Note.of(PitchClass.A, 4), 0, inTune = true), states.map { it.second }.lastDetected())
+        assertEquals(WatchTunerState.Detected(Note.of(PitchClass.A, 4), 0, inTune = true), states.map { it.second }.lastDetected().copy(stayedInTune = false))
         assertEquals("let go of with the microphone", 0, speech.watchers)
     }
 

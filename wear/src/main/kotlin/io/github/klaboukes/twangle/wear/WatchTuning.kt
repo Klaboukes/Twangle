@@ -52,7 +52,7 @@ object WatchTunings {
         Tunings.FULL_STEP_DOWN.id -> R.string.wear_tuning_full_step_down
         Tunings.DADGAD.id -> R.string.wear_tuning_dadgad
         Tunings.OPEN_G.id, "banjo_open_g" -> R.string.wear_tuning_open_g
-        Tunings.OPEN_D.id -> R.string.wear_tuning_open_d
+        Tunings.OPEN_D.id, "banjo_open_d" -> R.string.wear_tuning_open_d
         Tunings.OPEN_E.id -> R.string.wear_tuning_open_e
         Tunings.OPEN_C.id -> R.string.wear_tuning_open_c
         "ukulele_low_g" -> R.string.wear_tuning_low_g
@@ -70,15 +70,16 @@ object WatchTunings {
 }
 
 /**
- * The strings of [tuning] (by index) that have been in tune since the tuner opened: their letters stay green. Kept with
+ * The strings of [tuning] (by index) that have stayed in tune for a second since the tuner opened
+ * ([WatchTunerState.Detected.stayedInTune]): their letters stay green, with a tick. Kept with
  * the tuning they belong to, so a reading of another tuning's string never counts, and a new pick starts afresh.
  */
 data class WatchTunedStrings(val tuning: Tuning? = null, val strings: Set<Int> = emptySet()) {
 
-    /** These after [reading] while [now] is picked: its string added once it is in tune; afresh for another tuning. */
+    /** These after [reading] while [now] is picked: its string added once it has stayed in tune; afresh for another tuning. */
     fun after(reading: WatchTunerState, now: Tuning?): WatchTunedStrings {
         val kept = if (now == tuning) this else WatchTunedStrings(now)
-        val string = (reading as? WatchTunerState.Detected)?.takeIf { it.inTune }?.string ?: return kept
+        val string = (reading as? WatchTunerState.Detected)?.takeIf { it.stayedInTune }?.string ?: return kept
         if (now == null || string !in 0 until now.stringCount || string in kept.strings) return kept
         return kept.copy(strings = kept.strings + string)
     }
