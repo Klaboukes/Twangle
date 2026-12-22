@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="darkreader-lock">
+<title>Twangle: the home-screen widget (mock-up, Phase 101)</title>
+<!--
+  Mock-up, 2026-12-22, for the owner's pick: today's widget ("just a 1x3 black pill") beside four others, in dp at
+  the size of a home-screen tile, on a dark and a light home screen. System sans, as a widget can't carry the app's
+  own font. Every version opens the tuner with a tap anywhere, and none shows a live pitch (Twangle listens only
+  while the tuner is open).
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEE;color:#14181D;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{padding:22px 32px 4px;max-width:900px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:18px;margin:0}
+p{margin:2px 0 10px;max-width:860px;color:#3a424d}
+section{padding:14px 32px 12px}
+.pick{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:12px;background:#107E46;color:#fff;font-size:12px;vertical-align:2px}
+.row{display:flex;gap:18px;flex-wrap:wrap}
+.home{padding:20px;border-radius:24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.home.d{background:linear-gradient(150deg,#26364a,#3d3550 55%,#1c2430)}
+.home.l{background:linear-gradient(150deg,#c9d8e6,#e6d9cf 60%,#b9cbd3)}
+
+.w{position:relative;height:74px;border-radius:22px;overflow:hidden;display:flex;align-items:center;font-family:Roboto,"Segoe UI",sans-serif;flex:none}
+.d .w{--ink:#EEF1F5;--muted:#A8B0BC;--fill:#282B30;--edge:rgba(238,241,245,.11);--tick:rgba(238,241,245,.2);--accent:#5FC4FF;--on:#0E1116;
+  background:radial-gradient(75% 130% at 50% 42%,#192128 0,#0E1116 54%,#07090B 100%)}
+.l .w{--ink:#14181D;--muted:#4D5560;--fill:#fff;--edge:#E1E5EA;--tick:#c4cad2;--accent:#1A6FC4;--on:#fff;
+  background:radial-gradient(75% 130% at 50% 42%,#FCFDFD 0,#F6F7F9 54%,#F0F1F3 100%)}
+.w.s3{width:270px}.w.s4{width:364px}.w.s2{width:176px}
+.w.tall{height:164px}
+.w b{font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:20px}
+.w small{font-size:13px;color:var(--muted);display:block;line-height:17px;white-space:nowrap}
+
+/* today */
+.d .w.now{background:#0E1116}.l .w.now{background:#F6F7F9}
+.now{flex-direction:column;justify-content:center;gap:3px}
+.now b{font-size:14px;font-weight:500;padding:4px 14px;border-radius:20px;border:1px solid;line-height:20px}
+.d .now b{background:#171B22;border-color:#262C35}.l .now b{background:#fff;border-color:#E1E5EA}
+.now small{font-weight:500}
+
+/* the mark, the name and the notes */
+.mark{width:58px;flex:none;margin:0 12px 0 16px}
+.txt{min-width:0;flex:1;padding-right:14px}
+.notes{display:flex;gap:11px;margin-top:3px;font-size:14px;font-weight:500;color:var(--muted);line-height:18px}
+
+/* the tuner's string buttons */
+.pegbox{flex:1;min-width:0;padding:0 14px;text-align:center}
+.pegs{display:flex;justify-content:center;gap:min(8px,1.8%);margin:5px auto 0;max-width:236px}
+.peg{flex:1;max-width:32px;height:29px;border-radius:15px;background:var(--fill);border:1px solid var(--edge);color:var(--ink);font-size:14px;font-weight:600;display:grid;place-items:center}
+
+/* the metronome button */
+.btn{width:46px;height:46px;border-radius:50%;background:var(--fill);border:1px solid var(--edge);display:grid;place-items:center;flex:none;margin-right:14px}
+.btn svg{width:23px;height:23px;stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* the tall one */
+.tallbox{width:100%;height:100%;padding:13px 16px 14px;display:flex;flex-direction:column}
+.ruler{width:100%;flex:1;margin:4px 0}
+.tall .pegs{max-width:none;width:100%;gap:8px}
+.tall .peg{height:33px;max-width:40px}
+.cap{font-size:12px;color:#59626e;margin:8px 0 4px}
+</style>
+</head>
+<body>
+<header>
+<h1>The home-screen widget</h1>
+<p>At the size of a home-screen tile, on a dark and a light home screen. A tap anywhere opens the tuner in every version. The notes are those of the tuning you picked, thickest string first.</p>
+</header>
+<div id="all"></div>
+<svg width="0" height="0" style="position:absolute"><defs><g id="mark"><path fill="#DBA14E" d="M17.05,56.94 L20.95,52.33 L23.86,48.96 L26.47,46.04 L27.71,44.71 L28.89,43.46 L30.07,42.25 L31.26,41.07 L32.39,39.98 L33.48,38.97 L34.56,38.00 L35.65,37.08 L36.73,36.19 L37.77,35.39 L38.85,34.59 L39.89,33.87 L40.93,33.20 L41.96,32.58 L43.00,32.00 L44.03,31.47 L45.07,30.99 L46.06,30.58 L47.04,30.21 L48.05,29.89 L49.07,29.61 L50.05,29.39 L51.04,29.22 L52.03,29.10 L53.01,29.02 L54.00,29.00 L54.99,29.02 L55.97,29.10 L56.96,29.22 L57.95,29.39 L58.93,29.61 L59.92,29.88 L60.91,30.20 L61.94,30.58 L62.93,30.99 L63.97,31.47 L65.00,32.00 L66.04,32.58 L67.07,33.20 L68.11,33.87 L69.15,34.59 L70.23,35.39 L71.27,36.19 L72.35,37.08 L73.44,38.00 L74.52,38.97 L75.61,39.98 L76.74,41.07 L77.93,42.25 L79.11,43.46 L80.29,44.71 L81.53,46.04 L84.14,48.96 L87.05,52.33 L90.95,56.94 L90.95,57.00 L17.05,57.00 Z"/><path fill="#DBFADB" d="M54.05,56.94 L56.02,54.61 L57.45,52.95 L58.79,51.47 L59.97,50.20 L61.15,49.01 L62.29,47.94 L63.37,47.00 L64.41,46.18 L65.49,45.40 L66.53,44.76 L67.07,44.46 L67.57,44.21 L68.06,43.98 L68.55,43.78 L69.05,43.60 L69.54,43.44 L70.03,43.31 L70.53,43.20 L71.02,43.11 L71.51,43.05 L72.01,43.01 L72.50,43.00 L72.99,43.01 L73.49,43.05 L73.98,43.11 L74.47,43.20 L74.97,43.31 L75.46,43.44 L75.95,43.60 L76.45,43.78 L76.94,43.98 L77.43,44.21 L77.93,44.46 L78.47,44.76 L79.51,45.40 L80.59,46.18 L81.63,47.00 L82.71,47.94 L83.85,49.01 L85.03,50.20 L86.21,51.47 L87.55,52.95 L88.98,54.61 L90.95,56.94 L90.95,57.00 L54.05,57.00 Z"/><path fill="#DFF36D" d="M17.05,56.94 L19.27,54.34 L20.16,53.35 L20.95,52.50 L21.74,51.71 L22.48,51.01 L23.22,50.36 L23.91,49.81 L24.60,49.31 L25.29,48.88 L25.98,48.51 L26.67,48.20 L27.36,47.96 L28.00,47.80 L28.69,47.70 L29.33,47.67 L29.97,47.70 L30.67,47.80 L31.31,47.96 L32.00,48.20 L32.69,48.51 L33.38,48.88 L34.07,49.31 L34.76,49.81 L35.45,50.36 L36.19,51.01 L36.93,51.71 L37.72,52.50 L38.51,53.35 L39.40,54.34 L41.67,57.00 L41.67,57.00 L17.05,57.00 Z"/><path fill="#F48FB1" d="M66.33,57.00 L68.60,54.34 L69.49,53.35 L70.28,52.50 L71.07,51.71 L71.81,51.01 L72.55,50.36 L73.24,49.81 L73.93,49.31 L74.62,48.88 L75.31,48.51 L76.00,48.20 L76.69,47.96 L77.33,47.80 L78.03,47.70 L78.67,47.67 L79.31,47.70 L80.00,47.80 L80.64,47.96 L81.33,48.20 L82.02,48.51 L82.71,48.88 L83.40,49.31 L84.09,49.81 L84.78,50.36 L85.52,51.01 L86.26,51.71 L87.05,52.50 L87.84,53.35 L88.73,54.34 L91.00,57.00 L91.00,57.00 L66.33,57.00 Z"/><path fill="#54A0CC" d="M17.05,57.06 L18.83,59.16 L20.11,60.65 L21.24,61.93 L22.33,63.12 L23.36,64.20 L24.35,65.18 L25.29,66.06 L26.23,66.88 L27.16,67.64 L28.10,68.33 L28.99,68.91 L29.88,69.43 L30.76,69.88 L31.60,70.24 L32.49,70.55 L33.33,70.76 L34.22,70.92 L35.11,70.99 L35.94,70.99 L36.83,70.91 L37.67,70.76 L38.56,70.53 L39.45,70.22 L40.33,69.84 L41.22,69.38 L42.11,68.85 L43.05,68.22 L43.99,67.52 L44.97,66.71 L45.96,65.83 L46.99,64.84 L48.05,63.78 L48.05,57.00 L17.05,57.00 Z"/><path fill="#45D489" d="M48.08,63.80 L48.67,64.27 L49.21,64.65 L49.76,65.00 L50.30,65.32 L50.84,65.59 L51.34,65.80 L51.88,65.99 L52.37,66.13 L52.91,66.24 L53.41,66.31 L53.95,66.33 L54.44,66.32 L54.94,66.27 L55.48,66.17 L55.97,66.04 L56.52,65.86 L57.01,65.66 L57.55,65.39 L58.05,65.12 L58.59,64.78 L59.13,64.41 L59.67,64.00 L60.22,63.56 L60.76,63.08 L61.30,62.58 L61.89,62.00 L63.13,60.71 L64.51,59.15 L66.33,57.00 L66.33,57.00 L48.08,57.00 Z"/><path fill="#A6FAFF" d="M41.67,57.00 L43.79,59.49 L44.58,60.38 L45.32,61.18 L46.06,61.95 L46.75,62.63 L47.39,63.22 L48.05,63.78 L49.26,62.48 L50.60,60.99 L52.03,59.33 L54.00,57.00 L54.00,57.00 L41.67,57.00 Z"/></g></defs></svg>
+<script>
+const mark = '<svg class="mark" viewBox="16 28 76 44"><use href="#mark"/></svg>';
+const metro = '<span class="btn"><svg viewBox="0 0 24 24"><path d="M8.6 3.5h6.8L19 20.5H5z"/><path d="M6.3 15h11.4"/><path d="M12 15 18.6 6"/></svg></span>';
+const six = ['E','A','D','G','B','E'];
+const name = (t) => `<b>${t}</b>`;
+const peg = (n) => `<div class="pegs">${n.map(x => `<span class="peg">${x}</span>`).join('')}</div>`;
+const notes = (n) => `<div class="notes">${n.map(x => `<span>${x}</span>`).join('')}</div>`;
+function ruler() {
+  let s = '';
+  for (let i = -20; i <= 20; i++) {
+    const big = i % 5 === 0, x = 150 + i * 7, h = big ? 15 : 8, fade = 1 - Math.abs(i) / 24;
+    s += `<path d="M${x} ${30 - h / 2}v${h}" stroke="var(--tick)" stroke-width="${big ? 2 : 1.4}" stroke-linecap="round" opacity="${fade}"/>`;
+  }
+  return `<svg class="ruler" viewBox="0 0 300 60">${s}<path d="M150 12v36" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    <text x="2" y="35" font-size="15" fill="var(--muted)">♭</text><text x="290" y="35" font-size="15" fill="var(--muted)">♯</text></svg>`;
+}
+const now = (t, s) => `<div class="w now ${s}">${name(t)}<small>Open the tuner</small></div>`;
+const a = (t, n, s) => `<div class="w ${s}">${mark}<div class="txt">${name(t)}${notes(n)}</div></div>`;
+const b = (t, n, s) => `<div class="w ${s}"><div class="pegbox">${name(t)}${peg(n)}</div></div>`;
+const c = (t, n, s) => `<div class="w ${s}"><div class="pegbox">${name(t)}${peg(n)}</div>${metro}</div>`;
+const d = (t, n, s) => `<div class="w tall ${s}"><div class="tallbox"><div style="text-align:center">${name(t)}</div>${ruler()}${peg(n)}</div></div>`;
+const G = 'Guitar · Standard', L = 'Guitar (7) · Drop A', seven = ['A','E','A','D','G','B','E'], U = 'Ukulele · Standard', uke = ['G','C','E','A'];
+const versions = [
+  ['Today', '', 'The tuning in a small pill on a flat tile.', [now(G, 's3')], []],
+  ['A. The mark and the notes', '', 'Twangle\'s mark from the app icon, the tuning larger, and the notes to tune to under it. The most recognisable as Twangle.', [a(G, six, 's3')], [a(U, uke, 's3'), a(L, seven, 's3')]],
+  ['B. The strings', 'my pick', 'The tuner in small: the tuning and its strings as the app\'s own soft buttons. No logo; it looks like what it opens.', [b(G, six, 's3')], [b(U, uke, 's3'), b(L, seven, 's3')]],
+  ['C. B with a metronome button', '', 'One cell wider: the round button goes straight to the metronome. Made narrower, the button goes and it is B.', [c(G, six, 's4')], []],
+  ['D. Two rows, with the meter', '', 'The tuner\'s ruler at rest in the middle. The best looking, but it takes twice the room, and a meter that stands still may look broken.', [d(G, six, 's3')], []],
+];
+document.getElementById('all').innerHTML = versions.map(([title, pick, text, main, more]) => `<section><h2>${title}${pick ? `<span class="pick">${pick}</span>` : ''}</h2><p>${text}</p>
+  <div class="row"><div class="home d">${main.join('')}</div><div class="home l">${main.join('')}</div></div>
+  ${more.length ? `<div class="cap">Another instrument, and seven strings:</div><div class="row"><div class="home d">${more.join('')}</div></div>` : ''}</section>`).join('');
+</script>
+</body>
+</html>
