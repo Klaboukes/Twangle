@@ -1,0 +1,5 @@
+Stroik do gitary, basu, ukulele i skrzypiec, plus metronom. Bez reklam. Offline.
+
+- Spokojniejszy wygląd: łagodniejsze przyciski i tło z odrobiną głębi.
+- Po lekkim szarpnięciu struny odczyt jest dokładniejszy w pierwszej sekundzie.
+- Drobne poprawki dla TalkBack i czytelności.

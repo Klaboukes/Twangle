@@ -1,0 +1,5 @@
+Stemmer en metronoom voor gitaar, bas, ukelele en viool. Geen reclame. Offline.
+
+- Een rustigere look: zachtere knoppen en een achtergrond met wat diepte.
+- Na een zachte aanslag klopt de aanwijzing beter in de eerste seconde.
+- Kleine verbeteringen voor TalkBack en de leesbaarheid.

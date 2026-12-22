@@ -1,0 +1,5 @@
+Stämmare och metronom för gitarr, bas, ukulele och fiol. Ingen reklam. Offline.
+
+- Ett lugnare utseende: mjukare knappar och en bakgrund med lite djup.
+- När du knäpper mjukt på en sträng är visningen mer exakt under den första sekunden.
+- Små förbättringar för TalkBack och läsbarheten.
