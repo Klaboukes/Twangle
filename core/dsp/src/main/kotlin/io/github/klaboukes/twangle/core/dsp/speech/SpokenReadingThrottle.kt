@@ -92,11 +92,12 @@ class SpokenReadingThrottle(
     fun delayFor(text: String, key: Any?, nowMillis: Long, prompt: Boolean = false): Long? {
         val note = (key as? SpokenReadingKey)?.note
         hears(note, nowMillis)
-        if (text == published) return null
+        // Also when the text is back at what was said last: a blip that came between has ended, so the next is timed afresh.
         if (key != candidateKey) {
             candidateKey = key
             candidateSinceMillis = nowMillis
         }
+        if (text == published) return null
         val readyAtMillis = when {
             published == null -> nowMillis
             // Only the cents of a reading moved: said already, held as it was.

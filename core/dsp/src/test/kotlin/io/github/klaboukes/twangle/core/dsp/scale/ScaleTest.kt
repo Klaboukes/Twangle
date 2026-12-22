@@ -268,7 +268,7 @@ class ScaleTest {
     }
 
     /**
-     * Every preset of every instrument, the banjo's open G, double C and double D included, and a tuning of one's own: a
+     * Every preset of every instrument, the banjo's open G, double C, double D and open D included, and a tuning of one's own: a
      * string from the nut has every scale note from its open note to the 12th fret; a short string (the banjo's fifth,
      * which starts at the 5th fret) its open note and then only frets above its start, counted on the neck, none at the
      * 1st to the 5th.
@@ -276,7 +276,7 @@ class ScaleTest {
     @Test
     fun `every note on the neck of any tuning is in the scale, and every scale note is there`() {
         val tunings = Instruments.all.flatMap { it.tunings } + tuningOf("my_own", "C2 G2 D3 G3 B3 D4")
-        assertTrue("the banjo's tunings are checked too", tunings.count { it.hasShortString } == 3)
+        assertTrue("the banjo's tunings are checked too", tunings.count { it.hasShortString } == 4)
         for (tuning in tunings) for (type in ScaleType.entries) for (root in PitchClass.entries) {
             val scale = Scale(root, type)
             val notes = ScaleFinder.notesOf(scale, tuning)
@@ -317,18 +317,22 @@ class ScaleTest {
         assertEquals(listOf(0), ScaleFinder.notesOf(Scale(G, MAJOR), banjo, highestFret = 4).filter { it.string == 0 }.map { it.fret })
     }
 
-    /** Double C (g C G C D) and double D (f♯ D F♯ A D): the short string's open note, then from the 6th fret up. */
+    /** Double C (g C G C D), double D (a D A D E) and open D (f♯ D F♯ A D): the short string's open note, then from the 6th fret up. */
     @Test
-    fun `the banjo's double C and double D, the short string from its start`() {
+    fun `the banjo's double C, double D and open D, the short string from its start`() {
         val doubleC = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_c" }
         val c = ScaleFinder.notesOf(Scale(C, MAJOR), doubleC).filter { it.string == 0 }
         assertEquals(listOf(0, 7, 9, 10, 12), c.map { it.fret })
         assertEquals(listOf("G4", "A4", "B4", "C5", "D5"), c.map { it.note.toString() })
         val doubleD = Instruments.BANJO_5.tunings.single { it.id == "banjo_double_d" }
         val d = ScaleFinder.notesOf(Scale(D, MAJOR), doubleD).filter { it.string == 0 }
-        assertEquals(listOf(0, 6, 8, 10, 12), d.map { it.fret })
-        assertEquals(listOf("F#4", "G4", "A4", "B4", "C#5"), d.map { it.note.toString() })
-        assertTrue("no note below the start", (c + d).none { it.fret in 1..5 })
+        assertEquals(listOf(0, 7, 9, 10, 12), d.map { it.fret })
+        assertEquals(listOf("A4", "B4", "C#5", "D5", "E5"), d.map { it.note.toString() })
+        val openD = Instruments.BANJO_5.tunings.single { it.id == "banjo_open_d" }
+        val o = ScaleFinder.notesOf(Scale(D, MAJOR), openD).filter { it.string == 0 }
+        assertEquals(listOf(0, 6, 8, 10, 12), o.map { it.fret })
+        assertEquals(listOf("F#4", "G4", "A4", "B4", "C#5"), o.map { it.note.toString() })
+        assertTrue("no note below the start", (c + d + o).none { it.fret in 1..5 })
     }
 
     @Test

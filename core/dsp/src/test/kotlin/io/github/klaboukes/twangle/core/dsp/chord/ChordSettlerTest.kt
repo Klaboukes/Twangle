@@ -117,12 +117,22 @@ class ChordSettlerTest {
     }
 
     @Test
-    fun `a name stays at least 1_5 s before another replaces it`() {
+    fun `a new strum's chord shows as soon as it wins, however short the last one showed`() {
+        strum()
+        readings(am, am, am, am)
+        // Straight away another strum, of C, damped as soon as it is named.
+        strum()
+        readings(c, c, c)
+        assertEquals(SettledChord(am, am.root), settler.shown)
+        readings(c)
+        assertEquals(SettledChord(c, c.root), settler.shown)
+    }
+
+    @Test
+    fun `within one strum a name stays at least 1_5 s before another replaces it`() {
         strum()
         readings(am, am, am, am)
         val shownAt = t - 0.1
-        // Straight away another strum, of C.
-        strum()
         readings(c, c, c, c)
         assertEquals("only ${t - shownAt} s", SettledChord(am, am.root), settler.shown)
         wait(ChordSettler.HOLD_SECONDS)
@@ -138,7 +148,7 @@ class ChordSettlerTest {
     }
 
     @Test
-    fun `a strum that names nothing for 1_5 s is not a clear chord, for at least 2 s`() {
+    fun `a strum that names nothing for 1_5 s is not a clear chord, until a chord wins`() {
         strum()
         readings(null, c, null, am, null, null, g, null, null, null, null)
         assertTrue(settler.listening)
@@ -147,11 +157,11 @@ class ChordSettlerTest {
         assertTrue(settler.unclear)
         assertFalse(settler.listening)
         assertNull(settler.shown)
-        // A clear strum straight after: its name waits until the message has shown 2 s.
+        // A clear strum straight after: named as soon as it wins, no wait for a message nothing shows any more.
         strum()
-        readings(am, am, am, am)
+        readings(am, am, am)
         assertTrue(settler.unclear)
-        wait(1.2)
+        readings(am)
         assertFalse(settler.unclear)
         assertEquals(SettledChord(am, am.root), settler.shown)
     }

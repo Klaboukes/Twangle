@@ -126,6 +126,34 @@ class StrumWatcherTest {
         assertTrue("$heard", heard.all { it.cents.isNotEmpty() })
     }
 
+    /** A knock on the body, or strings damped: loud and gone within [length] seconds. */
+    private fun knock(length: Double = 0.04) =
+        TestSignals.noise(seconds(length), rms = 0.1f, seed = 5L).also { for (i in it.indices) it[i] *= 1f - i.toFloat() / it.size }
+
+    // Until 2026-12-22 the strum counted with the knock before it, so a chord was timed from the knock.
+    @Test
+    fun `a knock just before a strum is a sound of its own, the strum read as ever`() {
+        for (every in listOf(StrumKind.OPEN_STRINGS, StrumKind.CHORD)) {
+            val heard = watch(room(4.0, 0.5 to knock(), 0.8 to strum(standard)), every = every)
+            assertEquals("$every: $heard", listOf(1, 2), heard.map { it.strum })
+            assertTrue("$every, the knock gives no reading: $heard", heard[0].chords.isEmpty())
+            assertTrue("$every, the strum does: $heard", heard[1].chords.size >= 5)
+        }
+    }
+
+    @Test
+    fun `strings struck slowly one after another before the first frame are one strum`() {
+        // The high strings 0.2 s after the low ones, louder: a rise of its own while the first still ring, before the first frame.
+        val low = strum(standard, floatArrayOf(1f, 1f, 1f, 0f, 0f, 0f)).also { for (i in it.indices) it[i] *= 0.2f }
+        val high = strum(standard, floatArrayOf(0f, 0f, 0f, 1f, 1f, 1f))
+        val input = room(4.0, 0.5 to low, 0.7 to high)
+        val listener = StrumListener(rate)
+        var pos = 0
+        while (pos < seconds(0.85)) pos += listener.push(input, pos, minOf(1024, input.size - pos))
+        assertEquals("the listener hears two rises before a frame", 2, listener.strumCount)
+        assertTrue(only("slow strum", watch(input)).cents.isNotEmpty())
+    }
+
     @Test
     fun `one string after the button is a strum too, with too few strings heard`() {
         // The strum check then waits: it hears too few strings.

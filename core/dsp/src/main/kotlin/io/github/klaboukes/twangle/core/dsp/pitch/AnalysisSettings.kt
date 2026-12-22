@@ -39,9 +39,6 @@ data class AnalysisSettings(
     /** Time between two frames, in seconds. */
     val hopSeconds: Float get() = hopSize.toFloat() / sampleRate
 
-    /** A [FrameAssembler] that cuts audio into frames of these sizes. */
-    fun newFrameAssembler(): FrameAssembler = FrameAssembler(windowSize, hopSize)
-
     /** A [NoiseFloorTracker] for frames this far apart ([hopSeconds]). */
     fun newNoiseFloorTracker(): NoiseFloorTracker = NoiseFloorTracker(hopSeconds)
 

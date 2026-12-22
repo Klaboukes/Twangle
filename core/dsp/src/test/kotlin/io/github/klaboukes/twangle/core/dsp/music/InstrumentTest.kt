@@ -28,7 +28,8 @@ class InstrumentTest {
             "mandolin_standard" to "G3 D4 A4 E5",
             "banjo_open_g" to "G4 D3 G3 B3 D4",
             "banjo_double_c" to "G4 C3 G3 C4 D4",
-            "banjo_double_d" to "F#4 D3 F#3 A3 D4",
+            "banjo_double_d" to "A4 D3 A3 D4 E4",
+            "banjo_open_d" to "F#4 D3 F#3 A3 D4",
         )
         for ((id, notes) in expected) {
             val tuning = requireNotNull(Instruments.tuningById(id)) { id }
@@ -106,7 +107,7 @@ class InstrumentTest {
             Instruments.VIOLA to ("C3" to "A4"),
             Instruments.CELLO to ("C2" to "A3"),
             Instruments.MANDOLIN to ("G3" to "E5"),
-            Instruments.BANJO_5 to ("C3" to "G4"),
+            Instruments.BANJO_5 to ("C3" to "A4"),
         )
         for ((instrument, range) in expected) {
             assertEquals(instrument.id, range.first, instrument.lowestNote.toString())
@@ -133,11 +134,18 @@ class InstrumentTest {
     }
 
     @Test
+    fun `the banjo's double D is double C with a capo at the 2nd fret`() {
+        val doubleC = Instruments.BANJO_5.tuningById("banjo_double_c")!!
+        val doubleD = Instruments.BANJO_5.tuningById("banjo_double_d")!!
+        assertEquals(doubleC.strings.map { it.midi + 2 }, doubleD.strings.map { it.midi })
+    }
+
+    @Test
     fun `presets know how players spell them`() {
         assertEquals(Accidental.SHARP, Instruments.GUITAR_8.defaultTuning.spelling)
-        assertEquals(Accidental.SHARP, Instruments.BANJO_5.tuningById("banjo_double_d")!!.spelling)
+        assertEquals(Accidental.SHARP, Instruments.BANJO_5.tuningById("banjo_open_d")!!.spelling)
         for (instrument in Instruments.all - Instruments.GUITAR - Instruments.GUITAR_8) {
-            for (tuning in instrument.tunings) if (tuning.id != "banjo_double_d") assertNull(tuning.id, tuning.spelling)
+            for (tuning in instrument.tunings) if (tuning.id != "banjo_open_d") assertNull(tuning.id, tuning.spelling)
         }
     }
 
