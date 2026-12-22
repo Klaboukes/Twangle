@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -142,7 +143,10 @@ class TuningWidgetTest {
         assertEquals("$case: tuning", scheme.onSurfaceVariant.toArgb(), view.findViewById<TextView>(R.id.widget_subtitle).currentTextColor)
         assertEquals("$case: the button", softFill(scheme).toArgb(), view.tint(R.id.widget_button_fill))
         assertEquals("$case: the button's edge is a ring", 0, Color.alpha(view.columnOf(R.id.widget_button_line).first()))
-        assertEquals("$case: the button's edge", softEdgeColour(scheme).toArgb(), view.tint(R.id.widget_button_line))
+        // One unit thin, so on some screens (the Lenovo tablet's 240 dpi) its edge falls between two pixels, none quite full.
+        val edge = view.tint(R.id.widget_button_line)
+        assertTrue("$case: the button's edge is solid, ${Color.alpha(edge)} of 255", Color.alpha(edge) >= SOLID_ALPHA)
+        assertEquals("$case: the button's edge", softEdgeColour(scheme).toArgb(), ColorUtils.setAlphaComponent(edge, 255))
         assertEquals("$case: the tile", stageEdge(scheme).toArgb(), view.tint(R.id.widget_backdrop))
         // Brightest in the middle, where the picture's own strength is a shade under full.
         val light = view.tint(R.id.widget_light)
@@ -371,6 +375,7 @@ class TuningWidgetTest {
 
     private companion object {
         /** The size each image is drawn at to read its colour: a small pill. */
+        const val SOLID_ALPHA = 240
         const val SAMPLE_WIDTH = 480
         const val SAMPLE_HEIGHT = 160
 

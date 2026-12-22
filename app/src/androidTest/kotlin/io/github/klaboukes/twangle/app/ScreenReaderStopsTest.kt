@@ -189,6 +189,9 @@ class ScreenReaderStopsTest {
         // Read once more a moment later: on the Galaxy S26 a panel's first rows sometimes had no names yet 0.7 s after
         // it opened (2026-12-14, on main too), while TalkBack, there with the panel open, heard every row named.
         SystemClock.sleep(SETTLE_MS)
+        // Android keeps the parts read before and hands them out again, still without the names that came later (seen on
+        // the Xiaomi, 2026-12-22: 1 nameless read again as 1, and 0 with these dropped). Setting the service's info drops them.
+        instrumentation.uiAutomation.serviceInfo = instrumentation.uiAutomation.serviceInfo
         return findings(screen)
     }
 

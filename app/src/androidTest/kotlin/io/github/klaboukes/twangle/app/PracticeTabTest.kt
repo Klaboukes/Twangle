@@ -2,7 +2,6 @@ package io.github.klaboukes.twangle.app
 
 import android.Manifest
 import android.os.SystemClock
-import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -369,7 +368,7 @@ class PracticeTabTest {
 
     @Test
     fun theDroneSavesItsPicksAndStopsWhenScalesGoes() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+        ActivityScenario.launch(MainActivity::class.java).use {
             openPractice()
             openTool(PracticeTool.SCALES)
             assertTrue("the drone button shows", shown(PracticeTestTags.DRONE_PLAY))
@@ -397,9 +396,10 @@ class PracticeTabTest {
             // The app going to the background (the screen off) stops it too.
             click(PracticeTestTags.DRONE_PLAY)
             assertTrue(waitFor { drone.isPlaying.value })
-            scenario.moveToState(Lifecycle.State.CREATED)
+            // With the phone's Home key through the shell: ActivityScenario first waits for the main thread to be idle,
+            // which the roots' breathing on the neck kept from it for 30 s on the Lenovo tablet (2026-12-22).
+            device.executeShellCommand("input keyevent KEYCODE_HOME")
             assertTrue("the background stops the drone", waitFor { !drone.isPlaying.value })
-            scenario.moveToState(Lifecycle.State.RESUMED)
         }
         // A fresh start opens the panel on the picks saved.
         ActivityScenario.launch(MainActivity::class.java).use {
