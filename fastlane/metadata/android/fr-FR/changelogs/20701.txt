@@ -1,0 +1,8 @@
+Accordeur et métronome : guitare, basse, ukulélé, violon. Sans pub. Hors ligne.
+
+- Un aspect plus calme : des boutons plus doux et un fond avec un peu de profondeur.
+- Nouveau widget : instrument, accordage et bouton pour le métronome.
+- Banjo : Double D a maintenant les bonnes cordes, et Open D est nouveau.
+- Après une corde pincée doucement, la mesure est plus juste dès la première seconde.
+- Un plantage dans Oreille musicale est corrigé.
+- Petites corrections pour TalkBack et la lisibilité.

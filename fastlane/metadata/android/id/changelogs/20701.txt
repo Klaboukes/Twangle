@@ -1,0 +1,8 @@
+Tuner gitar, bass, ukulele, dan biola, plus metronom. Tanpa iklan. Offline.
+
+- Tampilan lebih tenang: tombol lebih lembut dan latar dengan sedikit kedalaman.
+- Widget layar utama baru: instrumen dan stem Anda, serta tombol untuk metronom.
+- Banjo: Double D kini memakai senar yang benar, dan Open D baru ditambahkan.
+- Saat senar dipetik pelan, hasil bacaan lebih tepat di detik pertama.
+- Aplikasi tidak lagi tertutup sendiri di Latihan pendengaran.
+- Perbaikan kecil untuk TalkBack dan keterbacaan.

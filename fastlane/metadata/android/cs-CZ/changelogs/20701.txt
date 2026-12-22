@@ -1,0 +1,8 @@
+Ladička pro kytaru, baskytaru, ukulele i housle, k tomu metronom. Bez reklam.
+
+- Klidnější vzhled: jemnější tlačítka a pozadí s trochou hloubky.
+- Nový widget na plochu: tvůj nástroj a ladění a tlačítko pro metronom.
+- Banjo: Double D má teď správné struny a Open D je nové.
+- Když na strunu brnkneš jemně, údaj je v první sekundě přesnější.
+- Opravený pád aplikace v Tréninku sluchu.
+- Drobné opravy pro TalkBack a lepší čitelnost.

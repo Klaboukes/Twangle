@@ -1,0 +1,8 @@
+Stroik do gitary, basu, ukulele i skrzypiec, plus metronom. Bez reklam. Offline.
+
+- Spokojniejszy wygląd: łagodniejsze przyciski i tło z odrobiną głębi.
+- Nowy widżet na ekran główny: instrument i strój oraz przycisk metronomu.
+- Banjo: Double D ma teraz właściwe struny, a Open D to nowy strój.
+- Po lekkim szarpnięciu struny odczyt jest dokładniejszy w pierwszej sekundzie.
+- Naprawiono awarię w Treningu słuchu.
+- Drobne poprawki dla TalkBack i czytelności.

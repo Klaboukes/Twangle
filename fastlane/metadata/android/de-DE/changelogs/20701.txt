@@ -1,0 +1,8 @@
+Stimmgerät und Metronom für Gitarre, Bass, Ukulele, Geige. Werbefrei. Offline.
+
+- Ruhigeres Aussehen: weichere Tasten und ein Hintergrund mit etwas Tiefe.
+- Neues Widget für den Startbildschirm: Instrument, Stimmung und eine Taste fürs Metronom.
+- Banjo: Double D hat jetzt die richtigen Saiten, Open D ist neu.
+- Nach leisem Zupfen ist die Anzeige in der ersten Sekunde genauer.
+- Ein Absturz in der Gehörbildung ist behoben.
+- Kleine Verbesserungen für TalkBack und die Lesbarkeit.

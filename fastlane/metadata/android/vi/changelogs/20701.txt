@@ -1,0 +1,8 @@
+Lên dây guitar, bass, ukulele, violin, kèm đếm nhịp. Không quảng cáo. Offline.
+
+- Giao diện dịu hơn: các nút mềm mại hơn và nền có chút chiều sâu.
+- Tiện ích màn hình chính mới: nhạc cụ và kiểu lên dây của bạn, cùng nút mở máy đếm nhịp.
+- Banjo: Double D nay đã đúng dây, và Open D là kiểu mới.
+- Khi gảy nhẹ một dây, kết quả đo chính xác hơn trong giây đầu tiên.
+- Sửa lỗi ứng dụng tự đóng trong Luyện tai.
+- Sửa vài lỗi nhỏ cho TalkBack và để dễ đọc hơn.

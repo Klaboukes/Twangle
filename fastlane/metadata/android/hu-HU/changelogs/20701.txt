@@ -1,0 +1,8 @@
+Gitár-, basszus-, ukulele- és hegedűhangoló metronómmal. Nincs reklám. Offline.
+
+- Nyugodtabb megjelenés: lágyabb gombok és egy kis mélység a háttérben.
+- Új kezdőképernyő-widget: a hangszered és a hangolás, meg egy gomb a metronómhoz.
+- Bendzsó: a Double D már a helyes húrokat mutatja, az Open D pedig új.
+- Halk pengetés után az első másodpercben pontosabb a kijelzés.
+- Javítva: összeomlás a Hallásfejlesztésben.
+- Apró javítások a TalkBackhez és a jobb olvashatóságért.

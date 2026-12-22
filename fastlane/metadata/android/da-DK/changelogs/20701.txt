@@ -1,0 +1,8 @@
+Tuner og metronom til guitar, bas, ukulele og violin. Ingen reklamer. Offline.
+
+- Et roligere udseende: blødere knapper og en baggrund med lidt dybde.
+- En ny widget til startskærmen: dit instrument og din stemning og en knap til metronomen.
+- Banjo: Double D har nu de rigtige strenge, og Open D er ny.
+- Når du slår en streng blidt an, er visningen mere præcis i det første sekund.
+- Et nedbrud i Gehørtræning er rettet.
+- Små forbedringer til TalkBack og læsbarheden.
