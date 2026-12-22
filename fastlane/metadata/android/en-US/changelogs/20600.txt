@@ -1,0 +1,5 @@
+Tuner for guitar, bass, ukulele and violin, plus a metronome. No ads. Offline.
+
+- A calmer look: softer buttons and a background with a little depth.
+- After a soft pluck, the reading is closer in the first second.
+- Small fixes for TalkBack and for easier reading.

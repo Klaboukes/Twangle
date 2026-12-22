@@ -1,0 +1,5 @@
+Ladička pro kytaru, baskytaru, ukulele i housle, k tomu metronom. Bez reklam.
+
+- Klidnější vzhled: jemnější tlačítka a pozadí s trochou hloubky.
+- Když na strunu brnkneš jemně, údaj je v první sekundě přesnější.
+- Drobné opravy pro TalkBack a lepší čitelnost.
