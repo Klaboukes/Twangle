@@ -1,0 +1,6 @@
+Afinador e metrônomo: violão, baixo, ukulele e violino. Sem anúncios. Offline.
+
+- Um visual mais calmo: botões mais suaves e um fundo com um pouco de profundidade.
+- Um novo widget para a tela inicial: seu instrumento e sua afinação, e um botão para o metrônomo.
+- Ao tocar uma corda de leve, a leitura fica mais precisa no primeiro segundo.
+- Pequenas melhorias para o TalkBack e a legibilidade.

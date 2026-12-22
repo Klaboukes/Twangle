@@ -1,0 +1,6 @@
+Stemmer og metronom for gitar, bass, ukulele og fiolin. Ingen reklame. Offline.
+
+- Et roligere utseende: mykere knapper og en bakgrunn med litt dybde.
+- En ny widget til startskjermen: instrumentet og stemmingen din, og en knapp for metronomen.
+- Når du slår an en streng forsiktig, er visningen mer nøyaktig i det første sekundet.
+- Små forbedringer for TalkBack og lesbarheten.

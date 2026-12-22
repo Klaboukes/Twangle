@@ -1,0 +1,6 @@
+Tuner gitar, bass, ukulele, dan biola, plus metronom. Tanpa iklan. Offline.
+
+- Tampilan lebih tenang: tombol lebih lembut dan latar dengan sedikit kedalaman.
+- Widget layar utama baru: instrumen dan stem Anda, serta tombol untuk metronom.
+- Saat senar dipetik pelan, hasil bacaan lebih tepat di detik pertama.
+- Perbaikan kecil untuk TalkBack dan keterbacaan.

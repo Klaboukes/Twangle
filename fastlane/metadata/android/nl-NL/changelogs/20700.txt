@@ -1,0 +1,6 @@
+Stemmer en metronoom voor gitaar, bas, ukelele en viool. Geen reclame. Offline.
+
+- Een rustigere look: zachtere knoppen en een achtergrond met wat diepte.
+- Een nieuwe widget voor je startscherm: je instrument en stemming, en een knop voor de metronoom.
+- Na een zachte aanslag klopt de aanwijzing beter in de eerste seconde.
+- Kleine verbeteringen voor TalkBack en de leesbaarheid.

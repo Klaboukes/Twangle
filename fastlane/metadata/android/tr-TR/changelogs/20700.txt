@@ -1,0 +1,6 @@
+Gitar, bas, ukulele, keman için akort cihazı ve metronom. Reklamsız. Çevrimdışı.
+
+- Daha sakin bir görünüm: daha yumuşak düğmeler ve biraz derinliği olan bir arka plan.
+- Yeni bir ana ekran widget'ı: enstrümanın, akordun ve metronom için bir düğme.
+- Tele hafifçe vurduğunda gösterge ilk saniyede daha doğru.
+- TalkBack ve okunabilirlik için küçük düzeltmeler.
