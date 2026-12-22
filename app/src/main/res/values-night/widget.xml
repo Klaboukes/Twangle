@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The widget picker's preview colours in dark mode: Ink dark. -->
-    <color name="widget_background">#0E1116</color>
-    <color name="widget_surface">#171B22</color>
-    <color name="widget_line">#262C35</color>
+    <color name="widget_edge">#07080B</color>
+    <color name="widget_light">#192128</color>
+    <color name="widget_light_middle">#73192128</color>
+    <color name="widget_light_end">#00192128</color>
+    <color name="widget_fill">#272A2F</color>
+    <color name="widget_line">#36393E</color>
     <color name="widget_ink">#EEF1F5</color>
     <color name="widget_muted">#A8B0BC</color>
 </resources>

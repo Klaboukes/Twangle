@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's metronome button: a circle in the soft face's fill (SoftFace.kt), its edge over it
+     (widget_button_line). Tinted by TuningWidget; this colour (Ink's) only shows in the widget picker's preview. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <path
+        android:fillColor="@color/widget_fill"
+        android:pathData="M0.5,22a21.5,21.5 0,1 1,43 0a21.5,21.5 0,1 1,-43 0z" />
+</vector>

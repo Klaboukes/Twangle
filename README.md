@@ -78,7 +78,7 @@ From the tools button above the strings, one at a time:
 
 ### On your wrist, and on the home screen
 - **Wear OS watch app:** a tuner that runs on the watch by itself, with its own microphone, no phone needed. Swipe left for a metronome that taps the beat on your wrist. A tile and a watch-face complication keep it one tap away.
-- **Home-screen widget:** shows your instrument and tuning, and opens the tuner with one tap.
+- **Home-screen widget:** shows your instrument and tuning, and opens the tuner or the metronome with one tap.
 
 Free and offline. For good.
 

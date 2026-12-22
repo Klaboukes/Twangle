@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The soft light on the widget's tile, the app's stage with depth in small (StyleBackdrop, Phase 100): the
+     stage's lightest colour in the middle, fading out toward the short ends, where the tile's own edge colour is
+     left. Its middle stop makes about the app's background, as the stage's does. TuningWidget tints it; this
+     colour (Ink's) only shows in the widget picker's preview. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="180%"
+        android:startColor="@color/widget_light"
+        android:centerColor="@color/widget_light_middle"
+        android:endColor="@color/widget_light_end" />
+    <corners android:radius="@dimen/widget_corner_radius" />
+</shape>

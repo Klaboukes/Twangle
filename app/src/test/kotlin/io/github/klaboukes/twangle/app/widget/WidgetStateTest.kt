@@ -39,6 +39,8 @@ class WidgetStateTest {
     @Test
     fun showsTheInstrumentAndTuning() {
         val state = widgetState(AppSettings())
+        assertEquals("Guitar", state.name(string))
+        assertEquals("Standard", state.tuningName(string))
         assertEquals("Guitar · Standard", state.title(string))
         assertEquals("Guitar, Standard", state.spoken(string))
         val dropD = widgetState(AppSettings(tuning = Tunings.DROP_D))
@@ -56,6 +58,7 @@ class WidgetStateTest {
     fun aCustomTuningShowsItsOwnName() {
         val custom = CustomTuning("custom_1", "Drop D loose", Instruments.GUITAR, Tunings.DROP_D.strings.map { Note(it.midi - 1) })
         val state = widgetState(AppSettings(tuning = custom.tuning, customTunings = listOf(custom)))
+        assertEquals("Drop D loose", state.tuningName(string))
         assertEquals("Guitar · Drop D loose", state.title(string))
         assertEquals("Guitar, Drop D loose", state.spoken(string))
     }
@@ -71,6 +74,8 @@ class WidgetStateTest {
     @Test
     fun chromaticModeSaysAnyNote() {
         val state = widgetState(AppSettings(mode = TunerMode.CHROMATIC))
+        assertEquals("Any note", state.name(string))
+        assertEquals("no line under it", null, state.tuningName(string))
         assertEquals("Any note", state.title(string))
         assertEquals("Any note", state.spoken(string))
     }

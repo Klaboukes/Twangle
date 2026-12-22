@@ -7,5 +7,4 @@
     <string name="widget_description">আপনার বাদ্যযন্ত্র আর টিউনিং দেখায়। এক ট্যাপে টিউনার খোলে।</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">টিউনার খুলুন</string>
-    <string name="widget_preview_title">গিটার · স্ট্যান্ডার্ড</string>
 </resources>

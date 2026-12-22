@@ -27,9 +27,16 @@ internal data class WidgetState(
     val dynamicColor: Boolean,
     val highContrast: Boolean = false,
 ) {
+    /** The widget's first line: the instrument ("Guitar", "Bass (4)") or, in chromatic mode, "Any note". */
+    fun name(string: (Int, Array<out Any>) -> String): String =
+        names(string)?.first ?: string(TunerR.string.tuner_any_note, emptyArray())
+
+    /** The line under it: the tuning ("Standard", "Drop C", a custom one by its own name), none in chromatic mode. */
+    fun tuningName(string: (Int, Array<out Any>) -> String): String? = names(string)?.second
+
     /**
-     * The widget's line, e.g. "Guitar · Standard", "Bass (4) · Drop D loose" (a custom tuning) or, in
-     * chromatic mode, "Any note". [string] looks up a string resource with its format arguments.
+     * Both in one line, for a tile too low for two: "Guitar · Standard", "Bass (4) · Drop D loose" or "Any note".
+     * [string] looks up a string resource with its format arguments.
      */
     fun title(string: (Int, Array<out Any>) -> String): String =
         names(string)?.let { (instrument, tuning) -> string(AppR.string.widget_title, arrayOf(instrument, tuning)) }

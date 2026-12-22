@@ -4,8 +4,11 @@
     <dimen name="widget_corner_radius">16dp</dimen>
     <!-- The widget picker's preview colours: Ink light (values-night: dark). The placed widget is
          coloured by TuningWidget, in Ink or the wallpaper's colours. -->
-    <color name="widget_background">#F6F7F9</color>
-    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_edge">#F1F2F4</color>
+    <color name="widget_light">#FBFCFD</color>
+    <color name="widget_light_middle">#73FBFCFD</color>
+    <color name="widget_light_end">#00FBFCFD</color>
+    <color name="widget_fill">#FFFFFF</color>
     <color name="widget_line">#E1E5EA</color>
     <color name="widget_ink">#14181D</color>
     <color name="widget_muted">#4D5560</color>

@@ -99,8 +99,8 @@ class MainActivity : AppCompatActivity() {
     /** True once the first frame with the user's settings has been composed; until then the opening screen stays up. */
     private var ready = false
 
-    /** Counts the home-screen widget's taps while the app was already open; each one shows the tuner. */
-    private var openTunerRequests by mutableIntStateOf(0)
+    /** The last tap on the home-screen widget while the app was already open; each one shows its screen. */
+    private var widgetTap by mutableStateOf(WidgetTap(count = 0, screen = Screen.TUNER))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // The opening screen (Theme.Twangle.Starting): the icon on Ink light, or on Ink dark in dark mode, its
@@ -124,21 +124,42 @@ class MainActivity : AppCompatActivity() {
         container.save { forgetDroppedSettings() }
         takeLensLook(intent)
         keepClearOfUnreportedBars()
+        val opensOn = firstScreen(intent)
         setContent {
             // Nothing is drawn for the few milliseconds until the settings are read, so the app
             // never flashes the wrong theme. The opening screen covers that gap.
             val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             settings?.let {
                 SideEffect { ready = true }
-                TwangleApp(container, it, openTunerRequests)
+                TwangleApp(container, it, opensOn, widgetTap)
             }
         }
     }
 
-    /** A tap on the home-screen widget while Twangle was open: show the tuner (on a fresh start it already does). */
+    /**
+     * The screen a fresh start shows: the metronome after a tap on the home-screen widget's button (at once, so the
+     * tuner behind it never opens the microphone or asks for it), else the tuner; also when Android opens the app again
+     * from its recent apps, which hands it the tap it was first started with.
+     */
+    private fun firstScreen(intent: Intent): Screen {
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        return widgetScreen(intent).takeUnless { fromRecents } ?: Screen.TUNER
+    }
+
+    /** The screen a tap on the home-screen widget asks for in [intent], or null when it isn't one. */
+    private fun widgetScreen(intent: Intent): Screen? = when (intent.action) {
+        TuningWidget.ACTION_OPEN_TUNER -> Screen.TUNER
+        TuningWidget.ACTION_OPEN_METRONOME -> Screen.METRONOME
+        else -> null
+    }
+
+    /** The home-screen widget's [count]th tap since this activity was made, which asks for [screen]. */
+    private data class WidgetTap(val count: Int, val screen: Screen)
+
+    /** A tap on the home-screen widget while Twangle was open: show the tuner, or the metronome after one on its button. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == TuningWidget.ACTION_OPEN_TUNER) openTunerRequests++
+        widgetScreen(intent)?.let { widgetTap = WidgetTap(widgetTap.count + 1, it) }
         takeLensLook(intent)
     }
 
@@ -166,13 +187,13 @@ class MainActivity : AppCompatActivity() {
      * to the cards, and the tab, opened again from another, comes back to the tool it was left on. The
      * instrument and tuning panel opens
      * over the tuner, or over the Practice tools, from their instrument button. Back leads from the
-     * metronome, Practice's cards and the tuning editor to the tuner, and from the tuner out of the app. Each new [openTunerRequest]
-     * (the home-screen widget) shows the tuner, as Back does; the tuning editor handles both itself,
-     * asking before it drops edits. A tap on the Tuner tab, also while the tuner shows, closes the
+     * metronome, Practice's cards and the tuning editor to the tuner, and from the tuner out of the app. It opens on
+     * [opensOn]. Each new [widgetTap] (the home-screen widget) shows the tuner or the metronome; the tuning editor
+     * handles it itself, as Back, asking before it drops edits. A tap on the Tuner tab, also while the tuner shows, closes the
      * tuner's tools (strum check and the others), so the tab always leads to the plain tuner.
      */
     @Composable
-    private fun TwangleApp(container: AppContainer, settings: AppSettings, openTunerRequest: Int) {
+    private fun TwangleApp(container: AppContainer, settings: AppSettings, opensOn: Screen, widgetTap: WidgetTap) {
         val darkTheme = settings.theme.useDarkTheme(isSystemInDarkTheme())
         // The high-contrast look (Phase 86): the player's switch, else the phone's own contrast (high, or high-contrast
         // text). Read at once for the first frame, so the look never flashes, then followed while the app shows.
@@ -228,7 +249,7 @@ class MainActivity : AppCompatActivity() {
                 // The tuner tints the whole screen toward its reading (Phase 71): the backdrop and the bar's and rail's fields read it.
                 // Not in the high-contrast look, whose page stays pure black or white.
                 CompositionLocalProvider(LocalScreenTint provides screenTint.takeUnless { highContrast }) {
-                    var picked by rememberSaveable { mutableStateOf(Screen.TUNER) }
+                    var picked by rememberSaveable { mutableStateOf(opensOn) }
                     // Practice without a tool is no tab (its switch off): the metronome then, never an empty screen;
                     // a tool whose switch is off shows the cards.
                     val screen = shownScreen(picked, practiceTools)
@@ -298,11 +319,11 @@ class MainActivity : AppCompatActivity() {
                         editorReturn = from
                         picked = Screen.TUNING_EDITOR
                     }
-                    // A tap on the home-screen widget: back to the tuner. The tuning editor handles it itself,
-                    // as it does Back: it asks before dropping a draft with edits.
-                    LaunchedEffect(openTunerRequest) {
-                        if (openTunerRequest == 0 || screen == Screen.TUNING_EDITOR) return@LaunchedEffect
-                        picked = Screen.TUNER
+                    // A tap on the home-screen widget: to its screen. The tuning editor handles it itself, as it does
+                    // Back: it asks before dropping a draft with edits, and closed it leads to that screen too.
+                    LaunchedEffect(widgetTap) {
+                        if (widgetTap.count == 0) return@LaunchedEffect
+                        if (screen == Screen.TUNING_EDITOR) editorReturn = widgetTap.screen else picked = widgetTap.screen
                     }
                     // From the tuner, Back is Android's own: it leaves the app.
                     if (screen != Screen.TUNING_EDITOR) {
@@ -418,7 +439,7 @@ class MainActivity : AppCompatActivity() {
                                     instrument = Instruments.byId(editorInstrumentId) ?: Instruments.DEFAULT,
                                     editingId = editorTuningId,
                                     onClose = closeEditor,
-                                    closeRequest = openTunerRequest,
+                                    closeRequest = widgetTap.count,
                                 )
                             }
                         }

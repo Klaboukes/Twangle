@@ -7,5 +7,4 @@
     <string name="widget_description">Показує інструмент і стрій. Один дотик відкриває тюнер.</string>
     <string name="widget_title">%1$s · %2$s</string>
     <string name="widget_open_tuner">Відкрити тюнер</string>
-    <string name="widget_preview_title">Гітара · Стандартний</string>
 </resources>
