@@ -133,7 +133,8 @@ import kotlin.math.roundToInt
  * [tools] says which music tools show (Phase 28, decided in `:app`): with
  * [ToolSwitches.ALL_OFF] this is the metronome alone. [header] is the app's gear that opens Settings
  * (2.0, Phase 69; the Practice tab's tool button until then), at the top start, and [title] the tab's name in the
- * top row's middle ([MetronomeContent]).
+ * top row's middle ([MetronomeContent]). [canVibrate] is the device's own answer; a test gives its own, so it
+ * sees the same screen on a tablet without a motor.
  * Since Phase 75 the tempo is the screen (docs/design/fresh-start-preview.html); 1.1's round tempo dial
  * is history (docs/architecture/history.md).
  */
@@ -155,6 +156,7 @@ fun MetronomeScreen(
     header: (@Composable () -> Unit)? = null,
     title: String? = null,
     screenReaderSpeech: ScreenReaderSpeech = ScreenReaderSpeech.NONE,
+    canVibrate: Boolean = deviceCanVibrate(),
 ) {
     val viewModel: MetronomeViewModel = viewModel {
         MetronomeViewModel(
@@ -237,8 +239,15 @@ fun MetronomeScreen(
         onTrainerPlan = viewModel::setTrainer,
         header = header,
         title = title,
-        canVibrate = vibration.hasVibrator,
+        canVibrate = canVibrate,
     )
+}
+
+/** Whether this device has a vibration motor: without one (the Lenovo tablet) the screen has no Vibrate button. */
+@Composable
+internal fun deviceCanVibrate(): Boolean {
+    val context = LocalContext.current
+    return remember(context) { MediaVibration.of(context).hasVibrator }
 }
 
 /**

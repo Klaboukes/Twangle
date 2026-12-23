@@ -123,6 +123,8 @@ class MetronomeScreenTest {
                             savedSubdivision = subdivision,
                             savedTrainer = trainer,
                             savedTrainerOn = trainerOn,
+                            // The Lenovo tablet has no motor, so no Vibrate button (withoutAVibratorThereIsNoVibrateButton).
+                            canVibrate = true,
                         )
                     }
                 }
