@@ -246,19 +246,20 @@ fun WatchMetronome(
         ) {
             Canvas(Modifier.fillMaxSize()) { drawSpeaker(state.click, dial.toPx()) }
         }
+        val figures = tempoFigures(dial, locale)
         BasicText(
             text = digits(state.bpm, locale),
             style = TextStyle(
                 color = WatchColors.ink,
                 fontFamily = WatchFont,
-                fontSize = (dial * WatchMetronomeDial.TEMPO_SIZE).fixedSp(),
+                fontSize = figures.size.fixedSp(),
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
             ),
             maxLines = 1,
             softWrap = false,
             modifier = Modifier
-                .absoluteOffset(y = dial * WatchMetronomeDial.TEMPO_Y)
+                .absoluteOffset(y = figures.y)
                 .testTag(WatchMetronomeDial.TEMPO_TAG)
                 // A slider "Tempo", said in words in place of the number ("96 beats per minute"): its swipes go by fives
                 // and TalkBack says them itself; the bezel's turns are announced once they stop.
@@ -279,7 +280,8 @@ fun WatchMetronome(
                         setTempo(to)
                         true
                     }
-                },
+                }
+                .tempoInk(figures),
         )
         // "BPM" and the meter side by side under the tempo, each in a box of its own width, so neither
         // moves when the meter changes. TalkBack hears the tempo's words and the meter from the lights: each text is
@@ -528,6 +530,10 @@ object WatchMetronomeDial {
     /** The tempo: 30 % of the screen, extra bold, a little above the middle; "BPM" small under it. */
     const val TEMPO_SIZE = 0.30f
     const val TEMPO_Y = -0.03f
+
+    /** Between the speaker and "BPM", from the middle: the room for the ink of digits the face lacks ([tempoFigures]). */
+    const val TEMPO_TOP = -0.17f
+    const val TEMPO_BOTTOM = 0.08f
     const val BPM_SIZE = 0.058f
     const val BPM_Y = 0.118f
 

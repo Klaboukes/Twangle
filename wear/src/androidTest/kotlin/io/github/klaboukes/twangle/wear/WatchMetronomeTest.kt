@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -21,10 +22,12 @@ import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performRotaryScrollInput
 import androidx.compose.ui.test.performSemanticsAction
@@ -341,7 +344,47 @@ class WatchMetronomeTest {
         compose.onNodeWithText("٤/٤", useUnmergedTree = true).assertIsDisplayed()
     }
 
+    /**
+     * In every script with digits of its own the tempo's ink stays between the speaker and "BPM", whatever its digits:
+     * Burmese's 2 hangs far below the line and ran through "BPM" into the button (2026-12-23).
+     */
+    @Test
+    fun theTemposInkKeepsClearOfItsNeighboursInEveryScript() {
+        var language by mutableStateOf("en")
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(language))) {
+                WatchTheme { Box(Modifier.size(dial).background(Color.Black)) { WatchMetronome(state, {}, {}, {}, {}, {}, STEP) } }
+            }
+        }
+        for (said in listOf("en", "ar-EG", "bn", "mr", "my")) {
+            language = said
+            for (bpm in listOf(120, 236, 249, 78)) {
+                state = state.copy(bpm = bpm)
+                compose.waitForIdle()
+                val pixels = compose.onRoot().captureToImage().toPixelMap()
+                val size = with(compose.density) { dial.toPx() }
+                // Where nothing but the tempo is drawn in ink: the column inside the ring, from the speaker to the button.
+                val rows = (0 until pixels.height).filter { y ->
+                    (y / size - 0.5f) in -WatchMetronomeDial.BUTTON_Y..WatchMetronomeDial.BUTTON_Y &&
+                        (0 until pixels.width).any { x -> (x / size - 0.5f) in -0.33f..0.33f && isInk(pixels[x, y]) }
+                }
+                val top = rows.first() / size - 0.5f
+                val bottom = rows.last() / size - 0.5f
+                assertTrue("$said $bpm: from $top, over the speaker", top >= WatchMetronomeDial.TEMPO_TOP - SLACK)
+                assertTrue("$said $bpm: to $bottom, into BPM", bottom <= WatchMetronomeDial.TEMPO_BOTTOM + SLACK)
+                assertTrue("$said $bpm: still large, $top to $bottom", bottom - top > 0.12f)
+            }
+        }
+    }
+
+    /** The tempo's near white, which the muted "BPM" and the accent are not. */
+    private fun isInk(colour: Color) = colour.red > 0.85f && colour.green > 0.85f && colour.blue > 0.85f
+
     private companion object {
+        /** A pixel or so of rounding and smoothing, as a share of the screen. */
+        const val SLACK = 0.008f
+
+
         /** The pixels of one bezel click in these tests. */
         const val STEP = 48f
     }
