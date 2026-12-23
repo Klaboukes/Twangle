@@ -25,6 +25,7 @@ import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.pow
+import kotlin.time.Duration.Companion.minutes
 
 /** The watch's vibration guide in its pipeline (Phase 85): when it taps, that it stops, and that the reading holds across its taps. */
 class WatchGuideTest {
@@ -218,9 +219,10 @@ class WatchGuideTest {
      * The microphone hears every pulse ([motorBuzz], the in-tune tap's model, each of the pattern's taps): across them
      * the reading holds the string's note and its cents within one of the clean reading, never "Play a note" while the
      * string is held, never another note, on every string, the motor at half the note's level up to twice it.
+     * 60 runs of four seconds' sound: 11 s alone, but past the usual 60 s once on a busy PC (2026-12-23), so longer here.
      */
     @Test
-    fun `the reading holds steady across the guide's taps`() = runTest {
+    fun `the reading holds steady across the guide's taps`() = runTest(timeout = 5.minutes) {
         for (hz in floatArrayOf(82.41f, 110f, 146.83f, 196f, 246.94f, 329.63f)) {
             for (cents in floatArrayOf(-20f, 15f)) {
                 val signal = TestSignals.sawtooth(off(hz, cents), length = 48_000 * 4)
