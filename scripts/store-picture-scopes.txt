@@ -82,3 +82,4 @@
 #189 7   the strum check's scales a little lighter in dark mode; the 12th-fret check shows in no picture
 #191 none   the strum check's cents in the language's own digits: only ar, bn-BD, mr-IN and my-MM write them, and their picture 7 is made again right after it, phone and tablet
 #196 none   the home-screen widget only, and which screen its tap opens: no store picture shows the widget
+#209 none   the last reading held for 2 s after the string dies: every store picture shows a note that is heard, drawn as before
