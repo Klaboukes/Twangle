@@ -24,6 +24,7 @@ class ScreenAwakeTest {
             inTune = true,
         )
         assertEquals(SOUNDING, soundOf(detected))
+        assertEquals("nobody plays while a reading is only held", QUIET, soundOf(detected.copy(held = true)))
         assertEquals(PLAYED, soundOf(TunerUiState.StrumCheck(tuning)))
         assertEquals(QUIET, soundOf(TunerUiState.Listening(TunerMode.AUTO, tuning)))
         assertEquals(QUIET, soundOf(TunerUiState.PermissionRequired))
