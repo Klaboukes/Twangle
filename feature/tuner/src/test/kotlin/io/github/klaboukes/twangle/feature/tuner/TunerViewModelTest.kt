@@ -1180,6 +1180,55 @@ class TunerViewModelTest {
         assertEquals("kept meanwhile, so turning it on shows them", TunedStrings(Tunings.STANDARD, 0b10L), vm.tunedStrings.value)
     }
 
+    // --- The last reading held (Phase 102) ---------------------------------------------------------
+
+    @Test
+    fun `a string that falls quiet keeps its reading for 2 seconds, then the tuner waits`() = runTest(dispatcher) {
+        val vm = viewModel(FakeAudioRecorder(note(a2Hz, 1f, gap = 4f)))
+        vm.onPermissionChanged(true)
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(900)
+        assertFalse("heard", vm.detected().held)
+
+        advanceTimeBy(1_600)
+        val held = vm.detected()
+        assertTrue("1.5 s after it fell quiet", held.held)
+        assertEquals("A", held.noteName)
+        assertEquals("faint", 0f, held.reception, RECEPTION_STEP)
+
+        advanceTimeBy(1_000)
+        assertTrue("was ${vm.state.value}", vm.state.value is TunerUiState.Listening)
+    }
+
+    @Test
+    fun `another string played ends the hold at once, never blank in between`() = runTest(dispatcher) {
+        val vm = viewModel(FakeAudioRecorder(note(a2Hz, 1f, gap = 0.8f) + note(e2Hz, 1f)))
+        vm.onPermissionChanged(true)
+        val seen = mutableListOf<TunerUiState>()
+        backgroundScope.launch { vm.state.collect { seen += it } }
+        advanceTimeBy(2_500)
+        assertEquals(0, vm.detected().targetString)
+        assertFalse(vm.detected().held)
+        assertTrue("held in the gap", seen.any { it is TunerUiState.Detected && it.held && it.targetString == 1 })
+        val first = seen.indexOfFirst { it is TunerUiState.Detected }
+        assertTrue("never blank between the two", seen.drop(first).all { it is TunerUiState.Detected })
+    }
+
+    @Test
+    fun `a hold gives way to a lock, a tone and the strum check`() = runTest(dispatcher) {
+        for (act in listOf<(TunerViewModel) -> Unit>({ it.toggleString(3) }, { it.playString(1) }, { it.setStrumCheck(true) })) {
+            val vm = viewModel(FakeAudioRecorder(note(a2Hz, 1f, gap = 4f)))
+            vm.onPermissionChanged(true)
+            backgroundScope.launch { vm.state.collect {} }
+            advanceTimeBy(1_500)
+            assertTrue(vm.detected().held)
+            act(vm)
+            advanceTimeBy(100)
+            assertTrue("was ${vm.state.value}", vm.state.value is TunerUiState.Listening)
+            tones.finish()
+        }
+    }
+
     // --- String by string (Phase 98) ---------------------------------------------------------------
 
     private val e2Hz = 82.40689f

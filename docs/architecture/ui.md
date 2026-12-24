@@ -32,6 +32,7 @@ sealed interface TunerUiState {
         val hint: TunerHint?,          // the steady hint line: in tune, tune up or tune down
         val reception: Float,          // 0..1 how well the note is heard (ReceptionTracker), drawn not written
         val tip: ReceptionTip?,        // too soft / too noisy / too loud, held steady (Listening has it too)
+        val held: Boolean,             // the string isn't heard any more, its last reading stays 2 s (HeldReading)
     ) : TunerUiState
     data class  StrumCheck(            // strum check on, guitar mode (see Strum check view)
         val tuning: Tuning,

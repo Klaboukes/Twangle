@@ -122,7 +122,7 @@ internal class ScreenAwake(private val rule: ScreenAwakeRule, private val clock:
 
 /** What [state] tells [ScreenAwakeRule] of the player. */
 internal fun soundOf(state: TunerUiState): ScreenAwakeRule.Sound = when (state) {
-    is TunerUiState.Detected -> ScreenAwakeRule.Sound.SOUNDING
+    is TunerUiState.Detected -> if (state.held) ScreenAwakeRule.Sound.QUIET else ScreenAwakeRule.Sound.SOUNDING
     is TunerUiState.StrumCheck, is TunerUiState.IntonationCheck -> ScreenAwakeRule.Sound.PLAYED
     is TunerUiState.Listening, is TunerUiState.Error, TunerUiState.PermissionRequired -> ScreenAwakeRule.Sound.QUIET
 }
