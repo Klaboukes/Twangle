@@ -75,6 +75,47 @@ internal class RecordingSetsReport {
     }
 
     /**
+     * What the phone's screen keeps once a string isn't heard any more (`HeldReading`, Phase 102: the last reading, for
+     * 2 s, when its note was shown for 0.3 s): at every place where the reading goes, its last value beside the median of
+     * the second before, so a needle that swings as the string dies would show. *wrong*: another note than the string's.
+     */
+    @Test
+    fun whatIsHeld() {
+        println("=== The last reading before the needle would go blank, minus the median of the second before it, cents")
+        for (session in listOf(RecordingSet("the first session", "guitar", RealPlucks.all)) + RecordingSets.all) {
+            val swings = mutableListOf<Float>()
+            var wrong = 0
+            var short = 0
+            for (pluck in session.plucks.filter { it.hasPluck }) {
+                val stretch = mutableListOf<TunerChain.Frame>()
+                for (frame in pluck.frames()) {
+                    if (frame.isShown) {
+                        if (stretch.isNotEmpty() && mapper.nearestNote(stretch.last().shownHz) != mapper.nearestNote(frame.shownHz)) stretch.clear()
+                        stretch += frame
+                        continue
+                    }
+                    if (stretch.isEmpty()) continue
+                    if (stretch.size < HELD_FROM_FRAMES) {
+                        short++
+                    } else {
+                        val before = stretch.dropLast(1).takeLast(FRAMES_PER_SECOND).map { it.shownHz }.sorted()
+                        val swing = NoteMapper.centsBetween(stretch.last().shownHz, before[before.size / 2])
+                        swings += swing
+                        val isWrong = mapper.nearestNote(stretch.last().shownHz) != pluck.string
+                        if (isWrong) wrong++
+                        if (isWrong || abs(swing) > GOAL_CENTS) {
+                            println("  %-34s %+6.2f c after %.1f s of %s".format(pluck.name, swing, stretch.size / FRAMES_PER_SECOND.toFloat(), mapper.nearestNote(stretch.last().shownHz)))
+                        }
+                    }
+                    stretch.clear()
+                }
+            }
+            val sizes = swings.map { abs(it) }.sorted()
+            println("%-28s held %3d  too short %3d  wrong %2d  median %5.2f  worst %5.2f".format(session.name, swings.size, short, wrong, sizes.getOrElse(sizes.size / 2) { Float.NaN }, sizes.lastOrNull() ?: Float.NaN))
+        }
+    }
+
+    /**
      * Which part of Phase 97's reading does what in a pluck's first second (0.5 to 1 s): every
      * quiet-room take as the tuner has it, without the calm start (the lead alone), and without either.
      * A take is printed where the reading is over the goal or further from the strobe than without
@@ -388,6 +429,10 @@ internal class RecordingSetsReport {
         const val GOAL_CENTS = 2f
 
         const val SETTLE_WITHIN_CENTS = 2f
+
+        /** `HeldReading.STEADY_SECONDS` and a second, in frames (47 a second). */
+        const val HELD_FROM_FRAMES = 14
+        const val FRAMES_PER_SECOND = 47
 
         /** The set recorded quietest: the electric played unplugged. */
         const val QUIETEST = "electric-xiaomi"

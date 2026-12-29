@@ -115,6 +115,20 @@ class VibrationGuideTunerTest {
         assertTrue("taps: ${vibrator.played}", vibrator.played.all { it == GuidePulse.TIGHTEN })
     }
 
+    /** Phase 102: the screen holds the last reading, the taps follow the string itself. */
+    @Test
+    fun `no taps while a reading is only held on the screen`() = runTest(dispatcher) {
+        val vibrator = FakeGuideVibrator()
+        val vm = viewModel(FakeAudioRecorder(TestSignals.sawtooth(108f, length = 48_000) + FloatArray(4 * 48_000)), vibrator)
+        backgroundScope.launch { vm.state.collect {} }
+        advanceTimeBy(1_300)
+        val taps = vibrator.played.size
+        assertTrue("taps while it rang", taps > 0)
+        advanceTimeBy(1_000)
+        assertTrue((vm.state.value as TunerUiState.Detected).held)
+        assertEquals(taps, vibrator.played.size)
+    }
+
     @Test
     fun `nothing while no note is heard`() = runTest(dispatcher) {
         val vibrator = FakeGuideVibrator()

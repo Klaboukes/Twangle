@@ -1042,6 +1042,10 @@ class TunerViewModel(
         // and whether this frame shows it so.
         var inTuneShown: TunerUiState.Detected? = null
         var keptInTune = false
+        // The last steady reading stays on the screen a little longer than the string is heard (Phase 102): the last step,
+        // so everything before it follows what is really heard. Not while a tone or a voice is set aside ([setAside]).
+        val heldReading = HeldReading(pipeline.frameSeconds)
+        var setAside = false
         // Whether the last reading was the 12th-fret check's: the tuner's smoothing starts afresh after it.
         var elsewhere = false
         // The strum analysis beside the tuner hears what the tuner hears while the strum check's button is on, unless
@@ -1102,12 +1106,14 @@ class TunerViewModel(
                 }
                 heldForGuide = false
                 keptInTune = false
+                setAside = false
                 if (toneActive()) inTuneShown = null
                 if (speaking.value) order.voiceSpeaks()
                 val kept = inTuneShown?.takeIf { pausesOn(it, order, current) }
                 if (toneActive()) ignoredFrames = maxOf(ignoredFrames, tailFrames + 1)
                 if (speaking.value) ignoredFrames = maxOf(ignoredFrames, speechTailFrames + 1)
                 if (ignoredFrames > 0) {
+                    setAside = true
                     // The mic would hear the app's own tone or the screen reader's voice: show the listening state
                     // instead, and start the smoothing afresh afterwards so nothing of that sound carries over.
                     if (--ignoredFrames == 0) interpreter = TunerInterpreter(pipeline.frameSeconds)
@@ -1191,6 +1197,8 @@ class TunerViewModel(
                     guideWaits = 0
                     followGuide(guide, it, switches, precision)
                 }
+            }.map {
+                heldReading.shown(it, mayHold = !setAside && !strumOn.value && heardNow.value == HeardStrum.None)
             },
         )
     }

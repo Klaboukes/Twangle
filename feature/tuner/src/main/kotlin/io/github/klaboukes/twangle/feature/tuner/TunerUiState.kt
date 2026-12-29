@@ -39,7 +39,7 @@ sealed interface TunerUiState {
         val tip: ReceptionTip? = null,
     ) : TunerUiState
 
-    /** A steady note is being played. */
+    /** A steady note is being played, or was a moment ago ([held]). */
     data class Detected(
         val mode: TunerMode,
         val tuning: Tuning,
@@ -95,6 +95,8 @@ sealed interface TunerUiState {
          * said to be in tune and, one string at a time, done. [TunerInterpreter] sets it.
          */
         val stayedInTune: Boolean = inTune,
+        /** The string isn't heard any more: its last reading stays on the screen a little longer ([HeldReading] sets it). */
+        val held: Boolean = false,
     ) : TunerUiState
 
     /**
@@ -171,6 +173,7 @@ internal fun TunerUiState.looksLike(other: TunerUiState): Boolean {
         tip == other.tip &&
         targetMidi == other.targetMidi &&
         stayedInTune == other.stayedInTune &&
+        held == other.held &&
         shownCents(cents) == shownCents(other.cents) &&
         abs(meterCents(cents) - meterCents(other.cents)) < NEEDLE_STEP_CENTS &&
         abs(reception - other.reception) < RECEPTION_STEP
